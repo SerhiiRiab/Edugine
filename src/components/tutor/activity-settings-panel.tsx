@@ -5,7 +5,6 @@ import { ChevronDown, ChevronUp, User, Users, BarChart2, Check, Loader2 } from '
 import { toast } from 'sonner'
 import { updateActivity } from '@/lib/actions/lessons'
 import { INDIVIDUAL_ONLY, SHARED_ONLY, VOTE_CAPABLE, TIMER_SUPPORTED } from '@/lib/mechanics/activity-mode-capabilities'
-import { DEFAULT_RIGHT_LABEL, DEFAULT_LEFT_LABEL } from '@/lib/mechanics/swipe-battle/types'
 
 interface Props {
   activityId: string
@@ -23,12 +22,6 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
   const [instructions, setInstructions] = useState(
     typeof initialConfig.instructions === 'string' ? initialConfig.instructions : '',
   )
-  const [rightLabel, setRightLabel] = useState(
-    typeof initialConfig.rightLabel === 'string' ? initialConfig.rightLabel : '',
-  )
-  const [leftLabel, setLeftLabel] = useState(
-    typeof initialConfig.leftLabel === 'string' ? initialConfig.leftLabel : '',
-  )
   const [saving, startSaving] = useTransition()
 
   const indOnly = INDIVIDUAL_ONLY.has(mechanicId)
@@ -40,14 +33,15 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
     startSaving(async () => {
       try {
         const secs = timerSeconds ? parseInt(timerSeconds, 10) : null
-        const cfg: Record<string, unknown> = {}
-        if (secs && !isNaN(secs)) cfg.timerSeconds = secs
-        if (instructions.trim()) cfg.instructions = instructions.trim()
-        if (mechanicId === 'swipe_battle') {
-          if (rightLabel.trim()) cfg.rightLabel = rightLabel.trim()
-          if (leftLabel.trim()) cfg.leftLabel = leftLabel.trim()
-        }
-        await updateActivity(activityId, { mode, config: cfg })
+        // Patch only the keys this panel owns — other config (e.g. swipe
+        // labels, edited in the Swipe Battle editor) is left untouched.
+        await updateActivity(activityId, {
+          mode,
+          config: {
+            timerSeconds: secs && !isNaN(secs) ? secs : null,
+            instructions: instructions.trim() || null,
+          },
+        })
         toast.success('Settings saved')
       } catch {
         toast.error('Failed to save settings')
@@ -131,44 +125,6 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
                   focus-visible:border-violet-400 resize-none transition-colors placeholder:text-slate-300"
               />
             </div>
-
-            {/* Swipe meaning */}
-            {mechanicId === 'swipe_battle' && (
-              <div className="space-y-2 max-w-md">
-                <label className="text-sm font-semibold text-slate-700 block">
-                  Swipe meaning{' '}
-                  <span className="text-slate-400 font-normal text-xs">optional — for standalone statement cards</span>
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs text-emerald-600 font-medium">Swipe right means</label>
-                    <input
-                      type="text"
-                      value={rightLabel}
-                      onChange={(e) => setRightLabel(e.target.value)}
-                      placeholder={DEFAULT_RIGHT_LABEL}
-                      maxLength={40}
-                      className="w-full mt-1 rounded-lg border border-input bg-transparent px-3 py-2 text-sm
-                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400
-                        focus-visible:border-violet-400 transition-colors placeholder:text-slate-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-red-500 font-medium">Swipe left means</label>
-                    <input
-                      type="text"
-                      value={leftLabel}
-                      onChange={(e) => setLeftLabel(e.target.value)}
-                      placeholder={DEFAULT_LEFT_LABEL}
-                      maxLength={40}
-                      className="w-full mt-1 rounded-lg border border-input bg-transparent px-3 py-2 text-sm
-                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400
-                        focus-visible:border-violet-400 transition-colors placeholder:text-slate-300"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Timer */}
             {timerSupported && (

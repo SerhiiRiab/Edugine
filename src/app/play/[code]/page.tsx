@@ -76,8 +76,8 @@ export default async function PlayPage({ params }: Props) {
         mechanic_id: act.mechanic_id,
         mode: act.mode as 'individual' | 'shared' | 'vote',
         content_set_title: act.content_sets?.title ?? '(deleted)',
-        rightLabel: (act.config?.rightLabel as string | undefined) ?? undefined,
-        leftLabel: (act.config?.leftLabel as string | undefined) ?? undefined,
+        rightLabel: (act.config?.rightLabel as string | undefined) || undefined,
+        leftLabel: (act.config?.leftLabel as string | undefined) || undefined,
         items: (act.content_sets?.content_items ?? [])
           .sort((a, b) => a.position - b.position)
           .map((i) => ({
@@ -194,8 +194,8 @@ export default async function PlayPage({ params }: Props) {
           id: '',
           mechanic_id: session.mechanic_id ?? 'swipe_battle',
           mode: (sessionConfig.voteMode === true ? 'vote' : sessionConfig.sharedMode === true ? 'shared' : 'individual') as 'individual' | 'shared' | 'vote',
-          rightLabel: (sessionConfig.rightLabel as string | undefined) ?? undefined,
-          leftLabel: (sessionConfig.leftLabel as string | undefined) ?? undefined,
+          rightLabel: (sessionConfig.rightLabel as string | undefined) || undefined,
+          leftLabel: (sessionConfig.leftLabel as string | undefined) || undefined,
           items: mappedItems,
         }],
       }}

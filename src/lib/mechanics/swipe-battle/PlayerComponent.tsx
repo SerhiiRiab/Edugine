@@ -51,9 +51,9 @@ export interface SwipeBattlePlayerPanelProps {
   participantId: string
   nickname: string
   items: CardItem[]
-  /** Single-statement cards only — what swiping right means, e.g. "Correct", "I agree", "Real fact" */
+  /** What swiping right means, e.g. "Correct", "I agree", "Real fact" */
   rightLabel: string
-  /** Single-statement cards only — what swiping left means, e.g. "Incorrect", "I disagree", "Myth" */
+  /** What swiping left means, e.g. "Wrong", "I disagree", "Myth" */
   leftLabel: string
   channelRef: { current: RealtimeChannel | null }
   isLesson: boolean
@@ -356,10 +356,10 @@ export function SwipeBattlePlayerPanel({
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-2 relative">
         <div className="flex justify-between w-full max-w-sm mb-4 px-2">
           <div className="flex items-center gap-1.5 text-red-400 text-sm font-semibold opacity-60 truncate">
-            {currentIsStatement ? `← ${leftLabel} ✗` : '← Wrong ✗'}
+            {`← ${leftLabel} ✗`}
           </div>
           <div className="flex items-center gap-1.5 text-emerald-400 text-sm font-semibold opacity-60 truncate">
-            {currentIsStatement ? `${rightLabel} ✓ →` : 'Correct ✓ →'}
+            {`${rightLabel} ✓ →`}
           </div>
         </div>
 
@@ -483,7 +483,7 @@ export function SwipeBattlePlayerPanel({
         <p className="text-xs text-slate-600">
           {currentIsStatement
             ? `Swipe right for "${rightLabel}", left for "${leftLabel}"`
-            : "Swipe right if the translation is correct, left if it's wrong"}
+            : `Is the translation right? Swipe right for "${rightLabel}", left for "${leftLabel}"`}
         </p>
       </div>
     </div>
@@ -541,7 +541,7 @@ function SwipeCard({
         className="absolute top-5 left-5 max-w-[40%] text-red-400 font-black text-lg
           border-2 border-red-500 px-3 py-1 rounded-lg -rotate-12 truncate"
       >
-        {statement ? `${leftLabel.toUpperCase()} ✗` : 'WRONG ✗'}
+        {`${leftLabel.toUpperCase()} ✗`}
       </motion.div>
 
       <motion.div
@@ -549,7 +549,7 @@ function SwipeCard({
         className="absolute top-5 right-5 max-w-[40%] text-emerald-400 font-black text-lg
           border-2 border-emerald-500 px-3 py-1 rounded-lg rotate-12 truncate"
       >
-        {statement ? `${rightLabel.toUpperCase()} ✓` : 'CORRECT ✓'}
+        {`${rightLabel.toUpperCase()} ✓`}
       </motion.div>
 
       {statement ? (

@@ -144,7 +144,14 @@ export default async function EditContentSetPage({
     if (set.mechanic_id === 'sorting')              return <SortingContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'sequence')             return <SequenceContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'word_cards')           return <WordCardsContentEditorPage set={set} initialItems={items ?? []} />
-    return <ContentSetEditor set={set} initialItems={items ?? []} aiFill={aiFill} />
+    return (
+      <ContentSetEditor
+        set={set}
+        initialItems={items ?? []}
+        aiFill={aiFill}
+        activity={activityInfo ? { id: activityInfo.id, config: activityInfo.config ?? {} } : undefined}
+      />
+    )
   }
 
   return (

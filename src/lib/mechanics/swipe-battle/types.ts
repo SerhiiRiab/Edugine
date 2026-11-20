@@ -1,20 +1,20 @@
 // ── Swipe Battle — mechanic-specific types ───────────────────────────────────
 
 export const DEFAULT_RIGHT_LABEL = 'Correct'
-export const DEFAULT_LEFT_LABEL = 'Incorrect'
+export const DEFAULT_LEFT_LABEL = 'Wrong'
 
 export interface SwipeBattleConfig {
   timePerCard: number        // seconds; 0 = unlimited
   shuffleCards: boolean
-  rightLabel: string         // single-statement cards only — what swiping right means, e.g. "Correct", "I agree", "Real fact"
-  leftLabel: string          // single-statement cards only — what swiping left means, e.g. "Incorrect", "I disagree", "Myth"
+  rightLabel: string         // what swiping right means on every card, e.g. "Correct", "I agree", "Real fact"
+  leftLabel: string          // what swiping left means on every card, e.g. "Wrong", "I disagree", "Myth"
 }
 
 // Shape stored in content_items.data for swipe_battle content sets.
 // Two card types coexist in the same activity, mixed freely:
-//  - term|definition pair: translation is filled in — fixed "Correct/Wrong" judging.
-//  - single statement: translation is blank/omitted — judged via the activity's
-//    tutor-defined rightLabel/leftLabel, with an optional post-swipe explanation.
+//  - term|definition pair: translation is filled in.
+//  - single statement: translation is blank/omitted, with an optional post-swipe explanation.
+// Both are judged via the activity's rightLabel/leftLabel (default Correct/Wrong).
 export interface SwipeBattleItem {
   word: string               // term shown on the card (EN) — or the full statement text for single-statement cards
   translation?: string       // correct translation (UK); omitted/blank marks this as a single-statement card

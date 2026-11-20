@@ -10,6 +10,7 @@ import { redirect } from 'next/navigation'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/constants'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
+import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -453,13 +454,29 @@ export async function createLessonBoard(
 
 export async function updateActivity(
   id: string,
-  data: { mode?: 'individual' | 'shared' | 'vote'; config?: Record<string, unknown> },
+  // `config` is a patch merged into the stored config (null/undefined removes a
+  // key) — never a replacement, so editors that own different keys can't clobber
+  // each other, and the column is never written as null.
+  data: { mode?: 'individual' | 'shared' | 'vote'; config?: ConfigPatch },
 ) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Unauthorized')
 
-  const { error } = await supabase.from('lesson_activities').update(data).eq('id', id)
+  const update: { mode?: 'individual' | 'shared' | 'vote'; config?: Record<string, unknown> } = {}
+  if (data.mode) update.mode = data.mode
+  if (data.config) {
+    const { data: row, error: readError } = await supabase
+      .from('lesson_activities')
+      .select('config')
+      .eq('id', id)
+      .single()
+    if (readError || !row) throw new Error(readError?.message ?? 'Activity not found')
+    update.config = mergeActivityConfig(row.config as Record<string, unknown> | null, data.config)
+  }
+  if (Object.keys(update).length === 0) return
+
+  const { error } = await supabase.from('lesson_activities').update(update).eq('id', id)
   if (error) throw new Error(error.message)
 }
 

@@ -21,6 +21,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { createSession } from '@/lib/actions/sessions'
+import { updateActivity } from '@/lib/actions/lessons'
 import {
   DndContext,
   closestCenter,
@@ -243,9 +244,17 @@ interface Props {
   set: ContentSet
   initialItems: RawItem[]
   aiFill?: AiFill
+  /** The lesson activity this editor was opened for (?activityId=). Swipe
+   *  labels are activity-level settings, saved into its config. */
+  activity?: { id: string; config: Record<string, unknown> }
 }
 
-export function ContentSetEditor({ set, initialItems, aiFill }: Props) {
+function configLabel(config: Record<string, unknown> | undefined, key: 'rightLabel' | 'leftLabel'): string {
+  const v = config?.[key]
+  return typeof v === 'string' ? v : ''
+}
+
+export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(set.title)
   const [description, setDescription] = useState(set.description ?? '')
@@ -258,8 +267,10 @@ export function ContentSetEditor({ set, initialItems, aiFill }: Props) {
   const [showHowItWorks, setShowHowItWorks] = useState(true)
   const [startingSession, startSessionTransition] = useTransition()
   const [sessionInstructions, setSessionInstructions] = useState('')
-  const [sessionRightLabel, setSessionRightLabel] = useState('')
-  const [sessionLeftLabel, setSessionLeftLabel] = useState('')
+  // Blank = use the default (DEFAULT_RIGHT_LABEL / DEFAULT_LEFT_LABEL).
+  const [rightLabel, setRightLabel] = useState(() => configLabel(activity?.config, 'rightLabel'))
+  const [leftLabel, setLeftLabel] = useState(() => configLabel(activity?.config, 'leftLabel'))
+  const labelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const metaTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const itemTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
@@ -291,6 +302,33 @@ export function ContentSetEditor({ set, initialItems, aiFill }: Props) {
       reorderContentItems(next.map((i) => i.id))
       return next
     })
+  }
+
+  // ── Swipe labels (activity-level) ─────────────────────────────────────────
+  // Persisted into lesson_activities.config when the editor belongs to an
+  // activity; otherwise they only apply to sessions started from this page.
+  function handleLabelChange(side: 'right' | 'left', value: string) {
+    const nextRight = side === 'right' ? value : rightLabel
+    const nextLeft = side === 'left' ? value : leftLabel
+    if (side === 'right') setRightLabel(value)
+    else setLeftLabel(value)
+    if (!activity) return
+    if (labelTimer.current) clearTimeout(labelTimer.current)
+    setSaveStatus('saving')
+    labelTimer.current = setTimeout(async () => {
+      try {
+        await updateActivity(activity.id, {
+          config: {
+            rightLabel: nextRight.trim() || null,
+            leftLabel: nextLeft.trim() || null,
+          },
+        })
+        markSaved()
+      } catch {
+        setSaveStatus('error')
+        toast.error('Failed to save swipe labels')
+      }
+    }, 600)
   }
 
   // ── Auto-save helpers ──────────────────────────────────────────────────────
@@ -513,8 +551,8 @@ export function ContentSetEditor({ set, initialItems, aiFill }: Props) {
               onClick={() => {
                 const mechanicConfig: Record<string, unknown> = {}
                 if (set.mechanic_id === 'swipe_battle') {
-                  if (sessionRightLabel.trim()) mechanicConfig.rightLabel = sessionRightLabel.trim()
-                  if (sessionLeftLabel.trim()) mechanicConfig.leftLabel = sessionLeftLabel.trim()
+                  if (rightLabel.trim()) mechanicConfig.rightLabel = rightLabel.trim()
+                  if (leftLabel.trim()) mechanicConfig.leftLabel = leftLabel.trim()
                 }
                 startSessionTransition(() => createSession(
                   set.id,
@@ -571,19 +609,66 @@ export function ContentSetEditor({ set, initialItems, aiFill }: Props) {
                 </p>
                 <p>
                   <span className="font-semibold">Word / Translation pairs</span> — fill in Translation. Students
-                  swipe right if the pair is a correct match, left if not. The Correct? toggle marks whether it
-                  really is a matching pair.
+                  swipe right if the pair is a correct match, left if not.
                 </p>
                 <p>
                   <span className="font-semibold">Statement cards</span> — leave Translation blank. Students judge
-                  the statement itself using your own labels (set below, e.g. &quot;True&quot; / &quot;False&quot;).
-                  Correct? marks whether swiping right is the right judgment. Add an optional explanation, shown
-                  to students right after they swipe.
+                  the statement itself. Add an optional explanation, shown to students right after they swipe.
+                </p>
+                <p>
+                  Every card shows the swipe labels set below (default &quot;{DEFAULT_RIGHT_LABEL}&quot; /
+                  &quot;{DEFAULT_LEFT_LABEL}&quot;; e.g. &quot;True&quot; / &quot;False&quot;). The Correct? toggle
+                  marks whether swiping right is the right answer.
                 </p>
                 <p>
                   Scoring: +10 for a correct swipe, −5 for a wrong one.
                 </p>
               </div>
+            )}
+          </div>
+        )}
+
+        {/* Swipe labels — swipe_battle only, activity-level */}
+        {set.mechanic_id === 'swipe_battle' && (
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-sm font-semibold text-slate-700">Swipe labels</p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              What swiping right / left means, shown to students on every card. Leave blank for
+              &quot;{DEFAULT_RIGHT_LABEL}&quot; / &quot;{DEFAULT_LEFT_LABEL}&quot;.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <label className="block">
+                <span className="text-xs font-medium text-emerald-600">Right swipe label</span>
+                <input
+                  type="text"
+                  value={rightLabel}
+                  onChange={(e) => handleLabelChange('right', e.target.value)}
+                  placeholder={DEFAULT_RIGHT_LABEL}
+                  maxLength={40}
+                  className="w-full mt-1 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200
+                    focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
+                    px-3 py-2 transition-colors placeholder:text-slate-300"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-medium text-red-500">Left swipe label</span>
+                <input
+                  type="text"
+                  value={leftLabel}
+                  onChange={(e) => handleLabelChange('left', e.target.value)}
+                  placeholder={DEFAULT_LEFT_LABEL}
+                  maxLength={40}
+                  className="w-full mt-1 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200
+                    focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
+                    px-3 py-2 transition-colors placeholder:text-slate-300"
+                />
+              </label>
+            </div>
+            {!activity && (
+              <p className="text-[11px] text-slate-400 mt-2">
+                Applies to sessions started from this page. To save labels on a lesson activity, open this
+                set from the lesson.
+              </p>
             )}
           </div>
         )}
@@ -743,41 +828,6 @@ export function ContentSetEditor({ set, initialItems, aiFill }: Props) {
           />
           <p className="text-[10px] text-slate-300">Shown to students during the activity</p>
         </div>
-
-        {/* Swipe meaning — swipe_battle only, applies to single-statement cards */}
-        {set.mechanic_id === 'swipe_battle' && (
-          <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 space-y-2">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Swipe meaning</p>
-            <p className="text-[10px] text-slate-400">For standalone statement cards (blank translation)</p>
-            <div>
-              <label className="text-[10px] text-emerald-600 font-medium">Swipe right means</label>
-              <input
-                type="text"
-                value={sessionRightLabel}
-                onChange={(e) => setSessionRightLabel(e.target.value)}
-                placeholder={DEFAULT_RIGHT_LABEL}
-                maxLength={40}
-                className="w-full text-xs text-slate-700 bg-slate-50 rounded-lg border border-slate-200
-                  focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
-                  px-2.5 py-1.5 mt-1 transition-colors placeholder:text-slate-300"
-              />
-            </div>
-            <div>
-              <label className="text-[10px] text-red-500 font-medium">Swipe left means</label>
-              <input
-                type="text"
-                value={sessionLeftLabel}
-                onChange={(e) => setSessionLeftLabel(e.target.value)}
-                placeholder={DEFAULT_LEFT_LABEL}
-                maxLength={40}
-                className="w-full text-xs text-slate-700 bg-slate-50 rounded-lg border border-slate-200
-                  focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
-                  px-2.5 py-1.5 mt-1 transition-colors placeholder:text-slate-300"
-              />
-            </div>
-            <p className="text-[10px] text-slate-300">Shown to students so they know what they&apos;re judging</p>
-          </div>
-        )}
 
         {/* Session readiness */}
         <div className={`rounded-xl border p-4 text-xs font-medium

@@ -192,10 +192,10 @@ export function SwipeBattleHostPanel({
 
                 <div className="flex justify-between text-xs font-semibold mb-3 px-1 gap-2">
                   <span className="text-red-500/60 truncate">
-                    ← {mirrorIsStatement ? leftLabel : 'Wrong'} ✗
+                    ← {leftLabel} ✗
                   </span>
                   <span className="text-emerald-500/60 truncate">
-                    {mirrorIsStatement ? rightLabel : 'Correct'} ✓ →
+                    {rightLabel} ✓ →
                   </span>
                 </div>
 
@@ -267,9 +267,7 @@ export function SwipeBattleHostPanel({
                             ? 'bg-emerald-900/50 text-emerald-400 border-emerald-700'
                             : 'bg-red-900/50 text-red-400 border-red-700'
                         }`}>
-                          {mirrorIsStatement
-                            ? (mirrorItem.isCorrect ? `✓ ${rightLabel}` : `✗ ${leftLabel}`)
-                            : (mirrorItem.isCorrect ? '✓ Correct pair' : '✗ Wrong pair')}
+                          {mirrorItem.isCorrect ? `✓ ${rightLabel}` : `✗ ${leftLabel}`}
                         </span>
                         <div className="text-center space-y-3">
                           <div className="text-3xl sm:text-4xl font-black text-white leading-tight">
@@ -302,11 +300,11 @@ export function SwipeBattleHostPanel({
                 <div className="flex gap-3 mt-4">
                   <div className="flex-1 py-3 rounded-2xl border border-red-800/60
                     text-red-500/50 text-center text-sm font-bold select-none truncate px-2">
-                    ✗ {mirrorIsStatement ? leftLabel : 'Wrong'}
+                    ✗ {leftLabel}
                   </div>
                   <div className="flex-1 py-3 rounded-2xl border border-emerald-800/60
                     text-emerald-500/50 text-center text-sm font-bold select-none truncate px-2">
-                    ✓ {mirrorIsStatement ? rightLabel : 'Correct'}
+                    ✓ {rightLabel}
                   </div>
                 </div>
               </div>
@@ -389,9 +387,7 @@ export function SwipeBattleHostPanel({
                             : <>{currentCard.word} <span className="text-slate-400">→</span> {currentCard.translation}</>}
                         </p>
                         <p className={`text-[10px] font-semibold truncate ${currentCard.isCorrect ? 'text-emerald-600' : 'text-red-500'}`}>
-                          {cardIsStatement
-                            ? (currentCard.isCorrect ? `✓ ${rightLabel}` : `✗ ${leftLabel}`)
-                            : (currentCard.isCorrect ? '✓ Correct pair' : '✗ Wrong pair')}
+                          {currentCard.isCorrect ? `✓ ${rightLabel}` : `✗ ${leftLabel}`}
                         </p>
                       </div>
                     )}
