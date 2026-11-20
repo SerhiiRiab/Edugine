@@ -638,12 +638,12 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
               <label className="block">
-                <span className="text-xs font-medium text-emerald-600">Right swipe label</span>
+                <span className="text-xs font-medium text-red-500">Left swipe label</span>
                 <input
                   type="text"
-                  value={rightLabel}
-                  onChange={(e) => handleLabelChange('right', e.target.value)}
-                  placeholder={DEFAULT_RIGHT_LABEL}
+                  value={leftLabel}
+                  onChange={(e) => handleLabelChange('left', e.target.value)}
+                  placeholder={DEFAULT_LEFT_LABEL}
                   maxLength={40}
                   className="w-full mt-1 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200
                     focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
@@ -651,12 +651,12 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-red-500">Left swipe label</span>
+                <span className="text-xs font-medium text-emerald-600">Right swipe label</span>
                 <input
                   type="text"
-                  value={leftLabel}
-                  onChange={(e) => handleLabelChange('left', e.target.value)}
-                  placeholder={DEFAULT_LEFT_LABEL}
+                  value={rightLabel}
+                  onChange={(e) => handleLabelChange('right', e.target.value)}
+                  placeholder={DEFAULT_RIGHT_LABEL}
                   maxLength={40}
                   className="w-full mt-1 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200
                     focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
