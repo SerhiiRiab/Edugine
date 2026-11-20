@@ -108,9 +108,12 @@ interface CardRowProps {
   index: number
   onUpdate: (id: string, patch: Partial<EditorItem>) => void
   onDelete: (id: string) => void
+  /** Live swipe labels (already defaulted) — statement-card toggle captions only. */
+  rightLabel: string
+  leftLabel: string
 }
 
-function SortableCardRow({ item, index, onUpdate, onDelete }: CardRowProps) {
+function SortableCardRow({ item, index, onUpdate, onDelete, rightLabel, leftLabel }: CardRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.id })
   const isStatement = isStatementCard(item)
@@ -187,9 +190,18 @@ function SortableCardRow({ item, index, onUpdate, onDelete }: CardRowProps) {
                 ${item.isCorrect ? 'translate-x-6' : 'translate-x-1'}`}
             />
           </button>
-          <span className={`text-[10px] font-medium ${item.isCorrect ? 'text-emerald-500' : 'text-slate-400'}`}>
-            {item.isCorrect ? 'Correct ✓' : 'Incorrect ✗'}
-          </span>
+          {isStatement ? (
+            <span
+              title={item.isCorrect ? `→ ${rightLabel}` : `← ${leftLabel}`}
+              className={`max-w-full truncate text-[10px] font-medium ${item.isCorrect ? 'text-emerald-500' : 'text-red-500'}`}
+            >
+              {item.isCorrect ? `→ ${rightLabel}` : `← ${leftLabel}`}
+            </span>
+          ) : (
+            <span className={`text-[10px] font-medium ${item.isCorrect ? 'text-emerald-500' : 'text-slate-400'}`}>
+              {item.isCorrect ? 'Correct ✓' : 'Incorrect ✗'}
+            </span>
+          )}
         </div>
 
         {/* Delete */}
@@ -704,6 +716,8 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
                   index={index}
                   onUpdate={updateItem}
                   onDelete={handleDeleteItem}
+                  rightLabel={rightLabel.trim() || DEFAULT_RIGHT_LABEL}
+                  leftLabel={leftLabel.trim() || DEFAULT_LEFT_LABEL}
                 />
               ))}
             </div>
