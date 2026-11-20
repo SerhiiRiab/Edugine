@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { BookOpen, LayoutList, Plus } from 'lucide-react'
 import { ProgramsPageClient } from './programs-page-client'
+import { ProgramCardMenu } from './program-card-menu'
 
 export default async function ProgramsPage() {
   const supabase = await createClient()
@@ -42,11 +43,11 @@ export default async function ProgramsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {programs.map(program => (
+            <div key={program.id} className="relative flex">
             <Link
-              key={program.id}
               href={`/tutor/programs/${program.id}`}
               className="group flex flex-col bg-white rounded-2xl border-2 border-slate-100 p-5 shadow-sm
-                hover:border-violet-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200"
+                hover:border-violet-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200 flex-1"
             >
               <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center mb-3">
                 <BookOpen className="w-5 h-5 text-violet-600" />
@@ -63,6 +64,11 @@ export default async function ProgramsPage() {
                 {program.lesson_count} {program.lesson_count === 1 ? 'lesson' : 'lessons'}
               </div>
             </Link>
+            {/* Sibling of the Link (not inside it) so opening the menu never navigates */}
+            <div className="absolute top-3 right-3">
+              <ProgramCardMenu programId={program.id} programTitle={program.title} />
+            </div>
+            </div>
           ))}
         </div>
       )}

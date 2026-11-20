@@ -79,7 +79,7 @@ export default async function ProgramDetailPage({
           </Link>
           <div className="flex items-center gap-2">
             <ProgramShareButton programId={id} />
-            <DeleteProgramButton programId={id} />
+            <DeleteProgramButton programId={id} programTitle={program.title} />
           </div>
         </div>
       </div>

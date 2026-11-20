@@ -52,6 +52,8 @@ export async function deleteProgram(id: string) {
 
   if (error) throw new Error(error.message)
   revalidatePath('/tutor/programs')
+  // A public program may be listed there.
+  revalidatePath('/public-lessons')
 }
 
 // order_index is only meaningful within its own group (a module, or the
