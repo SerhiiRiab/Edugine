@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// Lesson covers / scene images: only the one public bucket on our own Supabase
+// project, not the whole host.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 const nextConfig: NextConfig = {
   // Default position (bottom-left) sits directly on top of Excalidraw's own
   // bottom-left controls (undo/redo, zoom) in local dev, making them look
@@ -8,7 +12,10 @@ const nextConfig: NextConfig = {
     position: 'top-right',
   },
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'cdn.sanity.io' },
+      ...(supabaseUrl ? [new URL('/storage/v1/object/public/lesson-images/**', supabaseUrl)] : []),
+    ],
   },
   async redirects() {
     return [

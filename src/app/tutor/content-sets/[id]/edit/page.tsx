@@ -29,6 +29,8 @@ import { WordCardsContentEditorPage } from '@/lib/mechanics/word-cards/ContentEd
 import { LessonReturnBanner } from '@/components/tutor/lesson-return-banner'
 import { BackToLessonBanner } from '@/components/tutor/back-to-lesson-banner'
 import { ActivitySettingsPanel } from '@/components/tutor/activity-settings-panel'
+import { SceneImagePanel } from '@/components/tutor/scene-image-panel'
+import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { AddToLessonPrompt } from '@/components/tutor/add-to-lesson-prompt'
 import { ActivityLessonsPanel } from '@/components/tutor/activity-lessons-panel'
@@ -169,6 +171,9 @@ export default async function EditContentSetPage({
           initialMode={activityInfo.mode}
           initialConfig={activityInfo.config ?? {}}
         />
+      )}
+      {SCENE_IMAGE_MECHANICS.has(set.mechanic_id) && (
+        <SceneImagePanel contentSetId={id} initialUrl={set.scene_image_url ?? null} />
       )}
       <ErrorBoundary fallback="Editor failed to load. Please refresh the page.">
         <Editor />

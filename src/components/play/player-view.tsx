@@ -17,6 +17,8 @@ import { SpeedMatchPlayerPanel } from '@/lib/mechanics/speed-match/PlayerCompone
 import { SwipeBattlePlayerPanel } from '@/lib/mechanics/swipe-battle/PlayerComponent'
 import type { SwipeBattleResult } from '@/lib/mechanics/swipe-battle/PlayerComponent'
 import { DEFAULT_RIGHT_LABEL, DEFAULT_LEFT_LABEL } from '@/lib/mechanics/swipe-battle/types'
+import { SceneImage, LessonCoverBanner } from '@/components/lessons/lesson-image'
+import { isLessonImageUrl, isSceneImageVisible } from '@/lib/lesson-images'
 import type { TalkTimeState } from '@/lib/mechanics/talk-time/types'
 import { TalkTimePlayerPanel } from '@/lib/mechanics/talk-time/PlayerComponent'
 import type { ContentBlockState } from '@/lib/mechanics/content-block/types'
@@ -177,12 +179,14 @@ interface LessonActivity {
   content_set_title?: string
   rightLabel?: string
   leftLabel?: string
+  sceneImageUrl?: string
   items: CardItem[]
 }
 
 interface LessonInfo {
   id: string
   title: string
+  coverImageUrl?: string
   activities: LessonActivity[]
 }
 
@@ -1166,6 +1170,14 @@ export function PlayerView({ session, lesson }: Props) {
       _index: i,
     }))
 
+  const coverUrl = isLessonImageUrl(lesson?.coverImageUrl) ? lesson.coverImageUrl : null
+  const sceneState =
+    currentMechanicId === 'hidden_role' ? hiddenRoleState
+    : currentMechanicId === 'mission_briefing' ? missionBriefingState
+    : currentMechanicId === 'drama_event' ? dramaEventState
+    : currentMechanicId === 'roleplay_quest' ? roleplayQuestState
+    : null
+
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <main className="min-h-screen bg-slate-900 text-white flex flex-col">
@@ -1175,10 +1187,18 @@ export function PlayerView({ session, lesson }: Props) {
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="w-full max-w-sm space-y-6">
             <div className="text-center space-y-2">
-              <div className="text-violet-400">{isLesson ? <BookOpen className="w-10 h-10 inline" /> : <Target className="w-10 h-10 inline" />}</div>
-              <h1 className="text-2xl font-bold">
-                {isLesson ? lesson.title : 'Join session'}
-              </h1>
+              {coverUrl ? (
+                <LessonCoverBanner src={coverUrl} sizes="384px" className="rounded-2xl text-left mb-4">
+                  <h1 className="text-xl font-bold leading-snug line-clamp-4">{lesson?.title}</h1>
+                </LessonCoverBanner>
+              ) : (
+                <>
+                  <div className="text-violet-400">{isLesson ? <BookOpen className="w-10 h-10 inline" /> : <Target className="w-10 h-10 inline" />}</div>
+                  <h1 className="text-2xl font-bold">
+                    {isLesson ? lesson.title : 'Join session'}
+                  </h1>
+                </>
+              )}
               {isLesson && (
                 <p className="text-slate-400 text-sm">
                   {lesson.activities.length} {lesson.activities.length === 1 ? 'activity' : 'activities'}
@@ -1234,7 +1254,13 @@ export function PlayerView({ session, lesson }: Props) {
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="w-full max-w-sm space-y-6">
             <div className="text-center space-y-2">
-              <div className="text-4xl">⏳</div>
+              {coverUrl ? (
+                <LessonCoverBanner src={coverUrl} sizes="384px" className="rounded-2xl text-left mb-4">
+                  <p className="text-lg font-bold leading-snug line-clamp-4">{lesson?.title}</p>
+                </LessonCoverBanner>
+              ) : (
+                <div className="text-4xl">⏳</div>
+              )}
               <h2 className="text-xl font-bold">Waiting for teacher to start...</h2>
               {isLesson && (
                 <p className="text-slate-400 text-sm">
@@ -1307,6 +1333,11 @@ export function PlayerView({ session, lesson }: Props) {
                 {currentInstructions}
               </p>
             </div>
+          )}
+          {/* Scene image — above a simulation's panel, only while that panel shows the
+              scenario (Drama Event: nothing until the tutor starts) */}
+          {isSceneImageVisible(currentMechanicId, 'student', sceneState) && (
+            <SceneImage src={currentActivity?.sceneImageUrl} className="px-4 pt-4" />
           )}
           {/* Story Builder */}
           {currentMechanicId === 'story_builder' && participantId && (

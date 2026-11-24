@@ -36,7 +36,7 @@ export default async function ProgramDetailPage({
       .order('position'),
     supabase
       .from('program_lessons')
-      .select('lesson_id, module_id, order_index, lessons(id, title, lesson_activities(id))')
+      .select('lesson_id, module_id, order_index, lessons(id, title, cover_image_url, lesson_activities(id))')
       .eq('program_id', id)
       .order('order_index'),
   ])
@@ -44,11 +44,12 @@ export default async function ProgramDetailPage({
   const modules = (rawModules ?? []) as { id: string; title: string }[]
 
   const programLessons = (rawProgramLessons ?? []).map(pl => {
-    const lesson = pl.lessons as unknown as { id: string; title: string; lesson_activities: { id: string }[] } | null
+    const lesson = pl.lessons as unknown as { id: string; title: string; cover_image_url: string | null; lesson_activities: { id: string }[] } | null
     return {
       lesson_id: pl.lesson_id,
       module_id: pl.module_id as string | null,
       title: lesson?.title ?? '',
+      cover_image_url: lesson?.cover_image_url ?? null,
       activity_count: (lesson?.lesson_activities ?? []).length,
     }
   })
@@ -56,13 +57,14 @@ export default async function ProgramDetailPage({
   // Fetch all tutor's lessons (for "Add Lesson" modal)
   const { data: rawAllLessons } = await supabase
     .from('lessons')
-    .select('id, title, lesson_activities(id)')
+    .select('id, title, cover_image_url, lesson_activities(id)')
     .eq('owner_id', user!.id)
     .order('updated_at', { ascending: false })
 
   const allLessons = (rawAllLessons ?? []).map(l => ({
     id: l.id,
     title: l.title,
+    cover_image_url: l.cover_image_url as string | null,
     activity_count: ((l.lesson_activities ?? []) as { id: string }[]).length,
   }))
 

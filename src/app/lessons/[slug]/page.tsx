@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { TopBar, LessonPreviewBody, normalizeActivities } from '@/components/lessons/lesson-preview-body'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import { Lock } from 'lucide-react'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -11,7 +12,7 @@ type Props = { params: Promise<{ slug: string }> }
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const FULL_SELECT = `
-  id, title, description, level, language, owner_id, visibility, tags,
+  id, title, description, level, language, owner_id, visibility, tags, cover_image_url,
   lesson_activities(
     id, mechanic_id, mode, position, config,
     content_sets(id, title, description, content_items(id, position, data))
@@ -52,6 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const description = lesson.description ?? 'A lesson on Edugine — interactive lessons for online tutors.'
     // Unlisted lessons are deliberately left out of the sitemap — keep the
     // rendered page's own metadata consistent with that.
+    const ogImage = isLessonImageUrl(lesson.cover_image_url)
+      ? { url: lesson.cover_image_url, alt: title }
+      : { url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: title }
     const noindex = lesson.visibility !== 'public'
     return {
       title,
@@ -63,13 +67,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url,
         title,
         description,
-        images: [{ url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: title }],
+        images: [ogImage],
       },
       twitter: {
         card: 'summary_large_image',
         title,
         description,
-        images: ['https://edugine.app/og-image.png'],
+        images: [ogImage.url],
       },
     }
   }

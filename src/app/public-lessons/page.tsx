@@ -4,6 +4,7 @@ import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
 import { GraduationCap } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { PublicCatalogContent } from './public-lessons-client'
+import { mainMechanic } from '@/components/lessons/lesson-cover-icon'
 
 export const metadata: Metadata = {
   title: 'Public Lessons & Programs — Free Interactive English Lessons | Edugine',
@@ -36,8 +37,10 @@ export type PublicLesson = {
   slug: string
   activity_count: number
   mechanic_ids: string[]
+  main_mechanic_id: string | null
   author_name: string | null
   tags: string[]
+  cover_image_url: string | null
 }
 
 export type PublicProgram = {
@@ -62,7 +65,7 @@ export default async function PublicLessonsPage({
     supabase.auth.getUser(),
     supabase
       .from('lessons')
-      .select('id, title, description, level, slug, tags, owner_id, lesson_activities(id, mechanic_id), profiles(full_name)')
+      .select('id, title, description, level, slug, tags, cover_image_url, owner_id, lesson_activities(id, mechanic_id), profiles(full_name)')
       .eq('visibility', 'public')
       .not('slug', 'is', null)
       .order('created_at', { ascending: false }),
@@ -87,8 +90,10 @@ export default async function PublicLessonsPage({
         slug: l.slug!,
         activity_count: acts.length,
         mechanic_ids: [...new Set(acts.map((a) => a.mechanic_id))],
+        main_mechanic_id: mainMechanic(acts.map((a) => a.mechanic_id)),
         author_name: profile?.full_name ?? null,
         tags: (l.tags ?? []) as string[],
+        cover_image_url: l.cover_image_url as string | null,
       }
     })
 

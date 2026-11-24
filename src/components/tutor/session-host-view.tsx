@@ -56,6 +56,8 @@ import { DebateRouletteHostPanel } from '@/lib/mechanics/debate-roulette/HostCom
 import { DebateRoulettePlayerPanel } from '@/lib/mechanics/debate-roulette/PlayerComponent'
 import type { HiddenRoleState, HiddenRoleItem } from '@/lib/mechanics/hidden-role/types'
 import { TUTOR_PARTICIPANT_ID, assignSpyIfUnclaimed } from '@/lib/mechanics/hidden-role/types'
+import { SceneImage, LessonCoverBanner } from '@/components/lessons/lesson-image'
+import { isLessonImageUrl, isSceneImageVisible } from '@/lib/lesson-images'
 import { HiddenRoleHostPanel } from '@/lib/mechanics/hidden-role/HostComponent'
 import { HiddenRolePlayerPanel } from '@/lib/mechanics/hidden-role/PlayerComponent'
 import type { MissionBriefingState, MissionBriefingItem } from '@/lib/mechanics/mission-briefing/types'
@@ -285,12 +287,14 @@ interface LessonActivity {
   instructions?: string
   rightLabel?: string
   leftLabel?: string
+  sceneImageUrl?: string
   items: CardItem[]
 }
 
 interface LessonInfo {
   id: string
   title: string
+  coverImageUrl?: string
   activities: LessonActivity[]
   initialActivityIndex: number
 }
@@ -4098,6 +4102,14 @@ export function SessionHostView({ session, lesson }: Props) {
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(shareUrl)}&format=svg&margin=4`
   const isLastActivity = !isLesson || currentActivityIndex >= (lesson?.activities.length ?? 1) - 1
 
+  const sceneImageUrl = lesson?.activities[currentActivityIndex]?.sceneImageUrl
+  const sceneState =
+    currentMechanicId === 'hidden_role' ? hiddenRoleState
+    : currentMechanicId === 'mission_briefing' ? missionBriefingState
+    : currentMechanicId === 'drama_event' ? dramaEventState
+    : currentMechanicId === 'roleplay_quest' ? roleplayQuestState
+    : null
+
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-slate-50">
@@ -4254,6 +4266,9 @@ export function SessionHostView({ session, lesson }: Props) {
             </div>
             <div className="mx-auto w-full max-w-sm rounded-[2rem] border-8 border-slate-800 bg-slate-950 shadow-xl overflow-hidden">
               <div className="h-[560px] overflow-y-auto flex flex-col pointer-events-none select-none">
+                {isSceneImageVisible(currentMechanicId, 'student', sceneState) && (
+                  <SceneImage src={sceneImageUrl} className="w-full max-w-64 mx-auto pt-4" />
+                )}
                 {currentMechanicId === 'story_builder' && storyState && (
                   <StoryBuilderPlayerPanel
                     sessionId={session.id} activityIndex={currentActivityIndex}
@@ -4454,6 +4469,15 @@ export function SessionHostView({ session, lesson }: Props) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
 
         {/* ── WAITING PHASE ──────────────────────────────────────────────────── */}
+        {phase === 'waiting' && isLessonImageUrl(lesson?.coverImageUrl) && (
+          <LessonCoverBanner
+            src={lesson.coverImageUrl}
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            className="w-full max-h-48 rounded-2xl mb-6"
+          >
+            <h2 className="text-xl sm:text-2xl font-extrabold leading-snug line-clamp-3">{lesson.title}</h2>
+          </LessonCoverBanner>
+        )}
         {(phase === 'waiting' || phase === 'paused') && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Code + QR */}
@@ -4652,6 +4676,11 @@ export function SessionHostView({ session, lesson }: Props) {
                   ))}
                 </div>
               </div>
+            )}
+
+            {/* Scene image — above a simulation's panel, only while that panel shows the scenario */}
+            {isSceneImageVisible(currentMechanicId, 'host', sceneState) && (
+              <SceneImage src={sceneImageUrl} />
             )}
 
             {/* ── STORY BUILDER PANEL ──────────────────────────────────── */}

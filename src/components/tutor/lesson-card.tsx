@@ -15,6 +15,8 @@ import {
 import { deleteLesson, duplicateLesson, getOrCreateShareToken } from '@/lib/actions/lessons'
 import { trackShareLinkCopied } from '@/lib/actions/analytics'
 import { LaunchLessonButton } from './launch-lesson-button'
+import { LessonCover } from '@/components/lessons/lesson-image'
+import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
 
 const LEVEL_COLORS: Record<string, string> = {
   A1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -37,6 +39,7 @@ interface LessonCardProps {
     level?: string | null
     slug?: string | null
     tags?: string[]
+    cover_image_url?: string | null
   }
   onTagClick?: (tag: string) => void
 }
@@ -60,6 +63,7 @@ function timeAgo(iso: string): string {
 export function LessonCard({ lesson, onTagClick }: LessonCardProps) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
+  const PlaceholderIcon = lessonIconFromTags(lesson.tags)
 
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault()
@@ -111,11 +115,18 @@ export function LessonCard({ lesson, onTagClick }: LessonCardProps) {
         hover:border-violet-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200
         ${busy ? 'opacity-50 pointer-events-none' : ''}`}
     >
+      <LessonCover
+        src={lesson.cover_image_url}
+        icon={<PlaceholderIcon />}
+        sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+        className="-mx-5 -mt-5 mb-4 rounded-t-[14px]"
+      />
+
       {/* Dropdown */}
       <div className="absolute top-3 right-3" onClick={(e) => e.preventDefault()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="opacity-0 group-hover:opacity-100 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-100 transition-all">
+            <button className="opacity-0 group-hover:opacity-100 flex items-center justify-center w-8 h-8 rounded-lg bg-white/90 shadow-sm hover:bg-slate-100 transition-all">
               <MoreHorizontal className="w-4 h-4 text-slate-500" />
             </button>
           </DropdownMenuTrigger>
@@ -170,7 +181,7 @@ export function LessonCard({ lesson, onTagClick }: LessonCardProps) {
       </div>
 
       {/* Title */}
-      <h3 className="font-bold text-slate-800 text-base leading-snug mb-1.5 pr-6 group-hover:text-violet-700 transition-colors truncate">
+      <h3 className="font-bold text-slate-800 text-base leading-snug mb-1.5 group-hover:text-violet-700 transition-colors truncate">
         {lesson.title}
       </h3>
 

@@ -27,6 +27,7 @@ import {
   reorderProgramModules, moveLessonToModule,
 } from '@/lib/actions/programs'
 import { LaunchLessonButton } from './launch-lesson-button'
+import { LessonCover } from '@/components/lessons/lesson-image'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -39,12 +40,14 @@ export interface ProgramLesson {
   lesson_id: string
   module_id: string | null
   title: string
+  cover_image_url: string | null
   activity_count: number
 }
 
 export interface TutorLesson {
   id: string
   title: string
+  cover_image_url: string | null
   activity_count: number
 }
 
@@ -89,9 +92,7 @@ function SortableLessonRow({
         <GripVertical className="w-4 h-4" />
       </div>
 
-      <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-        <GraduationCap className="w-4 h-4 text-amber-600" />
-      </div>
+      <LessonCover src={pl.cover_image_url} sizes="64px" compact className="w-14 rounded-lg shrink-0" />
 
       <div className="flex-1 min-w-0">
         <Link
@@ -569,7 +570,7 @@ export function ProgramDetail({ program, modules: initialModules, programLessons
     const moduleId = addModalModuleId
     const newLessons = allLessons
       .filter(l => ids.includes(l.id))
-      .map(l => ({ lesson_id: l.id, module_id: moduleId, title: l.title, activity_count: l.activity_count }))
+      .map(l => ({ lesson_id: l.id, module_id: moduleId, title: l.title, cover_image_url: l.cover_image_url, activity_count: l.activity_count }))
     setLessons(prev => [...prev, ...newLessons])
     try {
       await addLessonsToProgram(program.id, ids, moduleId)

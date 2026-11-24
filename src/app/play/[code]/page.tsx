@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
 import { XCircle } from 'lucide-react'
 import { PlayerView } from '@/components/play/player-view'
 
@@ -53,10 +55,10 @@ export default async function PlayPage({ params }: Props) {
     const { data: lessonData } = await supabase
       .from('lessons')
       .select(`
-        id, title,
+        id, title, cover_image_url,
         lesson_activities(
           id, mechanic_id, mode, position, config,
-          content_sets(id, title, content_items(id, position, data))
+          content_sets(id, title, scene_image_url, content_items(id, position, data))
         )
       `)
       .eq('id', session.lesson_id)
@@ -66,7 +68,7 @@ export default async function PlayPage({ params }: Props) {
 
     type RawAct = {
       id: string; mechanic_id: string; mode: string; position: number; config: Record<string, unknown> | null
-      content_sets: { id: string; title: string; content_items: RawItem[] } | null
+      content_sets: { id: string; title: string; scene_image_url: string | null; content_items: RawItem[] } | null
     }
 
     const activities = ((lessonData.lesson_activities ?? []) as unknown as RawAct[])
@@ -76,6 +78,7 @@ export default async function PlayPage({ params }: Props) {
         mechanic_id: act.mechanic_id,
         mode: act.mode as 'individual' | 'shared' | 'vote',
         content_set_title: act.content_sets?.title ?? '(deleted)',
+        sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
         rightLabel: (act.config?.rightLabel as string | undefined) || undefined,
         leftLabel: (act.config?.leftLabel as string | undefined) || undefined,
         items: (act.content_sets?.content_items ?? [])
@@ -126,6 +129,7 @@ export default async function PlayPage({ params }: Props) {
         lesson={{
           id: lessonData.id,
           title: lessonData.title,
+          coverImageUrl: lessonData.cover_image_url ?? undefined,
           activities,
         }}
       />
@@ -177,6 +181,20 @@ export default async function PlayPage({ params }: Props) {
     }
   })
 
+  // Students can't read content_sets in a standalone session (RLS only opens it
+  // for lesson sessions), so this one column of this session's own set is read
+  // with the service role, server-side. Keyed on session.set_id from the row
+  // above, never on anything the visitor sends.
+  let sceneImageUrl: string | undefined
+  if (session.set_id && SCENE_IMAGE_MECHANICS.has(session.mechanic_id ?? '')) {
+    const { data: scene } = await createAdminClient()
+      .from('content_sets')
+      .select('scene_image_url')
+      .eq('id', session.set_id)
+      .maybeSingle()
+    sceneImageUrl = scene?.scene_image_url ?? undefined
+  }
+
   const sessionConfig = (session.config as Record<string, unknown> | null) ?? {}
 
   return (
@@ -196,6 +214,7 @@ export default async function PlayPage({ params }: Props) {
           mode: (sessionConfig.voteMode === true ? 'vote' : sessionConfig.sharedMode === true ? 'shared' : 'individual') as 'individual' | 'shared' | 'vote',
           rightLabel: (sessionConfig.rightLabel as string | undefined) || undefined,
           leftLabel: (sessionConfig.leftLabel as string | undefined) || undefined,
+          sceneImageUrl,
           items: mappedItems,
         }],
       }}

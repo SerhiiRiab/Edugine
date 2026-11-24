@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
 import { PublicLessonActions } from './lesson-preview-actions'
 import { MechanicPreview, type PreviewContentItem } from './mechanic-preview'
+import { LessonCoverBanner } from './lesson-image'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { POSITIONING } from '@/lib/copy/positioning'
 import {
@@ -241,6 +243,7 @@ interface LessonPreviewLesson {
   language: string | null
   owner_id: string
   tags?: string[]
+  cover_image_url?: string | null
 }
 
 export function LessonPreviewBody({
@@ -263,6 +266,7 @@ export function LessonPreviewBody({
   jsonLd?: Record<string, unknown> | null
 }) {
   const levelColor = lesson.level ? (LEVEL_COLORS[lesson.level] ?? '') : ''
+  const coverUrl = isLessonImageUrl(lesson.cover_image_url) ? lesson.cover_image_url : null
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-sky-50/30 flex flex-col">
@@ -281,6 +285,11 @@ export function LessonPreviewBody({
 
           {/* Lesson header card */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-4">
+            {coverUrl && (
+              <LessonCoverBanner src={coverUrl} sizes="(min-width: 672px) 672px, 100vw" className="-mx-6 -mt-6 mb-5 rounded-t-[15px]">
+                <h1 className="text-xl sm:text-2xl font-extrabold leading-snug line-clamp-4">{lesson.title}</h1>
+              </LessonCoverBanner>
+            )}
             <div className="flex items-start gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
                 <GraduationCap className="w-5 h-5 text-amber-600" />
@@ -299,7 +308,9 @@ export function LessonPreviewBody({
                     </span>
                   )}
                 </div>
-                <h1 className="text-xl font-extrabold text-slate-800 leading-snug">{lesson.title}</h1>
+                {!coverUrl && (
+                  <h1 className="text-xl font-extrabold text-slate-800 leading-snug">{lesson.title}</h1>
+                )}
                 {creatorName && (
                   <div className="flex items-center gap-1.5 mt-1">
                     <AvatarInitials name={creatorName} size="sm" />

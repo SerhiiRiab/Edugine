@@ -133,6 +133,7 @@ export async function duplicateContentSet(id: string) {
       title: `${original.title} (copy)`,
       description: original.description,
       language: (original as { language?: string }).language ?? 'en',
+      scene_image_url: (original as { scene_image_url?: string | null }).scene_image_url ?? null,
       // Origin for admin analytics (080).
       is_copy: true,
       copied_from_set_id: id,

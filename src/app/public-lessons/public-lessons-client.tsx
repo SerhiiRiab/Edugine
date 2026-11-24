@@ -32,6 +32,8 @@ import {
 } from 'lucide-react'
 import type { PublicLesson, PublicProgram } from './page'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
+import { LessonCover } from '@/components/lessons/lesson-image'
+import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -81,10 +83,19 @@ const MECHANIC_META: Record<string, {
 function LessonCard({ lesson, onTagClick }: { lesson: PublicLesson; onTagClick: (tag: string) => void }) {
   const levelMeta = lesson.level ? LEVEL_COLORS[lesson.level] : null
   const visibleMechanics = lesson.mechanic_ids.slice(0, 4)
+  const PlaceholderIcon =
+    (lesson.main_mechanic_id ? MECHANIC_META[lesson.main_mechanic_id]?.Icon : undefined) ?? lessonIconFromTags(lesson.tags)
 
   return (
     <div className="group bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col gap-4
       hover:border-violet-200 hover:shadow-md transition-all duration-200">
+
+      <LessonCover
+        src={lesson.cover_image_url}
+        icon={<PlaceholderIcon />}
+        sizes="(min-width: 1024px) 370px, (min-width: 768px) 50vw, 100vw"
+        className="-mx-5 -mt-5 rounded-t-[15px]"
+      />
 
       {/* Top row: level + activity count */}
       <div className="flex items-center justify-between gap-2">

@@ -26,7 +26,7 @@ export default async function LessonEditPage({
     supabase
       .from('lessons')
       .select(`
-        id, title, description, visibility, share_token, slug, level, tags,
+        id, title, description, visibility, share_token, slug, level, tags, cover_image_url,
         lesson_activities(
           id, content_set_id, mechanic_id, mode, position, config,
           content_sets(id, title, content_items(id))
@@ -99,6 +99,7 @@ export default async function LessonEditPage({
           slug: lesson.slug ?? null,
           level: lesson.level ?? null,
           tags: lesson.tags ?? [],
+          cover_image_url: lesson.cover_image_url ?? null,
         }}
         initialActivities={activities}
         contentSets={contentSets}

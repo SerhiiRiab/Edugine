@@ -181,7 +181,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Unauthorized')
 
-  const selectCols = 'title, description, language, level, tags, lesson_activities(content_set_id, mechanic_id, position, mode, config)'
+  const selectCols = 'title, description, language, level, tags, cover_image_url, lesson_activities(content_set_id, mechanic_id, position, mode, config)'
 
   let original: {
     title: string
@@ -189,6 +189,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     language: string | null
     level: string | null
     tags: string[] | null
+    cover_image_url: string | null
     lesson_activities: unknown
   } | null = null
 
@@ -224,6 +225,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
       language: original.language,
       level: original.level,
       tags: original.tags ?? [],
+      cover_image_url: original.cover_image_url,
       visibility: 'private',
       // Origin for admin analytics (080) — a copy isn't the tutor's own work.
       is_copy: true,
@@ -256,7 +258,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     const contentSetIds = [...new Set(acts.map((a) => a.content_set_id))]
     const { data: srcSets, error: srcErr } = await admin
       .from('content_sets')
-      .select('id, mechanic_id, title, description, language, content_items(position, data)')
+      .select('id, mechanic_id, title, description, language, scene_image_url, content_items(position, data)')
       .in('id', contentSetIds)
 
     if (srcErr) throw new Error('Failed to read source activities')
@@ -284,6 +286,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
           title: src.title,
           description: src.description,
           language: (src as { language?: string }).language ?? 'en',
+          scene_image_url: src.scene_image_url,
           is_copy: true,
           copied_from_set_id: src.id,
         })
@@ -594,6 +597,7 @@ export type LessonListItem = {
   level: string | null
   slug: string | null
   tags: string[]
+  cover_image_url: string | null
 }
 
 export async function fetchLessons({
@@ -615,7 +619,7 @@ export async function fetchLessons({
 
   let query = supabase
     .from('lessons')
-    .select('id, title, description, language, updated_at, visibility, level, slug, tags, lesson_activities(id)')
+    .select('id, title, description, language, updated_at, visibility, level, slug, tags, cover_image_url, lesson_activities(id)')
     .eq('owner_id', user.id)
     .order('updated_at', { ascending: false })
     .range(offset, offset + limit)
@@ -641,6 +645,7 @@ export async function fetchLessons({
     level: l.level,
     slug: l.slug,
     tags: (l.tags ?? []) as string[],
+    cover_image_url: l.cover_image_url as string | null,
     activity_count: ((l.lesson_activities ?? []) as { id: string }[]).length,
   }))
   return { items, hasMore }

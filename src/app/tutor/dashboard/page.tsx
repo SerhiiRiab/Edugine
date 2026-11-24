@@ -10,6 +10,8 @@ import { LaunchLessonButton } from '@/components/tutor/launch-lesson-button'
 import { ShareLessonButton } from '@/components/tutor/share-lesson-button'
 import { LessonBoardBanner } from '@/components/tutor/lesson-board-banner'
 import { MyFavouritesSection } from '@/components/tutor/my-favourites-section'
+import { LessonCover } from '@/components/lessons/lesson-image'
+import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
 
 const LEVEL_COLORS: Record<string, string> = {
   A1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -54,7 +56,7 @@ export default async function DashboardPage() {
 
     supabase
       .from('lessons')
-      .select('id, title, updated_at, slug, lesson_activities(id)')
+      .select('id, title, updated_at, slug, cover_image_url, lesson_activities(id)')
       .eq('owner_id', user!.id)
       .order('updated_at', { ascending: false })
       .limit(5),
@@ -74,7 +76,7 @@ export default async function DashboardPage() {
 
     supabase
       .from('lessons')
-      .select('id, title, level, slug, tags, lesson_activities(id)')
+      .select('id, title, level, slug, tags, cover_image_url, lesson_activities(id)')
       .eq('visibility', 'public')
       .not('slug', 'is', null)
       .neq('owner_id', user!.id)
@@ -103,6 +105,7 @@ export default async function DashboardPage() {
     level: l.level as string | null,
     slug: l.slug as string,
     tags: (l.tags ?? []) as string[],
+    cover_image_url: l.cover_image_url as string | null,
     activity_count: ((l.lesson_activities ?? []) as { id: string }[]).length,
   }))
 
@@ -146,13 +149,21 @@ export default async function DashboardPage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {discoverLessons.map(lesson => (
+            {discoverLessons.map(lesson => {
+              const PlaceholderIcon = lessonIconFromTags(lesson.tags)
+              return (
               <Link
                 key={lesson.id}
                 href={`/lessons/${lesson.slug}`}
                 className="group flex flex-col gap-2 bg-white border-2 border-slate-100 rounded-2xl p-4
                   hover:border-violet-200 hover:shadow-md transition-all duration-150"
               >
+                <LessonCover
+                  src={lesson.cover_image_url}
+                  icon={<PlaceholderIcon />}
+                  sizes="(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw"
+                  className="-mx-4 -mt-4 mb-2 rounded-t-[14px]"
+                />
                 <div className="flex items-center justify-between gap-2">
                   {lesson.level ? (
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${LEVEL_COLORS[lesson.level] ?? 'bg-slate-50 text-slate-500 border-slate-200'}`}>
@@ -180,7 +191,8 @@ export default async function DashboardPage() {
                   <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </Link>
-            ))}
+              )
+            })}
           </div>
         </section>
       )}
@@ -276,9 +288,7 @@ export default async function DashboardPage() {
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm divide-y divide-slate-100">
               {lessons.map(lesson => (
                 <div key={lesson.id} className="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors group">
-                  <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-                    <GraduationCap className="w-4 h-4 text-amber-600" />
-                  </div>
+                  <LessonCover src={lesson.cover_image_url} sizes="64px" compact className="w-14 rounded-lg shrink-0" />
                   <div className="flex-1 min-w-0">
                     <Link
                       href={`/tutor/lessons/${lesson.id}/edit`}

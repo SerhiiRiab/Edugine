@@ -11,6 +11,7 @@ type RawActivity = {
   content_sets: {
     id: string
     title: string
+    scene_image_url: string | null
     content_items: { id: string; position: number; data: Record<string, unknown> }[]
   } | null
 }
@@ -27,7 +28,7 @@ export default async function HostPage({
 
   const { data: session } = await supabase
     .from('sessions')
-    .select('*, content_sets(id, title)')
+    .select('*, content_sets(id, title, scene_image_url)')
     .eq('id', id)
     .eq('host_id', user.id)
     .single()
@@ -41,10 +42,10 @@ export default async function HostPage({
     const { data: lessonData } = await supabase
       .from('lessons')
       .select(`
-        id, title,
+        id, title, cover_image_url,
         lesson_activities(
           id, mechanic_id, mode, position, config,
-          content_sets(id, title, content_items(id, position, data))
+          content_sets(id, title, scene_image_url, content_items(id, position, data))
         )
       `)
       .eq('id', session.lesson_id)
@@ -59,6 +60,7 @@ export default async function HostPage({
         mechanic_id: act.mechanic_id,
         mode: act.mode as 'individual' | 'shared' | 'vote',
         content_set_title: act.content_sets?.title ?? '(deleted)',
+        sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
         instructions: ((act.config as Record<string, unknown> | null)?.instructions as string | undefined) ?? undefined,
         rightLabel: ((act.config as Record<string, unknown> | null)?.rightLabel as string | undefined) || undefined,
         leftLabel: ((act.config as Record<string, unknown> | null)?.leftLabel as string | undefined) || undefined,
@@ -110,6 +112,7 @@ export default async function HostPage({
         lesson={{
           id: lessonData.id,
           title: lessonData.title,
+          coverImageUrl: lessonData.cover_image_url ?? undefined,
           activities,
           initialActivityIndex: session.current_activity_index ?? 0,
         }}
@@ -124,7 +127,7 @@ export default async function HostPage({
     .eq('set_id', session.set_id)
     .order('position', { ascending: true })
 
-  const cs = session.content_sets as { id: string; title: string }
+  const cs = session.content_sets as { id: string; title: string; scene_image_url: string | null }
   const sessionConfig = (session.config as Record<string, unknown> | null) ?? {}
   const singleInstructions = sessionConfig.instructions as string | undefined
   const singleRightLabel = sessionConfig.rightLabel as string | undefined
@@ -175,6 +178,7 @@ export default async function HostPage({
           mechanic_id: session.mechanic_id,
           mode: (singleVoteMode ? 'vote' : singleSharedMode ? 'shared' : 'individual') as 'individual' | 'shared' | 'vote',
           content_set_title: cs.title,
+          sceneImageUrl: cs.scene_image_url ?? undefined,
           instructions: singleInstructions,
           rightLabel: singleRightLabel,
           leftLabel: singleLeftLabel,

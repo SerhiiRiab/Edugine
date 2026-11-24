@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import {
   GraduationCap, LayoutList, ExternalLink, BookOpen, FolderOpen, Eye,
 } from 'lucide-react'
+import { LessonCover } from '@/components/lessons/lesson-image'
 import { PublicProgramActions } from '@/components/tutor/program-preview-actions'
 
 type Props = { params: Promise<{ share_token: string }> }
@@ -85,6 +86,7 @@ export default async function ProgramSharePage({ params }: Props) {
     visibility: string
     slug: string | null
     level: string | null
+    cover_image_url: string | null
     activity_count: number
   }
 
@@ -96,9 +98,7 @@ export default async function ProgramSharePage({ params }: Props) {
         <span className="w-6 h-6 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center text-xs font-bold shrink-0">
           {index + 1}
         </span>
-        <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-          <GraduationCap className="w-4 h-4 text-amber-600" />
-        </div>
+        <LessonCover src={lesson.cover_image_url} sizes="64px" compact className="w-14 rounded-lg shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-slate-800 truncate">{lesson.title}</p>
           <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
@@ -138,6 +138,7 @@ export default async function ProgramSharePage({ params }: Props) {
       visibility: string
       slug: string | null
       level: string | null
+      cover_image_url: string | null
       lesson_activities: { id: string }[]
     } | null
   }
@@ -150,7 +151,7 @@ export default async function ProgramSharePage({ params }: Props) {
       .order('position'),
     admin
       .from('program_lessons')
-      .select('lesson_id, module_id, order_index, lessons(id, title, visibility, slug, level, lesson_activities(id))')
+      .select('lesson_id, module_id, order_index, lessons(id, title, visibility, slug, level, cover_image_url, lesson_activities(id))')
       .eq('program_id', program.id)
       .order('order_index'),
   ])
@@ -166,6 +167,7 @@ export default async function ProgramSharePage({ params }: Props) {
       visibility: pl.lessons!.visibility,
       slug: pl.lessons!.slug,
       level: pl.lessons!.level,
+      cover_image_url: pl.lessons!.cover_image_url,
       activity_count: (pl.lessons!.lesson_activities ?? []).length,
     }))
 

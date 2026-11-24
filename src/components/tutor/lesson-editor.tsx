@@ -78,6 +78,8 @@ import {
   reorderActivities,
   createLessonBoard,
 } from '@/lib/actions/lessons'
+import { updateLessonCover } from '@/lib/actions/lesson-images'
+import { ImageUploadField } from './image-upload-field'
 import { createLessonSession } from '@/lib/actions/sessions'
 import { trackShareLinkCopied } from '@/lib/actions/analytics'
 import { searchContentSets } from '@/lib/actions/content-sets'
@@ -99,6 +101,7 @@ interface Lesson {
   slug: string | null
   level: string | null
   tags: string[]
+  cover_image_url: string | null
 }
 
 function generateSlug(text: string): string {
@@ -1021,6 +1024,14 @@ export function LessonEditor({ lesson, initialActivities, contentSets }: Props) 
         <p className={`mb-8 mt-1 text-right text-xs tabular-nums ${description.length >= LESSON_DESCRIPTION_MAX ? 'text-red-500' : 'text-slate-300'}`}>
           {description.length}/{LESSON_DESCRIPTION_MAX}
         </p>
+
+        <div className="mb-8">
+          <ImageUploadField
+            label="Cover image"
+            initialUrl={lesson.cover_image_url}
+            onSave={(url) => updateLessonCover(lesson.id, url)}
+          />
+        </div>
 
         {/* Tags */}
         <div className="mb-8 p-4 rounded-2xl border border-slate-100 bg-white space-y-3">
