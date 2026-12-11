@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
+import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { XCircle } from 'lucide-react'
 import { PlayerView } from '@/components/play/player-view'
 
@@ -58,7 +59,7 @@ export default async function PlayPage({ params }: Props) {
         id, title, cover_image_url,
         lesson_activities(
           id, mechanic_id, mode, position, config,
-          content_sets(id, title, scene_image_url, content_items(id, position, data))
+          content_sets(id, title, scene_image_url, swipe_left_label, swipe_right_label, content_items(id, position, data))
         )
       `)
       .eq('id', session.lesson_id)
@@ -68,7 +69,7 @@ export default async function PlayPage({ params }: Props) {
 
     type RawAct = {
       id: string; mechanic_id: string; mode: string; position: number; config: Record<string, unknown> | null
-      content_sets: { id: string; title: string; scene_image_url: string | null; content_items: RawItem[] } | null
+      content_sets: { id: string; title: string; scene_image_url: string | null; swipe_left_label: string | null; swipe_right_label: string | null; content_items: RawItem[] } | null
     }
 
     const activities = ((lessonData.lesson_activities ?? []) as unknown as RawAct[])
@@ -79,8 +80,9 @@ export default async function PlayPage({ params }: Props) {
         mode: act.mode as 'individual' | 'shared' | 'vote',
         content_set_title: act.content_sets?.title ?? '(deleted)',
         sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
-        rightLabel: (act.config?.rightLabel as string | undefined) || undefined,
-        leftLabel: (act.config?.leftLabel as string | undefined) || undefined,
+        // content_sets label → legacy activity config label → default (in PlayerView)
+        rightLabel: pickSwipeLabel(act.content_sets?.swipe_right_label, act.config?.rightLabel),
+        leftLabel: pickSwipeLabel(act.content_sets?.swipe_left_label, act.config?.leftLabel),
         items: (act.content_sets?.content_items ?? [])
           .sort((a, b) => a.position - b.position)
           .map((i) => ({
@@ -195,6 +197,18 @@ export default async function PlayPage({ params }: Props) {
     sceneImageUrl = scene?.scene_image_url ?? undefined
   }
 
+  // Swipe labels live on content_sets too — same service-role read, same key,
+  // only the two label columns.
+  let swipeLabels: { swipe_left_label: string | null; swipe_right_label: string | null } | null = null
+  if (session.set_id && (session.mechanic_id ?? 'swipe_battle') === 'swipe_battle') {
+    const { data } = await createAdminClient()
+      .from('content_sets')
+      .select('swipe_left_label, swipe_right_label')
+      .eq('id', session.set_id)
+      .maybeSingle()
+    swipeLabels = data
+  }
+
   const sessionConfig = (session.config as Record<string, unknown> | null) ?? {}
 
   return (
@@ -212,8 +226,9 @@ export default async function PlayPage({ params }: Props) {
           id: '',
           mechanic_id: session.mechanic_id ?? 'swipe_battle',
           mode: (sessionConfig.voteMode === true ? 'vote' : sessionConfig.sharedMode === true ? 'shared' : 'individual') as 'individual' | 'shared' | 'vote',
-          rightLabel: (sessionConfig.rightLabel as string | undefined) || undefined,
-          leftLabel: (sessionConfig.leftLabel as string | undefined) || undefined,
+          // content_sets label → legacy sessions.config label → default (in PlayerView)
+          rightLabel: pickSwipeLabel(swipeLabels?.swipe_right_label, sessionConfig.rightLabel),
+          leftLabel: pickSwipeLabel(swipeLabels?.swipe_left_label, sessionConfig.leftLabel),
           sceneImageUrl,
           items: mappedItems,
         }],

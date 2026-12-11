@@ -21,7 +21,6 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { createSession } from '@/lib/actions/sessions'
-import { updateActivity } from '@/lib/actions/lessons'
 import {
   DndContext,
   closestCenter,
@@ -41,6 +40,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   updateContentSet,
+  updateSwipeLabels,
   updateContentItem,
   createContentItem,
   deleteContentItem,
@@ -53,6 +53,7 @@ import type { MechanicId } from '@/lib/mechanics/types'
 import type { AiFill } from '@/lib/ai/fill-editor-props'
 import type { FillTargetOption } from '@/components/ai/fill-with-ai-panel'
 import { DEFAULT_RIGHT_LABEL, DEFAULT_LEFT_LABEL, isStatementCard } from '@/lib/mechanics/swipe-battle/types'
+import { pickSwipeLabel } from '@/lib/swipe-labels'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -62,6 +63,9 @@ interface ContentSet {
   description: string | null
   mechanic_id: string
   language: string
+  /** Swipe Battle labels (082); '' = not set */
+  swipe_left_label?: string | null
+  swipe_right_label?: string | null
 }
 
 interface RawItem {
@@ -256,14 +260,14 @@ interface Props {
   set: ContentSet
   initialItems: RawItem[]
   aiFill?: AiFill
-  /** The lesson activity this editor was opened for (?activityId=). Swipe
-   *  labels are activity-level settings, saved into its config. */
+  /** The lesson activity this editor was opened for (?activityId=). Only its
+   *  legacy config labels are read, as a fallback for sets saved before 082. */
   activity?: { id: string; config: Record<string, unknown> }
 }
 
-function configLabel(config: Record<string, unknown> | undefined, key: 'rightLabel' | 'leftLabel'): string {
-  const v = config?.[key]
-  return typeof v === 'string' ? v : ''
+// content_sets label → legacy activity config label → '' (= default)
+function initialLabel(setLabel: string | null | undefined, config: Record<string, unknown> | undefined, key: 'rightLabel' | 'leftLabel'): string {
+  return pickSwipeLabel(setLabel, config?.[key]) ?? ''
 }
 
 export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props) {
@@ -280,9 +284,10 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
   const [startingSession, startSessionTransition] = useTransition()
   const [sessionInstructions, setSessionInstructions] = useState('')
   // Blank = use the default (DEFAULT_RIGHT_LABEL / DEFAULT_LEFT_LABEL).
-  const [rightLabel, setRightLabel] = useState(() => configLabel(activity?.config, 'rightLabel'))
-  const [leftLabel, setLeftLabel] = useState(() => configLabel(activity?.config, 'leftLabel'))
+  const [rightLabel, setRightLabel] = useState(() => initialLabel(set.swipe_right_label, activity?.config, 'rightLabel'))
+  const [leftLabel, setLeftLabel] = useState(() => initialLabel(set.swipe_left_label, activity?.config, 'leftLabel'))
   const labelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingLabels = useRef<{ left: string; right: string } | null>(null)
 
   const metaTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const itemTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
@@ -316,34 +321,46 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
     })
   }
 
-  // ── Swipe labels (activity-level) ─────────────────────────────────────────
-  // Persisted into lesson_activities.config when the editor belongs to an
-  // activity; otherwise they only apply to sessions started from this page.
+  // ── Swipe labels ───────────────────────────────────────────────────────────
+  // Saved on the content set (content_sets.swipe_*_label) from every entry
+  // point — lesson or My Activities — so lesson and standalone sessions both
+  // read them from there.
+  async function saveLabels(labels: { left: string; right: string }) {
+    const result = await updateSwipeLabels(set.id, labels)
+    if (result.error) {
+      setSaveStatus('error')
+      toast.error(result.error)
+      return false
+    }
+    markSaved()
+    return true
+  }
+
   function handleLabelChange(side: 'right' | 'left', value: string) {
-    const nextRight = side === 'right' ? value : rightLabel
-    const nextLeft = side === 'left' ? value : leftLabel
+    const next = {
+      left: side === 'left' ? value : leftLabel,
+      right: side === 'right' ? value : rightLabel,
+    }
     if (side === 'right') setRightLabel(value)
     else setLeftLabel(value)
-    if (!activity) return
     if (labelTimer.current) clearTimeout(labelTimer.current)
+    pendingLabels.current = next
     setSaveStatus('saving')
-    labelTimer.current = setTimeout(async () => {
-      try {
-        await updateActivity(activity.id, {
-          config: {
-            rightLabel: nextRight.trim() || null,
-            leftLabel: nextLeft.trim() || null,
-          },
-        })
-        markSaved()
-      } catch {
-        setSaveStatus('error')
-        toast.error('Failed to save swipe labels')
-      }
+    labelTimer.current = setTimeout(() => {
+      pendingLabels.current = null
+      void saveLabels(next)
     }, 600)
   }
 
-  // ── Auto-save helpers ──────────────────────────────────────────────────────
+  // Save a still-debounced label edit right away (before starting a session).
+  async function flushLabels() {
+    if (!pendingLabels.current) return true
+    if (labelTimer.current) clearTimeout(labelTimer.current)
+    const next = pendingLabels.current
+    pendingLabels.current = null
+    return saveLabels(next)
+  }
+
   const markSaved = useCallback(() => {
     setSaveStatus('saved')
     setSavedAt(new Date())
@@ -561,17 +578,12 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
               disabled={!canStartSession || startingSession}
               title={canStartSession ? 'Start a live session' : 'Need at least 4 cards'}
               onClick={() => {
-                const mechanicConfig: Record<string, unknown> = {}
-                if (set.mechanic_id === 'swipe_battle') {
-                  if (rightLabel.trim()) mechanicConfig.rightLabel = rightLabel.trim()
-                  if (leftLabel.trim()) mechanicConfig.leftLabel = leftLabel.trim()
-                }
-                startSessionTransition(() => createSession(
-                  set.id,
-                  sessionInstructions.trim() || undefined,
-                  undefined,
-                  Object.keys(mechanicConfig).length > 0 ? mechanicConfig : undefined,
-                ))
+                // Labels are read from content_sets by the session pages, so
+                // make sure the latest edit is saved before the session starts.
+                startSessionTransition(async () => {
+                  if (!(await flushLabels())) return
+                  await createSession(set.id, sessionInstructions.trim() || undefined)
+                })
               }}
               className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600
                 active:bg-emerald-700 active:scale-[0.98]
@@ -640,7 +652,7 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
           </div>
         )}
 
-        {/* Swipe labels — swipe_battle only, activity-level */}
+        {/* Swipe labels — swipe_battle only, saved on the content set */}
         {set.mechanic_id === 'swipe_battle' && (
           <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-sm font-semibold text-slate-700">Swipe labels</p>
@@ -676,12 +688,6 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
                 />
               </label>
             </div>
-            {!activity && (
-              <p className="text-[11px] text-slate-400 mt-2">
-                Applies to sessions started from this page. To save labels on a lesson activity, open this
-                set from the lesson.
-              </p>
-            )}
           </div>
         )}
 

@@ -258,7 +258,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     const contentSetIds = [...new Set(acts.map((a) => a.content_set_id))]
     const { data: srcSets, error: srcErr } = await admin
       .from('content_sets')
-      .select('id, mechanic_id, title, description, language, scene_image_url, content_items(position, data)')
+      .select('id, mechanic_id, title, description, language, scene_image_url, swipe_left_label, swipe_right_label, content_items(position, data)')
       .in('id', contentSetIds)
 
     if (srcErr) throw new Error('Failed to read source activities')
@@ -287,6 +287,8 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
           description: src.description,
           language: (src as { language?: string }).language ?? 'en',
           scene_image_url: src.scene_image_url,
+          swipe_left_label: src.swipe_left_label ?? '',
+          swipe_right_label: src.swipe_right_label ?? '',
           is_copy: true,
           copied_from_set_id: src.id,
         })

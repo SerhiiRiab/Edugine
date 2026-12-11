@@ -7,7 +7,6 @@ import {
   useMotionValue,
   useTransform,
 } from 'framer-motion'
-import { X, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
@@ -87,6 +86,7 @@ export function SwipeBattlePlayerPanel({
   const [correctCount, setCorrectCount] = useState(0)
   const [timeLeft, setTimeLeft] = useState(TIME_PER_CARD)
   const [swipeResult, setSwipeResult] = useState<'correct' | 'wrong' | null>(null)
+  const [lastChoice, setLastChoice] = useState<'left' | 'right' | 'timeout'>('right')
   const [isProcessing, setIsProcessing] = useState(false)
   const [revealCard, setRevealCard] = useState(false)
 
@@ -213,6 +213,7 @@ export function SwipeBattlePlayerPanel({
 
     swipesRef.current.push({ word: item.word, translation: item.translation ?? '', correct, swipedRight })
 
+    setLastChoice(isTimeout ? 'timeout' : swipedRight ? 'right' : 'left')
     setSwipeResult(correct ? 'correct' : 'wrong')
     setTimeout(() => setSwipeResult(null), 700)
 
@@ -354,12 +355,12 @@ export function SwipeBattlePlayerPanel({
 
       {/* Card area */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-2 relative">
-        <div className="flex justify-between w-full max-w-sm mb-4 px-2">
-          <div className="flex items-center gap-1.5 text-red-400 text-sm font-semibold opacity-60 truncate">
-            {`← ${leftLabel} ✗`}
+        <div className="grid grid-cols-2 gap-3 w-full max-w-sm mb-4 px-2">
+          <div title={leftLabel} className="min-w-0 text-left text-red-400 text-sm font-semibold opacity-60 truncate">
+            {`← ${leftLabel}`}
           </div>
-          <div className="flex items-center gap-1.5 text-emerald-400 text-sm font-semibold opacity-60 truncate">
-            {`${rightLabel} ✓ →`}
+          <div title={rightLabel} className="min-w-0 text-right text-emerald-400 text-sm font-semibold opacity-60 truncate">
+            {`${rightLabel} →`}
           </div>
         </div>
 
@@ -374,9 +375,18 @@ export function SwipeBattlePlayerPanel({
                 swipeResult === 'correct' ? 'bg-emerald-500/20' : 'bg-red-500/20'
               }`}
             >
-              <span className="text-5xl font-black">
-                {swipeResult === 'correct' ? '✓' : '✗'}
-              </span>
+              {/* Right/wrong is carried by the green/red highlight and the
+                  points change — no ✓/✗ next to the tutor's label. */}
+              <div className="flex flex-col items-center gap-1 px-6 text-center">
+                <span className="max-w-full text-2xl font-black text-white line-clamp-2 [overflow-wrap:anywhere]">
+                  {lastChoice === 'timeout' ? "Time's up" : lastChoice === 'right' ? rightLabel : leftLabel}
+                </span>
+                <span className={`text-lg font-black tabular-nums ${
+                  swipeResult === 'correct' ? 'text-emerald-400' : 'text-red-400'
+                }`}>
+                  {swipeResult === 'correct' ? '+10 pts' : '−5 pts'}
+                </span>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -454,27 +464,35 @@ export function SwipeBattlePlayerPanel({
           </div>
         </div>
 
-        {/* Action buttons */}
-        <div className="flex gap-6 justify-center mt-4">
+        {/* Action buttons — each takes half the row; a long label ("Shop
+            assistant") wraps to two lines inside its half instead of
+            stretching the row. */}
+        <div className="grid grid-cols-2 gap-3 w-full max-w-sm mt-4">
           <button
             onClick={() => handleSwipe('left')}
             disabled={isProcessing}
-            className="w-16 h-16 rounded-full bg-red-500/10 border-2 border-red-500/30
+            aria-label={`Swipe left: ${leftLabel}`}
+            className="min-w-0 min-h-16 px-3 py-2 rounded-2xl bg-red-500/10 border-2 border-red-500/30
               text-red-400 flex items-center justify-center
               hover:bg-red-500/20 transition-colors active:scale-95
               disabled:opacity-40 disabled:pointer-events-none"
           >
-            <X className="w-7 h-7" />
+            <span className="min-w-0 text-sm font-bold leading-tight text-center line-clamp-2 [overflow-wrap:anywhere]">
+              {leftLabel}
+            </span>
           </button>
           <button
             onClick={() => handleSwipe('right')}
             disabled={isProcessing}
-            className="w-16 h-16 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30
+            aria-label={`Swipe right: ${rightLabel}`}
+            className="min-w-0 min-h-16 px-3 py-2 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/30
               text-emerald-400 flex items-center justify-center
               hover:bg-emerald-500/20 transition-colors active:scale-95
               disabled:opacity-40 disabled:pointer-events-none"
           >
-            <Check className="w-7 h-7" />
+            <span className="min-w-0 text-sm font-bold leading-tight text-center line-clamp-2 [overflow-wrap:anywhere]">
+              {rightLabel}
+            </span>
           </button>
         </div>
       </div>
@@ -541,7 +559,7 @@ function SwipeCard({
         className="absolute top-5 left-5 max-w-[40%] text-red-400 font-black text-lg
           border-2 border-red-500 px-3 py-1 rounded-lg -rotate-12 truncate"
       >
-        {`${leftLabel.toUpperCase()} ✗`}
+        {leftLabel.toUpperCase()}
       </motion.div>
 
       <motion.div
@@ -549,7 +567,7 @@ function SwipeCard({
         className="absolute top-5 right-5 max-w-[40%] text-emerald-400 font-black text-lg
           border-2 border-emerald-500 px-3 py-1 rounded-lg rotate-12 truncate"
       >
-        {`${rightLabel.toUpperCase()} ✓`}
+        {rightLabel.toUpperCase()}
       </motion.div>
 
       {statement ? (

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { SessionHostView } from '@/components/tutor/session-host-view'
+import { pickSwipeLabel } from '@/lib/swipe-labels'
 
 type RawActivity = {
   id: string
@@ -12,6 +13,8 @@ type RawActivity = {
     id: string
     title: string
     scene_image_url: string | null
+    swipe_left_label: string | null
+    swipe_right_label: string | null
     content_items: { id: string; position: number; data: Record<string, unknown> }[]
   } | null
 }
@@ -28,7 +31,7 @@ export default async function HostPage({
 
   const { data: session } = await supabase
     .from('sessions')
-    .select('*, content_sets(id, title, scene_image_url)')
+    .select('*, content_sets(id, title, scene_image_url, swipe_left_label, swipe_right_label)')
     .eq('id', id)
     .eq('host_id', user.id)
     .single()
@@ -45,7 +48,7 @@ export default async function HostPage({
         id, title, cover_image_url,
         lesson_activities(
           id, mechanic_id, mode, position, config,
-          content_sets(id, title, scene_image_url, content_items(id, position, data))
+          content_sets(id, title, scene_image_url, swipe_left_label, swipe_right_label, content_items(id, position, data))
         )
       `)
       .eq('id', session.lesson_id)
@@ -62,8 +65,9 @@ export default async function HostPage({
         content_set_title: act.content_sets?.title ?? '(deleted)',
         sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
         instructions: ((act.config as Record<string, unknown> | null)?.instructions as string | undefined) ?? undefined,
-        rightLabel: ((act.config as Record<string, unknown> | null)?.rightLabel as string | undefined) || undefined,
-        leftLabel: ((act.config as Record<string, unknown> | null)?.leftLabel as string | undefined) || undefined,
+        // content_sets label → legacy activity config label → default (in SessionHostView)
+        rightLabel: pickSwipeLabel(act.content_sets?.swipe_right_label, (act.config as Record<string, unknown> | null)?.rightLabel),
+        leftLabel: pickSwipeLabel(act.content_sets?.swipe_left_label, (act.config as Record<string, unknown> | null)?.leftLabel),
         items: (act.content_sets?.content_items ?? [])
           .sort((a, b) => a.position - b.position)
           .map((i) => ({
@@ -127,11 +131,12 @@ export default async function HostPage({
     .eq('set_id', session.set_id)
     .order('position', { ascending: true })
 
-  const cs = session.content_sets as { id: string; title: string; scene_image_url: string | null }
+  const cs = session.content_sets as { id: string; title: string; scene_image_url: string | null; swipe_left_label: string | null; swipe_right_label: string | null }
   const sessionConfig = (session.config as Record<string, unknown> | null) ?? {}
   const singleInstructions = sessionConfig.instructions as string | undefined
-  const singleRightLabel = sessionConfig.rightLabel as string | undefined
-  const singleLeftLabel = sessionConfig.leftLabel as string | undefined
+  // content_sets label → legacy sessions.config label → default (in SessionHostView)
+  const singleRightLabel = pickSwipeLabel(cs.swipe_right_label, sessionConfig.rightLabel)
+  const singleLeftLabel = pickSwipeLabel(cs.swipe_left_label, sessionConfig.leftLabel)
   const singleVoteMode = sessionConfig.voteMode === true
   const singleSharedMode = sessionConfig.sharedMode === true
 

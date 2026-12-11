@@ -3,6 +3,8 @@
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { mergeActivityConfig } from '@/lib/activity-config'
+import { SWIPE_LABEL_MAX } from '@/lib/swipe-labels'
 
 // ── Create ───────────────────────────────────────────────────────────────────
 
@@ -63,6 +65,52 @@ export async function updateContentSet(
 
   if (error) throw new Error(error.message)
   revalidatePath('/tutor/content-sets')
+}
+
+// ── Swipe Battle labels ──────────────────────────────────────────────────────
+// Saved on the content set (082) so they persist from every editor entry point
+// and reach standalone sessions. Blank = '' (never NULL) = use the default.
+// Returned rather than thrown: thrown messages are redacted in production.
+export async function updateSwipeLabels(
+  contentSetId: string,
+  labels: { left: string; right: string },
+): Promise<{ error?: string }> {
+  const supabase = await createClient()
+  const user = await getAuthedUser(supabase)
+  if (!user) return { error: 'Your session could not be verified — please try again.' }
+
+  const left = labels.left.trim().slice(0, SWIPE_LABEL_MAX)
+  const right = labels.right.trim().slice(0, SWIPE_LABEL_MAX)
+
+  const { data: updated, error } = await supabase
+    .from('content_sets')
+    .update({ swipe_left_label: left, swipe_right_label: right })
+    .eq('id', contentSetId)
+    .eq('owner_id', user.id)
+    .eq('mechanic_id', 'swipe_battle')
+    .select('id')
+    .maybeSingle()
+
+  if (error || !updated) return { error: 'Failed to save swipe labels' }
+
+  // content_sets is now the single source of truth. Drop the legacy per-activity
+  // keys so a label cleared here can't fall back to an old one stored in
+  // lesson_activities.config. Merge-remove keeps config an object (never NULL).
+  const { data: acts } = await supabase
+    .from('lesson_activities')
+    .select('id, config')
+    .eq('content_set_id', contentSetId)
+  for (const act of acts ?? []) {
+    const config = act.config as Record<string, unknown> | null
+    if (!config || !('leftLabel' in config || 'rightLabel' in config)) continue
+    await supabase
+      .from('lesson_activities')
+      .update({ config: mergeActivityConfig(config, { leftLabel: null, rightLabel: null }) })
+      .eq('id', act.id)
+  }
+
+  revalidatePath(`/tutor/content-sets/${contentSetId}/edit`)
+  return {}
 }
 
 // ── Delete ───────────────────────────────────────────────────────────────────
@@ -134,6 +182,8 @@ export async function duplicateContentSet(id: string) {
       description: original.description,
       language: (original as { language?: string }).language ?? 'en',
       scene_image_url: (original as { scene_image_url?: string | null }).scene_image_url ?? null,
+      swipe_left_label: (original as { swipe_left_label?: string }).swipe_left_label ?? '',
+      swipe_right_label: (original as { swipe_right_label?: string }).swipe_right_label ?? '',
       // Origin for admin analytics (080).
       is_copy: true,
       copied_from_set_id: id,
