@@ -446,6 +446,9 @@ export async function initContentBlockState(
   const content: ContentBlockItem = {
     type: (rawItem.type as ContentBlockItem['type']) ?? 'text',
     text: (rawItem.text as string) ?? '',
+    // Pass the opt-in Markdown flag through so host/student render the text
+    // the same way the editor saved it. Absent → legacy rendering.
+    ...(rawItem.textFormat === 'markdown' ? { textFormat: 'markdown' as const } : {}),
     videoUrl: (rawItem.videoUrl as string) ?? '',
     videoStart: (rawItem.videoStart as string) ?? '',
     videoEnd: (rawItem.videoEnd as string) ?? '',

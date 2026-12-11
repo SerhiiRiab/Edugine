@@ -7,6 +7,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
 import { FormattedText } from '@/components/ui/formatted-text'
+import { ReadingPaper, READING_SIZES, DEFAULT_READING_SIZE } from './reading-text'
 
 export interface ContentBlockPlayerPanelProps {
   participantId: string
@@ -18,7 +19,28 @@ export interface ContentBlockPlayerPanelProps {
 export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channelRef }: ContentBlockPlayerPanelProps) {
   const [gotIt, setGotIt] = useState(false)
   const [myTFVote, setMyTFVote] = useState<boolean | null>(null)
+  const [textSize, setTextSize] = useState(DEFAULT_READING_SIZE)
   const { content } = state
+
+  // A− / A+ — remembered for this live session only (sessionStorage, keyed by
+  // participant, so it's gone when the tab closes). Storage can throw in
+  // private windows; the default size is used then.
+  const sizeKey = `content-block-text-size:${participantId || 'preview'}`
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(sizeKey)
+      const saved = raw === null ? NaN : Number(raw)
+      if (Number.isInteger(saved) && saved >= 0 && saved < READING_SIZES.length) setTextSize(saved)
+    } catch { /* ignore */ }
+  }, [sizeKey])
+
+  function changeTextSize(delta: number) {
+    setTextSize(prev => {
+      const next = Math.min(Math.max(prev + delta, 0), READING_SIZES.length - 1)
+      try { sessionStorage.setItem(sizeKey, String(next)) } catch { /* ignore */ }
+      return next
+    })
+  }
 
   // Reset T/F vote when card changes
   useEffect(() => {
@@ -140,18 +162,46 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
 
       {/* ── Content phase (default) ── */}
       {!inTF && !inDiscussion && (
-        <div className="flex-1 px-4 sm:px-6 py-6 max-w-2xl mx-auto w-full">
+        <div className={`flex-1 px-4 sm:px-6 py-6 mx-auto w-full ${content.type === 'text' ? 'max-w-4xl' : 'max-w-2xl'}`}>
 
           {content.type === 'text' ? (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="bg-slate-800/60 rounded-2xl border border-slate-700/60 px-5 sm:px-7 py-6"
             >
-              {content.text
-                ? <FormattedText text={content.text} className="text-white leading-[1.8] text-base sm:text-lg font-medium space-y-4" />
-                : <p className="text-slate-500 italic">No content</p>}
+              {content.text ? (
+                <>
+                  <div className="flex justify-end mb-2" role="group" aria-label="Text size">
+                    <div className="flex items-center rounded-lg border border-slate-700 bg-slate-800/80 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => changeTextSize(-1)}
+                        disabled={textSize === 0}
+                        aria-label="Smaller text"
+                        className="px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-700
+                          disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+                      >
+                        A−
+                      </button>
+                      <span className="w-px self-stretch bg-slate-700" />
+                      <button
+                        type="button"
+                        onClick={() => changeTextSize(1)}
+                        disabled={textSize === READING_SIZES.length - 1}
+                        aria-label="Larger text"
+                        className="px-3 py-1.5 text-base font-bold text-slate-200 hover:bg-slate-700
+                          disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+                      >
+                        A+
+                      </button>
+                    </div>
+                  </div>
+                  <ReadingPaper text={content.text} markdown={content.textFormat === 'markdown'} size={textSize} />
+                </>
+              ) : (
+                <p className="text-slate-500 italic">No content</p>
+              )}
             </motion.div>
           ) : content.type === 'video' ? (
             <motion.div

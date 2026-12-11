@@ -35,6 +35,10 @@ export interface VocabCardsContent {
 export interface ContentBlockItem {
   type: 'text' | 'video' | 'grammar_table' | 'vocab_cards'
   text: string
+  /** Opt-in: 'markdown' once the text has been saved from the toolbar editor.
+   *  Absent = legacy text, rendered exactly as before with FormattedText.
+   *  Never stored as null — the key is simply left out. */
+  textFormat?: 'markdown'
   videoUrl: string
   videoStart: string    // seconds or "mm:ss" — empty = play from the beginning
   videoEnd: string      // seconds or "mm:ss" — empty = no end limit

@@ -22,7 +22,7 @@ import { EMPTY_GRAMMAR_TABLE, EMPTY_VOCAB_CARDS } from './types'
 import type { AiFill } from '@/lib/ai/fill-editor-props'
 import { FillWithAiPanel } from '@/components/ai/fill-with-ai-panel'
 import { extractYouTubeId, buildYouTubeEmbedUrl, parseTimeToSeconds } from './youtube'
-import { FormattingHint } from '@/components/ui/formatted-text'
+import { ReadingTextEditor } from './ReadingTextEditor'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -116,6 +116,7 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
     ? {
         type: (rawItem.data.type as ContentBlockItem['type']) ?? 'text',
         text: (rawItem.data.text as string) ?? '',
+        ...(rawItem.data.textFormat === 'markdown' ? { textFormat: 'markdown' as const } : {}),
         videoUrl: (rawItem.data.videoUrl as string) ?? '',
         videoStart: (rawItem.data.videoStart as string) ?? '',
         videoEnd: (rawItem.data.videoEnd as string) ?? '',
@@ -137,6 +138,9 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
   const [itemId, setItemId] = useState<string | null>(rawItem?.id ?? null)
   const [type, setType] = useState<ContentBlockItem['type']>(initial.type)
   const [text, setText] = useState(initial.text)
+  // Opt-in Markdown: a legacy text stays legacy (no textFormat key) until the
+  // tutor edits the text itself; editing other fields doesn't convert it.
+  const [textFormat, setTextFormat] = useState<ContentBlockItem['textFormat']>(initial.textFormat)
   const [videoUrl, setVideoUrl] = useState(initial.videoUrl)
   const [videoStart, setVideoStart] = useState(initial.videoStart)
   const [videoEnd, setVideoEnd] = useState(initial.videoEnd)
@@ -194,8 +198,11 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
   }, [itemId, set.id, markSaved])
 
   function buildItem(overrides: Partial<ContentBlockItem> = {}): ContentBlockItem {
+    const format = 'textFormat' in overrides ? overrides.textFormat : textFormat
     return {
-      type, text, videoUrl, videoStart, videoEnd, images: [], imageLayout: null, discussionQuestions, trueFalseCards,
+      type, text,
+      ...(format === 'markdown' ? { textFormat: 'markdown' as const } : {}),
+      videoUrl, videoStart, videoEnd, images: [], imageLayout: null, discussionQuestions, trueFalseCards,
       grammarTable: initial.grammarTable,
       vocabCards: initial.vocabCards,
       ...overrides,
@@ -208,7 +215,8 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
   }
   function handleTextChange(v: string) {
     setText(v)
-    flushContent(buildItem({ text: v }))
+    setTextFormat('markdown')
+    flushContent(buildItem({ text: v, textFormat: 'markdown' }))
   }
   function handleVideoUrlChange(v: string) {
     setVideoUrl(v)
@@ -381,19 +389,14 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
               Text content
             </label>
             <p className="text-xs text-slate-400">
-              Plain text shown to students. Basic formatting supported (new lines preserved).
+              Shown to students on a reading card. Use the toolbar for headings, lists, quotes, links and
+              ==highlighted== target vocabulary.
             </p>
-            <textarea
+            <ReadingTextEditor
               value={text}
-              onChange={(e) => handleTextChange(e.target.value)}
+              onChange={handleTextChange}
               placeholder="Type your lesson content here..."
-              rows={10}
-              className="w-full text-sm text-slate-800 bg-white rounded-xl border-2 border-slate-200
-                focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none
-                px-4 py-3 resize-y transition-colors placeholder:text-slate-300
-                leading-relaxed font-medium"
             />
-            <FormattingHint text={text} />
             <p className="text-xs text-slate-400 text-right">{text.length} chars</p>
             {aiFill?.enabled && (
               <FillWithAiPanel

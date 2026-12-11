@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ChevronRight, StopCircle, Users, Eye, FileText, Video, MessageSquare, ToggleLeft, Check, ChevronLeft, Table2, BookOpen } from 'lucide-react'
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
+import { ReadingPaper } from './reading-text'
 
 export interface ContentBlockHostPanelProps {
   state: ContentBlockState
@@ -93,11 +94,15 @@ export function ContentBlockHostPanel({
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
               Text content (student view)
             </p>
-            <div className="bg-slate-50 rounded-xl border border-slate-100 px-5 py-4 max-h-40 overflow-y-auto">
-              <p className="text-slate-800 leading-relaxed whitespace-pre-wrap text-base font-medium">
-                {content.text || <span className="text-slate-300 italic">No text content</span>}
-              </p>
-            </div>
+            {content.text ? (
+              // Same paper card students read on, scrollable so a long text
+              // doesn't push the host controls off screen.
+              <div className="bg-slate-100 rounded-xl border border-slate-200 p-3 sm:p-4 max-h-[28rem] overflow-y-auto">
+                <ReadingPaper text={content.text} markdown={content.textFormat === 'markdown'} />
+              </div>
+            ) : (
+              <p className="text-slate-300 italic">No text content</p>
+            )}
           </div>
         ) : content.type === 'video' ? (
           <div className="p-4">
