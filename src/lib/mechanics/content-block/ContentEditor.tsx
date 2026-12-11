@@ -561,8 +561,6 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
         </div>
 
         {/* ── Section 2: True/False Cards ─────────────────────────── */}
-        {/* Reading only; a Video block keeps it only if it already has cards. */}
-        {(type !== 'video' || trueFalseCards.length > 0) && (
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
           <button
             type="button"
@@ -650,7 +648,6 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
             </div>
           )}
         </div>
-        )}
       </div>
 
       {/* ── Right panel ──────────────────────────────────────────── */}
