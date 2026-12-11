@@ -18,7 +18,7 @@ import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
 import type { ContentBlockItem } from '@/lib/mechanics/content-block/types'
-import { ContentBlockText } from '@/lib/mechanics/content-block/reading-text'
+import { ContentBlockText, InstructionCard } from '@/lib/mechanics/content-block/reading-text'
 import { hasVisibleVideoIntro } from '@/lib/mechanics/content-block/display-type'
 import type { ElevatorPitchItem } from '@/lib/mechanics/elevator-pitch/types'
 import type { TabooItem } from '@/lib/mechanics/taboo/types'
@@ -339,10 +339,11 @@ function ContentBlock({ items }: RendererProps) {
   if (!c) return <EmptyNote />
   return (
     <div className="space-y-3">
-      {/* Video intro: only once saved from the Markdown editor, same as in sessions. */}
-      {c.text && (c.type !== 'video' || hasVisibleVideoIntro(c)) && (
+      {c.text && c.type !== 'video' && (
         <ContentBlockText text={c.text} markdown={c.textFormat === 'markdown'} className="text-sm text-slate-700" />
       )}
+      {/* Video intro: only once saved from the Markdown editor, same as in sessions. */}
+      {c.type === 'video' && hasVisibleVideoIntro(c) && <InstructionCard text={c.text} tone="light" />}
       {c.type === 'video' && c.videoUrl && (
         <a
           href={c.videoUrl}

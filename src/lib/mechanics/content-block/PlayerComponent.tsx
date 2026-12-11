@@ -7,10 +7,10 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
 import { FormattedText } from '@/components/ui/formatted-text'
-import { ReadingPaper, READING_SIZES, DEFAULT_READING_SIZE } from './reading-text'
+import { ReadingPaper, InstructionCard, READING_SIZES, DEFAULT_READING_SIZE } from './reading-text'
 import { hasVisibleVideoIntro, VIDEO_INTRO_COLLAPSE_CHARS } from './display-type'
 
-/** Video intro on the white paper card. Mobile: a long intro collapses to
+/** Video intro on an instruction card. Mobile: a long intro collapses to
  *  ~2 lines + "Show more" so the video stays one short scroll away; short
  *  intros, and every intro from sm up, are shown in full. */
 function VideoIntro({ text }: { text: string }) {
@@ -20,10 +20,10 @@ function VideoIntro({ text }: { text: string }) {
   return (
     <div className="mb-4">
       <div className={collapsed ? 'relative max-sm:max-h-24 max-sm:overflow-hidden rounded-2xl' : ''}>
-        <ReadingPaper text={text} markdown />
+        <InstructionCard text={text} tone="dark" />
         {collapsed && (
           <div className="sm:hidden pointer-events-none absolute inset-x-0 bottom-0 h-10 rounded-b-2xl
-            bg-gradient-to-t from-white to-white/0" />
+            bg-gradient-to-t from-slate-800 to-slate-800/0" />
         )}
       </div>
       {isLong && (

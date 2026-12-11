@@ -5,7 +5,7 @@ import type { ComponentType, KeyboardEvent } from 'react'
 import {
   Bold, Italic, Highlighter, Heading2, Heading3, List, ListOrdered, Quote, Link2,
 } from 'lucide-react'
-import { ReadingPaper } from './reading-text'
+import { ReadingPaper, InstructionCard } from './reading-text'
 
 // Content Block text editor: a plain textarea that stores limited Markdown
 // (see reading-text.tsx), a small toolbar that inserts that Markdown, and a live
@@ -31,9 +31,12 @@ interface Props {
   value: string
   onChange: (value: string) => void
   placeholder?: string
+  /** How the live preview looks: the white reading paper (Reading mode) or
+   *  the instruction card (Video intro). */
+  previewStyle?: 'paper' | 'instruction'
 }
 
-export function ReadingTextEditor({ value, onChange, placeholder }: Props) {
+export function ReadingTextEditor({ value, onChange, placeholder, previewStyle = 'paper' }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
   // Replace [start, end) and then select [selStart, selEnd). Goes through
@@ -185,7 +188,9 @@ export function ReadingTextEditor({ value, onChange, placeholder }: Props) {
           </p>
           <div className="rounded-xl bg-slate-900 p-3 sm:p-5 max-h-[32rem] overflow-y-auto">
             {/* Always Markdown: saving from this editor marks the text as Markdown */}
-            <ReadingPaper text={value} markdown />
+            {previewStyle === 'instruction'
+              ? <InstructionCard text={value} tone="dark" />
+              : <ReadingPaper text={value} markdown />}
           </div>
         </div>
       )}

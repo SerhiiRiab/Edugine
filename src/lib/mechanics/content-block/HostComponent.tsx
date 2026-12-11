@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ChevronRight, StopCircle, Users, Eye, FileText, Video, MessageSquare, ToggleLeft, Check, ChevronLeft, Table2, BookOpen } from 'lucide-react'
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
-import { ReadingPaper } from './reading-text'
+import { ReadingPaper, InstructionCard } from './reading-text'
 import { hasVisibleVideoIntro } from './display-type'
 
 export interface ContentBlockHostPanelProps {
@@ -111,10 +111,9 @@ export function ContentBlockHostPanel({
               Video (student view)
             </p>
             {hasVisibleVideoIntro(content) && (
-              // Intro on the same paper card students see, above the video.
-              <div className="bg-slate-100 rounded-xl border border-slate-200 p-3 sm:p-4 max-h-60 overflow-y-auto mb-3">
-                <ReadingPaper text={content.text} markdown />
-              </div>
+              // Intro on an instruction card above the video, scrollable so a
+              // long intro doesn't push the host controls off screen.
+              <InstructionCard text={content.text} tone="light" className="max-h-60 overflow-y-auto mb-3" />
             )}
             {videoEmbedUrl ? (
               <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">

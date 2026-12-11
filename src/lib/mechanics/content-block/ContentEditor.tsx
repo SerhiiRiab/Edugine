@@ -448,13 +448,13 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
 
             {videoUrl.trim() && <YouTubePreview url={videoUrl} start={videoStart} end={videoEnd} />}
 
-            {/* Optional intro — shown above the video on the reading card */}
+            {/* Optional intro — shown above the video on an instruction card */}
             <div className="space-y-2 pt-2">
               <label className="block text-sm font-semibold text-slate-700">
                 Intro text <span className="font-normal text-slate-400">(optional)</span>
               </label>
               <p className="text-xs text-slate-400">
-                Shown to students on a reading card above the video — set the task, pre-teach words, or
+                Shown to students above the video — set the task, pre-teach words, or
                 add questions to watch for. It stays visible while the video plays.
               </p>
               {text.trim() && !hasVisibleVideoIntro({ type, text, textFormat }) && (
@@ -470,6 +470,7 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
                 value={text}
                 onChange={handleTextChange}
                 placeholder="e.g. Watch the clip and note three ways the speaker…"
+                previewStyle="instruction"
               />
             </div>
           </div>

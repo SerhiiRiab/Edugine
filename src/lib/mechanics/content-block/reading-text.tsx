@@ -232,3 +232,36 @@ export function ReadingPaper({
     </div>
   )
 }
+
+// Inline Markdown colours tuned for the dark student background: the
+// reading-paper defaults (yellow mark, violet-700 link, slate-600 quote)
+// would be unreadable on slate-800.
+const DARK_MARKDOWN =
+  '[&_mark]:bg-yellow-300/25 [&_mark]:text-yellow-50 [&_a]:text-violet-300 [&_a]:decoration-violet-400/60 ' +
+  '[&_blockquote]:text-slate-300 [&_blockquote]:border-violet-500/60'
+
+/** Video intro card: the same instruction-card look other activities use
+ *  (e.g. Mission Briefing's scenario, Talk Time's task), not the white paper,
+ *  which is kept for Reading mode. Always Markdown. `tone` follows the
+ *  surface: dark for the student player, light for host / tutor screens. */
+export function InstructionCard({
+  text,
+  tone,
+  className = '',
+}: {
+  text: unknown
+  tone: 'dark' | 'light'
+  className?: string
+}) {
+  const card = tone === 'dark'
+    ? 'bg-slate-800 border border-slate-700 text-slate-200'
+    : 'bg-slate-50 border border-slate-200 text-slate-700'
+  return (
+    <div className={`rounded-2xl px-5 py-4 ${card} ${className}`}>
+      <ReadingText
+        text={text}
+        className={`text-sm leading-relaxed break-words ${tone === 'dark' ? DARK_MARKDOWN : ''}`}
+      />
+    </div>
+  )
+}
