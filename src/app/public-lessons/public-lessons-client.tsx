@@ -64,7 +64,7 @@ const MECHANIC_META: Record<string, {
   multiple_choice:    { label: 'Multiple Choice',    Icon: ListChecks,  classes: 'bg-rose-100 text-rose-700' },
   fill_the_gap:       { label: 'Fill the Gap',       Icon: PenLine,     classes: 'bg-sky-100 text-sky-700' },
   word_bank:          { label: 'Word Bank',          Icon: Library,     classes: 'bg-violet-100 text-violet-700' },
-  content_block:      { label: 'Content Block',      Icon: Clapperboard, classes: 'bg-slate-100 text-slate-600' },
+  content_block:      { label: 'Reading / Video',    Icon: Clapperboard, classes: 'bg-slate-100 text-slate-600' },
   word_choice:        { label: 'Word Choice',        Icon: ToggleLeft,  classes: 'bg-violet-100 text-violet-700' },
   correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler, classes: 'bg-sky-100 text-sky-700' },
   debate_roulette:    { label: 'Debate Roulette',    Icon: Gamepad2,    classes: 'bg-purple-100 text-purple-700' },

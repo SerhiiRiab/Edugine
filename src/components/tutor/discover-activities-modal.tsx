@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SKILL_CATEGORIES } from '@/lib/mechanics/skill-categories'
+import { CONTENT_DISPLAY_META } from '@/lib/mechanics/content-block/display-type'
 
 export const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   swipe_battle:    Target,
@@ -25,6 +26,8 @@ export const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }
   story_builder:   PenLine,
   talk_time:       Mic,
   content_block:   Clapperboard,
+  'content_block:reading': CONTENT_DISPLAY_META.reading.Icon,
+  'content_block:video':   CONTENT_DISPLAY_META.video.Icon,
   true_false:      CheckSquare,
   multiple_choice: ListChecks,
   fill_the_gap:    PencilRuler,

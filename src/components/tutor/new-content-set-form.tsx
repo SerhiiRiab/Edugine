@@ -13,6 +13,7 @@ import {
 import type { ComponentType } from 'react'
 import { createContentSet } from '@/lib/actions/content-sets'
 import { SKILL_CATEGORIES, MECHANIC_TO_CATEGORIES } from '@/lib/mechanics/skill-categories'
+import { CONTENT_DISPLAY_META, parseCatalogMechanicId } from '@/lib/mechanics/content-block/display-type'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -24,6 +25,8 @@ const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   story_builder:      PenLine,
   talk_time:          Mic,
   content_block:      Clapperboard,
+  'content_block:reading': CONTENT_DISPLAY_META.reading.Icon,
+  'content_block:video':   CONTENT_DISPLAY_META.video.Icon,
   true_false:         CheckSquare,
   multiple_choice:    ListChecks,
   fill_the_gap:       PencilRuler,
@@ -161,7 +164,7 @@ export function NewContentSetForm({
   const mechanicsByCategory = SKILL_CATEGORIES.reduce((acc, cat) => {
     const ids = mechanics
       .filter(m => {
-        const cats = m.skill_categories.length > 0 ? m.skill_categories : (MECHANIC_TO_CATEGORIES[m.id] ?? [])
+        const cats = m.skill_categories.length > 0 ? m.skill_categories : (MECHANIC_TO_CATEGORIES[parseCatalogMechanicId(m.id).mechanicId] ?? [])
         return cats.includes(cat.id)
       })
       .map(m => m.id)
@@ -174,7 +177,7 @@ export function NewContentSetForm({
   const searchResults = q
     ? mechanics
         .filter(m => {
-          const cats = m.skill_categories.length > 0 ? m.skill_categories : (MECHANIC_TO_CATEGORIES[m.id] ?? [])
+          const cats = m.skill_categories.length > 0 ? m.skill_categories : (MECHANIC_TO_CATEGORIES[parseCatalogMechanicId(m.id).mechanicId] ?? [])
           return (
             m.name.toLowerCase().includes(q) ||
             m.description.toLowerCase().includes(q) ||

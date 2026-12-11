@@ -5,6 +5,10 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { mergeActivityConfig } from '@/lib/activity-config'
 import { SWIPE_LABEL_MAX } from '@/lib/swipe-labels'
+import {
+  CONTENT_BLOCK_ID, contentDisplayTypeFromItems, emptyContentBlockItem, parseCatalogMechanicId,
+  type ContentDisplayType,
+} from '@/lib/mechanics/content-block/display-type'
 
 // ── Create ───────────────────────────────────────────────────────────────────
 
@@ -15,7 +19,11 @@ export async function createContentSet(
   const title = (formData.get('title') as string | null)?.trim() ?? ''
   const description = (formData.get('description') as string | null)?.trim() ?? ''
   const language = (formData.get('language') as string | null) ?? 'en'
-  const mechanic_id = (formData.get('mechanic_id') as string | null) ?? 'swipe_battle'
+  // The picker sends a catalog id: 'content_block:reading' / 'content_block:video'
+  // are the same mechanic with a preset mode.
+  const { mechanicId: mechanic_id, displayType } = parseCatalogMechanicId(
+    (formData.get('mechanic_id') as string | null) ?? 'swipe_battle',
+  )
 
   if (!title) return { error: 'Title is required' }
   if (title.length > 100) return { error: 'Title must be 100 characters or less' }
@@ -38,6 +46,18 @@ export async function createContentSet(
     .single()
 
   if (error || !set) return { error: error?.message ?? 'Failed to create' }
+
+  // Reading / Video: write the preset item now, so lists and the editor know
+  // the type before the first edit. Roll the set back if that fails.
+  if (mechanic_id === CONTENT_BLOCK_ID && displayType) {
+    const { error: itemError } = await supabase
+      .from('content_items')
+      .insert({ set_id: set.id, position: 0, data: emptyContentBlockItem(displayType) })
+    if (itemError) {
+      await supabase.from('content_sets').delete().eq('id', set.id)
+      return { error: itemError.message }
+    }
+  }
 
   revalidatePath('/tutor/content-sets')
   const lessonId = (formData.get('lessonId') as string | null)?.trim() ?? ''
@@ -348,14 +368,14 @@ export async function fetchContentSets({
 
 export async function searchContentSets(
   query: string,
-): Promise<{ id: string; title: string; mechanic_id: string; item_count: number }[]> {
+): Promise<{ id: string; title: string; mechanic_id: string; item_count: number; display_type: ContentDisplayType | null }[]> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
 
   const { data } = await supabase
     .from('content_sets')
-    .select('id, title, mechanic_id, content_items(id)')
+    .select('id, title, mechanic_id, content_items(id, ctype:data->>type)')
     .eq('owner_id', user.id)
     .ilike('title', `%${query}%`)
     .order('created_at', { ascending: false })
@@ -366,5 +386,8 @@ export async function searchContentSets(
     title: cs.title,
     mechanic_id: cs.mechanic_id,
     item_count: (cs.content_items as { id: string }[] | null)?.length ?? 0,
+    display_type: cs.mechanic_id === CONTENT_BLOCK_ID
+      ? contentDisplayTypeFromItems(cs.content_items as { ctype: string | null }[] | null)
+      : null,
   }))
 }

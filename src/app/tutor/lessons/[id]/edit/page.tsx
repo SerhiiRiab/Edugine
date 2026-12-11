@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
+import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
 type RawActivity = {
   id: string
@@ -10,7 +11,7 @@ type RawActivity = {
   mode: string
   position: number
   config: Record<string, unknown>
-  content_sets: { id: string; title: string; content_items: { id: string }[] } | null
+  content_sets: { id: string; title: string; content_items: { id: string; ctype: string | null }[] } | null
 }
 
 export default async function LessonEditPage({
@@ -29,7 +30,7 @@ export default async function LessonEditPage({
         id, title, description, visibility, share_token, slug, level, tags, cover_image_url,
         lesson_activities(
           id, content_set_id, mechanic_id, mode, position, config,
-          content_sets(id, title, content_items(id))
+          content_sets(id, title, content_items(id, ctype:data->>type))
         )
       `)
       .eq('id', id)
@@ -38,7 +39,7 @@ export default async function LessonEditPage({
 
     supabase
       .from('content_sets')
-      .select('id, title, mechanic_id, content_items(id)')
+      .select('id, title, mechanic_id, content_items(id, ctype:data->>type)')
       .eq('owner_id', user!.id)
       .order('created_at', { ascending: false })
       .limit(20),
@@ -71,6 +72,9 @@ export default async function LessonEditPage({
       config: a.config ?? {},
       content_set_title: a.content_sets?.title ?? '(deleted)',
       content_set_item_count: a.content_sets?.content_items?.length ?? 0,
+      display_type: a.mechanic_id === CONTENT_BLOCK_ID
+        ? contentDisplayTypeFromItems(a.content_sets?.content_items)
+        : null,
     }))
 
   const contentSets = (rawSetsResult.data ?? []).map((cs) => ({
@@ -78,6 +82,9 @@ export default async function LessonEditPage({
     title: cs.title,
     mechanic_id: cs.mechanic_id,
     item_count: (cs.content_items as { id: string }[] | null)?.length ?? 0,
+    display_type: cs.mechanic_id === CONTENT_BLOCK_ID
+      ? contentDisplayTypeFromItems(cs.content_items as { ctype: string | null }[] | null)
+      : null,
   }))
 
   const linkedPrograms = (linkedProgramsResult.data ?? []).map(pl => ({

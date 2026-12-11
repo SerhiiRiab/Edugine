@@ -76,7 +76,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     classes: 'bg-violet-100 text-violet-700 border-violet-200',
   },
   content_block: {
-    label: 'Content Block',
+    label: 'Reading / Video',
     Icon: Clapperboard,
     classes: 'bg-slate-100 text-slate-600 border-slate-200',
   },

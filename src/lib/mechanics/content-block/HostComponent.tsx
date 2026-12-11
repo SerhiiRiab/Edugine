@@ -5,6 +5,7 @@ import { ChevronRight, StopCircle, Users, Eye, FileText, Video, MessageSquare, T
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
 import { ReadingPaper } from './reading-text'
+import { hasVisibleVideoIntro } from './display-type'
 
 export interface ContentBlockHostPanelProps {
   state: ContentBlockState
@@ -74,7 +75,7 @@ export function ContentBlockHostPanel({
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full
           bg-orange-100 text-orange-700 border border-orange-200">
           {content.type === 'text'
-            ? <><FileText className="w-3 h-3" /> Text</>
+            ? <><FileText className="w-3 h-3" /> Reading</>
             : content.type === 'video'
             ? <><Video className="w-3 h-3" /> Video</>
             : content.type === 'grammar_table'
@@ -83,7 +84,7 @@ export function ContentBlockHostPanel({
           }
         </span>
         <span className="text-xs text-slate-400">
-          Content Block — students view this material
+          Students view this material
         </span>
       </div>
 
@@ -109,6 +110,12 @@ export function ContentBlockHostPanel({
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3 px-2">
               Video (student view)
             </p>
+            {hasVisibleVideoIntro(content) && (
+              // Intro on the same paper card students see, above the video.
+              <div className="bg-slate-100 rounded-xl border border-slate-200 p-3 sm:p-4 max-h-60 overflow-y-auto mb-3">
+                <ReadingPaper text={content.text} markdown />
+              </div>
+            )}
             {videoEmbedUrl ? (
               <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">
                 <iframe

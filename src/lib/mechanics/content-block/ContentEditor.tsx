@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
-  ArrowLeft, Check, AlertCircle, Loader2, Clapperboard,
-  Rocket, AlertTriangle, CheckCircle2, FileText, Video,
+  ArrowLeft, Check, AlertCircle, Loader2,
+  Rocket, AlertTriangle, CheckCircle2, EyeOff,
   MessageSquare, ToggleLeft, ChevronDown, ChevronUp, Plus, X,
 } from 'lucide-react'
 import {
@@ -23,6 +23,7 @@ import type { AiFill } from '@/lib/ai/fill-editor-props'
 import { FillWithAiPanel } from '@/components/ai/fill-with-ai-panel'
 import { extractYouTubeId, buildYouTubeEmbedUrl, parseTimeToSeconds } from './youtube'
 import { ReadingTextEditor } from './ReadingTextEditor'
+import { CONTENT_DISPLAY_META, getContentDisplayType, hasVisibleVideoIntro } from './display-type'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -136,7 +137,11 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
   const [title, setTitle] = useState(set.title)
   const [editingTitle, setEditingTitle] = useState(false)
   const [itemId, setItemId] = useState<string | null>(rawItem?.id ?? null)
-  const [type, setType] = useState<ContentBlockItem['type']>(initial.type)
+  // The mode is fixed per block: chosen in the picker (Reading / Video) and
+  // preset on creation. Old blocks keep their stored type.
+  const type = initial.type
+  const displayType = getContentDisplayType({ type })
+  const DisplayIcon = CONTENT_DISPLAY_META[displayType].Icon
   const [text, setText] = useState(initial.text)
   // Opt-in Markdown: a legacy text stays legacy (no textFormat key) until the
   // tutor edits the text itself; editing other fields doesn't convert it.
@@ -209,10 +214,6 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
     }
   }
 
-  function handleTypeChange(t: ContentBlockItem['type']) {
-    setType(t)
-    flushContent(buildItem({ type: t }))
-  }
   function handleTextChange(v: string) {
     setText(v)
     setTextFormat('markdown')
@@ -314,8 +315,8 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
             <SaveIndicator status={saveStatus} savedAt={savedAt} />
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full border
               bg-orange-100 text-orange-700 border-orange-200 flex items-center gap-1">
-              <Clapperboard className="w-3 h-3" />
-              Content Block
+              <DisplayIcon className="w-3 h-3" />
+              {CONTENT_DISPLAY_META[displayType].label}
             </span>
             <button
               type="button"
@@ -348,39 +349,6 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
 
       {/* ── Body ──────────────────────────────────────────────────── */}
       <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 lg:pr-72 space-y-6">
-
-        {/* Type toggle */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
-            Content type
-          </label>
-          <div className="inline-flex gap-1 bg-slate-100 rounded-xl p-1">
-            <button
-              type="button"
-              onClick={() => handleTypeChange('text')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                type === 'text'
-                  ? 'bg-white text-slate-800 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              Text
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTypeChange('video')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                type === 'video'
-                  ? 'bg-white text-slate-800 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <Video className="w-4 h-4" />
-              YouTube Video
-            </button>
-          </div>
-        </div>
 
         {/* Text editor */}
         {type === 'text' && (
@@ -479,6 +447,31 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
             )}
 
             {videoUrl.trim() && <YouTubePreview url={videoUrl} start={videoStart} end={videoEnd} />}
+
+            {/* Optional intro — shown above the video on the reading card */}
+            <div className="space-y-2 pt-2">
+              <label className="block text-sm font-semibold text-slate-700">
+                Intro text <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <p className="text-xs text-slate-400">
+                Shown to students on a reading card above the video — set the task, pre-teach words, or
+                add questions to watch for. It stays visible while the video plays.
+              </p>
+              {text.trim() && !hasVisibleVideoIntro({ type, text, textFormat }) && (
+                <div className="flex items-start gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                  <EyeOff className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Students don&apos;t see this text yet — it was saved before intros existed.
+                    Edit it to show it above the video, or clear it.
+                  </span>
+                </div>
+              )}
+              <ReadingTextEditor
+                value={text}
+                onChange={handleTextChange}
+                placeholder="e.g. Watch the clip and note three ways the speaker…"
+              />
+            </div>
           </div>
         )}
 
@@ -567,6 +560,8 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
         </div>
 
         {/* ── Section 2: True/False Cards ─────────────────────────── */}
+        {/* Reading only; a Video block keeps it only if it already has cards. */}
+        {(type !== 'video' || trueFalseCards.length > 0) && (
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
           <button
             type="button"
@@ -654,6 +649,7 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* ── Right panel ──────────────────────────────────────────── */}

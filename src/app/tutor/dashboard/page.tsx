@@ -10,6 +10,7 @@ import { LaunchLessonButton } from '@/components/tutor/launch-lesson-button'
 import { ShareLessonButton } from '@/components/tutor/share-lesson-button'
 import { LessonBoardBanner } from '@/components/tutor/lesson-board-banner'
 import { MyFavouritesSection } from '@/components/tutor/my-favourites-section'
+import { expandCatalog, favoriteRowToCatalogId } from '@/lib/mechanics/content-block/display-type'
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
 
@@ -51,7 +52,7 @@ export default async function DashboardPage() {
 
     supabase
       .from('tutor_favorite_mechanics')
-      .select('mechanic_id')
+      .select('mechanic_id, variant')
       .eq('tutor_id', user!.id),
 
     supabase
@@ -84,11 +85,12 @@ export default async function DashboardPage() {
       .limit(6),
   ])
 
-  const mechanics = (mechanicsResult.data ?? []).map(m => ({
+  // Content Block appears as two catalog entries, Reading and Video.
+  const mechanics = expandCatalog((mechanicsResult.data ?? []).map(m => ({
     ...m,
     skill_categories: (m.skill_categories as string[] | null) ?? [],
-  }))
-  const favoriteMechanicIds = (favoriteMechanicsResult.data ?? []).map(f => f.mechanic_id)
+  })))
+  const favoriteMechanicIds = (favoriteMechanicsResult.data ?? []).map(favoriteRowToCatalogId)
   const lessons = (lessonsResult.data ?? []).map(l => ({
     ...l,
     activity_count: ((l.lesson_activities ?? []) as { id: string }[]).length,

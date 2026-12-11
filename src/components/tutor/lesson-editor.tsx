@@ -83,6 +83,7 @@ import { ImageUploadField } from './image-upload-field'
 import { createLessonSession } from '@/lib/actions/sessions'
 import { trackShareLinkCopied } from '@/lib/actions/analytics'
 import { searchContentSets } from '@/lib/actions/content-sets'
+import { CONTENT_BLOCK_ID, CONTENT_DISPLAY_META, type ContentDisplayType } from '@/lib/mechanics/content-block/display-type'
 import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/constants'
 import { INDIVIDUAL_ONLY, SHARED_ONLY, TIMER_SUPPORTED } from '@/lib/mechanics/activity-mode-capabilities'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
@@ -124,6 +125,8 @@ export interface ActivityRow {
   config: Record<string, unknown>
   content_set_title: string
   content_set_item_count: number
+  /** Content Block only: Reading or Video (from content_items.data.type). */
+  display_type?: ContentDisplayType | null
 }
 
 export interface ContentSetOption {
@@ -131,6 +134,7 @@ export interface ContentSetOption {
   title: string
   mechanic_id: string
   item_count: number
+  display_type?: ContentDisplayType | null
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -264,10 +268,18 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     classes: 'bg-violet-100 text-violet-700 border-violet-200',
   },
   content_block: {
-    label: 'Content Block',
+    label: 'Reading / Video',
     Icon: Clapperboard,
     classes: 'bg-slate-100 text-slate-600 border-slate-200',
   },
+}
+
+/** MECHANIC_META, with Content Block shown as Reading or Video when known. */
+function mechanicMeta(mechanicId: string, displayType?: ContentDisplayType | null) {
+  const meta = MECHANIC_META[mechanicId]
+  if (mechanicId !== CONTENT_BLOCK_ID || !displayType || !meta) return meta
+  const { label, Icon } = CONTENT_DISPLAY_META[displayType]
+  return { ...meta, label, Icon }
 }
 
 // ── Save indicator ────────────────────────────────────────────────────────────
@@ -319,7 +331,7 @@ interface AddModalProps {
     config: Record<string, unknown>
     content_set_title: string
     content_set_item_count: number
-  }) => Promise<void>
+  }, displayType?: ContentDisplayType | null) => Promise<void>
   onClose: () => void
 }
 
@@ -370,7 +382,7 @@ function AddActivityModal({ lessonId, initialSets, hasLessonBoard, onAdd, onClos
         config: {},
         content_set_title: selectedSet.title,
         content_set_item_count: selectedSet.item_count,
-      })
+      }, selectedSet.display_type)
       onClose()
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to add activity'
@@ -433,7 +445,7 @@ function AddActivityModal({ lessonId, initialSets, hasLessonBoard, onAdd, onClos
               return (
                 <div className="space-y-1.5">
                   {displayedSets.map((cs) => {
-                    const meta = MECHANIC_META[cs.mechanic_id]
+                    const meta = mechanicMeta(cs.mechanic_id, cs.display_type)
                     const Icon = meta?.Icon ?? Gamepad2
                     const isSelected = selectedSet?.id === cs.id
                     const isBlocked = cs.mechanic_id === 'lesson_board' && hasLessonBoard
@@ -520,7 +532,7 @@ function SortableActivityCard({ activity, index, onEdit, onDelete }: ActivityCar
     id: activity.id,
   })
   const style = { transform: CSS.Transform.toString(transform), transition }
-  const mechanic = MECHANIC_META[activity.mechanic_id]
+  const mechanic = mechanicMeta(activity.mechanic_id, activity.display_type)
   const ActivityIcon = mechanic?.Icon ?? Gamepad2
   const isLessonBoard = activity.mechanic_id === 'lesson_board'
   const timer = TIMER_SUPPORTED.has(activity.mechanic_id) && typeof activity.config.timerSeconds === 'number'
@@ -867,7 +879,7 @@ export function LessonEditor({ lesson, initialActivities, contentSets }: Props) 
     config: Record<string, unknown>
     content_set_title: string
     content_set_item_count: number
-  }) {
+  }, displayType?: ContentDisplayType | null) {
     const created = await addActivity(lesson.id, data)
     if (created.error || !created.id) throw new Error(created.error ?? 'Failed to add activity')
     const newId = created.id
@@ -883,6 +895,7 @@ export function LessonEditor({ lesson, initialActivities, contentSets }: Props) 
         config: data.config,
         content_set_title: data.content_set_title,
         content_set_item_count: data.content_set_item_count,
+        display_type: displayType ?? null,
       },
     ])
     toast.success('Activity added!')

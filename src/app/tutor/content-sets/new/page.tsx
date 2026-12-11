@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { NewContentSetForm } from '@/components/tutor/new-content-set-form'
+import { expandCatalog, contentBlockCatalogId, CONTENT_BLOCK_ID } from '@/lib/mechanics/content-block/display-type'
 
 export default async function NewContentSetPage({
   searchParams,
@@ -29,13 +30,14 @@ export default async function NewContentSetPage({
       : Promise.resolve(false),
   ])
 
-  const mechanics = (data ?? []).map(m => ({
+  // Content Block appears as two picker cards, Reading and Video.
+  const mechanics = expandCatalog((data ?? []).map(m => ({
     id: m.id as string,
     name: m.name as string,
     description: (m.description as string | null) ?? '',
     skill_category: (m.skill_category as string | null) ?? 'vocabulary',
     skill_categories: (m.skill_categories as string[] | null) ?? [],
-  }))
+  })))
 
   return (
     <div className="p-8 max-w-2xl mx-auto">
@@ -48,7 +50,12 @@ export default async function NewContentSetPage({
         </p>
       </div>
       <NewContentSetForm
-        defaultMechanic={hasLessonBoard && mechanic === 'lesson_board' ? undefined : mechanic}
+        defaultMechanic={
+          hasLessonBoard && mechanic === 'lesson_board' ? undefined
+            // Old links name the plain mechanic — preselect the Reading card.
+            : mechanic === CONTENT_BLOCK_ID ? contentBlockCatalogId('reading')
+            : mechanic
+        }
         lessonId={lessonId}
         mechanics={mechanics}
         hasLessonBoard={hasLessonBoard}

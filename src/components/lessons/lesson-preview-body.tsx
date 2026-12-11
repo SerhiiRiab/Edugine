@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
 import { PublicLessonActions } from './lesson-preview-actions'
 import { MechanicPreview, type PreviewContentItem } from './mechanic-preview'
+import { CONTENT_BLOCK_ID, CONTENT_DISPLAY_META, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 import { LessonCoverBanner } from './lesson-image'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
@@ -54,7 +55,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   multiple_choice:    { label: 'Multiple Choice',     Icon: ListChecks },
   fill_the_gap:       { label: 'Fill the Gap',        Icon: PenLine },
   word_bank:          { label: 'Word Bank',           Icon: Library },
-  content_block:      { label: 'Content Block',       Icon: Clapperboard },
+  content_block:      { label: 'Reading / Video',     Icon: Clapperboard },
   word_choice:        { label: 'Word Choice',         Icon: ToggleLeft },
   correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler },
   debate_roulette:    { label: 'Debate Roulette',     Icon: Gamepad2 },
@@ -352,7 +353,9 @@ export function LessonPreviewBody({
               </div>
             ) : (
               activities.map((activity, index) => {
-                const meta = MECHANIC_META[activity.mechanic_id] ?? { label: activity.mechanic_id, Icon: Gamepad2 }
+                const meta = activity.mechanic_id === CONTENT_BLOCK_ID
+                  ? CONTENT_DISPLAY_META[contentDisplayTypeFromItems(activity.content_sets?.content_items)]
+                  : MECHANIC_META[activity.mechanic_id] ?? { label: activity.mechanic_id, Icon: Gamepad2 }
                 const { Icon } = meta
                 const isShared = activity.mode !== 'individual'
                 return (

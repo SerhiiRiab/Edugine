@@ -36,6 +36,9 @@ import { computeTimeLeft } from '@/lib/mechanics/talk-time/types'
 import type { ContentBlockState } from '@/lib/mechanics/content-block/types'
 import { ContentBlockHostPanel } from '@/lib/mechanics/content-block/HostComponent'
 import { ContentBlockPlayerPanel } from '@/lib/mechanics/content-block/PlayerComponent'
+import {
+  CONTENT_BLOCK_COMBINED_LABEL, mechanicDisplayLabel, type ContentDisplayType,
+} from '@/lib/mechanics/content-block/display-type'
 import { TrueFalseHostPanel, TrueFalseVoteHostPanel } from '@/lib/mechanics/true-false/HostComponent'
 import { TrueFalseVotePlayerPanel } from '@/lib/mechanics/true-false/PlayerComponent'
 import { MultipleChoiceHostPanel, MultipleChoiceVoteHostPanel } from '@/lib/mechanics/multiple-choice/HostComponent'
@@ -284,6 +287,8 @@ interface LessonActivity {
   mechanic_id: string
   mode: 'individual' | 'shared' | 'vote'
   content_set_title: string
+  /** Content Block only: Reading or Video, derived on the host page. */
+  displayType?: ContentDisplayType
   instructions?: string
   rightLabel?: string
   leftLabel?: string
@@ -355,7 +360,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   speed_match:        'Speed Match',
   story_builder:      'Story Builder',
   talk_time:          'Talk Time',
-  content_block:      'Content Block',
+  content_block:      CONTENT_BLOCK_COMBINED_LABEL,
   true_false:         'True / False',
   multiple_choice:    'Multiple Choice',
   fill_the_gap:       'Fill the Gap',
@@ -377,6 +382,15 @@ const MECHANIC_NAMES: Record<string, string> = {
   sorting:            'Sorting',
   sequence:           'Sequence',
   word_cards:         'Word Cards',
+}
+
+/** Mechanic name for an activity; Content Block shows as Reading or Video. */
+function activityMechanicName(activity: Pick<LessonActivity, 'mechanic_id' | 'displayType'>): string {
+  return mechanicDisplayLabel(
+    activity.mechanic_id,
+    activity.displayType,
+    MECHANIC_NAMES[activity.mechanic_id] ?? activity.mechanic_id,
+  )
 }
 
 export function SessionHostView({ session, lesson }: Props) {
@@ -4220,7 +4234,7 @@ export function SessionHostView({ session, lesson }: Props) {
                                 {activity.content_set_title}
                               </span>
                               <span className="block text-xs text-slate-400 truncate">
-                                {MECHANIC_NAMES[activity.mechanic_id] ?? activity.mechanic_id}
+                                {activityMechanicName(activity)}
                               </span>
                             </span>
                             {isCurrent && (
@@ -4631,10 +4645,10 @@ export function SessionHostView({ session, lesson }: Props) {
                     <InfoRow label="Total cards" value={currentActivityItems.length} />
                   )}
                   <InfoRow label="Mechanic" value={(() => {
-                    const ids = lesson?.activities.map(a => a.mechanic_id) ?? []
-                    const unique = [...new Set(ids)]
+                    const names = lesson?.activities.map(activityMechanicName) ?? []
+                    const unique = [...new Set(names)]
                     if (unique.length === 0) return '—'
-                    if (unique.length === 1) return MECHANIC_NAMES[unique[0]] ?? unique[0]
+                    if (unique.length === 1) return unique[0]
                     return 'Multiple'
                   })()} />
                   <InfoRow label="Code" value={<span className="font-mono text-violet-600">{session.code}</span>} />

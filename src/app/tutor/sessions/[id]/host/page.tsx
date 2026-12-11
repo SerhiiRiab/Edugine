@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { SessionHostView } from '@/components/tutor/session-host-view'
 import { pickSwipeLabel } from '@/lib/swipe-labels'
+import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
 type RawActivity = {
   id: string
@@ -63,6 +64,9 @@ export default async function HostPage({
         mechanic_id: act.mechanic_id,
         mode: act.mode as 'individual' | 'shared' | 'vote',
         content_set_title: act.content_sets?.title ?? '(deleted)',
+        displayType: act.mechanic_id === CONTENT_BLOCK_ID
+          ? contentDisplayTypeFromItems(act.content_sets?.content_items)
+          : undefined,
         sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
         instructions: ((act.config as Record<string, unknown> | null)?.instructions as string | undefined) ?? undefined,
         // content_sets label → legacy activity config label → default (in SessionHostView)

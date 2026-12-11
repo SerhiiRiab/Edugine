@@ -8,6 +8,37 @@ import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
 import { FormattedText } from '@/components/ui/formatted-text'
 import { ReadingPaper, READING_SIZES, DEFAULT_READING_SIZE } from './reading-text'
+import { hasVisibleVideoIntro, VIDEO_INTRO_COLLAPSE_CHARS } from './display-type'
+
+/** Video intro on the white paper card. Mobile: a long intro collapses to
+ *  ~2 lines + "Show more" so the video stays one short scroll away; short
+ *  intros, and every intro from sm up, are shown in full. */
+function VideoIntro({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false)
+  const isLong = text.length > VIDEO_INTRO_COLLAPSE_CHARS
+  const collapsed = isLong && !expanded
+  return (
+    <div className="mb-4">
+      <div className={collapsed ? 'relative max-sm:max-h-24 max-sm:overflow-hidden rounded-2xl' : ''}>
+        <ReadingPaper text={text} markdown />
+        {collapsed && (
+          <div className="sm:hidden pointer-events-none absolute inset-x-0 bottom-0 h-10 rounded-b-2xl
+            bg-gradient-to-t from-white to-white/0" />
+        )}
+      </div>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded(v => !v)}
+          aria-expanded={expanded}
+          className="sm:hidden mt-2 w-full text-center text-xs font-semibold text-orange-300 hover:text-orange-200 py-1.5"
+        >
+          {expanded ? 'Show less' : 'Show more'}
+        </button>
+      )}
+    </div>
+  )
+}
 
 export interface ContentBlockPlayerPanelProps {
   participantId: string
@@ -204,6 +235,8 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
               )}
             </motion.div>
           ) : content.type === 'video' ? (
+            <>
+            {hasVisibleVideoIntro(content) && <VideoIntro text={content.text} />}
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -227,6 +260,7 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
                 </div>
               )}
             </motion.div>
+            </>
           ) : content.type === 'grammar_table' ? (
             <motion.div
               initial={{ opacity: 0, y: 12 }}

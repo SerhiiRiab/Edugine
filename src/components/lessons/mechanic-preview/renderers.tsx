@@ -19,6 +19,7 @@ import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
 import type { ContentBlockItem } from '@/lib/mechanics/content-block/types'
 import { ContentBlockText } from '@/lib/mechanics/content-block/reading-text'
+import { hasVisibleVideoIntro } from '@/lib/mechanics/content-block/display-type'
 import type { ElevatorPitchItem } from '@/lib/mechanics/elevator-pitch/types'
 import type { TabooItem } from '@/lib/mechanics/taboo/types'
 import type { SpeedMatchItem } from '@/lib/mechanics/speed-match/types'
@@ -338,7 +339,10 @@ function ContentBlock({ items }: RendererProps) {
   if (!c) return <EmptyNote />
   return (
     <div className="space-y-3">
-      {c.text && <ContentBlockText text={c.text} markdown={c.textFormat === 'markdown'} className="text-sm text-slate-700" />}
+      {/* Video intro: only once saved from the Markdown editor, same as in sessions. */}
+      {c.text && (c.type !== 'video' || hasVisibleVideoIntro(c)) && (
+        <ContentBlockText text={c.text} markdown={c.textFormat === 'markdown'} className="text-sm text-slate-700" />
+      )}
       {c.type === 'video' && c.videoUrl && (
         <a
           href={c.videoUrl}

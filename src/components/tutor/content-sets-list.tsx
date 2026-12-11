@@ -17,7 +17,7 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'speed_match',        label: 'Speed Match' },
   { id: 'story_builder',      label: 'Story Builder' },
   { id: 'talk_time',          label: 'Talk Time' },
-  { id: 'content_block',      label: 'Content Block' },
+  { id: 'content_block',      label: 'Reading / Video' },
   { id: 'true_false',         label: 'True / False' },
   { id: 'multiple_choice',    label: 'Multiple Choice' },
   { id: 'fill_the_gap',       label: 'Fill the Gap' },
