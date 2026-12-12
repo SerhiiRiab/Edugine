@@ -28,6 +28,13 @@ const SKIP_COMPRESSION_UNDER_BYTES = 200_000
 // this JSON) — a soft client-side guard against Liveblocks' own per-room
 // Storage size limit, unrelated to Supabase.
 const MAX_SNAPSHOT_BYTES = 1_500_000
+// Must match the bucket's own limits (migration 060) — checked here only so
+// a rejected image gets a visible message instead of failing silently.
+const ALLOWED_UPLOAD_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+const UNSUPPORTED_TYPE_MESSAGE = 'This image type can\'t be added to the board — use JPG, PNG, WebP or GIF.'
+const TOO_LARGE_MESSAGE = 'This image is too large — the limit is 5MB.'
+const IMAGE_ERROR_VISIBLE_MS = 6000
 
 interface Options {
   api: ExcalidrawImperativeAPI | null
@@ -48,6 +55,9 @@ interface Options {
 // scene without disturbing whatever this user is mid-stroke on.
 export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapshot }: Options) {
   const [oversized, setOversized] = useState(false)
+  const [imageError, setImageError] = useState<string | null>(null)
+  const imageErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const rejectedFileIdsRef = useRef<Set<string>>(new Set())
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingRef = useRef<LessonBoardSnapshot | null>(null)
   const seenImageFileIdsRef = useRef<Set<string>>(new Set())
@@ -64,6 +74,7 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
 
   useEffect(() => () => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
+    if (imageErrorTimerRef.current) clearTimeout(imageErrorTimerRef.current)
   }, [])
 
   useEffect(() => {
@@ -87,6 +98,8 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
   const resolveFilesForSync = useCallback((files: Record<string, unknown>) => {
     const resolved: Record<string, unknown> = {}
     for (const fileId of Object.keys(files)) {
+      // Never fall back to syncing a rejected image inline as base64.
+      if (rejectedFileIdsRef.current.has(fileId)) continue
       if (compressingFileIdsRef.current.has(fileId) || uploadingFileIdsRef.current.has(fileId)) {
         return null
       }
@@ -127,10 +140,37 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
     }, SNAPSHOT_DEBOUNCE_MS)
   }, [onSnapshotChange, resolveFilesForSync])
 
+  // Removes the image from the board and tells the user why. It was never
+  // synced (saves wait while it uploads), so no other writer ever saw it.
+  const rejectImage = useCallback((fileId: string, message: string) => {
+    rejectedFileIdsRef.current.add(fileId)
+    if (api) {
+      api.updateScene({
+        elements: api.getSceneElementsIncludingDeleted().map((el) =>
+          'fileId' in el && el.fileId === fileId && !el.isDeleted
+            ? { ...el, isDeleted: true, version: el.version + 1, versionNonce: Math.floor(Math.random() * 2 ** 31), updated: Date.now() }
+            : el,
+        ),
+        captureUpdate: CaptureUpdateAction.NEVER,
+      })
+    }
+    setImageError(message)
+    if (imageErrorTimerRef.current) clearTimeout(imageErrorTimerRef.current)
+    imageErrorTimerRef.current = setTimeout(() => setImageError(null), IMAGE_ERROR_VISIBLE_MS)
+  }, [api])
+
   const uploadImageFile = useCallback(async (fileId: string, dataURL: string, mimeType: string) => {
     uploadingFileIdsRef.current.add(fileId)
     try {
+      if (!ALLOWED_UPLOAD_MIME_TYPES.has(mimeType)) {
+        rejectImage(fileId, UNSUPPORTED_TYPE_MESSAGE)
+        return
+      }
       const blob = await (await fetch(dataURL)).blob()
+      if (blob.size > MAX_UPLOAD_BYTES) {
+        rejectImage(fileId, TOO_LARGE_MESSAGE)
+        return
+      }
       const ext = mimeType.split('/')[1] ?? 'png'
       const path = `${fileId}.${ext}`
       const supabase = createClient()
@@ -138,7 +178,20 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
         contentType: mimeType,
         upsert: true,
       })
-      if (error) throw error
+      if (error) {
+        // The bucket enforces the same limits — if it still refuses on type
+        // or size, show the message rather than syncing the image inline.
+        const status = String((error as { statusCode?: string | number }).statusCode ?? '')
+        if (status === '415' || /mime/i.test(error.message)) {
+          rejectImage(fileId, UNSUPPORTED_TYPE_MESSAGE)
+          return
+        }
+        if (status === '413' || /size/i.test(error.message)) {
+          rejectImage(fileId, TOO_LARGE_MESSAGE)
+          return
+        }
+        throw error
+      }
       const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path)
       uploadedFileUrlsRef.current.set(fileId, data.publicUrl)
     } catch (err) {
@@ -147,7 +200,7 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
       uploadingFileIdsRef.current.delete(fileId)
       scheduleSave()
     }
-  }, [scheduleSave])
+  }, [scheduleSave, rejectImage])
 
   const compressImageFile = useCallback((fileId: string, file: BinaryFileData) => {
     if (file.dataURL.length < SKIP_COMPRESSION_UNDER_BYTES) {
@@ -205,5 +258,5 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
     scheduleSave()
   }, [scheduleSave, compressImageFile])
 
-  return { handleChange, oversized }
+  return { handleChange, oversized, imageError }
 }

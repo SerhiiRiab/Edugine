@@ -70,7 +70,7 @@ export default function ExcalidrawHostCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const lastLaserSentAtRef = useRef(0)
 
-  const { handleChange, oversized } = useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapshot })
+  const { handleChange, oversized, imageError } = useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapshot })
 
   // A board prepared before class starts with whatever pan/zoom it was last
   // saved at, which can easily leave content outside the host's viewport at
@@ -164,10 +164,18 @@ export default function ExcalidrawHostCanvas({
         .ToolIcon__lock { display: none !important; }
         label:has(> input[data-testid="toolbar-hand"]) { display: none !important; }
       `}</style>
-      {oversized && (
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-lg
-          bg-red-600 text-white text-xs font-semibold shadow-lg">
-          Board too large to save — remove some content to keep syncing
+      {(oversized || imageError) && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5">
+          {oversized && (
+            <div className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold shadow-lg">
+              Board too large to save — remove some content to keep syncing
+            </div>
+          )}
+          {imageError && (
+            <div role="alert" className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold shadow-lg">
+              {imageError}
+            </div>
+          )}
         </div>
       )}
       <Excalidraw

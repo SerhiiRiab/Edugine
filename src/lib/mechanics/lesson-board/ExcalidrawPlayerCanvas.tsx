@@ -65,7 +65,7 @@ export default function ExcalidrawPlayerCanvas({ snapshot, laserPointer = null, 
     }
   })
 
-  const { handleChange, oversized } = useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapshot: snapshot })
+  const { handleChange, oversized, imageError } = useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapshot: snapshot })
 
   // Captured once, from the same initial `snapshot` value as
   // `snapshotAtMount` above — whether *this join* started with prepared
@@ -161,10 +161,18 @@ export default function ExcalidrawPlayerCanvas({ snapshot, laserPointer = null, 
           .help-icon { display: none !important; }
         `}
       `}</style>
-      {oversized && (
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-lg
-          bg-red-600 text-white text-xs font-semibold shadow-lg">
-          Board too large to save — remove some content to keep syncing
+      {(oversized || imageError) && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5">
+          {oversized && (
+            <div className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold shadow-lg">
+              Board too large to save — remove some content to keep syncing
+            </div>
+          )}
+          {imageError && (
+            <div role="alert" className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold shadow-lg">
+              {imageError}
+            </div>
+          )}
         </div>
       )}
       <Excalidraw
