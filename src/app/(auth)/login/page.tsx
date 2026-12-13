@@ -33,7 +33,7 @@ export default function LoginPage() {
       setLoading(false)
     } else {
       const redirectTo = new URLSearchParams(window.location.search).get('redirect')
-      router.push(redirectTo || '/tutor/dashboard')
+      router.push(redirectTo || '/go')
       router.refresh()
     }
   }
@@ -51,7 +51,7 @@ export default function LoginPage() {
         // Magic link creates the account if it doesn't exist yet — carry
         // first-touch attribution the same way the signup form does.
         data: readFirstTouchFromDocument(),
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/api/auth/callback?next=${encodeURIComponent(redirectTo || '/tutor/dashboard')}`,
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/api/auth/callback?next=${encodeURIComponent(redirectTo || '/go')}`,
       },
     })
 

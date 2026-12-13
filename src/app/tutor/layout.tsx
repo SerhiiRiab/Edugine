@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { TutorShell } from '@/components/tutor/tutor-shell'
+import { toRole, canUseTutorCabinet, canUseSchoolCabinet, homePathForRole } from '@/lib/auth/roles'
 
 // Everything under /tutor is an authenticated dashboard — never search content.
 export const metadata: Metadata = {
@@ -16,9 +17,13 @@ export default async function TutorLayout({ children }: { children: React.ReactN
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('plan, pro_expires_at, full_name, onboarding_step, onboarding_completed')
+    .select('plan, pro_expires_at, full_name, onboarding_step, onboarding_completed, role')
     .eq('id', user.id)
     .single()
+
+  // Students have their own cabinet (/student) and never see the tutor one.
+  const role = toRole(profile?.role)
+  if (!canUseTutorCabinet(role)) redirect(homePathForRole(role))
 
   return (
     <TutorShell
@@ -28,6 +33,7 @@ export default async function TutorLayout({ children }: { children: React.ReactN
       proExpiresAt={profile?.pro_expires_at ?? null}
       showWelcome={!profile?.onboarding_step}
       autoStartTour={profile?.onboarding_step === 'welcomed' && !profile?.onboarding_completed}
+      showSchoolLink={canUseSchoolCabinet(role)}
     >
       {children}
     </TutorShell>

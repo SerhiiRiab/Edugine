@@ -22,10 +22,13 @@ export async function recordSignup(user: User): Promise<void> {
     const admin = createAdminClient()
     const { data: profile } = await admin
       .from('profiles')
-      .select('signup_source, utm_source, referrer')
+      .select('signup_source, utm_source, referrer, role')
       .eq('id', user.id)
       .maybeSingle()
     if (!profile) return
+    // The 'signup' event is the tutor funnel. Students (who confirm their
+    // email through this same callback) get their own funnel events.
+    if (profile.role === 'student') return
 
     // Fallback: the signup form normally passes attribution through user
     // metadata (copied by handle_new_user). If that was missing, use the

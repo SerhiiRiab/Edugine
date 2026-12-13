@@ -1,0 +1,46 @@
+import { requireRole } from '@/lib/auth/current-profile'
+import { createClient } from '@/lib/supabase/server'
+import { canUseSchoolCabinet, toRole, assignableRoles, type Role } from '@/lib/auth/roles'
+import { UsersTable, type SchoolUserRow } from './users-table'
+
+export default async function SchoolHomePage() {
+  const me = await requireRole(canUseSchoolCabinet)
+  const supabase = await createClient()
+
+  // RLS (084, profiles_select_coordinator) lets coordinators/admin read every row.
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, email, full_name, role, goal, created_at')
+    .order('created_at', { ascending: false })
+    .limit(1000)
+
+  const rows: SchoolUserRow[] = (data ?? []).map((p) => {
+    const role = toRole(p.role)
+    return {
+      id: p.id as string,
+      email: (p.email as string | null) ?? null,
+      fullName: (p.full_name as string | null) ?? null,
+      role,
+      goal: (p.goal as string | null) ?? null,
+      createdAt: p.created_at as string,
+      assignable: assignableRoles(me.role, me.user.id, { id: p.id as string, role }) as Role[],
+    }
+  })
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">Користувачі</h1>
+        <p className="text-slate-500 text-sm mt-1">
+          Студенти, викладачі й координатори школи. Карти, відповіді й заявки на пробний урок з’являться тут
+          у наступних етапах.
+        </p>
+      </div>
+      {error ? (
+        <p className="text-sm text-red-600">Не вдалося завантажити список: {error.message}</p>
+      ) : (
+        <UsersTable rows={rows} />
+      )}
+    </div>
+  )
+}

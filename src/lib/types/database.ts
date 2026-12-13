@@ -3,9 +3,14 @@
 
 export interface Profile {
   id: string
-  email: string
+  /** null for an anonymous student who hasn't linked an email yet (084) */
+  email: string | null
   full_name: string | null
   avatar_url: string | null
+  role: 'student' | 'tutor' | 'coordinator' | 'admin'
+  goal: 'job' | 'relocation' | 'exam' | 'self' | null
+  consent_at: string | null
+  consent_version: string | null
   created_at: string
   updated_at: string
 }
