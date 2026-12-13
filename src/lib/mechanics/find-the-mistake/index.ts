@@ -2,7 +2,6 @@ import type { ComponentType } from 'react'
 import type { MechanicDefinition, ContentEditorProps } from '@/lib/mechanics/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import { correctTheMistakeDefinition } from '@/lib/mechanics/correct-the-mistake'
-import { TestOnlyNotice } from '@/lib/mechanics/test-only'
 
 // Same data and editor as Correct the Mistake ("incorrect | correct"); the
 // student only taps the wrong word, so for the map it counts as recognition
@@ -14,14 +13,14 @@ const EditorStub: ComponentType<ContentEditorProps<CorrectTheMistakeItem>> = () 
 export const findTheMistakeDefinition: MechanicDefinition<Record<string, never>, CorrectTheMistakeItem, Record<string, never>> = {
   id: 'find_the_mistake',
   name: 'Find the Mistake',
-  description: 'Tap the word with the mistake. Student tests only.',
+  description: 'Tap the word with the mistake.',
   skill_category: 'knowledge-check',
   skill_categories: ['knowledge-check'],
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  HostComponent: TestOnlyNotice as any,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  PlayerComponent: TestOnlyNotice as any,
+  // Live sessions render the PlayerPanel (player-view.tsx) and the shared
+  // FillTheGapHostPanel (session-host-view.tsx); these slots are unused.
+  HostComponent: () => null,
+  PlayerComponent: () => null,
   ContentEditor: EditorStub,
 
   defaultConfig: {},

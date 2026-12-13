@@ -52,6 +52,7 @@ import {
   ListOrdered,
   Layers,
   Clapperboard,
+  Blocks, MousePointerClick,
 } from 'lucide-react'
 import {
   DndContext,
@@ -208,6 +209,16 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Correct the Mistake',
     Icon: PencilRuler,
     classes: 'bg-sky-100 text-sky-700 border-sky-200',
+  },
+  sentence_builder: {
+    label: 'Sentence Builder',
+    Icon: Blocks,
+    classes: 'bg-teal-100 text-teal-700 border-teal-200',
+  },
+  find_the_mistake: {
+    label: 'Find the Mistake',
+    Icon: MousePointerClick,
+    classes: 'bg-amber-100 text-amber-700 border-amber-200',
   },
   debate_roulette: {
     label: 'Debate Roulette',

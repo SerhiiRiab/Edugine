@@ -20,7 +20,6 @@ import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/util
 import type { ContentEditorProps } from '@/lib/mechanics/types'
 import type { CorrectTheMistakeItem } from './types'
 import { primaryAnswer } from '@/lib/self-test/grading'
-import { TEST_ONLY_MECHANICS } from '@/lib/mechanics/test-only-ids'
 
 // Registry stub
 export function CorrectTheMistakeContentEditorStub(_props: ContentEditorProps<CorrectTheMistakeItem>) {
@@ -251,12 +250,12 @@ export function CorrectTheMistakeContentEditor({ set, initialItems }: Props) {
                 hover:border-slate-400 hover:bg-slate-100 font-semibold px-4 py-2 rounded-xl text-sm transition-all">
               <Check className="w-4 h-4" />Done
             </button>
-            {!TEST_ONLY_MECHANICS.has(set.mechanic_id) && <button disabled={rows.length === 0 || startingSession} onClick={handleStartSession}
+            <button disabled={rows.length === 0 || startingSession} onClick={handleStartSession}
               className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600
                 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2 rounded-xl text-sm transition-all">
               {startingSession ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />}
               Start Session
-            </button>}
+            </button>
           </div>
         </div>
       </div>

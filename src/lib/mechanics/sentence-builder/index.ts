@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react'
 import type { MechanicDefinition, ContentEditorProps } from '@/lib/mechanics/types'
 import type { SentenceBuilderConfig, SentenceBuilderItem, SentenceBuilderState } from './types'
-import { TestOnlyNotice } from '@/lib/mechanics/test-only'
 
 function validateSentenceBuilderItem(data: unknown): data is SentenceBuilderItem {
   if (typeof data !== 'object' || data === null) return false
@@ -25,14 +24,14 @@ const EditorStub: ComponentType<ContentEditorProps<SentenceBuilderItem>> = () =>
 export const sentenceBuilderDefinition: MechanicDefinition<SentenceBuilderConfig, SentenceBuilderItem, SentenceBuilderState> = {
   id: 'sentence_builder',
   name: 'Sentence Builder',
-  description: 'Build the sentence from word tiles — some tiles are extra. Student tests only.',
+  description: 'Build the sentence from word tiles — some tiles are extra.',
   skill_category: 'knowledge-check',
   skill_categories: ['knowledge-check'],
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  HostComponent: TestOnlyNotice as any,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  PlayerComponent: TestOnlyNotice as any,
+  // Live sessions render the PlayerPanel (player-view.tsx) and the shared
+  // FillTheGapHostPanel (session-host-view.tsx); these slots are unused.
+  HostComponent: () => null,
+  PlayerComponent: () => null,
   ContentEditor: EditorStub,
 
   defaultConfig: {},

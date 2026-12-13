@@ -27,6 +27,8 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'roleplay_quest',     label: 'Roleplay Quest' },
   { id: 'speaking_challenge', label: 'Speaking Challenge' },
   { id: 'correct_the_mistake',label: 'Correct the Mistake' },
+  { id: 'sentence_builder',   label: 'Sentence Builder' },
+  { id: 'find_the_mistake',   label: 'Find the Mistake' },
   { id: 'debate_roulette',    label: 'Debate Roulette' },
   { id: 'hidden_role',        label: 'Hidden Role' },
   { id: 'mission_briefing',   label: 'Mission Briefing' },

@@ -307,6 +307,22 @@ function CorrectTheMistake({ items }: RendererProps) {
   )
 }
 
+function SentenceBuilder({ items }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as { sentence: string; extras?: string[]; prompt?: string })
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="space-y-2">
+      {rows.map((r, i) => (
+        <li key={i} className="p-2.5 rounded-lg border border-slate-100 text-sm">
+          {r.prompt && <p className="text-slate-500 text-xs mb-0.5">{r.prompt}</p>}
+          <p className="text-emerald-700 font-medium">{r.sentence.split('/')[0]}</p>
+          {r.extras && r.extras.length > 0 && <p className="text-slate-400 text-xs mt-0.5">Extra: {r.extras.join(', ')}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function MultipleChoice({ items }: RendererProps) {
   const rows = items.map(i => i.data as unknown as MultipleChoiceItem)
   if (!rows.length) return <EmptyNote />
@@ -592,6 +608,8 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   true_false: TrueFalse,
   fill_the_gap: FillTheGap,
   correct_the_mistake: CorrectTheMistake,
+  find_the_mistake: CorrectTheMistake,
+  sentence_builder: SentenceBuilder,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
   elevator_pitch: ElevatorPitch,

@@ -29,6 +29,7 @@ import {
   Puzzle,
   Presentation,
   FolderOpen,
+  Blocks, MousePointerClick,
 } from 'lucide-react'
 import type { PublicLesson, PublicProgram } from './page'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
@@ -67,6 +68,8 @@ const MECHANIC_META: Record<string, {
   content_block:      { label: 'Reading / Video',    Icon: Clapperboard, classes: 'bg-slate-100 text-slate-600' },
   word_choice:        { label: 'Word Choice',        Icon: ToggleLeft,  classes: 'bg-violet-100 text-violet-700' },
   correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler, classes: 'bg-sky-100 text-sky-700' },
+  sentence_builder:   { label: 'Sentence Builder',   Icon: Blocks,      classes: 'bg-teal-100 text-teal-700' },
+  find_the_mistake:   { label: 'Find the Mistake',   Icon: MousePointerClick, classes: 'bg-amber-100 text-amber-700' },
   debate_roulette:    { label: 'Debate Roulette',    Icon: Gamepad2,    classes: 'bg-purple-100 text-purple-700' },
   hidden_role:        { label: 'Hidden Role',        Icon: Theater,     classes: 'bg-rose-100 text-rose-700' },
   mission_briefing:   { label: 'Mission Briefing',   Icon: Target,      classes: 'bg-violet-100 text-violet-700' },

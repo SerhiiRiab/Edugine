@@ -7,6 +7,7 @@ import {
   MoreHorizontal, Edit2, Copy, Trash2, BookOpen, Clock, Target, Zap, PenLine, Mic, Mic2, MessageCircle, Theater,
   Clapperboard, CheckSquare, ListChecks, PencilRuler, Library, ToggleLeft, Gamepad2, Sparkles, Ban, ArrowUpRight, Puzzle, Search, Presentation,
   FolderKanban, ListOrdered, Layers,
+  Blocks, MousePointerClick,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -109,6 +110,16 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Correct the Mistake',
     Icon: PencilRuler,
     classes: 'bg-sky-100 text-sky-700 border-sky-200',
+  },
+  sentence_builder: {
+    label: 'Sentence Builder',
+    Icon: Blocks,
+    classes: 'bg-teal-100 text-teal-700 border-teal-200',
+  },
+  find_the_mistake: {
+    label: 'Find the Mistake',
+    Icon: MousePointerClick,
+    classes: 'bg-amber-100 text-amber-700 border-amber-200',
   },
   debate_roulette: {
     label: 'Debate Roulette',
