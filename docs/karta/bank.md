@@ -79,7 +79,7 @@ If I would be you, I would call her. | If I were you, I would call her./If I wer
 
 ```
 He isn't old enough to drive. {A2 G14}
-He asked me where I lived. | did, live | He asked me: "Where do you live?" {A25 G11}
+He asked me where I lived. | did, live | Report the question: He asked me: "Where do you live?" {A25 G11}
 This is the book I told you about./This is the book that I told you about. | it, that {B19 G12}
 ```
 
