@@ -1,14 +1,13 @@
 import { requireRole } from '@/lib/auth/current-profile'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { canUseSchoolCabinet, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
 import { UsersTable, type SchoolUserRow } from './users-table'
 
 export default async function SchoolHomePage() {
   const me = await requireRole(canUseSchoolCabinet)
-  const supabase = await createClient()
-
-  // RLS (084, profiles_select_coordinator) lets coordinators/admin read every row.
-  const { data, error } = await supabase
+  // Service role after the role check above: emails are hidden from
+  // end-user roles (086_hide_profile_emails.sql).
+  const { data, error } = await createAdminClient()
     .from('profiles')
     .select('id, email, full_name, role, goals, goal_note, created_at')
     .order('created_at', { ascending: false })
