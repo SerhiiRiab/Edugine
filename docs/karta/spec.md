@@ -12,7 +12,7 @@
 
 1. Content Block: «Тут немає оцінок і рівнів. Ми складаємо карту того, що ви
    вже вмієте, і покажемо її одразу після тесту. Не знаєте відповіді —
-   напишіть "?" і йдіть далі. Перекладачем і словником не користуйтесь, бо тоді
+   натисніть «Не знаю» або напишіть «?» і йдіть далі. Перекладачем і словником не користуйтесь, бо тоді
    карта буде не ваша.»
 
 2. Fill the Gap, 16:
@@ -22,9 +22,9 @@ Our flight was **cancelled/canceled** because of the storm. (скасовани�
 I **was cooking** (cook) dinner when the lights **went** (go) out. {A4 G2}
 Look at those clouds! It **is going to rain/'s going to rain** (rain). {A5 G6}
 I **have never been/'ve never been** (never / be) to Japan. {A7 G3}
-I'm going to **apply** for a new job next month. {A9 L1}
+I'm going to **apply** (подати заявку) for a new job next month. {A9 L1}
 I really enjoy **cooking** (cook) for my friends. {A11 G13}
-Please **take off** your shoes before you come in. {A12 L4}
+Please **take off** (зняти, 2 слова) your shoes before you come in. {A12 L4}
 If I **had** (have) more time, I would learn to play the guitar. {A13 G7}
 This bridge **was built** (build) in 1890. {A15 G9}
 The film was really **boring** (BORE). I almost fell asleep. {A17 L5}
@@ -38,7 +38,7 @@ If I **had known** (know) about the meeting, I would have come. {A26 G8}
 3. Correct the Mistake, 3:
 ```
 He isn't enough old to drive. | He isn't old enough to drive. {A2 G14}
-I have seen this film last week. | I saw this film last week. {A8 G3}
+I have seen this film last week. | I saw this film last week./I watched this film last week. {A8 G3}
 The report will send to you tomorrow. | The report will be sent to you tomorrow. {A16 G9}
 ```
 
@@ -70,6 +70,15 @@ Marta worked at the bank for **8/eight** years. {A29 R1}
 
 Типи для карти: Fill the Gap = **П** (написати), Word Choice = **В** (вибір),
 Correct the Mistake = **Виправ**.
+
+### Правки до вихідної специфікації (2026-12-13, погоджено)
+
+- Вступ: «напишіть "?"» → «натисніть «Не знаю» або напишіть «?»», бо у Word Choice
+  «?» не напишеш.
+- A9: додано підказку «(подати заявку)», бо «look for a new job» теж правильне.
+- A12: додано підказку «(зняти, 2 слова)», бо «remove» теж правильне, а L4
+  перевіряє фразові дієслова.
+- A8: зараховується й «I watched this film last week.».
 
 ## Набір B (окремий урок «Карта: уточнення», пізніше)
 
