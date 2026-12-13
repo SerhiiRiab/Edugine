@@ -98,15 +98,29 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - The competency-map spec (test set A/B, clusters, state rules, nodes and
   edges) is in `docs/karta/`.
 
+## Competency map tables (089)
+- Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,
+  `map_nodes`, `map_node_edges`, `map_items` (the 60-item bank: item_code →
+  cluster, node, production/recognition), `map_settings` (adaptive
+  thresholds). Seeds are **generated**: `node scripts/gen-karta-seed.mjs`
+  (from `docs/karta/` nodes.csv, node_edges.csv, bank.md; fails on
+  inconsistencies). Change the docs, regenerate, ship as a new migration.
+- Per student: `student_cluster_states`, `student_node_states`,
+  `student_map_history` (prev_state + source test/lesson/tutor). Read: the
+  student and coordinators/admins; written only by server code (service role).
+- Item content stays in `content_items` (matched by `item_code`).
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
-· 2.5 test player v2 (no feedback, skips, Student test switch) · 2.6 more
+· 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
 exercise types (088: `sentence_builder`, `find_the_mistake` — test-only, hidden
 from tutors' pickers; T/F and Speed Match in tests; evidence kind В/П per
-mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`)
+mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`) ✅
 · 3 map
 tables (clusters, nodes, edges, student states + history; seeds from
 `docs/karta/`) · 4 state rules + **adaptive next-item selection**
 (`docs/karta/adaptive.md`) + recompute_map on Finish + unit tests · 5 map screen,
-trial booking, coordinator view, funnel events · 6 tutor cabinet.
+trial booking, coordinator view + per-cluster report (share of provisional,
+contradictions, tutor disagreeing after a lesson, needs_review answers; CSV
+export — decides where to grow the bank), funnel events · 6 tutor cabinet.
 Not now: auto set B, multiple schools, "supernova".
