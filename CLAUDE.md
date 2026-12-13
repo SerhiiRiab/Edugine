@@ -112,18 +112,11 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
-<<<<<<< HEAD
-· 2.5 test player v2 (no feedback, skips, Student test switch) · 2.6 more
+· 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
 exercise types (088: `sentence_builder`, `find_the_mistake`; since 090 also live
 for all tutors: `<Mechanic>PlayerPanel` + the shared `FillTheGapHostPanel`,
 plumbing in `lib/mechanics/individual-quiz.tsx`; T/F and Speed Match in tests; evidence kind В/П per
-mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`)
-=======
-· 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
-exercise types (088: `sentence_builder`, `find_the_mistake` — test-only, hidden
-from tutors' pickers; T/F and Speed Match in tests; evidence kind В/П per
 mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`) ✅
->>>>>>> origin/main
 · 3 map
 tables (clusters, nodes, edges, student states + history; seeds from
 `docs/karta/`) · 4 state rules + **adaptive next-item selection**
