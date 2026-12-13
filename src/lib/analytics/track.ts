@@ -15,6 +15,13 @@ export type ProductEvent =
   | 'dashboard_viewed'
   | 'session_start_failed'
   | 'student_join_failed'
+  // Student competency-map funnel (092)
+  | 'test_page_viewed'
+  | 'student_registered'
+  | 'test_started'
+  | 'test_finished'
+  | 'map_viewed'
+  | 'trial_requested'
 
 type Props = Record<string, string | number | boolean | null | undefined>
 

@@ -2,6 +2,8 @@
 
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { after } from 'next/server'
+import { trackEvent } from '@/lib/analytics/track'
 import { cleanGoals, toRole, CONSENT_VERSION, GOAL_NOTE_MAX } from '@/lib/auth/roles'
 
 export interface RegisterStudentInput {
@@ -122,6 +124,8 @@ export async function registerStudent(input: RegisterStudentInput): Promise<{ er
     console.error('[registerStudent] profile write failed:', error.message)
     return { error: 'Не вдалося зберегти дані. Спробуйте ще раз.' }
   }
+  const userId = user.id
+  after(() => trackEvent(userId, 'student_registered'))
   return {}
 }
 

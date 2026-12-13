@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
+import { TestPageBeacon } from '@/components/student/test-page-beacon'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -40,6 +41,7 @@ export default async function PublicTestPage({ params, searchParams }: Props) {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+      <TestPageBeacon slug={slug} />
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <span className="inline-flex items-center gap-2">

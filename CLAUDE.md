@@ -164,6 +164,15 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   linked from the Users table and from trial requests.
 - vitest resolves `@/` via `vitest.config.mts`.
 
+## Student funnel (stage 5d, 092)
+- Events in `product_events` (077, `trackEvent`, wrapped in `after()`):
+  `test_page_viewed` (`/test/<slug>`, client beacon → `lib/actions/funnel.ts`,
+  visitor = random `eg_vid` cookie), `student_registered`, `test_started`,
+  `test_finished`, `map_viewed`, `trial_requested`; each once-only via a
+  partial unique index. IDs only, never typed text.
+- `/school` «Student funnel» (7 / 30 days / all): distinct people per step +
+  trial lessons scheduled (`lib/analytics/student-funnel.ts`).
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
@@ -174,8 +183,8 @@ mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`) ✅
 · 3 map
 tables (clusters, nodes, edges, student states + history; seeds from
 `docs/karta/`) · 4 state rules + **adaptive next-item selection**
-(`docs/karta/adaptive.md`) + recompute_map on Finish + unit tests · 5 map screen,
+(`docs/karta/adaptive.md`) + recompute_map on Finish + unit tests ✅ · 5 map screen,
 trial booking, coordinator view + per-cluster report (share of provisional,
 contradictions, tutor disagreeing after a lesson, needs_review answers; CSV
-export — decides where to grow the bank), funnel events · 6 tutor cabinet.
+export — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet.
 Not now: auto set B, multiple schools, "supernova".
