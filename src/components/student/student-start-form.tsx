@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { registerStudent } from '@/lib/actions/students'
+import { prepareEmailSignIn, registerStudent } from '@/lib/actions/students'
 
 function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
@@ -23,6 +23,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
   const [consent, setConsent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [linkSentTo, setLinkSentTo] = useState('')
 
   const canSubmit = fullName.trim().length >= 2 && email.trim().length > 3 && consent && !loading
 
@@ -33,6 +34,27 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
     setError('')
 
     const supabase = createClient()
+    const cleanEmail = email.trim().toLowerCase()
+
+    // 0. Already registered with this email (another device, or a second
+    //    try)? Don't make a new account: send a sign-in link to that one.
+    const pre = await prepareEmailSignIn(cleanEmail)
+    if (pre.existing) {
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/api/auth/callback?next=${encodeURIComponent(next)}` },
+      })
+      if (otpError) {
+        console.error('[start] signInWithOtp failed:', otpError.code, otpError.message)
+        setError(otpError.status === 429
+          ? 'Забагато спроб. Спробуйте за кілька хвилин.'
+          : 'Цей email уже зареєстрований, але лист для входу не надіслався. Спробуйте ще раз за хвилину.')
+      } else {
+        setLinkSentTo(cleanEmail)
+      }
+      setLoading(false)
+      return
+    }
 
     // 1. Session: reuse an existing anonymous one (e.g. a retry), else create.
     const { data: { session } } = await supabase.auth.getSession()
@@ -84,6 +106,21 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
     if (notice) params.set('email', notice)
     router.push(`/student/goals?${params}`)
     router.refresh()
+  }
+
+  if (linkSentTo) {
+    return (
+      <div className="space-y-3 text-sm text-slate-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-4">
+        <p className="font-semibold text-slate-800">Ви вже зареєстровані</p>
+        <p>
+          Надіслали посилання для входу на <span className="font-medium">{linkSentTo}</span>. Відкрийте лист на
+          цьому пристрої — і продовжите зі свого акаунта.
+        </p>
+        <button type="button" onClick={() => setLinkSentTo('')} className="text-violet-600 font-semibold hover:underline">
+          Інший email
+        </button>
+      </div>
+    )
   }
 
   return (

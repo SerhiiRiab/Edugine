@@ -12,6 +12,57 @@ export interface RegisterStudentInput {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/** Escape LIKE wildcards so an email is matched literally by ilike. */
+function likeLiteral(s: string): string {
+  return s.replace(/[\\%_]/g, c => `\\${c}`)
+}
+
+/**
+ * The account an email already belongs to, other than the signed-in user's
+ * own: profiles.email (lowercase for students; ilike for staff written by
+ * hand). The oldest one wins if there are already duplicates.
+ */
+async function otherAccountWithEmail(email: string, currentUserId: string | null): Promise<string | null> {
+  const admin = createAdminClient()
+  const { data } = await admin
+    .from('profiles')
+    .select('id')
+    .ilike('email', likeLiteral(email))
+    .order('created_at', { ascending: true })
+  const other = (data ?? []).find(r => r.id !== currentUserId)
+  return other?.id ?? null
+}
+
+/**
+ * Before /start creates anything: is this email already someone's account?
+ * If so the browser must NOT sign in anonymously / make a new profile — it
+ * sends a sign-in link to that account instead (signInWithOtp with
+ * shouldCreateUser: false).
+ *
+ * An account made on /start keeps its email "pending" until the student
+ * clicks the confirmation mail, so auth.users.email is still empty and the
+ * sign-in link would not reach it. Here it is set (confirmed) on that auth
+ * user. Safe: nobody gets in without opening the link in that mailbox.
+ */
+export async function prepareEmailSignIn(rawEmail: string): Promise<{ existing: boolean }> {
+  const email = (rawEmail ?? '').trim().toLowerCase()
+  if (!EMAIL_RE.test(email) || email.length > 254) return { existing: false }
+
+  const supabase = await createClient()
+  const user = await getAuthedUser(supabase)
+  const id = await otherAccountWithEmail(email, user?.id ?? null)
+  if (!id) return { existing: false }
+
+  const admin = createAdminClient()
+  const { data: found } = await admin.auth.admin.getUserById(id)
+  const authUser = found?.user
+  if (authUser && (authUser.email ?? '').toLowerCase() !== email) {
+    const { error } = await admin.auth.admin.updateUserById(id, { email, email_confirm: true })
+    if (error) console.error('[prepareEmailSignIn] could not set the email on', id, error.message)
+  }
+  return { existing: true }
+}
+
 /**
  * Self-registration from /start. The browser has already signed in
  * anonymously (supabase.auth.signInAnonymously), so the student can start
@@ -46,6 +97,12 @@ export async function registerStudent(input: RegisterStudentInput): Promise<{ er
   }
   if (!existing && !user.is_anonymous) {
     return { error: 'Не вдалося знайти профіль. Спробуйте ще раз.' }
+  }
+
+  // One account per email: if it already belongs to someone else, the form
+  // should have sent a sign-in link instead (prepareEmailSignIn).
+  if (await otherAccountWithEmail(email, user.id)) {
+    return { error: 'Цей email уже зареєстрований. Скористайтеся посиланням для входу, яке ми надіслали.' }
   }
 
   const fields = {
