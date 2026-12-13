@@ -47,7 +47,7 @@ You look tired. **Have you been working** (you / work) all day? {A18 G4}
 He **can't have taken/couldn't have taken** (take) your phone. He was with me all evening. {A21 G10}
 When we got to the station, the train **had already left** (already / leave). {A22 G5}
 If I **had known** (know) about the meeting, I would have come. {A26 G8}
-I **used to play** (play) football a lot as a kid, but I don't now. {B3 G2}
+I **used to play/played** (play) football a lot as a kid, but I don't now. {B3 G2}
 She has worked here **since** 2019. {B5 G3}
 I called my wife because I **had lost/'d lost** (lose) my keys. {B8 G5}
 I **am seeing/am going to see** (see) the dentist at 4 tomorrow. It's booked. {B10 G6}
@@ -163,3 +163,4 @@ Marta worked at the bank for **8/eight** years. {A29 R1}
 | A8 | — | зараховується й «I watched…» |
 | B16 | — | підказка «(можливо)»: must теж підходить |
 | B6 | 2 пропуски | 1 пропуск з цілими варіантами |
+| B3 | — | зараховується й «played» |
