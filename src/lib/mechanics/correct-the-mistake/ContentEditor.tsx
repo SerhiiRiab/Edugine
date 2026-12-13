@@ -19,6 +19,7 @@ import { createSession } from '@/lib/actions/sessions'
 import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/utils/bulk-import-parser'
 import type { ContentEditorProps } from '@/lib/mechanics/types'
 import type { CorrectTheMistakeItem } from './types'
+import { primaryAnswer } from '@/lib/self-test/grading'
 
 // Registry stub
 export function CorrectTheMistakeContentEditorStub(_props: ContentEditorProps<CorrectTheMistakeItem>) {
@@ -493,7 +494,7 @@ function CTMItemCard({
   onDelete: () => void
 }) {
   const mistakes = useMemo(
-    () => getMistakeWords(row.incorrect, row.correct),
+    () => getMistakeWords(row.incorrect, primaryAnswer(row.correct)),
     [row.incorrect, row.correct],
   )
 
@@ -522,7 +523,7 @@ function CTMItemCard({
               type="text"
               value={row.correct}
               onChange={e => onCorrectChange(e.target.value)}
-              placeholder="Correct sentence…"
+              placeholder="Correct sentence… (several: separate with /)"
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm
                 focus:outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-300/20
                 transition-colors placeholder:text-slate-300"

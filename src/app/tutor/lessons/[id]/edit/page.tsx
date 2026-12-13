@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { LessonEditor } from '@/components/tutor/lesson-editor'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
@@ -27,7 +29,7 @@ export default async function LessonEditPage({
     supabase
       .from('lessons')
       .select(`
-        id, title, description, visibility, share_token, slug, level, tags, cover_image_url,
+        id, title, description, visibility, share_token, slug, level, tags, cover_image_url, self_serve,
         lesson_activities(
           id, content_set_id, mechanic_id, mode, position, config,
           content_sets(id, title, content_items(id, ctype:data->>type))
@@ -87,6 +89,8 @@ export default async function LessonEditPage({
       : null,
   }))
 
+  const profile = await getCurrentProfile()
+
   const linkedPrograms = (linkedProgramsResult.data ?? []).map(pl => ({
     programId: pl.program_id,
     programTitle: (pl.programs as unknown as { id: string; title: string } | null)?.title ?? '',
@@ -107,7 +111,9 @@ export default async function LessonEditPage({
           level: lesson.level ?? null,
           tags: lesson.tags ?? [],
           cover_image_url: lesson.cover_image_url ?? null,
+          self_serve: Boolean(lesson.self_serve),
         }}
+        canManageStudentTest={profile ? canUseSchoolCabinet(profile.role) : false}
         initialActivities={activities}
         contentSets={contentSets}
       />

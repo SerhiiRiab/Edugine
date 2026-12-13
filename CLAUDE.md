@@ -58,16 +58,28 @@ school pilot: a public **competency-map test** as a lead magnet.
 `/start/login` sends a magic link to an existing account.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
-## Self-paced test (stage 2, 087)
-- `lessons.self_serve = true` + `lessons.slug` → public link `/test/<slug>`.
+## Self-paced test (stage 2, 087; player v2)
+- A coordinator/admin turns a lesson into a student test with the **Student
+  test** switch in the lesson editor (`lessons.self_serve = true` + `slug`) →
+  link `/test/<slug>`. Visibility is separate: the lesson can stay private.
 - `sessions.student_id` set → self-paced session: host_id = lesson owner,
   status `active` at once, one open session per student+lesson. Rendered by
   `components/play/self-test-player.tsx`, **not** PlayerView (live
-  host-driven sessions are untouched). Only Fill the Gap, Word Choice,
-  Correct the Mistake are playable there.
+  host-driven sessions are untouched).
+- It's a diagnostic: **no right/wrong, no score, no correct answers on the
+  student's screen**. `lib/self-test/safe-items.ts` strips answers before
+  anything reaches the browser (Word Choice choices are shuffled with their
+  stored index). Playable: Fill the Gap, Word Choice, Correct the Mistake
+  (item by item) and Content Block (own screen; a text that isn't the first
+  activity stays open above the questions after it). Others are skipped.
 - Every answer → `recordItemResponse` (`lib/actions/self-test.ts`) →
-  `item_responses` (graded server-side, `lib/self-test/grading.ts`).
-  Resume skips answered items. Finish sets status `finished`; nothing
+  `item_responses`, graded server-side by `lib/self-test/grading.ts`.
+  `auto_correct` is three-valued: true / false / **null = skipped** («Не знаю»,
+  "?" or empty). For the map a skip ≠ a mistake (fog vs border).
+- Grading normalises case, spaces, curly quotes, closing punctuation and
+  contractions (don't = do not; not 's/'d). Spelling tolerance comes with
+  stage 4; `answer_raw` is kept for re-grading.
+- Resume skips answered items. Finish sets status `finished`; nothing
   deletes sessions with a student_id (endSession, host purge, cron all skip).
 
 ## Item codes and bulk import
@@ -78,12 +90,16 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   import; moved to columns in `bulkCreateContentItems`; copied on duplication.
 - Fill the Gap inline blanks: `I **am/'m** from Kyiv.` — `/` separates
   alternative correct answers (stored as `blank.answer = "am/'m"`; checked with
-  `isFillTheGapBlankCorrect`). Human guide: `docs/bulk-import.md`.
+  `isFillTheGapBlankCorrect`). Correct the Mistake's corrected sentence takes
+  alternatives the same way (`I saw it./I watched it.`; diffs use the first).
+  Human guide: `docs/bulk-import.md`.
+- The competency-map spec (test set A/B, clusters, state rules, nodes and
+  edges) is in `docs/karta/`.
 
 ## Pilot stages
-0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses
-(PR #22) · 3 map tables (clusters, nodes, edges, student states + history;
-needs the spec sections «Кластери карти», «Як скласти карту», nodes.csv,
-node_edges.csv) · 4 recompute_map on Finish + unit tests · 5 map screen,
+0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
+· 2.5 test player v2 (no feedback, skips, Student test switch) · 3 map
+tables (clusters, nodes, edges, student states + history; seeds from
+`docs/karta/`) · 4 recompute_map on Finish + unit tests · 5 map screen,
 trial booking, coordinator view, funnel events · 6 tutor cabinet.
 Not now: adaptive item selection, auto set B, multiple schools, "supernova".

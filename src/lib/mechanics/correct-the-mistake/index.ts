@@ -42,7 +42,7 @@ export const correctTheMistakeDefinition: MechanicDefinition<
       { key: 'correct', label: 'Correct sentence', required: true },
     ],
     placeholder: 'She go to school every day. | She goes to school every day.\nHe don\'t like coffee. | He doesn\'t like coffee.',
-    description: 'incorrect sentence | correct sentence',
+    description: 'incorrect sentence | correct sentence (several correct ones: separate with /) — optional {ITEM CLUSTER} tag at the end',
     defaultSeparator: 'pipe',
     parseLine: (line) => {
       const parts = line.split('|').map(p => p.trim())
