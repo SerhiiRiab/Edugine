@@ -1,7 +1,4 @@
 import { createClient } from '@/lib/supabase/server'
-import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canUseSchoolCabinet } from '@/lib/auth/roles'
-import { TEST_ONLY_MECHANICS } from '@/lib/mechanics/test-only-ids'
 import { after } from 'next/server'
 import { trackEvent } from '@/lib/analytics/track'
 import Link from 'next/link'
@@ -89,9 +86,7 @@ export default async function DashboardPage() {
   ])
 
   // Content Block appears as two catalog entries, Reading and Video.
-  // Student-test-only exercise types: coordinators and admins only.
-  const showTestOnly = canUseSchoolCabinet((await getCurrentProfile())?.role ?? 'tutor')
-  const mechanics = expandCatalog((mechanicsResult.data ?? []).filter(m => showTestOnly || !TEST_ONLY_MECHANICS.has(m.id as string)).map(m => ({
+  const mechanics = expandCatalog((mechanicsResult.data ?? []).map(m => ({
     ...m,
     skill_categories: (m.skill_categories as string[] | null) ?? [],
   })))

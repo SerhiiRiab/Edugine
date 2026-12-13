@@ -41,6 +41,7 @@ import {
   Eye,
   Compass,
   ArrowRight,
+  Blocks, MousePointerClick,
 } from 'lucide-react'
 
 const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{ className?: string }> }> = {
@@ -58,6 +59,8 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   content_block:      { label: 'Reading / Video',     Icon: Clapperboard },
   word_choice:        { label: 'Word Choice',         Icon: ToggleLeft },
   correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler },
+  sentence_builder:   { label: 'Sentence Builder',    Icon: Blocks },
+  find_the_mistake:   { label: 'Find the Mistake',    Icon: MousePointerClick },
   debate_roulette:    { label: 'Debate Roulette',     Icon: Gamepad2 },
   hidden_role:        { label: 'Hidden Role',         Icon: Theater },
   mission_briefing:   { label: 'Mission Briefing',    Icon: Target },

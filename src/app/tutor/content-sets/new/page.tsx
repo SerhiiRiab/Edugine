@@ -1,7 +1,4 @@
 import { createClient } from '@/lib/supabase/server'
-import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canUseSchoolCabinet } from '@/lib/auth/roles'
-import { TEST_ONLY_MECHANICS } from '@/lib/mechanics/test-only-ids'
 import { NewContentSetForm } from '@/components/tutor/new-content-set-form'
 import { expandCatalog, contentBlockCatalogId, CONTENT_BLOCK_ID } from '@/lib/mechanics/content-block/display-type'
 
@@ -34,9 +31,7 @@ export default async function NewContentSetPage({
   ])
 
   // Content Block appears as two picker cards, Reading and Video.
-  // Student-test-only exercise types: coordinators and admins only.
-  const showTestOnly = canUseSchoolCabinet((await getCurrentProfile())?.role ?? 'tutor')
-  const mechanics = expandCatalog((data ?? []).filter(m => showTestOnly || !TEST_ONLY_MECHANICS.has(m.id as string)).map(m => ({
+  const mechanics = expandCatalog((data ?? []).map(m => ({
     id: m.id as string,
     name: m.name as string,
     description: (m.description as string | null) ?? '',
