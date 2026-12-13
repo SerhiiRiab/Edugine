@@ -91,7 +91,11 @@ export function UsersTable({ rows }: { rows: SchoolUserRow[] }) {
               const role = overrides[r.id] ?? r.role
               return (
                 <tr key={r.id} className="border-b border-slate-50 last:border-0">
-                  <td className="px-4 py-3 text-slate-800">{r.fullName || <span className="text-slate-300">—</span>}</td>
+                  <td className="px-4 py-3 text-slate-800">
+                    {role === 'student'
+                      ? <a href={`/school/students/${r.id}`} className="text-violet-700 hover:underline">{r.fullName || 'Student'}</a>
+                      : (r.fullName || <span className="text-slate-300">—</span>)}
+                  </td>
                   <td className="px-4 py-3 text-slate-600">{r.email || <span className="text-slate-300">—</span>}</td>
                   <td className="px-4 py-3 text-slate-600">{r.goals.length > 0
                     ? r.goals.map((g) => (g === 'other' && r.goalNote ? `Other: ${r.goalNote}` : GOAL_LABELS_EN[g])).join(', ')

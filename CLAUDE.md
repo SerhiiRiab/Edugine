@@ -151,6 +151,19 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   (`components/student/trial-request.tsx`). School: «Trial lesson
   requests» on `/school` (`app/school/trial-requests-table.tsx`).
 
+## Coordinator report and student view (stage 5c)
+- `/school/report`: per cluster (states, provisional share, contradictions,
+  tutor disagreeing = `student_map_history` rows from lesson/tutor that
+  changed the state, answers correct/skipped, needs review) and per item
+  (correct/wrong/skipped, typed answers marked wrong, grouped). CSV:
+  `/school/report/clusters.csv`, `/school/report/items.csv` (BOM for Excel).
+  Pure aggregation `lib/map/report-core.ts` (tested), reads `lib/map/report.ts`
+  (pages through 1000-row limits). **needs review** is computed, not stored:
+  distinct typed answers graded wrong — possible variants to accept.
+- `/school/students/[id]`: a student's map + next steps + every test answer;
+  linked from the Users table and from trial requests.
+- vitest resolves `@/` via `vitest.config.mts`.
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
