@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, X } from 'lucide-react'
-import { displayAnswer, isSentenceBuilderCorrect, sentenceTiles } from '@/lib/self-test/grading'
+import { isSentenceBuilderCorrect, sentenceTiles } from '@/lib/self-test/grading'
 import { QuizHeader, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 
 export interface SentenceBuilderLiveItem {
@@ -13,7 +13,8 @@ export interface SentenceBuilderLiveItem {
   prompt?: string
 }
 
-/** Live-session Sentence Builder: tap tiles into order, check, see the answer. */
+/** Live-session Sentence Builder: tap tiles into order, check. A wrong try
+ *  doesn't reveal the correct sentence (the teacher goes over it). */
 export function SentenceBuilderPlayerPanel(props: IndividualQuizPanelProps<SentenceBuilderLiveItem>) {
   const { items, activityIndex } = props
   const quiz = useIndividualQuiz(props)
@@ -86,7 +87,7 @@ export function SentenceBuilderPlayerPanel(props: IndividualQuizPanelProps<Sente
                 <div className="flex items-start gap-2 text-sm">
                   {quiz.lastResult
                     ? <><Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /><span className="text-emerald-300">Correct!</span></>
-                    : <><X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" /><span className="text-red-300">Answer: <span className="font-semibold">{displayAnswer(item.sentence)}</span></span></>}
+                    : <><X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" /><span className="text-red-300">Not quite.</span></>}
                 </div>
               )}
             </motion.div>

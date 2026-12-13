@@ -13,7 +13,8 @@ export interface FindTheMistakeLiveItem {
   correct: string
 }
 
-/** Live-session Find the Mistake: tap the wrong word, check, see the fix. */
+/** Live-session Find the Mistake: tap the wrong word, check. The fix is shown
+ *  only after a right tap; a wrong one doesn't give the answer away. */
 export function FindTheMistakePlayerPanel(props: IndividualQuizPanelProps<FindTheMistakeLiveItem>) {
   const { items, activityIndex } = props
   const quiz = useIndividualQuiz(props)
@@ -40,7 +41,7 @@ export function FindTheMistakePlayerPanel(props: IndividualQuizPanelProps<FindTh
               <div className="bg-slate-800 rounded-3xl border border-slate-700 px-5 py-5 flex flex-wrap gap-2">
                 {words.map((w, i) => {
                   let cls = 'border-transparent text-slate-100 hover:border-sky-500'
-                  if (checked && wrong.includes(i)) cls = 'border-emerald-500 bg-emerald-900/30 text-emerald-200'
+                  if (checked && quiz.lastResult && wrong.includes(i)) cls = 'border-emerald-500 bg-emerald-900/30 text-emerald-200'
                   else if (checked && i === selected) cls = 'border-red-500 bg-red-900/30 text-red-200'
                   else if (i === selected) cls = 'border-sky-500 bg-sky-900/30 text-sky-200'
                   return (
@@ -63,11 +64,8 @@ export function FindTheMistakePlayerPanel(props: IndividualQuizPanelProps<FindTh
               {checked && (
                 <div className="flex items-start gap-2 text-sm">
                   {quiz.lastResult
-                    ? <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    : <X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />}
-                  <span className={quiz.lastResult ? 'text-emerald-300' : 'text-red-300'}>
-                    Correct sentence: <span className="font-semibold">{displayAnswer(item.correct)}</span>
-                  </span>
+                    ? <><Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /><span className="text-emerald-300">Correct sentence: <span className="font-semibold">{displayAnswer(item.correct)}</span></span></>
+                    : <><X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" /><span className="text-red-300">Not quite.</span></>}
                 </div>
               )}
             </motion.div>
