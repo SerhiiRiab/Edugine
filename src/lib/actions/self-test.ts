@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { gradeItemAnswer, RECORDED_MECHANICS, type ItemAnswer } from '@/lib/self-test/grading'
+import { matchToken } from '@/lib/self-test/match-token'
 
 // Self-paced tests (087_self_test_responses.sql): a registered student runs
 // a lesson marked self_serve alone. The session row has student_id = the
@@ -137,7 +138,14 @@ function validAnswer(a: ItemAnswer): boolean {
       return Array.isArray(a.selections) && a.selections.length <= 20
         && a.selections.every(s => s === null || (Number.isInteger(s) && s >= 0 && s < 50))
     case 'correct_the_mistake':
+    case 'sentence_builder':
       return typeof a.text === 'string' && a.text.length <= 1000
+    case 'find_the_mistake':
+      return a.word === null || (Number.isInteger(a.word) && a.word >= 0 && a.word < 200)
+    case 'speed_match':
+      return a.choice === null || (typeof a.choice === 'string' && a.choice.length <= 64)
+    case 'true_false':
+      return a.value === null || typeof a.value === 'boolean'
     default:
       return false
   }
@@ -188,7 +196,9 @@ export async function recordItemResponse(
       mechanic_id: activity.mechanic_id,
       activity_index: activity.position,
       answer_raw: answer,
-      auto_correct: gradeItemAnswer(answer, (item.data ?? {}) as Record<string, unknown>),
+      auto_correct: gradeItemAnswer(answer, (item.data ?? {}) as Record<string, unknown>, {
+        expectedMatchToken: matchToken(session.id, item.id),
+      }),
       answered_at: new Date().toISOString(),
     },
     { onConflict: 'session_id,item_id' },

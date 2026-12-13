@@ -25,6 +25,8 @@ import { lessonBoardDefinition } from './lesson-board'
 import { sortingDefinition } from './sorting'
 import { sequenceDefinition } from './sequence'
 import { wordCardsDefinition } from './word-cards'
+import { sentenceBuilderDefinition } from './sentence-builder'
+import { findTheMistakeDefinition } from './find-the-mistake'
 
 // Central registry — add new mechanics here as they are implemented.
 export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
@@ -54,6 +56,8 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   sorting:            sortingDefinition           as MechanicDefinition,
   sequence:           sequenceDefinition          as MechanicDefinition,
   word_cards:         wordCardsDefinition         as MechanicDefinition,
+  sentence_builder:   sentenceBuilderDefinition   as MechanicDefinition,
+  find_the_mistake:   findTheMistakeDefinition    as MechanicDefinition,
 }
 
 export function getMechanic(id: MechanicId): MechanicDefinition {

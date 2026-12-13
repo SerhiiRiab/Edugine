@@ -92,8 +92,79 @@ export function isCorrectTheMistakeCorrect(text: string, correct: string): boole
   return acceptedAnswers(correct).some(c => normalizeAnswer(c) === g)
 }
 
+// ── Sentence Builder ────────────────────────────────────────────────────────
+
+/** The tiles a sentence is cut into: words of the first accepted sentence,
+ *  closing punctuation dropped, the first word not capitalised (unless "I"),
+ *  so neither gives the order away. */
+export function sentenceTiles(sentence: string): string[] {
+  const words = primaryAnswer(sentence).replace(/[.!?…]+\s*$/u, '').split(/\s+/).filter(Boolean)
+  if (words.length > 0 && !/^I(\b|')/.test(words[0])) words[0] = words[0].charAt(0).toLowerCase() + words[0].slice(1)
+  return words
+}
+
+export function isSentenceBuilderCorrect(text: string, sentence: string): boolean {
+  if (isSkipText(text)) return false
+  const g = normalizeAnswer(text)
+  return acceptedAnswers(sentence).some(a => normalizeAnswer(a) === g)
+}
+
+// ── Find the Mistake ────────────────────────────────────────────────────────
+
+function sentenceWords(s: string): string[] {
+  return s.trim().split(/\s+/).filter(Boolean)
+}
+
+/** Positions (in the incorrect sentence's words) that differ from the first
+ *  correct sentence — the words a student may tap. LCS word alignment, the
+ *  same idea as correct-the-mistake/diff.ts. */
+export function mistakeWordIndexes(incorrect: string, correct: string): number[] {
+  const a = sentenceWords(incorrect)
+  const b = sentenceWords(primaryAnswer(correct))
+  const eq = (x: string, y: string) => x.toLowerCase().replace(/[.,!?;:]+$/, '') === y.toLowerCase().replace(/[.,!?;:]+$/, '')
+  const dp: number[][] = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      dp[i][j] = eq(a[i], b[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+    }
+  }
+  const out: number[] = []
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    if (eq(a[i], b[j])) { i++; j++ } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push(i); i++ } else { j++ }
+  }
+  while (i < a.length) { out.push(i); i++ }
+  return out
+}
+
+/** Words of a sentence as tapped in a Find the Mistake item. */
+export function findTheMistakeWords(incorrect: string): string[] {
+  return sentenceWords(incorrect)
+}
+
+// ── Self-paced tests ────────────────────────────────────────────────────────
+
 /** Mechanics whose answers are recorded item by item in a self-paced test. */
-export const RECORDED_MECHANICS = new Set(['fill_the_gap', 'word_choice', 'correct_the_mistake'])
+export const RECORDED_MECHANICS = new Set([
+  'fill_the_gap', 'word_choice', 'correct_the_mistake',
+  'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
+])
+
+/**
+ * What an answer shows for the competency map: "production" (the student
+ * wrote or built it — П) or "recognition" (picked it — В). Each cluster keeps
+ * at least one of each in the item bank (docs/karta/bank.md).
+ */
+export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
+  fill_the_gap: 'production',
+  correct_the_mistake: 'production',
+  sentence_builder: 'production',
+  word_choice: 'recognition',
+  find_the_mistake: 'recognition',
+  speed_match: 'recognition',
+  true_false: 'recognition',
+}
 
 /** Shown on its own screen in a self-paced test (instructions, a text). */
 export const SELF_TEST_CONTENT_MECHANICS = new Set(['content_block'])
@@ -102,6 +173,12 @@ export type ItemAnswer =
   | { mechanic: 'fill_the_gap'; blanks: Array<string | null> }
   | { mechanic: 'word_choice'; selections: Array<number | null> }
   | { mechanic: 'correct_the_mistake'; text: string }
+  | { mechanic: 'sentence_builder'; text: string }
+  /** Index of the tapped word in the incorrect sentence. */
+  | { mechanic: 'find_the_mistake'; word: number | null }
+  /** The opaque token of the chosen meaning (see matchToken in self-test actions). */
+  | { mechanic: 'speed_match'; choice: string | null }
+  | { mechanic: 'true_false'; value: boolean | null }
 
 /** Nothing answered at all: every blank "?"/empty, nothing chosen. */
 export function isSkippedAnswer(answer: ItemAnswer): boolean {
@@ -111,12 +188,26 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
     case 'word_choice':
       return answer.selections.every(s => s === null)
     case 'correct_the_mistake':
+    case 'sentence_builder':
       return isSkipText(answer.text)
+    case 'find_the_mistake':
+      return answer.word === null
+    case 'speed_match':
+      return answer.choice === null
+    case 'true_false':
+      return answer.value === null
   }
 }
 
-/** Grade an answer against the item's stored data (server side). null = skipped. */
-export function gradeItemAnswer(answer: ItemAnswer, data: Record<string, unknown>): boolean | null {
+/**
+ * Grade an answer against the item's stored data (server side). null = skipped.
+ * speed_match needs the expected token, which only the server can compute.
+ */
+export function gradeItemAnswer(
+  answer: ItemAnswer,
+  data: Record<string, unknown>,
+  ctx: { expectedMatchToken?: string } = {},
+): boolean | null {
   if (isSkippedAnswer(answer)) return null
   switch (answer.mechanic) {
     case 'fill_the_gap':
@@ -125,5 +216,14 @@ export function gradeItemAnswer(answer: ItemAnswer, data: Record<string, unknown
       return isWordChoiceItemCorrect(answer.selections, (data.blanks as Array<{ correctIndex: number }>) ?? [])
     case 'correct_the_mistake':
       return isCorrectTheMistakeCorrect(answer.text, String(data.correct ?? ''))
+    case 'sentence_builder':
+      return isSentenceBuilderCorrect(answer.text, String(data.sentence ?? ''))
+    case 'find_the_mistake':
+      return answer.word !== null
+        && mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).includes(answer.word)
+    case 'speed_match':
+      return !!ctx.expectedMatchToken && answer.choice === ctx.expectedMatchToken
+    case 'true_false':
+      return answer.value === (data.isTrue === true)
   }
 }

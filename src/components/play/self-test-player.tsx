@@ -39,6 +39,10 @@ const INSTRUCTIONS: Record<string, string> = {
   fill_the_gap: 'Впишіть пропущене. У дужках — підказка.',
   word_choice: 'Оберіть правильний варіант.',
   correct_the_mistake: 'У реченні є помилка. Виправте її прямо в реченні.',
+  sentence_builder: 'Складіть речення з плиток. Деякі плитки зайві.',
+  find_the_mistake: 'Торкніться слова з помилкою.',
+  speed_match: 'З\u2019єднайте кожне слово з його значенням.',
+  true_false: 'Правда чи неправда?',
 }
 
 export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds }: Props) {
@@ -127,6 +131,13 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
     else void advance()
   }
 
+  /** Speed Match: the whole activity is one screen, every pair saved at once. */
+  function submitAll(answers: Array<{ item: SelfTestItem; answer: ItemAnswer }>) {
+    for (const a of answers) save(a.item.id, a.answer)
+    setAnsweredNow(n => n + answers.length)
+    void advance()
+  }
+
   async function finish() {
     setBusy(true)
     setError('')
@@ -184,7 +195,11 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
           <>
             {context && <ContextText key={index} texts={context} />}
             <p className="text-sm text-slate-400">{INSTRUCTIONS[activity.mechanic_id]}</p>
-            <ItemCard key={item.id} mechanicId={activity.mechanic_id} item={item} busy={busy} onSubmit={a => submit(item, a)} />
+            {activity.mechanic_id === 'speed_match' ? (
+              <MatchCard key={index} items={remaining[index]} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll} />
+            ) : (
+              <ItemCard key={item.id} mechanicId={activity.mechanic_id} item={item} busy={busy} onSubmit={a => submit(item, a)} />
+            )}
           </>
         ) : null}
 
@@ -245,6 +260,9 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   const [texts, setTexts] = useState<string[]>(() => Array(blankCount).fill(''))
   const [picks, setPicks] = useState<Array<number | null>>(() => Array(blankCount).fill(null))
   const [fixed, setFixed] = useState(item.incorrect ?? '')
+  const [built, setBuilt] = useState<number[]>([])
+  const [tapped, setTapped] = useState<number | null>(null)
+  const [verdict, setVerdict] = useState<boolean | null>(null)
 
   function answer(skip: boolean): ItemAnswer {
     switch (mechanicId) {
@@ -252,6 +270,12 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'fill_the_gap', blanks: skip ? texts.map(() => null) : texts.map(t => t.trim() || null) }
       case 'word_choice':
         return { mechanic: 'word_choice', selections: skip ? picks.map(() => null) : picks }
+      case 'sentence_builder':
+        return { mechanic: 'sentence_builder', text: skip ? '' : built.map(i => item.tiles?.[i] ?? '').join(' ') }
+      case 'find_the_mistake':
+        return { mechanic: 'find_the_mistake', word: skip ? null : tapped }
+      case 'true_false':
+        return { mechanic: 'true_false', value: skip ? null : verdict }
       default:
         return { mechanic: 'correct_the_mistake', text: skip ? '' : fixed }
     }
@@ -266,7 +290,53 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 text-lg leading-relaxed">
-        {mechanicId === 'correct_the_mistake' ? (
+        {mechanicId === 'sentence_builder' ? (
+          <div className="space-y-4">
+            {item.prompt && <p className="text-slate-400 text-base">{item.prompt}</p>}
+            <div className="min-h-[3.25rem] rounded-xl border-2 border-dashed border-slate-600 p-2 flex flex-wrap gap-2" aria-label="Ваше речення">
+              {built.length === 0 && <span className="text-slate-500 text-base px-1 py-1.5">Торкайтеся плиток нижче…</span>}
+              {built.map((t, k) => (
+                <button key={`${t}-${k}`} type="button" onClick={() => setBuilt(b => b.filter((_, j) => j !== k))}
+                  className="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400 text-white text-base">
+                  {item.tiles?.[t]}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(item.tiles ?? []).map((w, t) => built.includes(t) ? null : (
+                <button key={t} type="button" onClick={() => setBuilt(b => [...b, t])}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 hover:border-slate-400 text-slate-100 text-base">
+                  {w}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : mechanicId === 'find_the_mistake' ? (
+          <p className="flex flex-wrap gap-x-1 gap-y-2">
+            {(item.words ?? []).map((w, k) => (
+              <button key={k} type="button" onClick={() => setTapped(k === tapped ? null : k)}
+                className={`px-1.5 py-0.5 rounded-md border-2 transition-colors ${
+                  tapped === k ? 'border-violet-400 bg-violet-500/20 text-white' : 'border-transparent hover:border-slate-500'
+                }`}>
+                {w}
+              </button>
+            ))}
+          </p>
+        ) : mechanicId === 'true_false' ? (
+          <div className="space-y-4">
+            <p>{item.statement}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {([true, false] as const).map(v => (
+                <button key={String(v)} type="button" onClick={() => setVerdict(v)}
+                  className={`rounded-xl border-2 px-4 py-3 text-base font-semibold transition-colors ${
+                    verdict === v ? 'border-violet-400 bg-violet-500/15 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
+                  }`}>
+                  {v ? 'Правда' : 'Неправда'}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : mechanicId === 'correct_the_mistake' ? (
           <div className="space-y-3">
             <p className="text-slate-300">{item.incorrect}</p>
             <input
@@ -354,6 +424,78 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
           disabled={busy}
           className="flex-[2] py-3.5 rounded-2xl font-bold bg-violet-600 hover:bg-violet-500 disabled:opacity-50"
         >
+          Далі →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function MatchCard({ items, meanings, busy, onSubmit }: {
+  items: SelfTestItem[]
+  meanings: Array<{ token: string; text: string }>
+  busy: boolean
+  onSubmit: (answers: Array<{ item: SelfTestItem; answer: ItemAnswer }>) => void
+}) {
+  const [active, setActive] = useState<string | null>(items[0]?.id ?? null)
+  const [chosen, setChosen] = useState<Record<string, string>>({})
+  const usedBy = (token: string) => Object.keys(chosen).find(id => chosen[id] === token)
+
+  function pick(token: string) {
+    if (!active) return
+    const next = { ...chosen }
+    for (const id of Object.keys(next)) if (next[id] === token) delete next[id]
+    next[active] = token
+    setChosen(next)
+    setActive(items.find(i => !next[i.id])?.id ?? null)
+  }
+
+  function send(skip: boolean) {
+    onSubmit(items.map(item => ({
+      item,
+      answer: { mechanic: 'speed_match', choice: skip ? null : chosen[item.id] ?? null },
+    })))
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          {items.map((it, k) => {
+            const token = chosen[it.id]
+            return (
+              <button key={it.id} type="button" onClick={() => setActive(it.id)}
+                className={`w-full text-left rounded-xl border-2 px-3 py-3 text-base transition-colors ${
+                  active === it.id ? 'border-violet-400 bg-violet-500/15' : token ? 'border-slate-500 bg-slate-800' : 'border-slate-700 bg-slate-800'
+                }`}>
+                <span className="text-xs text-slate-400 mr-1.5">{k + 1}</span>{it.front}
+              </button>
+            )
+          })}
+        </div>
+        <div className="space-y-2">
+          {meanings.map(m => {
+            const owner = usedBy(m.token)
+            const n = owner ? items.findIndex(i => i.id === owner) + 1 : 0
+            return (
+              <button key={m.token} type="button" onClick={() => pick(m.token)} disabled={!active}
+                className={`w-full text-left rounded-xl border-2 px-3 py-3 text-sm transition-colors disabled:opacity-60 ${
+                  owner ? 'border-violet-400/60 bg-violet-500/10 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
+                }`}>
+                {n > 0 && <span className="text-xs text-violet-300 mr-1.5">{n}</span>}{m.text}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">Торкніться слова зліва, потім значення справа.</p>
+      <div className="flex gap-3">
+        <button type="button" onClick={() => send(true)} disabled={busy}
+          className="flex-1 py-3.5 rounded-2xl font-semibold border border-slate-600 text-slate-300 hover:bg-slate-800 disabled:opacity-50">
+          Не знаю
+        </button>
+        <button type="button" onClick={() => send(false)} disabled={busy}
+          className="flex-[2] py-3.5 rounded-2xl font-bold bg-violet-600 hover:bg-violet-500 disabled:opacity-50">
           Далі →
         </button>
       </div>

@@ -69,8 +69,10 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - It's a diagnostic: **no right/wrong, no score, no correct answers on the
   student's screen**. `lib/self-test/safe-items.ts` strips answers before
   anything reaches the browser (Word Choice choices are shuffled with their
-  stored index). Playable: Fill the Gap, Word Choice, Correct the Mistake
-  (item by item) and Content Block (own screen; a text that isn't the first
+  stored index). Playable: Fill the Gap, Word Choice, Correct the Mistake,
+  Sentence Builder, Find the Mistake, True/False (item by item), Speed Match
+  (one screen per activity, no timer; pairings hidden behind per-session HMAC
+  tokens, `lib/self-test/match-token.ts`) and Content Block (own screen; a text that isn't the first
   activity stays open above the questions after it). Others are skipped.
 - Every answer → `recordItemResponse` (`lib/actions/self-test.ts`) →
   `item_responses`, graded server-side by `lib/self-test/grading.ts`.
@@ -98,8 +100,13 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
-· 2.5 test player v2 (no feedback, skips, Student test switch) · 3 map
+· 2.5 test player v2 (no feedback, skips, Student test switch) · 2.6 more
+exercise types (088: `sentence_builder`, `find_the_mistake` — test-only, hidden
+from tutors' pickers; T/F and Speed Match in tests; evidence kind В/П per
+mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`)
+· 3 map
 tables (clusters, nodes, edges, student states + history; seeds from
-`docs/karta/`) · 4 recompute_map on Finish + unit tests · 5 map screen,
+`docs/karta/`) · 4 state rules + **adaptive next-item selection**
+(`docs/karta/adaptive.md`) + recompute_map on Finish + unit tests · 5 map screen,
 trial booking, coordinator view, funnel events · 6 tutor cabinet.
-Not now: adaptive item selection, auto set B, multiple schools, "supernova".
+Not now: auto set B, multiple schools, "supernova".
