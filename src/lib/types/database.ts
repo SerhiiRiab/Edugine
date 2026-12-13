@@ -8,7 +8,9 @@ export interface Profile {
   full_name: string | null
   avatar_url: string | null
   role: 'student' | 'tutor' | 'coordinator' | 'admin'
-  goal: 'job' | 'relocation' | 'exam' | 'self' | null
+  /** 085: optional, any number of goal codes (see GOALS in lib/auth/roles.ts) */
+  goals: string[]
+  goal_note: string | null
   consent_at: string | null
   consent_version: string | null
   created_at: string

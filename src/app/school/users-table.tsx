@@ -2,14 +2,15 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { setUserRole } from '@/lib/actions/roles'
-import { ROLES, ROLE_LABELS, GOAL_LABELS, isGoal, type Role } from '@/lib/auth/roles'
+import { ROLES, ROLE_LABELS, GOAL_LABELS_EN, type Role, type Goal } from '@/lib/auth/roles'
 
 export interface SchoolUserRow {
   id: string
   email: string | null
   fullName: string | null
   role: Role
-  goal: string | null
+  goals: Goal[]
+  goalNote: string | null
   createdAt: string
   /** Roles the viewer may set on this user (empty → read-only). */
   assignable: Role[]
@@ -58,13 +59,13 @@ export function UsersTable({ rows }: { rows: SchoolUserRow[] }) {
               filter === r ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-violet-300'
             }`}
           >
-            {r === 'all' ? 'Усі' : ROLE_LABELS[r]}
+            {r === 'all' ? 'All' : ROLE_LABELS[r]}
           </button>
         ))}
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Пошук за ім’ям або email"
+          placeholder="Search by name or email"
           className="ml-auto px-3 py-1.5 rounded-lg border border-slate-200 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
@@ -75,16 +76,16 @@ export function UsersTable({ rows }: { rows: SchoolUserRow[] }) {
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-slate-400 border-b border-slate-100">
             <tr>
-              <th className="px-4 py-3">Ім’я</th>
+              <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Мета</th>
-              <th className="px-4 py-3">Зареєстровано</th>
-              <th className="px-4 py-3">Роль</th>
+              <th className="px-4 py-3">Goal</th>
+              <th className="px-4 py-3">Registered</th>
+              <th className="px-4 py-3">Role</th>
             </tr>
           </thead>
           <tbody>
             {visible.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">Нікого не знайдено</td></tr>
+              <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">No users found</td></tr>
             )}
             {visible.map((r) => {
               const role = overrides[r.id] ?? r.role
@@ -92,8 +93,10 @@ export function UsersTable({ rows }: { rows: SchoolUserRow[] }) {
                 <tr key={r.id} className="border-b border-slate-50 last:border-0">
                   <td className="px-4 py-3 text-slate-800">{r.fullName || <span className="text-slate-300">—</span>}</td>
                   <td className="px-4 py-3 text-slate-600">{r.email || <span className="text-slate-300">—</span>}</td>
-                  <td className="px-4 py-3 text-slate-600">{isGoal(r.goal) ? GOAL_LABELS[r.goal] : <span className="text-slate-300">—</span>}</td>
-                  <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString('uk-UA')}</td>
+                  <td className="px-4 py-3 text-slate-600">{r.goals.length > 0
+                    ? r.goals.map((g) => (g === 'other' && r.goalNote ? `Other: ${r.goalNote}` : GOAL_LABELS_EN[g])).join(', ')
+                    : <span className="text-slate-300">—</span>}</td>
+                  <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString('en-GB')}</td>
                   <td className="px-4 py-3">
                     {r.assignable.length > 1 ? (
                       <select

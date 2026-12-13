@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { requireRole } from '@/lib/auth/current-profile'
-import { GOAL_LABELS, isGoal } from '@/lib/auth/roles'
+import { GOAL_LABELS } from '@/lib/auth/roles'
 
 interface Props {
   searchParams: Promise<{ email?: string }>
@@ -18,8 +18,13 @@ export default async function StudentHomePage({ searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Вітаємо, {profile.fullName}!</h1>
-        {isGoal(profile.goal) && (
-          <p className="text-slate-500 mt-1">Мета: {GOAL_LABELS[profile.goal].toLowerCase()}</p>
+        {profile.goals.length > 0 && (
+          <p className="text-slate-500 mt-1">
+            Мета:{' '}
+            {profile.goals
+              .map((g) => (g === 'other' && profile.goalNote ? profile.goalNote : GOAL_LABELS[g].toLowerCase()))
+              .join(', ')}
+          </p>
         )}
       </div>
 

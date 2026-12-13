@@ -49,21 +49,51 @@ export function assignableRoles(callerRole: Role, callerId: string, target: { id
   return []
 }
 
+// Staff-facing (tutors and coordinators sign up from anywhere) → English.
 export const ROLE_LABELS: Record<Role, string> = {
-  student: 'Студент',
-  tutor: 'Викладач',
-  coordinator: 'Координатор',
-  admin: 'Адмін',
+  student: 'Student',
+  tutor: 'Tutor',
+  coordinator: 'Coordinator',
+  admin: 'Admin',
 }
 
-export const GOALS = ['job', 'relocation', 'exam', 'self'] as const
+// Why the student learns English — optional, any number (085). Keep in
+// sync with profiles_goals_check.
+export const GOALS = ['job', 'relocation', 'exam', 'travel', 'study', 'people', 'content', 'self', 'other'] as const
 export type Goal = (typeof GOALS)[number]
 
+/** Student-facing (Ukrainian), used on /start and /student. */
 export const GOAL_LABELS: Record<Goal, string> = {
-  job: 'Робота',
-  relocation: 'Переїзд',
-  exam: 'Екзамен',
-  self: 'Для себе',
+  job: 'Робота / кар’єра',
+  relocation: 'Переїзд за кордон',
+  exam: 'Іспит (IELTS, TOEFL, НМТ…)',
+  travel: 'Подорожі',
+  study: 'Навчання / університет',
+  people: 'Спілкування з близькими',
+  content: 'Фільми, книги, ігри без перекладу',
+  self: 'Для себе / саморозвиток',
+  other: 'Інше',
+}
+
+/** Staff-facing (English), used in the school cabinet. */
+export const GOAL_LABELS_EN: Record<Goal, string> = {
+  job: 'Job / career',
+  relocation: 'Relocation',
+  exam: 'Exam',
+  travel: 'Travel',
+  study: 'Study',
+  people: 'Friends & family',
+  content: 'Films, books, games',
+  self: 'For myself',
+  other: 'Other',
+}
+
+export const GOAL_NOTE_MAX = 200
+
+/** Valid, de-duplicated goal codes in canonical order. */
+export function cleanGoals(values: unknown): Goal[] {
+  if (!Array.isArray(values)) return []
+  return GOALS.filter((g) => values.includes(g))
 }
 
 export function isGoal(value: unknown): value is Goal {
