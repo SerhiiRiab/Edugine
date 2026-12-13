@@ -5,6 +5,8 @@ import { GOAL_LABELS } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { MapStrip } from '@/components/student/competency-map'
+import { TrialRequestStatus } from '@/components/student/trial-request'
+import { loadOwnTrialRequest } from '@/lib/trial/server'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -17,7 +19,11 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map] = await Promise.all([loadTests(profile.user.id), loadStudentMap(profile.user.id, profile.goals)])
+  const [tests, map, trial] = await Promise.all([
+    loadTests(profile.user.id),
+    loadStudentMap(profile.user.id, profile.goals),
+    loadOwnTrialRequest(profile.user.id),
+  ])
 
   return (
     <div className="space-y-6">
@@ -68,12 +74,23 @@ export default async function StudentHomePage({ searchParams }: Props) {
             )}
           </div>
           <MapStrip map={map} />
-          <Link
-            href="/student/map"
-            className="inline-block text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors"
-          >
-            Відкрити карту
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/student/map"
+              className="inline-block text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors"
+            >
+              Відкрити карту
+            </Link>
+            {!trial && (
+              <Link
+                href="/student/map#trial"
+                className="inline-block text-center py-3 px-6 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors"
+              >
+                Записатися на пробний урок
+              </Link>
+            )}
+          </div>
+          {trial && <div className="pt-2 border-t border-slate-100"><TrialRequestStatus request={trial} /></div>}
         </section>
       )}
 

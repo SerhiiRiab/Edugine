@@ -4,12 +4,14 @@ import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
+import { TrialRequestCard } from '@/components/student/trial-request'
+import { loadOwnTrialRequest } from '@/lib/trial/server'
 
 export default async function StudentMapPage() {
   const profile = await requireRole((r) => r === 'student', '/start/login')
   if (!profile.fullName) redirect('/start')
 
-  const map = await loadStudentMap(profile.user.id, profile.goals)
+  const [map, trial] = await Promise.all([loadStudentMap(profile.user.id, profile.goals), loadOwnTrialRequest(profile.user.id)])
   if (!map) redirect('/student')
 
   const updated = map.updatedAt
@@ -33,6 +35,8 @@ export default async function StudentMapPage() {
         <h2 className="text-lg font-semibold text-slate-800">Три наступні кроки</h2>
         <NextSteps steps={map.steps} />
       </section>
+
+      <TrialRequestCard request={trial} defaultEmail={profile.email} />
 
       <MapLegend />
       <CompetencyMap map={map} />

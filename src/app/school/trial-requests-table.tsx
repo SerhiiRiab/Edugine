@@ -1,0 +1,140 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { updateTrialRequest } from '@/lib/actions/trial'
+import { GOAL_LABELS_EN, cleanGoals } from '@/lib/auth/roles'
+import type { TrialRequestRow } from '@/lib/trial/server'
+import {
+  CONTACT_LABELS, STATUS_LABELS_EN, TIME_LABELS_EN, TRIAL_STATUSES,
+  type TrialStatus,
+} from '@/lib/trial/types'
+
+const STATUS_STYLE: Record<TrialStatus, string> = {
+  new: 'bg-violet-100 text-violet-700',
+  contacted: 'bg-sky-100 text-sky-700',
+  scheduled: 'bg-amber-100 text-amber-700',
+  done: 'bg-emerald-100 text-emerald-700',
+  cancelled: 'bg-slate-100 text-slate-500',
+}
+
+/** datetime-local value in the browser's time zone. */
+function toLocalInput(iso: string | null) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function Row({ r, clusterNames }: { r: TrialRequestRow; clusterNames: Record<string, string> }) {
+  const [status, setStatus] = useState<TrialStatus>(r.status)
+  const [note, setNote] = useState(r.staffNote ?? '')
+  const [when, setWhen] = useState(toLocalInput(r.scheduledAt))
+  const [msg, setMsg] = useState('')
+  const [pending, start] = useTransition()
+  const dirty = status !== r.status || note !== (r.staffNote ?? '') || when !== toLocalInput(r.scheduledAt)
+
+  function save() {
+    setMsg('')
+    start(async () => {
+      const res = await updateTrialRequest(r.id, {
+        status,
+        staffNote: note,
+        scheduledAt: when ? new Date(when).toISOString() : '',
+      })
+      setMsg(res.error ?? 'Saved')
+    })
+  }
+
+  return (
+    <li className="p-4 grid gap-4 md:grid-cols-[1fr_1fr_260px]">
+      <div className="space-y-1 text-sm min-w-0">
+        <div className="flex items-center gap-2">
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_STYLE[r.status]}`}>{STATUS_LABELS_EN[r.status]}</span>
+          <span className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+        </div>
+        <p className="font-semibold text-slate-800">{r.studentName ?? '—'}</p>
+        {r.studentEmail && <p className="text-slate-500 break-all">{r.studentEmail}</p>}
+        <p className="text-slate-700">
+          <span className="text-slate-400">{CONTACT_LABELS[r.contactMethod]}:</span> <span className="font-medium select-all">{r.contact}</span>
+        </p>
+        {r.times.length > 0 && <p className="text-slate-500">When: {r.times.map(t => TIME_LABELS_EN[t]).join(', ')}</p>}
+        {r.goals.length > 0 && <p className="text-slate-500">Goals: {cleanGoals(r.goals).map(g => GOAL_LABELS_EN[g]).join(', ')}</p>}
+      </div>
+
+      <div className="space-y-2 text-sm min-w-0">
+        {r.nextSteps.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Next steps shown</p>
+            <ol className="list-decimal list-inside text-slate-700">
+              {r.nextSteps.map(c => <li key={c}><span className="text-slate-400">{c}</span> {clusterNames[c] ?? ''}</li>)}
+            </ol>
+          </div>
+        )}
+        {r.note && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Student note</p>
+            <p className="text-slate-700 whitespace-pre-line">{r.note}</p>
+          </div>
+        )}
+        {r.handledBy && <p className="text-xs text-slate-400">Last handled by {r.handledBy}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <select
+          value={status}
+          onChange={e => setStatus(e.target.value as TrialStatus)}
+          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
+        >
+          {TRIAL_STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS_EN[s]}</option>)}
+        </select>
+        <input
+          type="datetime-local"
+          value={when}
+          onChange={e => setWhen(e.target.value)}
+          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+          title="Trial lesson time (shown to the student when status is Scheduled)"
+        />
+        <textarea
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          placeholder="Staff note (not shown to the student)"
+          rows={2}
+          maxLength={2000}
+          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+        />
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={save}
+            disabled={!dirty || pending}
+            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white text-sm font-semibold"
+          >
+            {pending ? 'Saving…' : 'Save'}
+          </button>
+          {msg && <span className={`text-xs ${msg === 'Saved' ? 'text-emerald-600' : 'text-red-600'}`}>{msg}</span>}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+export function TrialRequestsTable({ rows, clusterNames }: { rows: TrialRequestRow[]; clusterNames: Record<string, string> }) {
+  const [showClosed, setShowClosed] = useState(false)
+  const open = rows.filter(r => r.status === 'new' || r.status === 'contacted' || r.status === 'scheduled')
+  const list = showClosed ? rows : open
+  return (
+    <div className="space-y-2">
+      <label className="inline-flex items-center gap-2 text-sm text-slate-500">
+        <input type="checkbox" checked={showClosed} onChange={e => setShowClosed(e.target.checked)} />
+        Show done and cancelled ({rows.length - open.length})
+      </label>
+      {list.length === 0 ? (
+        <p className="text-sm text-slate-500">No open requests.</p>
+      ) : (
+        <ul className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+          {list.map(r => <Row key={r.id} r={r} clusterNames={clusterNames} />)}
+        </ul>
+      )}
+    </div>
+  )
+}

@@ -140,6 +140,17 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   prerequisites known → most dependents; filled up with passive clusters.
   Skill wording per cluster: `CLUSTER_SKILLS`.
 
+## Trial lesson requests (stage 5b, 091)
+- `trial_requests`: contact method + contact, preferred times, note, the
+  next steps the student saw (cluster codes), status new → contacted →
+  scheduled → done / cancelled, `scheduled_at`, `staff_note`, `handled_by`.
+  One open request per student (partial unique index). RLS: coordinators
+  read; students have no policy (their pages read via server code, so the
+  staff note never reaches them). Writes: `lib/actions/trial.ts`.
+- Student: card on `/student/map` (`#trial`) and status on `/student`
+  (`components/student/trial-request.tsx`). School: «Trial lesson
+  requests» on `/school` (`app/school/trial-requests-table.tsx`).
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
