@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { requireRole } from '@/lib/auth/current-profile'
 import { GOAL_LABELS } from '@/lib/auth/roles'
@@ -18,14 +19,20 @@ export default async function StudentHomePage({ searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Вітаємо, {profile.fullName}!</h1>
-        {profile.goals.length > 0 && (
-          <p className="text-slate-500 mt-1">
-            Мета:{' '}
-            {profile.goals
-              .map((g) => (g === 'other' && profile.goalNote ? profile.goalNote : GOAL_LABELS[g].toLowerCase()))
-              .join(', ')}
-          </p>
-        )}
+        <p className="text-slate-500 mt-1">
+          {profile.goals.length > 0 ? (
+            <>
+              Мета:{' '}
+              {profile.goals
+                .map((g) => (g === 'other' && profile.goalNote ? profile.goalNote : GOAL_LABELS[g].toLowerCase()))
+                .join(', ')}
+              {' · '}
+            </>
+          ) : null}
+          <Link href="/student/goals" className="text-violet-600 hover:underline">
+            {profile.goals.length > 0 ? 'змінити' : 'Вказати, навіщо вам англійська'}
+          </Link>
+        </p>
       </div>
 
       {!emailLinked && (
