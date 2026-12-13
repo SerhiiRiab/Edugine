@@ -57,6 +57,49 @@ She go to school every day. | She goes to school every day. {A9 G3}
 I have seen this film last week. | I saw this film last week./I watched this film last week. {A8 G3}
 ```
 
+## Sentence Builder (лише для тестів)
+
+```
+He isn't old enough to drive. {A2 G14}
+He asked me where I lived. | did, live | He asked me: "Where do you live?" {A25 G11}
+```
+
+правильне речення (кілька варіантів через `/`) | зайві слова через кому |
+підказка (необов'язково), мітка в кінці. Зайві слова й підказку можна
+не писати (перший рядок). Роздільник — Pipe. Учень складає
+речення з плиток, серед яких є зайві.
+
+## Find the Mistake (лише для тестів)
+
+Формат той самий, що в Correct the Mistake:
+
+```
+Usually I am taking the bus to work. | Usually I take the bus to work. {B2 G1}
+```
+
+Учень торкається слова з помилкою. Яке слово помилкове, система визначає сама,
+порівнюючи два речення.
+
+## Speed Match у тесті
+
+```
+promotion | підвищення на посаді {B25 L1}
+```
+
+слово | значення, мітка в кінці (роздільник Pipe). Кожна пара з міткою — окреме
+завдання. Рядки без мітки — додаткові пари: вони показуються учню, але не
+рахуються. У тесті учень з'єднує пари на одному екрані без таймера.
+
+## True / False у тесті
+
+```
+"I finally look forward to Mondays" means she enjoys going to work now. | T {A30 R1}
+"I finally look forward to Mondays" means she doesn't work at weekends. | F {A30 R1}
+```
+
+твердження | T або F, мітка в кінці. Кілька тверджень з **однаковою міткою** —
+одне завдання для карти: воно зараховане, лише коли правильні всі.
+
 ## Тест для учнів
 
 Будь-який урок можна зробити тестом, який учні проходять самі, без викладача.
@@ -71,8 +114,8 @@ I have seen this film last week. | I saw this film last week./I watched this fil
   відповідей. Кожна відповідь одразу зберігається для карти.
 - «Не знаю», «?» або порожня відповідь записуються як **пропуск**, а не як
   помилка.
-- У тесті працюють Fill the Gap, Word Choice, Correct the Mistake і Content Block
-  (текст). Текст, що стоїть не першим, лишається відкритим над питаннями після
+- У тесті працюють Fill the Gap, Word Choice, Correct the Mistake, Sentence
+  Builder, Find the Mistake, Speed Match, True / False і Content Block (текст). Текст, що стоїть не першим, лишається відкритим над питаннями після
   нього — так зручно робити читання. Інші вправи в тесті пропускаються.
 - Регістр, зайві пробіли, крапка в кінці, різні апострофи й скорочення
   (don't = do not) на правильність не впливають.

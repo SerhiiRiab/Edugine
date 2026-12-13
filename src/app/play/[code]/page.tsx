@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { SelfTestPlayer } from '@/components/play/self-test-player'
 import { toSelfTestActivity, type SelfTestActivity } from '@/lib/self-test/safe-items'
+import { matchToken } from '@/lib/self-test/match-token'
 
 interface Props {
   params: Promise<{ code: string }>
@@ -311,6 +312,7 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
     .map(act => toSelfTestActivity(
       act.mechanic_id,
       (act.content_sets?.content_items ?? []).sort((a, b) => a.position - b.position),
+      itemId => matchToken(session.id, itemId),
     ))
 
   return (

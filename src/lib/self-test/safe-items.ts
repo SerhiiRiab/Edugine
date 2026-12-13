@@ -1,8 +1,9 @@
-import { RECORDED_MECHANICS, SELF_TEST_CONTENT_MECHANICS } from './grading'
+import { RECORDED_MECHANICS, SELF_TEST_CONTENT_MECHANICS, sentenceTiles, findTheMistakeWords } from './grading'
 
 // What a self-paced test sends to the browser: the task, never its answer.
-// Fill the Gap answers, Word Choice correctIndex and the corrected sentence
-// of Correct the Mistake stay on the server, which grades every answer.
+// Fill the Gap answers, Word Choice correctIndex, corrected sentences, True /
+// False values and Speed Match pairings stay on the server, which grades
+// every answer.
 
 export interface SelfTestItem {
   id: string
@@ -16,6 +17,16 @@ export interface SelfTestItem {
   blanks?: Array<{ options?: string[]; choices?: Array<{ index: number; text: string }> }>
   /** Correct the Mistake: the sentence with the mistake. */
   incorrect?: string
+  /** Sentence Builder: shuffled tiles (the sentence's words plus extras). */
+  tiles?: string[]
+  /** Sentence Builder: optional line above the tiles. */
+  prompt?: string
+  /** Find the Mistake: the words of the sentence, tapped by index. */
+  words?: string[]
+  /** Speed Match: the word on the left. */
+  front?: string
+  /** True / False: the statement. */
+  statement?: string
 }
 
 export interface SelfTestText {
@@ -24,7 +35,13 @@ export interface SelfTestText {
 }
 
 export type SelfTestActivity =
-  | { kind: 'items'; mechanic_id: string; items: SelfTestItem[] }
+  | {
+      kind: 'items'
+      mechanic_id: string
+      items: SelfTestItem[]
+      /** Speed Match: every meaning of the activity, shuffled, with its token. */
+      meanings?: Array<{ token: string; text: string }>
+    }
   | { kind: 'content'; mechanic_id: string; texts: SelfTestText[] }
   /** Not playable alone (live-only mechanics): passed over. */
   | { kind: 'skip'; mechanic_id: string }
@@ -44,7 +61,12 @@ function strings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
 }
 
-export function toSelfTestActivity(mechanicId: string, items: RawItem[]): SelfTestActivity {
+export function toSelfTestActivity(
+  mechanicId: string,
+  items: RawItem[],
+  /** Speed Match token for an item (server only: lib/self-test/match-token.ts). */
+  tokenFor: (itemId: string) => string,
+): SelfTestActivity {
   if (SELF_TEST_CONTENT_MECHANICS.has(mechanicId)) {
     const texts = items
       .map(i => ({
@@ -55,6 +77,15 @@ export function toSelfTestActivity(mechanicId: string, items: RawItem[]): SelfTe
     return { kind: 'content', mechanic_id: mechanicId, texts }
   }
   if (!RECORDED_MECHANICS.has(mechanicId)) return { kind: 'skip', mechanic_id: mechanicId }
+
+  if (mechanicId === 'speed_match') {
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: items.map(({ id, data }) => ({ id, front: String(data.front ?? '') })),
+      meanings: shuffled(items.map(({ id, data }) => ({ token: tokenFor(id), text: String(data.back ?? '') }))),
+    }
+  }
 
   return {
     kind: 'items',
@@ -81,6 +112,15 @@ export function toSelfTestActivity(mechanicId: string, items: RawItem[]): SelfTe
               choices: shuffled(strings(b.options).map((text, index) => ({ index, text }))),
             })),
           }
+        case 'sentence_builder': {
+          const prompt = typeof data.prompt === 'string' && data.prompt.trim() ? data.prompt.trim() : undefined
+          const tiles = shuffled([...sentenceTiles(String(data.sentence ?? '')), ...strings(data.extras)])
+          return prompt ? { id, tiles, prompt } : { id, tiles }
+        }
+        case 'find_the_mistake':
+          return { id, words: findTheMistakeWords(String(data.incorrect ?? '')) }
+        case 'true_false':
+          return { id, statement: String(data.statement ?? '') }
         default:
           return { id, incorrect: String(data.incorrect ?? '') }
       }

@@ -1,5 +1,6 @@
 'use client'
 
+import { splitItemTag, type ItemTag } from '@/lib/item-tags'
 import { useState, useRef, useCallback, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -168,15 +169,17 @@ export function TrueFalseContentEditor({ set, initialItems }: Props) {
     if (lines.length === 0) return
     setBulkImporting(true)
 
-    const parsed: Array<{ statement: string; isTrue: boolean }> = []
-    for (const line of lines) {
+    const parsed: Array<{ statement: string; isTrue: boolean } & Partial<ItemTag>> = []
+    for (const rawLine of lines) {
+      // Optional trailing {ITEM CLUSTER} tag (lib/item-tags.ts).
+      const { text: line, tag } = splitItemTag(rawLine)
       const sepIdx = line.lastIndexOf('|')
       if (sepIdx === -1) continue
       const statement = line.slice(0, sepIdx).trim()
       const val = line.slice(sepIdx + 1).trim().toLowerCase()
       if (!statement) continue
       const isTrue = val === 't' || val === 'true' || val === '1'
-      parsed.push({ statement, isTrue })
+      parsed.push(tag ? { statement, isTrue, ...tag } : { statement, isTrue })
     }
 
     if (parsed.length === 0) {

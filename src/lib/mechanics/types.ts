@@ -31,6 +31,8 @@ export type MechanicId =
   | 'sorting'
   | 'sequence'
   | 'word_cards'
+  | 'sentence_builder'
+  | 'find_the_mistake'
 
 // ── Participation points ─────────────────────────────────────────────────────
 // Flat points awarded to every participant when the host advances past an
