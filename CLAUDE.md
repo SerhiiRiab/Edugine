@@ -56,6 +56,11 @@ school pilot: a public **competency-map test** as a lead magnet.
 "Change Email Address" mail = the link back from another device →
 `/student/goals` (optional goals, `profiles.goals[]` + `goal_note`, 085) → on.
 `/start/login` sends a magic link to an existing account.
+**One account per email**: before anything is created, `/start` calls
+`prepareEmailSignIn`; if the email already has a profile (another device, a
+second try) no anonymous user is made — a sign-in link goes to that account
+(its pending email is confirmed on the auth user first, so the link reaches
+it). `registerStudent` refuses an email that belongs to another profile.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
 ## Self-paced test (stage 2, 087; player v2)

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { prepareEmailSignIn } from '@/lib/actions/students'
 
 export function StudentLoginForm() {
   const [email, setEmail] = useState('')
@@ -14,6 +15,9 @@ export function StudentLoginForm() {
     setLoading(true)
     setError('')
     const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
+    // Accounts from /start whose email isn't confirmed yet get it set first,
+    // or the link wouldn't reach them. The answer isn't shown (see below).
+    await prepareEmailSignIn(email).catch(() => undefined)
     const { error } = await createClient().auth.signInWithOtp({
       email: email.trim().toLowerCase(),
       // Only existing accounts — this page never creates one.
