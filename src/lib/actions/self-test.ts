@@ -6,6 +6,8 @@ import { gradeItemAnswer, RECORDED_MECHANICS, type ItemAnswer } from '@/lib/self
 import { matchToken } from '@/lib/self-test/match-token'
 import { adaptiveStep, loadAdaptiveLesson, type AdaptiveStep } from '@/lib/self-test/adaptive'
 import { recomputeMap } from '@/lib/map/server'
+import { after } from 'next/server'
+import { trackEvent } from '@/lib/analytics/track'
 
 // Self-paced tests (087_self_test_responses.sql): a registered student runs
 // a lesson marked self_serve alone. The session row has student_id = the
@@ -102,6 +104,8 @@ export async function startOrResumeSelfTest(slug: string): Promise<StartSelfTest
     .update({ config: { selfPaced: true, participantId: participant.id } })
     .eq('id', session.id)
 
+  const started = { session_id: session.id as string, lesson_id: lesson.id as string }
+  after(() => trackEvent(studentId, 'test_started', started))
   return { status: 'ok', code: session.code }
 }
 
@@ -250,6 +254,7 @@ export async function finishSelfTest(sessionId: string): Promise<{ ok: boolean }
   // The competency map (089). A failure is logged; the answers are kept and
   // the map can be recomputed later.
   await recomputeMap(admin, session.student_id, session.id)
+  after(() => trackEvent(session.student_id, 'test_finished', { session_id: session.id, lesson_id: session.lesson_id }))
   return { ok: true }
 }
 

@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { after } from 'next/server'
+import { trackEvent } from '@/lib/analytics/track'
 import { redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
@@ -13,6 +15,8 @@ export default async function StudentMapPage() {
 
   const [map, trial] = await Promise.all([loadStudentMap(profile.user.id, profile.goals), loadOwnTrialRequest(profile.user.id)])
   if (!map) redirect('/student')
+  const studentId = profile.user.id
+  after(() => trackEvent(studentId, 'map_viewed'))
 
   const updated = map.updatedAt
     ? new Date(map.updatedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })

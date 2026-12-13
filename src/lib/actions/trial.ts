@@ -1,6 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+import { trackEvent } from '@/lib/analytics/track'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -31,19 +33,21 @@ export async function requestTrialLesson(input: TrialRequestInput): Promise<{ er
   // The steps the student saw: the coordinator knows what to start with.
   const map = await loadStudentMap(me.user.id, me.goals)
 
-  const { error } = await createAdminClient().from('trial_requests').insert({
+  const { data: created, error } = await createAdminClient().from('trial_requests').insert({
     student_id: me.user.id,
     contact_method: input.contactMethod,
     contact,
     preferred_times: times,
     note,
     next_steps: (map?.steps ?? []).map(s => s.code),
-  })
+  }).select('id').single()
   if (error) {
     if (error.code === '23505') return { error: 'Заявка вже є — ми з вами зв’яжемося.' }
     console.error('[requestTrialLesson]', error.message)
     return { error: 'Не вдалося надіслати. Спробуйте ще раз.' }
   }
+  const userId = me.user.id
+  after(() => trackEvent(userId, 'trial_requested', { request_id: created.id }))
   revalidatePath('/student')
   revalidatePath('/student/map')
   revalidatePath('/school')
