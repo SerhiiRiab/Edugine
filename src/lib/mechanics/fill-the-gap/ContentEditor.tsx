@@ -619,7 +619,7 @@ function SentencePreview({ sentence, blanks }: { sentence: string; blanks: Blank
           {i < blanks.length && (
             <span className="inline-flex items-center mx-0.5 px-2 py-0.5 rounded-md
               bg-sky-100 border border-sky-300 text-sky-700 font-bold text-sm">
-              {blanks[i].answer || `___`}
+              {blanks[i].answer ? displayAnswer(blanks[i].answer) : `___`}
             </span>
           )}
         </span>

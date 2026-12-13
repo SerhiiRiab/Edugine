@@ -139,7 +139,7 @@ The main idea: Marta ___. | changed her career and is happy with it | lost her j
 
 Fill the Gap (П):
 ```
-Marta worked at the bank for **8/eight** years. {A29 R1}
+Marta worked at the bank for **eight** years. {A29 R1}
 ```
 
 Правда / неправда (В), одне завдання з двох тверджень:

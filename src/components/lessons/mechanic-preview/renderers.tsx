@@ -282,7 +282,7 @@ function FillTheGap({ items }: RendererProps) {
                 {part}
                 {pi < parts.length - 1 && r.blanks[pi] && (
                   <span className="mx-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
-                    {r.blanks[pi].answer}
+                    {displayAnswer(r.blanks[pi].answer)}
                   </span>
                 )}
               </span>
