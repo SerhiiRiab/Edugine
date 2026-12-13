@@ -1,6 +1,6 @@
 import { requireRole } from '@/lib/auth/current-profile'
 import { createClient } from '@/lib/supabase/server'
-import { canUseSchoolCabinet, toRole, assignableRoles, type Role } from '@/lib/auth/roles'
+import { canUseSchoolCabinet, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
 import { UsersTable, type SchoolUserRow } from './users-table'
 
 export default async function SchoolHomePage() {
@@ -10,7 +10,7 @@ export default async function SchoolHomePage() {
   // RLS (084, profiles_select_coordinator) lets coordinators/admin read every row.
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, email, full_name, role, goal, created_at')
+    .select('id, email, full_name, role, goals, goal_note, created_at')
     .order('created_at', { ascending: false })
     .limit(1000)
 
@@ -21,7 +21,8 @@ export default async function SchoolHomePage() {
       email: (p.email as string | null) ?? null,
       fullName: (p.full_name as string | null) ?? null,
       role,
-      goal: (p.goal as string | null) ?? null,
+      goals: cleanGoals(p.goals),
+      goalNote: (p.goal_note as string | null) ?? null,
       createdAt: p.created_at as string,
       assignable: assignableRoles(me.role, me.user.id, { id: p.id as string, role }) as Role[],
     }

@@ -2,14 +2,15 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { setUserRole } from '@/lib/actions/roles'
-import { ROLES, ROLE_LABELS, GOAL_LABELS_EN, isGoal, type Role } from '@/lib/auth/roles'
+import { ROLES, ROLE_LABELS, GOAL_LABELS_EN, type Role, type Goal } from '@/lib/auth/roles'
 
 export interface SchoolUserRow {
   id: string
   email: string | null
   fullName: string | null
   role: Role
-  goal: string | null
+  goals: Goal[]
+  goalNote: string | null
   createdAt: string
   /** Roles the viewer may set on this user (empty → read-only). */
   assignable: Role[]
@@ -92,7 +93,9 @@ export function UsersTable({ rows }: { rows: SchoolUserRow[] }) {
                 <tr key={r.id} className="border-b border-slate-50 last:border-0">
                   <td className="px-4 py-3 text-slate-800">{r.fullName || <span className="text-slate-300">—</span>}</td>
                   <td className="px-4 py-3 text-slate-600">{r.email || <span className="text-slate-300">—</span>}</td>
-                  <td className="px-4 py-3 text-slate-600">{isGoal(r.goal) ? GOAL_LABELS_EN[r.goal] : <span className="text-slate-300">—</span>}</td>
+                  <td className="px-4 py-3 text-slate-600">{r.goals.length > 0
+                    ? r.goals.map((g) => (g === 'other' && r.goalNote ? `Other: ${r.goalNote}` : GOAL_LABELS_EN[g])).join(', ')
+                    : <span className="text-slate-300">—</span>}</td>
                   <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString('en-GB')}</td>
                   <td className="px-4 py-3">
                     {r.assignable.length > 1 ? (

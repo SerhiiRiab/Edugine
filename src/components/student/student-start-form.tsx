@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { registerStudent } from '@/lib/actions/students'
-import { GOALS, GOAL_LABELS, type Goal } from '@/lib/auth/roles'
+import { GOALS, GOAL_LABELS, GOAL_NOTE_MAX, type Goal } from '@/lib/auth/roles'
 
 function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
@@ -21,12 +21,13 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
   const router = useRouter()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [goal, setGoal] = useState<Goal | ''>('')
+  const [goals, setGoals] = useState<Goal[]>([])
+  const [goalNote, setGoalNote] = useState('')
   const [consent, setConsent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const canSubmit = fullName.trim().length >= 2 && email.trim().length > 3 && goal !== '' && consent && !loading
+  const canSubmit = fullName.trim().length >= 2 && email.trim().length > 3 && consent && !loading
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -51,7 +52,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
     }
 
     // 2. Profile (server-side, validated there too).
-    const result = await registerStudent({ fullName, email, goal, consent })
+    const result = await registerStudent({ fullName, email, goals, goalNote, consent })
     if (result.error) {
       setError(result.error)
       setLoading(false)
@@ -115,24 +116,41 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
       </div>
 
       <fieldset className="space-y-1.5">
-        <legend className="block text-sm font-medium text-slate-700 mb-1.5">Навіщо вам англійська?</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {GOALS.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => setGoal(g)}
-              aria-pressed={goal === g}
-              className={`py-2.5 px-3 rounded-xl border text-sm font-medium transition-colors ${
-                goal === g
-                  ? 'border-violet-600 bg-violet-50 text-violet-700'
-                  : 'border-slate-200 text-slate-600 hover:border-violet-300'
-              }`}
-            >
-              {GOAL_LABELS[g]}
-            </button>
-          ))}
+        <legend className="block text-sm font-medium text-slate-700">
+          Навіщо вам англійська? <span className="font-normal text-slate-400">— можна кілька або пропустити</span>
+        </legend>
+        <div className="flex flex-wrap gap-2 pt-1.5">
+          {GOALS.map((g) => {
+            const on = goals.includes(g)
+            return (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGoals((prev) => (on ? prev.filter((x) => x !== g) : [...prev, g]))}
+                aria-pressed={on}
+                className={`py-2 px-3 rounded-full border text-sm font-medium transition-colors ${
+                  on
+                    ? 'border-violet-600 bg-violet-50 text-violet-700'
+                    : 'border-slate-200 text-slate-600 hover:border-violet-300'
+                }`}
+              >
+                {GOAL_LABELS[g]}
+              </button>
+            )
+          })}
         </div>
+        {goals.includes('other') && (
+          <input
+            type="text"
+            maxLength={GOAL_NOTE_MAX}
+            autoFocus
+            value={goalNote}
+            onChange={(e) => setGoalNote(e.target.value)}
+            placeholder="Ваш варіант"
+            aria-label="Ваш варіант"
+            className="mt-2 w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+          />
+        )}
       </fieldset>
 
       <label className="flex items-start gap-3 text-sm text-slate-600 cursor-pointer">
