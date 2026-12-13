@@ -10,6 +10,7 @@ import type { CorrectTheMistakeIndividualState, CorrectTheMistakeSharedState } f
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
 import { computeWordDiff, type DiffSegment } from './diff'
 import { SentenceDiffView } from './SentenceDiffView'
+import { normalizeSentence } from '@/lib/self-test/grading'
 
 export function CorrectTheMistakePlayerComponent(_props: MechanicPlayerProps<CorrectTheMistakeIndividualState>) {
   return null
@@ -19,9 +20,6 @@ function changeSegments(segments: DiffSegment[]): Extract<DiffSegment, { type: '
   return segments.filter((s): s is Extract<DiffSegment, { type: 'change' }> => s.type === 'change')
 }
 
-function normalizeSentence(s: string): string {
-  return s.trim().replace(/\s+/g, ' ').toLowerCase()
-}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -53,11 +51,16 @@ export interface CorrectTheMistakePlayerPanelProps {
   accumulatedScore: number
   totalActivities: number
   onComplete: (result: IndividualQuizResult) => void
+  /** Self-paced tests: called when the student checks a sentence. */
+  onItemAnswer?: (itemId: string, text: string) => void
+  /** Self-paced tests: there is no host — show a Next button after Check. */
+  onSelfNext?: () => void
 }
 
 export function CorrectTheMistakePlayerPanel({
   sessionId, activityIndex, participantId, nickname, items,
   channelRef, individualState, isLesson, hostEnded, accumulatedScore, totalActivities, onComplete,
+  onItemAnswer, onSelfNext,
 }: CorrectTheMistakePlayerPanelProps) {
   const { currentIndex, phase } = individualState
   const isDone = phase === 'done'
@@ -186,6 +189,7 @@ export function CorrectTheMistakePlayerPanel({
     setResults(nextResults)
     setIsEditing(false)
     broadcastAnswer(currentIndex, text, true, isCorrect)
+    onItemAnswer?.(item.id, text)
   }
 
   const correctCount = Object.values(results).filter(Boolean).length
@@ -293,7 +297,14 @@ export function CorrectTheMistakePlayerPanel({
                 Check
               </button>
             )}
-            {checked && (
+            {checked && onSelfNext && (
+              <button onClick={onSelfNext}
+                className="w-full py-3.5 rounded-2xl font-bold text-sm transition-all
+                  bg-violet-600 hover:bg-violet-500 text-white active:scale-[0.98] shadow-sm">
+                Next
+              </button>
+            )}
+            {checked && !onSelfNext && (
               <p className="text-center text-xs text-slate-400">Waiting for the teacher to continue…</p>
             )}
           </motion.div>

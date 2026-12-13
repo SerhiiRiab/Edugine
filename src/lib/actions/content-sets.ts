@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
+import { takeItemTag } from '@/lib/item-tags'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { mergeActivityConfig } from '@/lib/activity-config'
@@ -213,13 +214,15 @@ export async function duplicateContentSet(id: string) {
 
   if (insertErr || !newSet) throw new Error('Failed to duplicate')
 
-  const srcItems = (original.content_items ?? []) as Array<{ position: number; data: unknown }>
+  const srcItems = (original.content_items ?? []) as Array<{ position: number; data: unknown; item_code?: string | null; cluster_code?: string | null }>
   if (srcItems.length > 0) {
     await supabase.from('content_items').insert(
       srcItems.map((item) => ({
         set_id: newSet.id,
         position: item.position,
         data: item.data,
+        item_code: item.item_code ?? null,
+        cluster_code: item.cluster_code ?? null,
       })),
     )
   }
@@ -269,11 +272,18 @@ export async function bulkCreateContentItems(
 
   const startPosition = existing && existing.length > 0 ? (existing[0].position as number) + 1 : 0
 
-  const insertRows = rows.map((data, i) => ({
-    set_id: setId,
-    position: startPosition + i,
-    data,
-  }))
+  // A row may carry item_code / cluster_code from a {A7 G3} bulk-import tag
+  // (lib/item-tags.ts) — they go to their own columns, not into `data`.
+  const insertRows = rows.map((row, i) => {
+    const { data, item_code, cluster_code } = takeItemTag(row)
+    return {
+      set_id: setId,
+      position: startPosition + i,
+      data,
+      ...(item_code ? { item_code } : {}),
+      ...(cluster_code ? { cluster_code } : {}),
+    }
+  })
 
   const { data: created, error } = await supabase
     .from('content_items')

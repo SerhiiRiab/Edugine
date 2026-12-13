@@ -5,6 +5,8 @@
  * Mechanics declare *what* to parse; this function handles the line-splitting loop.
  */
 
+import { splitItemTag } from '@/lib/item-tags'
+
 export type BulkSeparator = 'comma' | 'tab' | 'dash' | 'semicolon' | 'pipe'
 
 export const SEPARATOR_OPTIONS: { value: BulkSeparator; label: string; char: string }[] = [
@@ -43,8 +45,11 @@ export function parseBulkText(
 
   for (const line of lines) {
     if (!line.trim()) { empty++; continue }
-    const result = parseLine(line, char)
-    if (result === null) { partial++ } else { items.push(result) }
+    // Optional trailing {ITEM CLUSTER} tag — stripped before the mechanic
+    // parses the line, then attached to the item (stored in its own columns).
+    const { text, tag } = splitItemTag(line)
+    const result = parseLine(text, char)
+    if (result === null) { partial++ } else { items.push(tag ? { ...result, ...tag } : result) }
   }
 
   return { items, partial, empty, total: lines.length - empty }

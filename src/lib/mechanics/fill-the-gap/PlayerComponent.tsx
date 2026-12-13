@@ -6,6 +6,7 @@ import { Check, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
+import { isFillTheGapBlankCorrect, displayAnswer } from '@/lib/self-test/grading'
 import type { FillTheGapState, FillTheGapBlank } from './types'
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
 
@@ -33,6 +34,8 @@ export interface FillTheGapPlayerPanelProps {
   accumulatedScore: number
   totalActivities: number
   onComplete: (result: IndividualQuizResult) => void
+  /** Self-paced tests: called once per submitted sentence (stored server-side). */
+  onItemAnswer?: (itemId: string, blanks: Array<string | null>) => void
 }
 
 // ── FillTheGapPlayerPanel ─────────────────────────────────────────────────────
@@ -49,6 +52,7 @@ export function FillTheGapPlayerPanel({
   accumulatedScore,
   totalActivities,
   onComplete,
+  onItemAnswer,
 }: FillTheGapPlayerPanelProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -138,11 +142,9 @@ export function FillTheGapPlayerPanel({
     const item = items[currentIndex]
     if (!item) return
 
-    const blankResults = item.blanks.map((blank, i) => {
-      const userAnswer = (answers[i] ?? '').trim().toLowerCase()
-      const correct = blank.answer.trim().toLowerCase()
-      return userAnswer === correct
-    })
+    // A blank's answer may list alternatives: "am/'m"
+    const blankResults = item.blanks.map((blank, i) => isFillTheGapBlankCorrect(answers[i], blank.answer))
+    onItemAnswer?.(item.id, item.blanks.map((_, i) => answers[i] ?? null))
 
     const allCorrect = blankResults.every(Boolean)
     const correctBlanks = blankResults.filter(Boolean).length
@@ -296,7 +298,7 @@ export function FillTheGapPlayerPanel({
                       <span className={results[i] ? 'text-emerald-300' : 'text-red-300'}>
                         Blank {i + 1}: {results[i]
                           ? (answers[i] ?? '')
-                          : <><span className="line-through opacity-60">{answers[i] || '—'}</span>{' → '}<span className="font-semibold">{blank.answer}</span></>
+                          : <><span className="line-through opacity-60">{answers[i] || '—'}</span>{' → '}<span className="font-semibold">{displayAnswer(blank.answer)}</span></>
                         }
                       </span>
                     </div>
@@ -387,7 +389,7 @@ function BlankInput({
           const selected = value === opt
           let cls = 'inline-flex px-2.5 py-0.5 rounded-lg text-sm font-semibold border transition-all cursor-pointer select-none '
           if (submitted) {
-            if (opt === blank.answer) cls += 'border-emerald-500 bg-emerald-900/40 text-emerald-300'
+            if (isFillTheGapBlankCorrect(opt, blank.answer)) cls += 'border-emerald-500 bg-emerald-900/40 text-emerald-300'
             else if (selected && !isCorrect) cls += 'border-red-500 bg-red-900/30 text-red-300'
             else cls += 'border-slate-700 text-slate-600 opacity-40'
           } else if (selected) {
