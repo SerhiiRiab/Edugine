@@ -38,6 +38,7 @@ export interface TrialRequestRow {
   scheduledAt: string | null
   staffNote: string | null
   handledBy: string | null
+  tutorId: string | null
   createdAt: string
 }
 
@@ -46,7 +47,7 @@ export async function loadTrialRequests(): Promise<TrialRequestRow[] | null> {
   const admin = createAdminClient()
   const { data, error } = await admin
     .from('trial_requests')
-    .select('id, student_id, contact_method, contact, preferred_times, note, next_steps, status, scheduled_at, staff_note, handled_by, created_at')
+    .select('id, student_id, contact_method, contact, preferred_times, note, next_steps, status, scheduled_at, staff_note, handled_by, tutor_id, created_at')
     .order('created_at', { ascending: false })
     .limit(500)
   if (error) return null
@@ -72,6 +73,7 @@ export async function loadTrialRequests(): Promise<TrialRequestRow[] | null> {
       scheduledAt: r.scheduled_at,
       staffNote: r.staff_note,
       handledBy: r.handled_by ? (who.get(r.handled_by)?.full_name ?? who.get(r.handled_by)?.email ?? null) : null,
+      tutorId: (r as { tutor_id?: string | null }).tutor_id ?? null,
       createdAt: r.created_at,
     }))
     .sort((a, b) => rank(a.status) - rank(b.status))

@@ -173,6 +173,22 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - `/school` «Student funnel» (7 / 30 days / all): distinct people per step +
   trial lessons scheduled (`lib/analytics/student-funnel.ts`).
 
+## Tutor cabinet (stage 6, 093)
+- A coordinator picks the tutor in a trial request (`trial_requests.tutor_id`).
+  That tutor gets **Students** in the tutor sidebar (`/tutor/students`,
+  `/tutor/students/[id]`); coordinators see it too, and the same lesson
+  form is on `/school/students/[id]`. Access: `lib/tutor/access.ts`
+  (`canTeachStudent`).
+- Lesson form (`components/tutor/lesson-form.tsx`, staff English): speaking
+  F1–F5 ✅/⚠️/❌ → those clusters (+ their nodes); the rule in
+  `lib/map/lesson.ts` (pure, tested) suggests changes to the test clusters a
+  speaking skill is built on (cluster edges into F): knows + ⚠️/❌ → passive,
+  passive/border + ✅ → knows — each can be unticked; manual corrections of
+  any cluster. Saved by `saveLessonResult` (`lib/actions/lesson.ts`, the
+  server recomputes the suggestions): states with source `lesson` / `tutor`,
+  history rows with `prev_state`, `changed_by`, note → the report's «tutor
+  disagrees».
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
@@ -186,5 +202,5 @@ tables (clusters, nodes, edges, student states + history; seeds from
 (`docs/karta/adaptive.md`) + recompute_map on Finish + unit tests ✅ · 5 map screen,
 trial booking, coordinator view + per-cluster report (share of provisional,
 contradictions, tutor disagreeing after a lesson, needs_review answers; CSV
-export — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet.
+export — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet ✅.
 Not now: auto set B, multiple schools, "supernova".

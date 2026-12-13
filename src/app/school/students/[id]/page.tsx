@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { typedAnswerText } from '@/lib/map/report-core'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
+import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
 
 export const dynamic = 'force-dynamic'
 
@@ -80,6 +81,8 @@ export default async function SchoolStudentPage({ params }: Props) {
           </div>
         </div>
       )}
+
+      <LessonWorkspace studentId={id} />
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold text-slate-800">Test answers</h2>

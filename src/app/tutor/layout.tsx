@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { TutorShell } from '@/components/tutor/tutor-shell'
 import { toRole, canUseTutorCabinet, canUseSchoolCabinet, homePathForRole } from '@/lib/auth/roles'
 
@@ -25,6 +26,14 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   const role = toRole(profile?.role)
   if (!canUseTutorCabinet(role)) redirect(homePathForRole(role))
 
+  // Students page: coordinators always; tutors once a trial request names them (093).
+  let showStudentsLink = canUseSchoolCabinet(role)
+  if (!showStudentsLink) {
+    const { count, error } = await createAdminClient()
+      .from('trial_requests').select('id', { count: 'exact', head: true }).eq('tutor_id', user.id)
+    showStudentsLink = !error && (count ?? 0) > 0
+  }
+
   return (
     <TutorShell
       email={user.email ?? ''}
@@ -34,6 +43,7 @@ export default async function TutorLayout({ children }: { children: React.ReactN
       showWelcome={!profile?.onboarding_step}
       autoStartTour={profile?.onboarding_step === 'welcomed' && !profile?.onboarding_completed}
       showSchoolLink={canUseSchoolCabinet(role)}
+      showStudentsLink={showStudentsLink}
     >
       {children}
     </TutorShell>

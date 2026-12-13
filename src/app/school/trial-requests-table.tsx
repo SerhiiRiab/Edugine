@@ -25,19 +25,21 @@ function toLocalInput(iso: string | null) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function Row({ r, clusterNames }: { r: TrialRequestRow; clusterNames: Record<string, string> }) {
+function Row({ r, clusterNames, staff }: { r: TrialRequestRow; clusterNames: Record<string, string>; staff: { id: string; name: string }[] }) {
   const [status, setStatus] = useState<TrialStatus>(r.status)
+  const [tutor, setTutor] = useState(r.tutorId ?? '')
   const [note, setNote] = useState(r.staffNote ?? '')
   const [when, setWhen] = useState(toLocalInput(r.scheduledAt))
   const [msg, setMsg] = useState('')
   const [pending, start] = useTransition()
-  const dirty = status !== r.status || note !== (r.staffNote ?? '') || when !== toLocalInput(r.scheduledAt)
+  const dirty = tutor !== (r.tutorId ?? '') || status !== r.status || note !== (r.staffNote ?? '') || when !== toLocalInput(r.scheduledAt)
 
   function save() {
     setMsg('')
     start(async () => {
       const res = await updateTrialRequest(r.id, {
         status,
+        tutorId: tutor,
         staffNote: note,
         scheduledAt: when ? new Date(when).toISOString() : '',
       })
@@ -87,6 +89,15 @@ function Row({ r, clusterNames }: { r: TrialRequestRow; clusterNames: Record<str
         >
           {TRIAL_STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS_EN[s]}</option>)}
         </select>
+        <select
+          value={tutor}
+          onChange={e => setTutor(e.target.value)}
+          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
+          title="Who teaches the trial lesson: they see the student in Lessons → Students"
+        >
+          <option value="">— Tutor —</option>
+          {staff.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
         <input
           type="datetime-local"
           value={when}
@@ -118,7 +129,7 @@ function Row({ r, clusterNames }: { r: TrialRequestRow; clusterNames: Record<str
   )
 }
 
-export function TrialRequestsTable({ rows, clusterNames }: { rows: TrialRequestRow[]; clusterNames: Record<string, string> }) {
+export function TrialRequestsTable({ rows, clusterNames, staff }: { rows: TrialRequestRow[]; clusterNames: Record<string, string>; staff: { id: string; name: string }[] }) {
   const [showClosed, setShowClosed] = useState(false)
   const open = rows.filter(r => r.status === 'new' || r.status === 'contacted' || r.status === 'scheduled')
   const list = showClosed ? rows : open
@@ -132,7 +143,7 @@ export function TrialRequestsTable({ rows, clusterNames }: { rows: TrialRequestR
         <p className="text-sm text-slate-500">No open requests.</p>
       ) : (
         <ul className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
-          {list.map(r => <Row key={r.id} r={r} clusterNames={clusterNames} />)}
+          {list.map(r => <Row key={r.id} r={r} clusterNames={clusterNames} staff={staff} />)}
         </ul>
       )}
     </div>
