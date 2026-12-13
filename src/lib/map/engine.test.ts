@@ -1,27 +1,9 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   combineOutcomes, computeClusterStates, computeNodeStates, nextItem, settingsFromRows, DEFAULT_SETTINGS,
-  type MapData, type MapItem, type Outcome, type Responses,
+  type MapItem, type Outcome, type Responses,
 } from './engine'
-
-// The real map, read from the seed migration (what Supabase gets).
-function loadMap(): MapData {
-  const sql = readFileSync(join(__dirname, '../../../supabase/migrations/089_competency_map.sql'), 'utf8')
-  const section = (table: string) => {
-    const start = sql.indexOf(`INSERT INTO ${table} `)
-    return sql.slice(start, sql.indexOf('ON CONFLICT', start))
-  }
-  const clusters = [...section('map_clusters').matchAll(/\('(\w+)', '(?:[^']|'')*', '[^']*', '(test|speaking)', (?:'(\w+)'|NULL), (\d+)\)/g)]
-    .map(m => ({ code: m[1], check_method: m[2] as 'test' | 'speaking', block: (m[3] ?? null) as MapData['clusters'][number]['block'], position: Number(m[4]) }))
-  const edges = (table: string) => [...section(table).matchAll(/\('([\w.]+)', '([\w.]+)', '(firm|soft)'\)/g)]
-    .map(m => ({ from_code: m[1], to_code: m[2], kind: m[3] as 'firm' | 'soft' }))
-  const nodes = [...section('map_nodes').matchAll(/\('([\w.]+)', '(\w+)', '\w+', /g)].map(m => ({ code: m[1], cluster_code: m[2] }))
-  const items = [...section('map_items').matchAll(/\('(\w+)', '(\w+)', '([\w.]+)', '(production|recognition)', (\d+)\)/g)]
-    .map(m => ({ item_code: m[1], cluster_code: m[2], node_code: m[3], kind: m[4] as MapItem['kind'], position: Number(m[5]) }))
-  return { clusters, clusterEdges: edges('map_cluster_edges'), nodes, nodeEdges: edges('map_node_edges'), items }
-}
+import { loadMap } from './test-seed'
 
 const map = loadMap()
 const itemOf = (code: string) => map.items.find(i => i.item_code === code)!

@@ -128,6 +128,18 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `AdaptiveTestPlayer`, the server picks every step (`nextAdaptiveStep`),
   the browser shows «Частина N з 3». Other self-serve lessons stay linear.
 
+## Student map screen (stage 5a)
+- `/student/map` (and a card on `/student`): clusters grouped grammar /
+  vocabulary / reading / speaking, state colour + «попередньо», the "can do"
+  nodes inside (`<details>`, no client JS). Loaded by
+  `lib/map/student-map.ts` (service role); UI in
+  `components/student/competency-map.tsx`. The adaptive test's Finish goes
+  straight to `/student/map`.
+- «Три наступні кроки»: `lib/map/next-steps.ts` (pure, tested): border
+  clusters with all firm prerequisites known; goal (`GOAL_CLUSTERS`) → soft
+  prerequisites known → most dependents; filled up with passive clusters.
+  Skill wording per cluster: `CLUSTER_SKILLS`.
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more

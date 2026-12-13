@@ -1,0 +1,78 @@
+import 'server-only'
+import type { Goal } from '@/lib/auth/roles'
+import { createAdminClient } from '@/lib/supabase/admin'
+import type { MapState } from './engine'
+import { CLUSTER_SKILLS, nextSteps, type NextStepPick } from './next-steps'
+
+// A student's map as the /student screens show it: every cluster with its
+// state (fog where nothing is known yet), the "can do" nodes inside, and the
+// three next steps. Read with the service role; callers check who may see it.
+
+export interface MapNodeView { code: string; canDo: string; state: MapState }
+
+export interface MapClusterView {
+  code: string
+  name: string
+  level: string
+  checkMethod: 'test' | 'speaking'
+  state: MapState
+  provisional: boolean
+  skill: string
+  nodes: MapNodeView[]
+}
+
+export interface StudentMap {
+  clusters: MapClusterView[]
+  steps: (NextStepPick & { name: string; skill: string })[]
+  updatedAt: string | null
+}
+
+/** null = no map yet (no finished adaptive test), or 089 isn't applied. */
+export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<StudentMap | null> {
+  const admin = createAdminClient()
+  const [cl, ed, nd, cs, ns] = await Promise.all([
+    admin.from('map_clusters').select('code, name, level, check_method, position').order('position'),
+    admin.from('map_cluster_edges').select('from_code, to_code, kind'),
+    admin.from('map_nodes').select('code, cluster_code, can_do, position').order('position'),
+    admin.from('student_cluster_states').select('cluster_code, state, provisional, updated_at').eq('student_id', studentId),
+    admin.from('student_node_states').select('node_code, state').eq('student_id', studentId),
+  ])
+  if (cl.error || cs.error) {
+    if (cl.error) console.error('[loadStudentMap]', cl.error.message)
+    return null
+  }
+  if (!cs.data || cs.data.length === 0) return null
+
+  const stateOf = new Map(cs.data.map(r => [r.cluster_code, r]))
+  const nodeState = new Map((ns.data ?? []).map(r => [r.node_code, r.state as MapState]))
+
+  const clusters: MapClusterView[] = (cl.data ?? []).map(c => {
+    const s = stateOf.get(c.code)
+    return {
+      code: c.code,
+      name: c.name,
+      level: c.level,
+      checkMethod: c.check_method,
+      state: (s?.state as MapState) ?? 'fog',
+      provisional: Boolean(s?.provisional),
+      skill: CLUSTER_SKILLS[c.code] ?? c.name,
+      nodes: (nd.data ?? [])
+        .filter(n => n.cluster_code === c.code)
+        .map(n => ({ code: n.code, canDo: n.can_do, state: nodeState.get(n.code) ?? 'fog' })),
+    }
+  })
+
+  const picks = nextSteps(
+    (cl.data ?? []).map(c => ({ code: c.code, position: c.position })),
+    (ed.data ?? []) as { from_code: string; to_code: string; kind: 'firm' | 'soft' }[],
+    Object.fromEntries(clusters.map(c => [c.code, { state: c.state, provisional: c.provisional }])),
+    goals,
+  )
+  const byCode = new Map(clusters.map(c => [c.code, c]))
+
+  return {
+    clusters,
+    steps: picks.map(p => ({ ...p, name: byCode.get(p.code)?.name ?? p.code, skill: byCode.get(p.code)?.skill ?? p.code })),
+    updatedAt: cs.data.reduce<string | null>((m, r) => (!m || r.updated_at > m ? r.updated_at : m), null),
+  }
+}

@@ -282,7 +282,7 @@ export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
       setError('Не вдалося завершити тест. Перевірте інтернет і спробуйте ще раз.')
       return
     }
-    router.push('/student?test=done')
+    router.push('/student/map')
     router.refresh()
   }
 
