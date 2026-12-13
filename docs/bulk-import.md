@@ -57,7 +57,7 @@ She go to school every day. | She goes to school every day. {A9 G3}
 I have seen this film last week. | I saw this film last week./I watched this film last week. {A8 G3}
 ```
 
-## Sentence Builder (лише для тестів)
+## Sentence Builder
 
 ```
 He isn't old enough to drive. {A2 G14}
@@ -69,7 +69,7 @@ He asked me where I lived. | did, live | He asked me: "Where do you live?" {A25 
 не писати (перший рядок). Роздільник — Pipe. Учень складає
 речення з плиток, серед яких є зайві.
 
-## Find the Mistake (лише для тестів)
+## Find the Mistake
 
 Формат той самий, що в Correct the Mistake:
 

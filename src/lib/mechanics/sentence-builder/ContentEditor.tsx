@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { ArrowLeft, Plus, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, Loader2, Plus, Rocket, Trash2, Upload } from 'lucide-react'
+import { createSession } from '@/lib/actions/sessions'
 import { bulkCreateContentItems, createContentItem, deleteContentItem, updateContentItem } from '@/lib/actions/content-sets'
 import { BulkImportModal } from '@/components/tutor/bulk-import-modal'
 import { sentenceBuilderDefinition } from './index'
@@ -39,6 +40,7 @@ function toData(r: Row): Record<string, unknown> {
 }
 
 export function SentenceBuilderContentEditor({ set, initialItems }: { set: ContentSet; initialItems: RawItem[] }) {
+  const [starting, startTransition] = useTransition()
   const [rows, setRows] = useState<Row[]>(initialItems.map(toRow))
   const [showBulk, setShowBulk] = useState(false)
 
@@ -79,7 +81,7 @@ export function SentenceBuilderContentEditor({ set, initialItems }: { set: Conte
           </Link>
           <h1 className="text-xl font-bold text-slate-800">{set.title}</h1>
           <p className="text-xs text-slate-500">
-            Sentence Builder — students build the sentence from word tiles. Student tests only.
+            Sentence Builder — students build the sentence from word tiles; some tiles are extra.
           </p>
         </div>
         <div className="flex gap-2">
@@ -90,6 +92,11 @@ export function SentenceBuilderContentEditor({ set, initialItems }: { set: Conte
           <button type="button" onClick={add}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white">
             <Plus className="w-4 h-4" /> Add
+          </button>
+          <button type="button" disabled={rows.length === 0 || starting}
+            onClick={() => startTransition(async () => { try { await createSession(set.id) } catch { /* redirect expected */ } })}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-white">
+            {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />} Start Session
           </button>
         </div>
       </div>

@@ -370,6 +370,8 @@ const MECHANIC_NAMES: Record<string, string> = {
   speaking_challenge: 'Speaking Challenge',
   word_choice:        'Word Choice',
   correct_the_mistake:'Correct the Mistake',
+  sentence_builder:   'Sentence Builder',
+  find_the_mistake:   'Find the Mistake',
   debate_roulette:    'Debate Roulette',
   hidden_role:        'Hidden Role',
   mission_briefing:   'Mission Briefing',
@@ -4820,8 +4822,8 @@ export function SessionHostView({ session, lesson }: Props) {
               />
             )}
 
-            {/* ── FILL THE GAP ─────────────────────────────────────────── */}
-            {currentMechanicId === 'fill_the_gap' && (
+            {/* ── FILL THE GAP (and the same self-paced quizzes) ───────── */}
+            {(currentMechanicId === 'fill_the_gap' || currentMechanicId === 'sentence_builder' || currentMechanicId === 'find_the_mistake') && (
               <FillTheGapHostPanel
                 participants={participants}
                 totalItems={currentActivityItems.length}
@@ -5320,7 +5322,7 @@ export function SessionHostView({ session, lesson }: Props) {
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}
