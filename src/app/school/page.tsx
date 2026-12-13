@@ -4,6 +4,7 @@ import { canUseSchoolCabinet, toRole, assignableRoles, cleanGoals, type Role } f
 import { UsersTable, type SchoolUserRow } from './users-table'
 import { TrialRequestsTable } from './trial-requests-table'
 import { loadTrialRequests } from '@/lib/trial/server'
+import { staffList } from '@/lib/tutor/access'
 import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
 import { StudentFunnel } from './student-funnel'
 
@@ -46,10 +47,11 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
     : { data: [] as { lesson_id: string; status: string }[] }
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://edugine.app'
-  const [trials, { data: clusterRows }, funnel] = await Promise.all([
+  const [trials, { data: clusterRows }, funnel, staff] = await Promise.all([
     loadTrialRequests(),
     admin.from('map_clusters').select('code, name'),
     loadStudentFunnel(days || null),
+    staffList(),
   ])
   const clusterNames = Object.fromEntries((clusterRows ?? []).map(c => [c.code, c.name]))
   const newTrials = (trials ?? []).filter(t => t.status === 'new').length
@@ -62,9 +64,9 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
           {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-600 text-white">{newTrials} new</span>}
         </h2>
         {trials === null ? (
-          <p className="text-sm text-slate-500">Not available yet: apply migration 091_trial_requests.sql in Supabase.</p>
+          <p className="text-sm text-slate-500">Not available yet: apply migrations 091_trial_requests.sql and 093_trial_tutor.sql in Supabase.</p>
         ) : (
-          <TrialRequestsTable rows={trials} clusterNames={clusterNames} />
+          <TrialRequestsTable rows={trials} clusterNames={clusterNames} staff={staff} />
         )}
       </section>
 

@@ -59,6 +59,8 @@ export interface TrialRequestUpdate {
   staffNote?: string
   /** ISO string or empty */
   scheduledAt?: string
+  /** who teaches the trial lesson (093); empty = nobody */
+  tutorId?: string
 }
 
 /** Coordinator / admin works a request. */
@@ -74,9 +76,18 @@ export async function updateTrialRequest(id: string, input: TrialRequestUpdate):
     scheduledAt = d.toISOString()
   }
 
-  const { error } = await createAdminClient()
+  const admin = createAdminClient()
+  let tutorId: string | null = null
+  if (input.tutorId) {
+    const { data: t } = await admin.from('profiles').select('role').eq('id', input.tutorId).maybeSingle()
+    if (!t || !['tutor', 'coordinator', 'admin'].includes(t.role)) return { error: 'Pick a tutor.' }
+    tutorId = input.tutorId
+  }
+
+  const { error } = await admin
     .from('trial_requests')
     .update({
+      tutor_id: tutorId,
       status: input.status as TrialStatus,
       staff_note: (input.staffNote ?? '').trim().slice(0, 2000) || null,
       scheduled_at: scheduledAt,
