@@ -2,6 +2,8 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canUseSchoolCabinet, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
 import { UsersTable, type SchoolUserRow } from './users-table'
+import { TrialRequestsTable } from './trial-requests-table'
+import { loadTrialRequests } from '@/lib/trial/server'
 
 export default async function SchoolHomePage() {
   const me = await requireRole(canUseSchoolCabinet)
@@ -38,9 +40,27 @@ export default async function SchoolHomePage() {
     ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
     : { data: [] as { lesson_id: string; status: string }[] }
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://edugine.app'
+  const [trials, { data: clusterRows }] = await Promise.all([
+    loadTrialRequests(),
+    admin.from('map_clusters').select('code, name'),
+  ])
+  const clusterNames = Object.fromEntries((clusterRows ?? []).map(c => [c.code, c.name]))
+  const newTrials = (trials ?? []).filter(t => t.status === 'new').length
 
   return (
     <div className="space-y-8">
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-slate-800">
+          Trial lesson requests
+          {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-600 text-white">{newTrials} new</span>}
+        </h2>
+        {trials === null ? (
+          <p className="text-sm text-slate-500">Not available yet: apply migration 091_trial_requests.sql in Supabase.</p>
+        ) : (
+          <TrialRequestsTable rows={trials} clusterNames={clusterNames} />
+        )}
+      </section>
+
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-800">Public tests</h2>
         {!tests || tests.length === 0 ? (
@@ -70,8 +90,7 @@ export default async function SchoolHomePage() {
         <div>
           <h2 className="text-lg font-semibold text-slate-800">Users</h2>
           <p className="text-slate-500 text-sm mt-1">
-            Students, tutors and coordinators. Student maps, answers and trial-lesson requests will appear here
-            in the next stages.
+            Students, tutors and coordinators. Student maps and answers will appear here in the next stages.
           </p>
         </div>
         {error ? (
