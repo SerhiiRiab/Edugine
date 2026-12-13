@@ -30,14 +30,14 @@ export default async function SchoolHomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Користувачі</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Users</h1>
         <p className="text-slate-500 text-sm mt-1">
-          Студенти, викладачі й координатори школи. Карти, відповіді й заявки на пробний урок з’являться тут
-          у наступних етапах.
+          Students, tutors and coordinators. Student maps, answers and trial-lesson requests will appear here
+          in the next stages.
         </p>
       </div>
       {error ? (
-        <p className="text-sm text-red-600">Не вдалося завантажити список: {error.message}</p>
+        <p className="text-sm text-red-600">Could not load users: {error.message}</p>
       ) : (
         <UsersTable rows={rows} />
       )}

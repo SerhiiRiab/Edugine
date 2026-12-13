@@ -49,21 +49,31 @@ export function assignableRoles(callerRole: Role, callerId: string, target: { id
   return []
 }
 
+// Staff-facing (tutors and coordinators sign up from anywhere) → English.
 export const ROLE_LABELS: Record<Role, string> = {
-  student: 'Студент',
-  tutor: 'Викладач',
-  coordinator: 'Координатор',
-  admin: 'Адмін',
+  student: 'Student',
+  tutor: 'Tutor',
+  coordinator: 'Coordinator',
+  admin: 'Admin',
 }
 
 export const GOALS = ['job', 'relocation', 'exam', 'self'] as const
 export type Goal = (typeof GOALS)[number]
 
+/** Student-facing (Ukrainian), used on /start and /student. */
 export const GOAL_LABELS: Record<Goal, string> = {
   job: 'Робота',
   relocation: 'Переїзд',
   exam: 'Екзамен',
   self: 'Для себе',
+}
+
+/** Staff-facing (English), used in the school cabinet. */
+export const GOAL_LABELS_EN: Record<Goal, string> = {
+  job: 'Job',
+  relocation: 'Relocation',
+  exam: 'Exam',
+  self: 'For myself',
 }
 
 export function isGoal(value: unknown): value is Goal {
