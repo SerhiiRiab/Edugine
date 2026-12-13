@@ -2,14 +2,15 @@ import 'server-only'
 import { redirect } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
-import { toRole, homePathForRole, type Role } from './roles'
+import { toRole, homePathForRole, cleanGoals, type Role, type Goal } from './roles'
 
 export interface CurrentProfile {
   user: User
   role: Role
   fullName: string | null
   email: string | null
-  goal: string | null
+  goals: Goal[]
+  goalNote: string | null
 }
 
 /** Signed-in user + role, or null. One profiles read. */
@@ -19,7 +20,7 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
   if (!user) return null
   const { data } = await supabase
     .from('profiles')
-    .select('role, full_name, email, goal')
+    .select('role, full_name, email, goals, goal_note')
     .eq('id', user.id)
     .maybeSingle()
   return {
@@ -27,7 +28,8 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
     role: toRole(data?.role),
     fullName: (data?.full_name as string | null) ?? null,
     email: (data?.email as string | null) ?? user.email ?? null,
-    goal: (data?.goal as string | null) ?? null,
+    goals: cleanGoals(data?.goals),
+    goalNote: (data?.goal_note as string | null) ?? null,
   }
 }
 

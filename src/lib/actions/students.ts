@@ -2,12 +2,15 @@
 
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isGoal, toRole, CONSENT_VERSION } from '@/lib/auth/roles'
+import { cleanGoals, toRole, CONSENT_VERSION, GOAL_NOTE_MAX } from '@/lib/auth/roles'
 
 export interface RegisterStudentInput {
   fullName: string
   email: string
-  goal: string
+  /** Optional, any number of GOALS codes. */
+  goals: string[]
+  /** Free text, kept only when 'other' is among goals. */
+  goalNote?: string
   consent: boolean
 }
 
@@ -24,10 +27,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export async function registerStudent(input: RegisterStudentInput): Promise<{ error?: string }> {
   const fullName = (input.fullName ?? '').trim().replace(/\s+/g, ' ')
   const email = (input.email ?? '').trim().toLowerCase()
+  const goals = cleanGoals(input.goals)
+  const goalNote = goals.includes('other')
+    ? (input.goalNote ?? '').trim().replace(/\s+/g, ' ').slice(0, GOAL_NOTE_MAX) || null
+    : null
 
   if (fullName.length < 2 || fullName.length > 100) return { error: 'Вкажіть ім’я (від 2 до 100 символів).' }
   if (!EMAIL_RE.test(email) || email.length > 254) return { error: 'Перевірте email.' }
-  if (!isGoal(input.goal)) return { error: 'Оберіть мету навчання.' }
   if (input.consent !== true) return { error: 'Потрібна згода на обробку даних.' }
 
   const supabase = await createClient()
@@ -53,7 +59,8 @@ export async function registerStudent(input: RegisterStudentInput): Promise<{ er
   const fields = {
     full_name: fullName,
     email,
-    goal: input.goal,
+    goals,
+    goal_note: goalNote,
     consent_at: new Date().toISOString(),
     consent_version: CONSENT_VERSION,
   }
