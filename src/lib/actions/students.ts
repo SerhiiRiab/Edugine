@@ -7,10 +7,6 @@ import { cleanGoals, toRole, CONSENT_VERSION, GOAL_NOTE_MAX } from '@/lib/auth/r
 export interface RegisterStudentInput {
   fullName: string
   email: string
-  /** Optional, any number of GOALS codes. */
-  goals: string[]
-  /** Free text, kept only when 'other' is among goals. */
-  goalNote?: string
   consent: boolean
 }
 
@@ -27,10 +23,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export async function registerStudent(input: RegisterStudentInput): Promise<{ error?: string }> {
   const fullName = (input.fullName ?? '').trim().replace(/\s+/g, ' ')
   const email = (input.email ?? '').trim().toLowerCase()
-  const goals = cleanGoals(input.goals)
-  const goalNote = goals.includes('other')
-    ? (input.goalNote ?? '').trim().replace(/\s+/g, ' ').slice(0, GOAL_NOTE_MAX) || null
-    : null
 
   if (fullName.length < 2 || fullName.length > 100) return { error: 'Вкажіть ім’я (від 2 до 100 символів).' }
   if (!EMAIL_RE.test(email) || email.length > 254) return { error: 'Перевірте email.' }
@@ -59,8 +51,6 @@ export async function registerStudent(input: RegisterStudentInput): Promise<{ er
   const fields = {
     full_name: fullName,
     email,
-    goals,
-    goal_note: goalNote,
     consent_at: new Date().toISOString(),
     consent_version: CONSENT_VERSION,
   }
@@ -74,6 +64,32 @@ export async function registerStudent(input: RegisterStudentInput): Promise<{ er
   if (error) {
     console.error('[registerStudent] profile write failed:', error.message)
     return { error: 'Не вдалося зберегти дані. Спробуйте ще раз.' }
+  }
+  return {}
+}
+
+/**
+ * Goals step (/student/goals) — right after registration, and any time later
+ * from the cabinet. Optional: an empty list is a valid answer.
+ */
+export async function updateStudentGoals(goals: string[], goalNote?: string): Promise<{ error?: string }> {
+  const clean = cleanGoals(goals)
+  const note = clean.includes('other')
+    ? (goalNote ?? '').trim().replace(/\s+/g, ' ').slice(0, GOAL_NOTE_MAX) || null
+    : null
+
+  const supabase = await createClient()
+  const user = await getAuthedUser(supabase)
+  if (!user) return { error: 'Сесія завершилась. Увійдіть ще раз.' }
+
+  const admin = createAdminClient()
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  if (!profile || toRole(profile.role) !== 'student') return { error: 'Доступно лише студентам.' }
+
+  const { error } = await admin.from('profiles').update({ goals: clean, goal_note: note }).eq('id', user.id)
+  if (error) {
+    console.error('[updateStudentGoals] failed:', error.message)
+    return { error: 'Не вдалося зберегти. Спробуйте ще раз.' }
   }
   return {}
 }
