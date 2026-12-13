@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { gradeItemAnswer, RECORDED_MECHANICS, type ItemAnswer } from '@/lib/self-test/grading'
 import { matchToken } from '@/lib/self-test/match-token'
+import { adaptiveStep, loadAdaptiveLesson, type AdaptiveStep } from '@/lib/self-test/adaptive'
+import { recomputeMap } from '@/lib/map/server'
 
 // Self-paced tests (087_self_test_responses.sql): a registered student runs
 // a lesson marked self_serve alone. The session row has student_id = the
@@ -244,5 +246,18 @@ export async function finishSelfTest(sessionId: string): Promise<{ ok: boolean }
     .from('sessions')
     .update({ status: 'finished', finished_at: new Date().toISOString() })
     .eq('id', session.id)
-  return { ok: !error }
+  if (error) return { ok: false }
+  // The competency map (089). A failure is logged; the answers are kept and
+  // the map can be recomputed later.
+  await recomputeMap(admin, session.student_id, session.id)
+  return { ok: true }
+}
+
+/** Adaptive test: the next item for this student, chosen from their answers. */
+export async function nextAdaptiveStep(sessionId: string): Promise<AdaptiveStep | { kind: 'error' }> {
+  const own = await ownActiveSession(sessionId)
+  if (!own) return { kind: 'error' }
+  const lesson = await loadAdaptiveLesson(own.admin, own.session.lesson_id)
+  if (!lesson) return { kind: 'error' }
+  return adaptiveStep(own.admin, own.session.id, lesson)
 }
