@@ -48,8 +48,14 @@ export function ImageUploadField({ label, initialUrl, onSave }: Props) {
       if (error) { toast.error(error); return }
       setUrl(nextUrl)
       toast.success('Image saved')
-    } catch {
-      toast.error('Could not upload that image — please try another one')
+    } catch (err) {
+      // Say why: storage refusals (missing bucket, policy, size, type) used to
+      // all look the same, which made them impossible to diagnose.
+      console.error('Lesson image upload failed', err)
+      const reason = err instanceof Error && err.message ? err.message : ''
+      toast.error(reason
+        ? `Could not upload that image: ${reason}`
+        : 'Could not upload that image — please try another one')
     } finally {
       setBusy(false)
     }
