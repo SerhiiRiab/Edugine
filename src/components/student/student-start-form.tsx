@@ -41,8 +41,10 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
     if (!session) {
       const { error: anonError } = await supabase.auth.signInAnonymously()
       if (anonError) {
-        console.error('[start] signInAnonymously failed:', anonError.message)
-        setError('Не вдалося почати. Спробуйте ще раз за хвилину.')
+        console.error('[start] signInAnonymously failed:', anonError.code, anonError.message)
+        // The code (e.g. anonymous_provider_disabled, captcha_failed,
+        // over_request_rate_limit) tells the school what to fix in Supabase.
+        setError(`Не вдалося почати. Спробуйте ще раз за хвилину. (${anonError.code ?? anonError.status ?? 'error'})`)
         setLoading(false)
         return
       }
