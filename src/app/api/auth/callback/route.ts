@@ -18,7 +18,7 @@ export async function GET(request: Request) {
         const user = data.user
         after(() => recordSignup(user))
       }
-      const next = searchParams.get('next') ?? '/tutor/dashboard'
+      const next = searchParams.get('next') ?? '/go'
       return NextResponse.redirect(`${base}${next}`)
     }
   }

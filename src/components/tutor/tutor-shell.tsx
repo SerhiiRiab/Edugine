@@ -16,6 +16,7 @@ import {
   Globe,
   FlaskConical,
   Newspaper,
+  Building2,
 } from 'lucide-react'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
@@ -39,10 +40,15 @@ interface Props {
   proExpiresAt: string | null
   showWelcome: boolean
   autoStartTour: boolean
+  /** Coordinators / admin: link to the school cabinet. */
+  showSchoolLink?: boolean
   children: React.ReactNode
 }
 
-export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, autoStartTour, children }: Props) {
+export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, autoStartTour, showSchoolLink = false, children }: Props) {
+  const navItems = showSchoolLink
+    ? [{ href: '/school', label: 'School', icon: Building2 }, ...NAV_ITEMS]
+    : NAV_ITEMS
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -76,7 +82,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-0.5">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(href + '/')
           return (
             <Link

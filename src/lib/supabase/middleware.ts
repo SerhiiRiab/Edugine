@@ -130,18 +130,26 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  // Unauthenticated → redirect to /login for all /tutor/* routes
-  if (!user && pathname.startsWith('/tutor')) {
+  // Unauthenticated → cabinets send you to their sign-in page. Role checks
+  // (student vs tutor vs coordinator) happen in each cabinet's layout, which
+  // reads the role from the DB — see lib/auth/current-profile.ts.
+  if (!user && (pathname.startsWith('/tutor') || pathname.startsWith('/school'))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
   }
+  if (!user && pathname.startsWith('/student')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/start/login'
+    return NextResponse.redirect(url)
+  }
 
-  // Authenticated → skip the homepage and auth pages, honour ?redirect= or fall back to dashboard
+  // Authenticated → skip the homepage and auth pages, honour ?redirect= or
+  // fall back to the role router (/go → the cabinet of the user's role)
   if (user && (pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname === '/forgot-password')) {
     const url = request.nextUrl.clone()
     const redirectTo = request.nextUrl.searchParams.get('redirect')
-    url.pathname = redirectTo || '/tutor/dashboard'
+    url.pathname = redirectTo || '/go'
     url.search = ''
     return NextResponse.redirect(url)
   }

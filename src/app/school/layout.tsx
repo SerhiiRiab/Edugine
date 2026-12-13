@@ -1,0 +1,41 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { GraduationCap } from 'lucide-react'
+import { requireRole } from '@/lib/auth/current-profile'
+import { canUseSchoolCabinet, ROLE_LABELS } from '@/lib/auth/roles'
+import { SignOutButton } from '@/components/student/sign-out-button'
+
+export const metadata: Metadata = {
+  title: 'Кабінет школи — Edugine',
+  robots: { index: false, follow: false },
+}
+
+export const dynamic = 'force-dynamic'
+
+// School cabinet: coordinators and admin only.
+export default async function SchoolLayout({ children }: { children: React.ReactNode }) {
+  const profile = await requireRole(canUseSchoolCabinet)
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <Link href="/school" className="inline-flex items-center gap-2 text-violet-700">
+              <GraduationCap className="w-6 h-6" />
+              <span className="font-extrabold tracking-tight">Кабінет школи</span>
+            </Link>
+            <Link href="/tutor/dashboard" className="text-sm text-slate-500 hover:text-slate-800">Уроки</Link>
+          </div>
+          <div className="flex items-center gap-4 text-sm">
+            <span className="text-slate-500 hidden sm:inline">
+              {profile.fullName ?? profile.email} · {ROLE_LABELS[profile.role]}
+            </span>
+            <SignOutButton className="text-slate-500 hover:text-slate-800" redirectTo="/login" />
+          </div>
+        </div>
+      </header>
+      <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+    </div>
+  )
+}
