@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canUseSchoolCabinet } from '@/lib/auth/roles'
+import { canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
@@ -113,7 +113,7 @@ export default async function LessonEditPage({
           cover_image_url: lesson.cover_image_url ?? null,
           self_serve: Boolean(lesson.self_serve),
         }}
-        canManageStudentTest={profile ? canUseSchoolCabinet(profile.role) : false}
+        canManageStudentTest={profile ? canManageStudentTests(profile.role) : false}
         initialActivities={activities}
         contentSets={contentSets}
       />

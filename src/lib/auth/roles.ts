@@ -33,6 +33,11 @@ export function canUseSchoolCabinet(role: Role): boolean {
   return role === 'coordinator' || role === 'admin'
 }
 
+/** Turning a lesson into a public student test (/test/<slug>): admin only. */
+export function canManageStudentTests(role: Role): boolean {
+  return role === 'admin'
+}
+
 /**
  * Mirrors set_user_role() in 084 so the UI only offers changes the DB will
  * accept. The DB function is the actual guard.
