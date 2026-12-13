@@ -2,9 +2,10 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { requireRole } from '@/lib/auth/current-profile'
 import { GOAL_LABELS } from '@/lib/auth/roles'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 interface Props {
-  searchParams: Promise<{ email?: string }>
+  searchParams: Promise<{ email?: string; test?: string }>
 }
 
 export default async function StudentHomePage({ searchParams }: Props) {
@@ -12,8 +13,9 @@ export default async function StudentHomePage({ searchParams }: Props) {
   // Anonymous session that never filled in the form → back to it.
   if (!profile.fullName) redirect('/start')
 
-  const { email: emailNotice } = await searchParams
+  const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
+  const tests = await loadTests(profile.user.id)
 
   return (
     <div className="space-y-6">
@@ -47,12 +49,86 @@ export default async function StudentHomePage({ searchParams }: Props) {
         </div>
       )}
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-6">
-        <h2 className="text-lg font-semibold text-slate-800">Карта англійської</h2>
-        <p className="text-slate-500 text-sm mt-1">
-          Тут з’явиться тест і ваша перша карта. Ми саме його готуємо.
-        </p>
-      </section>
+      {testNotice === 'done' && (
+        <div className="text-sm rounded-2xl border px-4 py-3 bg-emerald-50 border-emerald-200 text-slate-700">
+          Тест завершено, дякуємо! Відповіді збережені — ваша карта з’явиться тут.
+        </div>
+      )}
+
+      {tests.length === 0 ? (
+        <section className="bg-white rounded-3xl border border-slate-200 p-6">
+          <h2 className="text-lg font-semibold text-slate-800">Карта англійської</h2>
+          <p className="text-slate-500 text-sm mt-1">Тут з’явиться тест і ваша перша карта.</p>
+        </section>
+      ) : (
+        tests.map((t) => (
+          <section key={t.slug} className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1">
+              <h2 className="text-lg font-semibold text-slate-800">{t.title}</h2>
+              <p className="text-slate-500 text-sm mt-1">
+                {t.state === 'finished'
+                  ? 'Пройдено. Карта з’явиться тут.'
+                  : t.state === 'in_progress'
+                    ? `Розпочато: ${t.answered} з ${t.total} завдань. Можна продовжити з того самого місця.`
+                    : 'Короткий письмовий тест — відповіді зберігаються одразу, можна зробити паузу.'}
+              </p>
+            </div>
+            {t.state !== 'finished' && (
+              <Link
+                href={`/test/${encodeURIComponent(t.slug)}/start`}
+                className="shrink-0 text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors"
+              >
+                {t.state === 'in_progress' ? 'Продовжити тест' : 'Пройти тест'}
+              </Link>
+            )}
+          </section>
+        ))
+      )}
     </div>
   )
+}
+
+interface TestCard {
+  slug: string
+  title: string
+  state: 'new' | 'in_progress' | 'finished'
+  answered: number
+  total: number
+}
+
+/** Self-serve tests (087) and this student's progress in each. */
+async function loadTests(studentId: string): Promise<TestCard[]> {
+  const admin = createAdminClient()
+  const { data: lessons } = await admin
+    .from('lessons')
+    .select('id, slug, title, lesson_activities(content_sets(content_items(id)))')
+    .eq('self_serve', true)
+    .not('slug', 'is', null)
+    .order('created_at', { ascending: true })
+  if (!lessons || lessons.length === 0) return []
+
+  const { data: sessions } = await admin
+    .from('sessions')
+    .select('id, lesson_id, status')
+    .eq('student_id', studentId)
+    .in('lesson_id', lessons.map((l) => l.id))
+
+  const openIds = (sessions ?? []).filter((s) => s.status !== 'finished').map((s) => s.id)
+  const { data: responses } = openIds.length
+    ? await admin.from('item_responses').select('session_id').in('session_id', openIds)
+    : { data: [] as { session_id: string }[] }
+
+  type L = { id: string; slug: string; title: string; lesson_activities: { content_sets: { content_items: { id: string }[] } | null }[] }
+  return (lessons as unknown as L[]).map((l) => {
+    const mine = (sessions ?? []).filter((s) => s.lesson_id === l.id)
+    const open = mine.find((s) => s.status !== 'finished')
+    const total = l.lesson_activities.reduce((n, a) => n + (a.content_sets?.content_items.length ?? 0), 0)
+    return {
+      slug: l.slug,
+      title: l.title,
+      state: open ? 'in_progress' : mine.length > 0 ? 'finished' : 'new',
+      answered: open ? (responses ?? []).filter((r) => r.session_id === open.id).length : 0,
+      total,
+    }
+  })
 }

@@ -258,7 +258,7 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     const contentSetIds = [...new Set(acts.map((a) => a.content_set_id))]
     const { data: srcSets, error: srcErr } = await admin
       .from('content_sets')
-      .select('id, mechanic_id, title, description, language, scene_image_url, swipe_left_label, swipe_right_label, content_items(position, data)')
+      .select('id, mechanic_id, title, description, language, scene_image_url, swipe_left_label, swipe_right_label, content_items(position, data, item_code, cluster_code)')
       .in('id', contentSetIds)
 
     if (srcErr) throw new Error('Failed to read source activities')
@@ -297,10 +297,14 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
 
       if (setErr || !newSet) throw new Error('Failed to duplicate activity')
 
-      const items = (src.content_items ?? []) as Array<{ position: number; data: unknown }>
+      const items = (src.content_items ?? []) as Array<{ position: number; data: unknown; item_code: string | null; cluster_code: string | null }>
       if (items.length > 0) {
+        // Item codes travel with the copy (087) — they identify the task, not the row.
         await supabase.from('content_items').insert(
-          items.map((item) => ({ set_id: newSet.id, position: item.position, data: item.data })),
+          items.map((item) => ({
+            set_id: newSet.id, position: item.position, data: item.data,
+            item_code: item.item_code ?? null, cluster_code: item.cluster_code ?? null,
+          })),
         )
       }
 

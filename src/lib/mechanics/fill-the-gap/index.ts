@@ -3,6 +3,7 @@ import type { FillTheGapConfig, FillTheGapItem, FillTheGapState } from './types'
 import { FillTheGapHostComponent } from './HostComponent'
 import { FillTheGapPlayerComponent } from './PlayerComponent'
 import { FillTheGapContentEditorStub } from './ContentEditor'
+import { extractStarBlanks } from '@/lib/item-tags'
 
 function validateFillTheGapItem(data: unknown): data is FillTheGapItem {
   if (typeof data !== 'object' || data === null) return false
@@ -39,10 +40,17 @@ export const fillTheGapDefinition: MechanicDefinition<FillTheGapConfig, FillTheG
     ],
     placeholder: `She ___ to school every day. | goes
 He ___ to the store. | went | went, goes, gone, go
-She ___ and ___ yesterday. | ate, slept | ate,eat,eating | slept,sleep,sleeping`,
-    description: 'sentence with ___ | answers | options for blank 1 | options for blank 2 ...',
+She ___ and ___ yesterday. | ate, slept | ate,eat,eating | slept,sleep,sleeping
+I **am/'m** from Kyiv. {A7 G3}`,
+    description: 'sentence with ___ | answers | options for blank 1 ... — or inline **answer/alt** — optional {ITEM CLUSTER} tag at the end',
     defaultSeparator: 'comma',
     parseLine: (line) => {
+      // Inline form: "I **am/'m** from Kyiv." (alternatives separated by /)
+      if (line.includes('**') && !line.includes('|')) {
+        const { sentence, answers } = extractStarBlanks(line.trim())
+        if (answers.length === 0 || answers.some(a => !a)) return null
+        return { sentence, blanks: answers.map(answer => ({ answer })) }
+      }
       const parts = line.split('|').map(p => p.trim())
       if (parts.length < 2) return null
       const sentence = parts[0]

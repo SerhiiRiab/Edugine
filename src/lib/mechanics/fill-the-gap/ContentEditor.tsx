@@ -18,6 +18,8 @@ import {
 import { createSession } from '@/lib/actions/sessions'
 import type { ContentEditorProps } from '@/lib/mechanics/types'
 import type { FillTheGapItem } from './types'
+import { splitItemTag, extractStarBlanks, type ItemTag } from '@/lib/item-tags'
+import { displayAnswer } from '@/lib/self-test/grading'
 
 export function FillTheGapContentEditorStub(_props: ContentEditorProps<FillTheGapItem>) {
   return null
@@ -49,6 +51,15 @@ interface BlankState {
 interface BulkLine {
   text: string      // includes ___ markers
   answers: string[] // aligned with ___ occurrences in order
+}
+
+// A pasted line → sentence with ___ only, answers in order, optional tag.
+// Inline **answer/alt** blanks and a trailing {ITEM CLUSTER} tag are
+// resolved here; ___ blanks made with "Make blank" keep their answers.
+function resolveBulkLine(line: BulkLine): { sentence: string; answers: string[]; tag: ItemTag | null } {
+  const { text, tag } = splitItemTag(line.text.trim())
+  const { sentence, answers } = extractStarBlanks(text, line.answers)
+  return { sentence: sentence.trim(), answers, tag }
 }
 
 interface FTGRow {
@@ -295,19 +306,19 @@ export function FillTheGapContentEditor({ set, initialItems }: Props) {
   // ── Bulk import ────────────────────────────────────────────────────────────
 
   async function handleBulkImport() {
-    const nonEmpty = bulkLines.filter(l => l.text.trim())
-    const withBlanks = nonEmpty.filter(l => countBlanks(l.text) > 0)
+    const nonEmpty = bulkLines.filter(l => l.text.trim()).map(resolveBulkLine)
+    const withBlanks = nonEmpty.filter(l => countBlanks(l.sentence) > 0)
     const skipped = nonEmpty.length - withBlanks.length
     if (withBlanks.length === 0) return
     setBulkImporting(true)
 
     const parsed = withBlanks.map(line => {
-      const sentence = line.text.trim()
-      const blankCount = countBlanks(sentence)
+      const blankCount = countBlanks(line.sentence)
       const blanks = Array.from({ length: blankCount }, (_, i) => ({
         answer: line.answers[i]?.trim() ?? '',
       }))
-      return { sentence, blanks }
+      // item_code / cluster_code are moved into their own columns server-side
+      return { sentence: line.sentence, blanks, ...(line.tag ?? {}) }
     })
 
     try {
@@ -442,16 +453,18 @@ export function FillTheGapContentEditor({ set, initialItems }: Props) {
         {/* Bulk import panel */}
         {showBulkImport && (() => {
           const bulkFullText = bulkLines.map(l => l.text).join('\n')
-          const nonEmptyLines = bulkLines.filter(l => l.text.trim())
-          const linesWithBlanks = nonEmptyLines.filter(l => countBlanks(l.text) > 0)
+          const nonEmptyLines = bulkLines.filter(l => l.text.trim()).map(resolveBulkLine)
+          const linesWithBlanks = nonEmptyLines.filter(l => countBlanks(l.sentence) > 0)
           const skippedCount = nonEmptyLines.length - linesWithBlanks.length
-          const allAnswers = bulkLines.flatMap(l => l.answers).filter(Boolean)
+          const allAnswers = nonEmptyLines.flatMap(l => l.answers).filter(Boolean).map(displayAnswer)
           return (
             <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
               <p className="text-sm font-semibold text-slate-700">Bulk import</p>
               <p className="text-xs text-slate-400">
-                Paste any text — one sentence per line. Select a word and click <strong>Make blank</strong> to turn it into a fill-the-gap.
-                Lines without blanks import as read-only text items.
+                Paste any text — one sentence per line. Select a word and click <strong>Make blank</strong> to turn it into a fill-the-gap,
+                or mark it inline: <code className="text-slate-500">I **am/&apos;m** from Kyiv. {'{A7 G3}'}</code> — several correct answers
+                separated by <code>/</code>, and an optional item/cluster tag at the end (hidden from students).
+                Lines without blanks are skipped.
               </p>
 
               <textarea
@@ -486,16 +499,16 @@ export function FillTheGapContentEditor({ set, initialItems }: Props) {
                 <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5 space-y-1.5">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Preview</p>
                   {nonEmptyLines.map((line, i) => {
-                    const hasBlanks = countBlanks(line.text) > 0
+                    const hasBlanks = countBlanks(line.sentence) > 0
                     if (!hasBlanks) {
                       return (
                         <p key={i} className="text-sm text-slate-400 leading-relaxed flex items-start gap-2">
                           <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
-                          {line.text.trim()}
+                          {line.sentence}
                         </p>
                       )
                     }
-                    const parts = line.text.trim().split('___')
+                    const parts = line.sentence.split('___')
                     return (
                       <p key={i} className="text-sm font-medium text-slate-700 leading-relaxed flex items-start gap-2">
                         <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
@@ -506,11 +519,16 @@ export function FillTheGapContentEditor({ set, initialItems }: Props) {
                               {pi < parts.length - 1 && (
                                 <span className="inline-flex items-center mx-0.5 px-1.5 py-0.5 rounded
                                   bg-sky-100 border border-sky-300 text-sky-700 font-bold text-xs">
-                                  {line.answers[pi] || '?'}
+                                  {line.answers[pi] ? displayAnswer(line.answers[pi]) : '?'}
                                 </span>
                               )}
                             </span>
                           ))}
+                          {line.tag && (
+                            <span className="ml-2 text-[10px] font-mono text-slate-400 align-middle">
+                              {line.tag.item_code} · {line.tag.cluster_code}
+                            </span>
+                          )}
                         </span>
                       </p>
                     )

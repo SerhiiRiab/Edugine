@@ -38,6 +38,7 @@ async function purgeAbandonedSessions(supabase: SupabaseClient, hostId: string) 
     .from('sessions')
     .select('id')
     .eq('host_id', hostId)
+    .is('student_id', null) // self-paced student tests (087) belong to the student
     .in('status', ['waiting', 'active'])
     .lt('updated_at', cutoff)
 
@@ -57,6 +58,7 @@ async function purgeAbandonedSessions(supabase: SupabaseClient, hostId: string) 
     .from('sessions')
     .delete()
     .eq('host_id', hostId)
+    .is('student_id', null)
     .in('status', ['waiting', 'active'])
     .lt('updated_at', cutoff)
   // Errors are ignored — cleanup failure must not block session creation.
@@ -1718,6 +1720,7 @@ export async function endSession(sessionId: string) {
     .delete()
     .eq('id', sessionId)
     .eq('host_id', user.id)
+    .is('student_id', null) // never a student's self-paced test (087)
 
   if (error) throw new Error(error.message)
 }

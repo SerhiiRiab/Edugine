@@ -27,20 +27,59 @@ export default async function SchoolHomePage() {
     }
   })
 
+  // Self-serve tests (087): public link + how many students started / finished.
+  const admin = createAdminClient()
+  const { data: tests } = await admin
+    .from('lessons')
+    .select('id, slug, title')
+    .eq('self_serve', true)
+    .not('slug', 'is', null)
+  const { data: testSessions } = tests && tests.length
+    ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
+    : { data: [] as { lesson_id: string; status: string }[] }
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://edugine.app'
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">Users</h1>
-        <p className="text-slate-500 text-sm mt-1">
-          Students, tutors and coordinators. Student maps, answers and trial-lesson requests will appear here
-          in the next stages.
-        </p>
-      </div>
-      {error ? (
-        <p className="text-sm text-red-600">Could not load users: {error.message}</p>
-      ) : (
-        <UsersTable rows={rows} />
-      )}
+    <div className="space-y-8">
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-slate-800">Public tests</h2>
+        {!tests || tests.length === 0 ? (
+          <p className="text-sm text-slate-500">
+            No public tests yet. Mark a lesson as a self-serve test in Supabase:{' '}
+            <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">UPDATE lessons SET self_serve = true, slug = &apos;karta-diagnostyka&apos; WHERE id = &apos;…&apos;;</code>
+          </p>
+        ) : (
+          <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+            {tests.map(t => {
+              const mine = (testSessions ?? []).filter(s => s.lesson_id === t.id)
+              const done = mine.filter(s => s.status === 'finished').length
+              const url = `${site}/test/${t.slug}`
+              return (
+                <div key={t.id} className="px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                  <span className="font-medium text-slate-800">{t.title}</span>
+                  <a href={url} target="_blank" rel="noreferrer" className="text-violet-600 hover:underline break-all">{url}</a>
+                  <span className="text-slate-500 ml-auto">{mine.length} started · {done} finished</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-800">Users</h2>
+          <p className="text-slate-500 text-sm mt-1">
+            Students, tutors and coordinators. Student maps, answers and trial-lesson requests will appear here
+            in the next stages.
+          </p>
+        </div>
+        {error ? (
+          <p className="text-sm text-red-600">Could not load users: {error.message}</p>
+        ) : (
+          <UsersTable rows={rows} />
+        )}
+      </section>
     </div>
   )
 }

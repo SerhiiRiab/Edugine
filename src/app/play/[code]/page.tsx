@@ -5,6 +5,10 @@ import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
 import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { XCircle } from 'lucide-react'
 import { PlayerView } from '@/components/play/player-view'
+import { redirect } from 'next/navigation'
+import Link from 'next/link'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { SelfTestPlayer, type SelfTestActivity } from '@/components/play/self-test-player'
 
 interface Props {
   params: Promise<{ code: string }>
@@ -31,12 +35,17 @@ export default async function PlayPage({ params }: Props) {
 
   const { data: session } = await supabase
     .from('sessions')
-    .select('id, status, mechanic_id, set_id, lesson_id, current_activity_index, code, config')
+    .select('id, status, mechanic_id, set_id, lesson_id, current_activity_index, code, config, student_id')
     .eq('code', upperCode)
     .single()
 
   if (!session) {
     return <InvalidCodePage code={upperCode} />
+  }
+
+  // ── Self-paced test (087): a registered student runs it alone ─────────────
+  if (session.student_id) {
+    return <SelfTestPage session={session as SelfSession} />
   }
 
   if (session.status === 'finished') {
@@ -249,5 +258,79 @@ function InvalidCodePage({ code }: { code: string }) {
         <p className="text-slate-500 text-sm">Ask your teacher for the correct code.</p>
       </div>
     </main>
+  )
+}
+
+// ── Self-paced test ───────────────────────────────────────────────────────────
+
+interface SelfSession {
+  id: string
+  status: string
+  lesson_id: string | null
+  current_activity_index: number | null
+  config: Record<string, unknown> | null
+  student_id: string
+}
+
+async function SelfTestPage({ session }: { session: SelfSession }) {
+  const profile = await getCurrentProfile()
+  if (!profile || profile.user.id !== session.student_id) {
+    return (
+      <main className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div className="text-center text-white space-y-3 max-w-sm">
+          <h1 className="text-2xl font-bold">Це особистий тест</h1>
+          <p className="text-slate-400">Він прив’язаний до іншого акаунта. Увійдіть під своїм email, щоб продовжити.</p>
+          <Link href="/start/login" className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold">
+            Увійти
+          </Link>
+        </div>
+      </main>
+    )
+  }
+  if (session.status === 'finished' || !session.lesson_id) redirect('/student?test=done')
+
+  // Service role, scoped to this session's lesson — the student owns the
+  // session (checked above). Item codes (item_code/cluster_code) are not
+  // selected, so they never reach the browser.
+  const admin = createAdminClient()
+  const [{ data: lessonData }, { data: answered }] = await Promise.all([
+    admin
+      .from('lessons')
+      .select('id, title, lesson_activities(mechanic_id, position, content_sets(content_items(id, position, data)))')
+      .eq('id', session.lesson_id)
+      .single(),
+    admin.from('item_responses').select('item_id').eq('session_id', session.id),
+  ])
+  if (!lessonData) redirect('/student')
+
+  type Act = { mechanic_id: string; position: number; content_sets: { content_items: RawItem[] } | null }
+  const activities: SelfTestActivity[] = ((lessonData.lesson_activities ?? []) as unknown as Act[])
+    .sort((a, b) => a.position - b.position)
+    .map(act => ({
+      mechanic_id: act.mechanic_id,
+      items: (act.content_sets?.content_items ?? [])
+        .sort((a, b) => a.position - b.position)
+        .map(i => ({
+          id: i.id,
+          sentence: i.data.sentence as string | undefined,
+          blanks: i.data.blanks as SelfTestActivity['items'][number]['blanks'],
+          incorrect: i.data.incorrect as string | undefined,
+          correct: i.data.correct as string | undefined,
+        })),
+    }))
+
+  const participantId = (session.config?.participantId as string | undefined) ?? ''
+  if (!participantId) redirect('/student')
+
+  return (
+    <SelfTestPlayer
+      sessionId={session.id}
+      title={lessonData.title as string}
+      activities={activities}
+      startIndex={session.current_activity_index ?? 0}
+      participantId={participantId}
+      nickname={profile.fullName ?? ''}
+      answeredItemIds={(answered ?? []).map(r => r.item_id as string).filter(Boolean)}
+    />
   )
 }

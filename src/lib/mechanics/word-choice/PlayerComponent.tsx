@@ -35,11 +35,13 @@ export interface WordChoicePlayerPanelProps {
   accumulatedScore: number
   totalActivities: number
   onComplete: (result: IndividualQuizResult) => void
+  /** Self-paced tests: called once per submitted sentence (stored server-side). */
+  onItemAnswer?: (itemId: string, selections: Array<number | null>) => void
 }
 
 export function WordChoicePlayerPanel({
   sessionId, activityIndex, participantId, nickname, items,
-  channelRef, isLesson, hostEnded, accumulatedScore, totalActivities, onComplete,
+  channelRef, isLesson, hostEnded, accumulatedScore, totalActivities, onComplete, onItemAnswer,
 }: WordChoicePlayerPanelProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -111,6 +113,7 @@ export function WordChoicePlayerPanel({
     const item = items[currentIndex]
     if (!item) return
     const blankResults = item.blanks.map((blank, i) => selections[i] === blank.correctIndex)
+    onItemAnswer?.(item.id, item.blanks.map((_, i) => selections[i] ?? null))
     const allCorrect = blankResults.every(Boolean)
     const correctBlanks = blankResults.filter(Boolean).length
     const newScore = scoreRef.current + correctBlanks
