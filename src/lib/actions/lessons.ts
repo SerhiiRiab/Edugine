@@ -12,7 +12,7 @@ import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/con
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canUseSchoolCabinet } from '@/lib/auth/roles'
+import { canManageStudentTests } from '@/lib/auth/roles'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -693,7 +693,7 @@ export async function setLessonStudentTest(
   slugInput?: string,
 ): Promise<{ error?: string; slug?: string }> {
   const profile = await getCurrentProfile()
-  if (!profile || !canUseSchoolCabinet(profile.role)) return { error: 'Only coordinators and admins can do this' }
+  if (!profile || !canManageStudentTests(profile.role)) return { error: 'Only admins can do this' }
 
   const supabase = await createClient()
   const { data: lesson } = await supabase

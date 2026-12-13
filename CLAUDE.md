@@ -59,7 +59,7 @@ school pilot: a public **competency-map test** as a lead magnet.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
 ## Self-paced test (stage 2, 087; player v2)
-- A coordinator/admin turns a lesson into a student test with the **Student
+- An **admin** (only admin: `canManageStudentTests`) turns a lesson into a student test with the **Student
   test** switch in the lesson editor (`lessons.self_serve = true` + `slug`) →
   link `/test/<slug>`. Visibility is separate: the lesson can stay private.
 - `sessions.student_id` set → self-paced session: host_id = lesson owner,
