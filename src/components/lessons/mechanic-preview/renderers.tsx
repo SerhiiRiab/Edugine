@@ -16,6 +16,8 @@ import type { WordChoiceItem } from '@/lib/mechanics/word-choice/types'
 import type { TrueFalseItem } from '@/lib/mechanics/true-false/types'
 import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
+import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
+import { displayAnswer, findTheMistakeWords, mistakeWordIndexes, sentenceTiles } from '@/lib/self-test/grading'
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
 import type { ContentBlockItem } from '@/lib/mechanics/content-block/types'
 import { ContentBlockText, InstructionCard } from '@/lib/mechanics/content-block/reading-text'
@@ -300,25 +302,90 @@ function CorrectTheMistake({ items }: RendererProps) {
       {rows.map((r, i) => (
         <li key={i} className="p-2.5 rounded-lg border border-slate-100 text-sm">
           <p className="text-rose-500 line-through decoration-rose-300">{r.incorrect}</p>
-          <p className="text-emerald-700 font-medium mt-0.5">{r.correct}</p>
+          <p className="text-emerald-700 font-medium mt-0.5">{displayAnswer(r.correct)}</p>
         </li>
       ))}
     </ul>
   )
 }
 
-function SentenceBuilder({ items }: RendererProps) {
-  const rows = items.map(i => i.data as unknown as { sentence: string; extras?: string[]; prompt?: string })
+function FindTheMistake({ items }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as CorrectTheMistakeItem)
   if (!rows.length) return <EmptyNote />
   return (
     <ul className="space-y-2">
-      {rows.map((r, i) => (
-        <li key={i} className="p-2.5 rounded-lg border border-slate-100 text-sm">
-          {r.prompt && <p className="text-slate-500 text-xs mb-0.5">{r.prompt}</p>}
-          <p className="text-emerald-700 font-medium">{r.sentence.split('/')[0]}</p>
-          {r.extras && r.extras.length > 0 && <p className="text-slate-400 text-xs mt-0.5">Extra: {r.extras.join(', ')}</p>}
-        </li>
-      ))}
+      {rows.map((r, i) => {
+        const words = findTheMistakeWords(r.incorrect ?? '')
+        const wrong = new Set(mistakeWordIndexes(r.incorrect ?? '', r.correct ?? ''))
+        return (
+          <li key={i} className="p-2.5 rounded-lg border border-slate-100 text-sm">
+            <p className="leading-relaxed text-slate-700">
+              {words.map((w, wi) => (
+                <span key={wi}>
+                  {wi > 0 && ' '}
+                  {wrong.has(wi)
+                    ? <span className="px-1 py-0.5 rounded bg-rose-50 text-rose-600 font-semibold line-through decoration-rose-300">{w}</span>
+                    : w}
+                </span>
+              ))}
+            </p>
+            <p className="text-emerald-700 font-medium mt-1 flex items-start gap-1.5">
+              <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+              <span>{displayAnswer(r.correct ?? '')}</span>
+            </p>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Stable order (no Math.random → no hydration mismatch). */
+function previewShuffle<T>(xs: T[], seed: number): T[] {
+  const out = [...xs]
+  let h = seed * 2654435761 + 1
+  for (let i = out.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) & 0x7fffffff
+    const j = h % (i + 1)
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+function SentenceBuilder({ items }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r, i) => {
+        const extras = (r.extras ?? []).filter(Boolean)
+        const tiles = previewShuffle(
+          [...sentenceTiles(r.sentence ?? '').map(t => ({ t, extra: false })), ...extras.map(t => ({ t, extra: true }))],
+          i + 1,
+        )
+        return (
+          <li key={i} className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm">
+            {r.prompt && <p className="text-slate-600 italic mb-2"><InlineText text={r.prompt} /></p>}
+            <div className="flex flex-wrap gap-1.5">
+              {tiles.map((x, ti) => (
+                <span
+                  key={ti}
+                  className={x.extra
+                    ? 'px-2 py-0.5 rounded-md border border-dashed border-slate-300 text-slate-400 text-xs'
+                    : 'px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-sm'}
+                  title={x.extra ? 'Extra tile' : undefined}
+                >
+                  {x.t}
+                </span>
+              ))}
+            </div>
+            <p className="text-emerald-700 font-medium mt-2 flex items-start gap-1.5">
+              <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+              <span>{displayAnswer(r.sentence ?? '')}</span>
+            </p>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -608,7 +675,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   true_false: TrueFalse,
   fill_the_gap: FillTheGap,
   correct_the_mistake: CorrectTheMistake,
-  find_the_mistake: CorrectTheMistake,
+  find_the_mistake: FindTheMistake,
   sentence_builder: SentenceBuilder,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
