@@ -52,7 +52,7 @@ function Row({ r, clusterNames }: { r: TrialRequestRow; clusterNames: Record<str
           <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_STYLE[r.status]}`}>{STATUS_LABELS_EN[r.status]}</span>
           <span className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
         </div>
-        <p className="font-semibold text-slate-800">{r.studentName ?? '—'}</p>
+        <a href={`/school/students/${r.studentId}`} className="block font-semibold text-violet-700 hover:underline">{r.studentName ?? 'Student'}</a>
         {r.studentEmail && <p className="text-slate-500 break-all">{r.studentEmail}</p>}
         <p className="text-slate-700">
           <span className="text-slate-400">{CONTACT_LABELS[r.contactMethod]}:</span> <span className="font-medium select-all">{r.contact}</span>

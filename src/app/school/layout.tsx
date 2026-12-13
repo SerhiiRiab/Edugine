@@ -25,6 +25,7 @@ export default async function SchoolLayout({ children }: { children: React.React
               <GraduationCap className="w-6 h-6" />
               <span className="font-extrabold tracking-tight">School</span>
             </Link>
+            <Link href="/school/report" className="text-sm text-slate-500 hover:text-slate-800">Report</Link>
             <Link href="/tutor/dashboard" className="text-sm text-slate-500 hover:text-slate-800">Lessons</Link>
           </div>
           <div className="flex items-center gap-4 text-sm">
