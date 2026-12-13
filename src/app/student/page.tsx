@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { requireRole } from '@/lib/auth/current-profile'
 import { GOAL_LABELS } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { loadStudentMap } from '@/lib/map/student-map'
+import { MapStrip } from '@/components/student/competency-map'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -15,7 +17,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const tests = await loadTests(profile.user.id)
+  const [tests, map] = await Promise.all([loadTests(profile.user.id), loadStudentMap(profile.user.id, profile.goals)])
 
   return (
     <div className="space-y-6">
@@ -49,10 +51,30 @@ export default async function StudentHomePage({ searchParams }: Props) {
         </div>
       )}
 
-      {testNotice === 'done' && (
+      {testNotice === 'done' && !map && (
         <div className="text-sm rounded-2xl border px-4 py-3 bg-emerald-50 border-emerald-200 text-slate-700">
           Тест завершено, дякуємо! Відповіді збережені — ваша карта з’явиться тут.
         </div>
+      )}
+
+      {map && (
+        <section className="bg-white rounded-3xl border border-violet-200 p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-800">Ваша карта англійської</h2>
+            {map.steps[0] && (
+              <p className="text-slate-500 text-sm mt-1">
+                Перший наступний крок: <span className="text-slate-700 font-medium">{map.steps[0].skill}</span>.
+              </p>
+            )}
+          </div>
+          <MapStrip map={map} />
+          <Link
+            href="/student/map"
+            className="inline-block text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors"
+          >
+            Відкрити карту
+          </Link>
+        </section>
       )}
 
       {tests.length === 0 ? (
@@ -67,7 +89,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
               <h2 className="text-lg font-semibold text-slate-800">{t.title}</h2>
               <p className="text-slate-500 text-sm mt-1">
                 {t.state === 'finished'
-                  ? 'Пройдено. Карта з’явиться тут.'
+                  ? (map ? 'Пройдено. Карта — вище.' : 'Пройдено. Карта з’явиться тут.')
                   : t.state === 'in_progress'
                     ? `Розпочато: ${t.answered} з ${t.total} завдань. Можна продовжити з того самого місця.`
                     : 'Короткий письмовий тест — відповіді зберігаються одразу, можна зробити паузу.'}

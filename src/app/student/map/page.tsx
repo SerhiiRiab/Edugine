@@ -1,0 +1,41 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react'
+import { requireRole } from '@/lib/auth/current-profile'
+import { loadStudentMap } from '@/lib/map/student-map'
+import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
+
+export default async function StudentMapPage() {
+  const profile = await requireRole((r) => r === 'student', '/start/login')
+  if (!profile.fullName) redirect('/start')
+
+  const map = await loadStudentMap(profile.user.id, profile.goals)
+  if (!map) redirect('/student')
+
+  const updated = map.updatedAt
+    ? new Date(map.updatedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <Link href="/student" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+          <ArrowLeft className="w-4 h-4" /> Кабінет
+        </Link>
+        <h1 className="text-2xl font-bold text-slate-800">Ваша карта англійської</h1>
+        <p className="text-slate-500 text-sm">
+          Не оцінка і не рівень, а те, що ви вже вмієте, і куди рухатися далі.
+          {updated && <> Оновлено {updated}.</>}
+        </p>
+      </div>
+
+      <section className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-slate-800">Три наступні кроки</h2>
+        <NextSteps steps={map.steps} />
+      </section>
+
+      <MapLegend />
+      <CompetencyMap map={map} />
+    </div>
+  )
+}
