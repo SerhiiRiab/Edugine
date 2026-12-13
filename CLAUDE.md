@@ -12,8 +12,8 @@ school pilot: a public **competency-map test** as a lead magnet.
   migration in the chat too, ready to copy.
 - Don't push new commits to a PR the owner may already be merging without
   saying so; prefer a new PR for follow-ups.
-- `npm run build` runs in the pre-push hook. No test runner yet (stage 4
-  adds one).
+- `npm run build` runs in the pre-push hook. `npm test` runs vitest
+  (not in the hook).
 
 ## Migrations
 - Plain numbered SQL files in `supabase/migrations/NNN_name.sql` (no Supabase
@@ -109,6 +109,19 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `student_map_history` (prev_state + source test/lesson/tutor). Read: the
   student and coordinators/admins; written only by server code (service role).
 - Item content stays in `content_items` (matched by `item_code`).
+
+## Map engine and adaptive test (stage 4)
+- `lib/map/engine.ts`: pure state rules (`computeClusterStates`,
+  `computeNodeStates`) and adaptive `nextItem` — one module for both. Tests:
+  `src/lib/map/engine.test.ts` (vitest, `npm test`; reads the real seeds
+  from 089). Change the rules → change the tests.
+- `lib/map/server.ts` (service role): load map + settings, a session's
+  responses per item code (A30-style multi-statement items combined),
+  `recomputeMap` on Finish → `student_*_states` + `student_map_history`.
+- A self-serve lesson is **adaptive** when its items carry codes from
+  `map_items` (`lib/self-test/adaptive.ts`): `/play` renders
+  `AdaptiveTestPlayer`, the server picks every step (`nextAdaptiveStep`),
+  the browser shows «Частина N з 3». Other self-serve lessons stay linear.
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅

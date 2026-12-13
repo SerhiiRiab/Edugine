@@ -3,7 +3,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react'
-import { recordItemResponse, advanceSelfTest, finishSelfTest } from '@/lib/actions/self-test'
+import { recordItemResponse, advanceSelfTest, finishSelfTest, nextAdaptiveStep } from '@/lib/actions/self-test'
+import type { AdaptiveStep } from '@/lib/self-test/adaptive'
 import type { ItemAnswer } from '@/lib/self-test/grading'
 import type { SelfTestActivity, SelfTestItem, SelfTestText } from '@/lib/self-test/safe-items'
 import { ReadingPaper } from '@/lib/mechanics/content-block/reading-text'
@@ -204,6 +205,149 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
         ) : null}
 
         {!done && (
+          <p className="text-xs text-slate-500 text-center mt-auto pt-4">
+            Тут немає оцінок. Не знаєте — натисніть «Не знаю» або напишіть «?». Відповіді зберігаються одразу — можна закрити сторінку і продовжити пізніше.
+          </p>
+        )}
+      </div>
+    </main>
+  )
+}
+
+// ── Adaptive test ────────────────────────────────────────────────────────────
+// The server picks every next item from the answers so far (lib/map/engine).
+// The student sees one step at a time and «Частина N з 3» instead of a count:
+// how many items there will be depends on the answers.
+
+export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
+  sessionId: string
+  title: string
+  /** The intro text, shown before the first item of a fresh test. */
+  intro: SelfTestText[] | null
+  firstStep: AdaptiveStep
+}) {
+  const router = useRouter()
+  const [showIntro, setShowIntro] = useState(!!intro && firstStep.kind === 'step')
+  const [step, setStep] = useState<AdaptiveStep>(firstStep)
+  const [pos, setPos] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [stepKey, setStepKey] = useState(0)
+
+  async function save(itemId: string, answer: ItemAnswer): Promise<boolean> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { if ((await recordItemResponse(sessionId, itemId, answer)).ok) return true } catch { /* retry */ }
+      await new Promise(r => setTimeout(r, 1500))
+    }
+    return false
+  }
+
+  async function loadNext() {
+    setBusy(true)
+    setError('')
+    try {
+      const next = await nextAdaptiveStep(sessionId)
+      if (next.kind === 'error') throw new Error('step')
+      setStep(next)
+      setPos(0)
+      setStepKey(k => k + 1)
+    } catch {
+      setError('Не вдалося завантажити наступне завдання. Перевірте інтернет і спробуйте ще раз.')
+    }
+    setBusy(false)
+  }
+
+  async function submit(item: SelfTestItem, answer: ItemAnswer) {
+    if (step.kind !== 'step' || step.activity.kind !== 'items') return
+    setBusy(true)
+    const ok = await save(item.id, answer)
+    if (!ok) { setBusy(false); setError('Відповідь не збереглася. Перевірте інтернет і спробуйте ще раз.'); return }
+    if (pos + 1 < step.activity.items.length) { setPos(pos + 1); setBusy(false) }
+    else await loadNext()
+  }
+
+  async function submitAll(answers: Array<{ item: SelfTestItem; answer: ItemAnswer }>) {
+    setBusy(true)
+    const results = await Promise.all(answers.map(a => save(a.item.id, a.answer)))
+    if (results.some(r => !r)) { setBusy(false); setError('Відповідь не збереглася. Перевірте інтернет і спробуйте ще раз.'); return }
+    await loadNext()
+  }
+
+  async function finish() {
+    setBusy(true)
+    setError('')
+    const res = await finishSelfTest(sessionId)
+    if (!res.ok) {
+      setBusy(false)
+      setError('Не вдалося завершити тест. Перевірте інтернет і спробуйте ще раз.')
+      return
+    }
+    router.push('/student?test=done')
+    router.refresh()
+  }
+
+  const activity = step.kind === 'step' ? step.activity : null
+  const item = activity?.kind === 'items' ? activity.items[pos] : undefined
+  const part = step.kind === 'step' ? step.part : 3
+  const parts = step.kind === 'step' ? step.parts : 3
+
+  return (
+    <main className="min-h-screen bg-slate-900 text-white flex flex-col">
+      <header className="px-4 pt-3 pb-2 border-b border-slate-800 space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-semibold truncate">{title}</span>
+          {!showIntro && step.kind === 'step' && <span className="text-xs text-slate-400 shrink-0">Частина {part} з {parts}</span>}
+        </div>
+        <div className="flex gap-1">
+          {Array.from({ length: parts }, (_, i) => (
+            <div key={i} className={`flex-1 h-1.5 rounded-full ${
+              step.kind === 'done' || i < part - 1 ? 'bg-violet-500' : i === part - 1 && !showIntro ? 'bg-violet-500/50' : 'bg-slate-800'
+            }`} />
+          ))}
+        </div>
+      </header>
+
+      <div className="flex-1 w-full max-w-2xl mx-auto px-4 py-6 flex flex-col gap-5">
+        {error && (
+          <div className="space-y-2">
+            <p className="text-sm text-red-300 bg-red-900/30 rounded-lg px-3 py-2">{error}</p>
+            {step.kind === 'step' && !item && <PrimaryButton onClick={loadNext} busy={busy}>Спробувати ще раз</PrimaryButton>}
+          </div>
+        )}
+
+        {showIntro && intro ? (
+          <>
+            <div className="space-y-4">
+              {intro.map((t, i) => <ReadingPaper key={i} text={t.text} markdown={t.markdown} />)}
+            </div>
+            <PrimaryButton onClick={() => setShowIntro(false)} busy={false}>Почати →</PrimaryButton>
+          </>
+        ) : step.kind === 'done' ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center space-y-5 w-full max-w-sm">
+              <CheckCircle2 className="w-12 h-12 text-emerald-400 inline" />
+              <h2 className="text-2xl font-bold">Тест пройдено</h2>
+              <p className="text-slate-400 text-sm">Натисніть «Завершити тест», щоб зберегти результат і скласти карту.</p>
+              <PrimaryButton onClick={finish} busy={busy}>Завершити тест</PrimaryButton>
+            </div>
+          </div>
+        ) : activity?.kind === 'items' && item ? (
+          <>
+            {step.kind === 'step' && step.context && <ContextText texts={step.context} />}
+            <p className="text-sm text-slate-400">{INSTRUCTIONS[activity.mechanic_id]}</p>
+            {activity.mechanic_id === 'speed_match' ? (
+              <MatchCard key={stepKey} items={activity.items} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll} />
+            ) : (
+              <ItemCard key={`${stepKey}-${item.id}`} mechanicId={activity.mechanic_id} item={item} busy={busy} onSubmit={a => submit(item, a)} />
+            )}
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center">
+            {busy && <Loader2 className="w-6 h-6 animate-spin text-slate-500" />}
+          </div>
+        )}
+
+        {step.kind === 'step' && (
           <p className="text-xs text-slate-500 text-center mt-auto pt-4">
             Тут немає оцінок. Не знаєте — натисніть «Не знаю» або напишіть «?». Відповіді зберігаються одразу — можна закрити сторінку і продовжити пізніше.
           </p>

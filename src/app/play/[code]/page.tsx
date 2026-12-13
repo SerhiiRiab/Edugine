@@ -8,7 +8,8 @@ import { PlayerView } from '@/components/play/player-view'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { SelfTestPlayer } from '@/components/play/self-test-player'
+import { SelfTestPlayer, AdaptiveTestPlayer } from '@/components/play/self-test-player'
+import { adaptiveStep, loadAdaptiveLesson } from '@/lib/self-test/adaptive'
 import { toSelfTestActivity, type SelfTestActivity } from '@/lib/self-test/safe-items'
 import { matchToken } from '@/lib/self-test/match-token'
 
@@ -296,6 +297,26 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
   // selected, and toSelfTestActivity drops the correct answers, so neither
   // reaches the browser.
   const admin = createAdminClient()
+
+  // Adaptive (the item bank lesson, docs/karta/adaptive.md): one item at a
+  // time, picked on the server from the answers so far.
+  const adaptive = await loadAdaptiveLesson(admin, session.lesson_id)
+  if (adaptive) {
+    const [{ data: lessonRow }, { count }, firstStep] = await Promise.all([
+      admin.from('lessons').select('title').eq('id', session.lesson_id).single(),
+      admin.from('item_responses').select('id', { count: 'exact', head: true }).eq('session_id', session.id),
+      adaptiveStep(admin, session.id, adaptive),
+    ])
+    return (
+      <AdaptiveTestPlayer
+        sessionId={session.id}
+        title={(lessonRow?.title as string | undefined) ?? ''}
+        intro={(count ?? 0) === 0 ? adaptive.intro : null}
+        firstStep={firstStep}
+      />
+    )
+  }
+
   const [{ data: lessonData }, { data: answered }] = await Promise.all([
     admin
       .from('lessons')
