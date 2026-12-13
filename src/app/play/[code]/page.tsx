@@ -8,7 +8,8 @@ import { PlayerView } from '@/components/play/player-view'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { SelfTestPlayer, type SelfTestActivity } from '@/components/play/self-test-player'
+import { SelfTestPlayer } from '@/components/play/self-test-player'
+import { toSelfTestActivity, type SelfTestActivity } from '@/lib/self-test/safe-items'
 
 interface Props {
   params: Promise<{ code: string }>
@@ -291,7 +292,8 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
 
   // Service role, scoped to this session's lesson — the student owns the
   // session (checked above). Item codes (item_code/cluster_code) are not
-  // selected, so they never reach the browser.
+  // selected, and toSelfTestActivity drops the correct answers, so neither
+  // reaches the browser.
   const admin = createAdminClient()
   const [{ data: lessonData }, { data: answered }] = await Promise.all([
     admin
@@ -306,21 +308,10 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
   type Act = { mechanic_id: string; position: number; content_sets: { content_items: RawItem[] } | null }
   const activities: SelfTestActivity[] = ((lessonData.lesson_activities ?? []) as unknown as Act[])
     .sort((a, b) => a.position - b.position)
-    .map(act => ({
-      mechanic_id: act.mechanic_id,
-      items: (act.content_sets?.content_items ?? [])
-        .sort((a, b) => a.position - b.position)
-        .map(i => ({
-          id: i.id,
-          sentence: i.data.sentence as string | undefined,
-          blanks: i.data.blanks as SelfTestActivity['items'][number]['blanks'],
-          incorrect: i.data.incorrect as string | undefined,
-          correct: i.data.correct as string | undefined,
-        })),
-    }))
-
-  const participantId = (session.config?.participantId as string | undefined) ?? ''
-  if (!participantId) redirect('/student')
+    .map(act => toSelfTestActivity(
+      act.mechanic_id,
+      (act.content_sets?.content_items ?? []).sort((a, b) => a.position - b.position),
+    ))
 
   return (
     <SelfTestPlayer
@@ -328,8 +319,6 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
       title={lessonData.title as string}
       activities={activities}
       startIndex={session.current_activity_index ?? 0}
-      participantId={participantId}
-      nickname={profile.fullName ?? ''}
       answeredItemIds={(answered ?? []).map(r => r.item_id as string).filter(Boolean)}
     />
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { StudentTestPanel } from '@/components/tutor/student-test-panel'
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -103,6 +104,7 @@ interface Lesson {
   level: string | null
   tags: string[]
   cover_image_url: string | null
+  self_serve?: boolean
 }
 
 function generateSlug(text: string): string {
@@ -657,9 +659,11 @@ interface Props {
   lesson: Lesson
   initialActivities: ActivityRow[]
   contentSets: ContentSetOption[]
+  /** Coordinator/admin: show the Student test panel. */
+  canManageStudentTest?: boolean
 }
 
-export function LessonEditor({ lesson, initialActivities, contentSets }: Props) {
+export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(lesson.title)
   const [description, setDescription] = useState(lesson.description ?? '')
@@ -1249,6 +1253,18 @@ export function LessonEditor({ lesson, initialActivities, contentSets }: Props) 
             </div>
           )}
         </div>
+
+        {canManageStudentTest && (
+          <StudentTestPanel
+            lessonId={lesson.id}
+            initialEnabled={Boolean(lesson.self_serve)}
+            initialSlug={lesson.slug ?? generateSlug(lesson.title)}
+            isPublic={savedAsPublic}
+            publicSlug={savedAsPublic ? pubSlug : null}
+            mechanicIds={activities.map(a => a.mechanic_id)}
+            mechanicName={id => MECHANIC_META[id]?.label ?? id}
+          />
+        )}
 
         {/* Activity list */}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

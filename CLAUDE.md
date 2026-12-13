@@ -1,0 +1,105 @@
+# Edugine — notes for Claude sessions
+
+Interactive lesson engine for tutors (Next.js 15 App Router + TypeScript,
+Tailwind, Supabase DB/Auth/Realtime, Vercel). Currently being extended for a
+school pilot: a public **competency-map test** as a lead magnet.
+
+## Working agreements
+- Work in stages; after each stage: app still works, push a branch, open a PR,
+  summarise in Ukrainian what changed and which migrations to apply.
+- **Never apply migrations to Supabase yourself.** The owner copies them into
+  the Supabase SQL Editor by hand. Always paste the full SQL of every new
+  migration in the chat too, ready to copy.
+- Don't push new commits to a PR the owner may already be merging without
+  saying so; prefer a new PR for follow-ups.
+- `npm run build` runs in the pre-push hook. No test runner yet (stage 4
+  adds one).
+
+## Migrations
+- Plain numbered SQL files in `supabase/migrations/NNN_name.sql` (no Supabase
+  CLI config). Next number = highest + 1.
+- Must be idempotent (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`, `CREATE OR
+  REPLACE`) and safe to re-run.
+- Code that reads new columns must only be merged after its migration ran —
+  say so in the PR.
+- `profiles.email` is hidden from anon/authenticated with column privileges
+  (086). **Any migration that adds a column to `profiles` must end with
+  `SELECT regrant_profiles_select();`**, otherwise the new column is
+  unreadable from the browser. Server code reads emails with the service role.
+
+## Roles and cabinets (084)
+`profiles.role`: `student | tutor | coordinator | admin`
+(`profiles.id` = `auth.users.id`; there is no separate user_id).
+
+| Role | Lands on | Can open |
+|---|---|---|
+| student | `/student` | `/student`, `/test/*`, own self-test session in `/play/*` |
+| tutor | `/tutor/dashboard` | `/tutor/*` (unchanged tutor product) |
+| coordinator | `/school` | `/school`, `/tutor/*` |
+| admin | `/school` | everything; `/admin`, `/studio` still gated by the owner email |
+
+- Role checks happen server-side in each cabinet layout
+  (`lib/auth/current-profile.ts` → `requireRole`), helpers in
+  `lib/auth/roles.ts`. `/go` routes a signed-in user to their cabinet.
+- Role changes only via the DB function `set_user_role()`: admin → anyone
+  (not their own admin role); coordinator → anyone except an admin, never to
+  admin. Users can't change their own role (trigger).
+- Don't show UI for things a role can't use.
+- Language: **student-facing screens in Ukrainian** (`/start`, `/student`,
+  `/test`, self-test player chrome); staff-facing UI (tutor, school cabinet,
+  role names) in English.
+
+## Student self-registration (stage 1)
+`/start` (or `/test/<slug>`): name + email + consent →
+`supabase.auth.signInAnonymously()` (trigger makes a `student` profile) →
+`registerStudent` server action → `updateUser({ email })` sends the
+"Change Email Address" mail = the link back from another device →
+`/student/goals` (optional goals, `profiles.goals[]` + `goal_note`, 085) → on.
+`/start/login` sends a magic link to an existing account.
+Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
+
+## Self-paced test (stage 2, 087; player v2)
+- A coordinator/admin turns a lesson into a student test with the **Student
+  test** switch in the lesson editor (`lessons.self_serve = true` + `slug`) →
+  link `/test/<slug>`. Visibility is separate: the lesson can stay private.
+- `sessions.student_id` set → self-paced session: host_id = lesson owner,
+  status `active` at once, one open session per student+lesson. Rendered by
+  `components/play/self-test-player.tsx`, **not** PlayerView (live
+  host-driven sessions are untouched).
+- It's a diagnostic: **no right/wrong, no score, no correct answers on the
+  student's screen**. `lib/self-test/safe-items.ts` strips answers before
+  anything reaches the browser (Word Choice choices are shuffled with their
+  stored index). Playable: Fill the Gap, Word Choice, Correct the Mistake
+  (item by item) and Content Block (own screen; a text that isn't the first
+  activity stays open above the questions after it). Others are skipped.
+- Every answer → `recordItemResponse` (`lib/actions/self-test.ts`) →
+  `item_responses`, graded server-side by `lib/self-test/grading.ts`.
+  `auto_correct` is three-valued: true / false / **null = skipped** («Не знаю»,
+  "?" or empty). For the map a skip ≠ a mistake (fog vs border).
+- Grading normalises case, spaces, curly quotes, closing punctuation and
+  contractions (don't = do not; not 's/'d). Spelling tolerance comes with
+  stage 4; `answer_raw` is kept for re-grading.
+- Resume skips answered items. Finish sets status `finished`; nothing
+  deletes sessions with a student_id (endSession, host purge, cron all skip).
+
+## Item codes and bulk import
+- A bulk-import line may end with `{ITEM CLUSTER}`, e.g. `{A7 G3}` →
+  `content_items.item_code = 'A7'`, `cluster_code = 'G3'` (own columns, never
+  in `data`, never sent to students). Parsed in `lib/item-tags.ts`; applied in
+  `parseBulkText` (all mechanics) and in the Fill the Gap editor's own bulk
+  import; moved to columns in `bulkCreateContentItems`; copied on duplication.
+- Fill the Gap inline blanks: `I **am/'m** from Kyiv.` — `/` separates
+  alternative correct answers (stored as `blank.answer = "am/'m"`; checked with
+  `isFillTheGapBlankCorrect`). Correct the Mistake's corrected sentence takes
+  alternatives the same way (`I saw it./I watched it.`; diffs use the first).
+  Human guide: `docs/bulk-import.md`.
+- The competency-map spec (test set A/B, clusters, state rules, nodes and
+  edges) is in `docs/karta/`.
+
+## Pilot stages
+0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
+· 2.5 test player v2 (no feedback, skips, Student test switch) · 3 map
+tables (clusters, nodes, edges, student states + history; seeds from
+`docs/karta/`) · 4 recompute_map on Finish + unit tests · 5 map screen,
+trial booking, coordinator view, funnel events · 6 tutor cabinet.
+Not now: adaptive item selection, auto set B, multiple schools, "supernova".

@@ -3,6 +3,7 @@
 import { StopCircle, Users, CheckCircle2, Eye } from 'lucide-react'
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { CorrectTheMistakeIndividualState, CorrectTheMistakeSharedState } from './types'
+import { displayAnswer, primaryAnswer } from '@/lib/self-test/grading'
 import { computeWordDiff, type DiffSegment } from './diff'
 import { SentenceDiffView } from './SentenceDiffView'
 import { ErrorBoundary } from '@/components/error-boundary'
@@ -130,7 +131,7 @@ export function CorrectTheMistakeIndividualHostPanel({
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Correct answer</p>
-            <p className="text-sm font-semibold text-emerald-800">{item?.correct ?? '—'}</p>
+            <p className="text-sm font-semibold text-emerald-800">{item?.correct ? displayAnswer(item.correct) : '—'}</p>
           </div>
         </div>
       </div>
@@ -217,7 +218,7 @@ export function CorrectTheMistakeSharedHostPanel({
   state, items, participants, isLastActivity, isAdvancing, isLesson,
   onReveal, onNextActivity, onEndLesson, onEndGame,
 }: CorrectTheMistakeSharedHostPanelProps) {
-  const itemSegments = items.map(it => computeWordDiff(it.incorrect, it.correct))
+  const itemSegments = items.map(it => computeWordDiff(it.incorrect, primaryAnswer(it.correct)))
   const totalChanges = itemSegments.reduce((s, segs) => s + changeSegments(segs).length, 0)
   const fixedCount = Object.values(state.fixes).filter(v => v !== '').length
 

@@ -10,7 +10,7 @@ import type { CorrectTheMistakeIndividualState, CorrectTheMistakeSharedState } f
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
 import { computeWordDiff, type DiffSegment } from './diff'
 import { SentenceDiffView } from './SentenceDiffView'
-import { normalizeSentence } from '@/lib/self-test/grading'
+import { isCorrectTheMistakeCorrect, displayAnswer, primaryAnswer } from '@/lib/self-test/grading'
 
 export function CorrectTheMistakePlayerComponent(_props: MechanicPlayerProps<CorrectTheMistakeIndividualState>) {
   return null
@@ -51,16 +51,11 @@ export interface CorrectTheMistakePlayerPanelProps {
   accumulatedScore: number
   totalActivities: number
   onComplete: (result: IndividualQuizResult) => void
-  /** Self-paced tests: called when the student checks a sentence. */
-  onItemAnswer?: (itemId: string, text: string) => void
-  /** Self-paced tests: there is no host — show a Next button after Check. */
-  onSelfNext?: () => void
 }
 
 export function CorrectTheMistakePlayerPanel({
   sessionId, activityIndex, participantId, nickname, items,
   channelRef, individualState, isLesson, hostEnded, accumulatedScore, totalActivities, onComplete,
-  onItemAnswer, onSelfNext,
 }: CorrectTheMistakePlayerPanelProps) {
   const { currentIndex, phase } = individualState
   const isDone = phase === 'done'
@@ -116,7 +111,7 @@ export function CorrectTheMistakePlayerPanel({
     items.forEach((it, i) => {
       if (finalResults[i] !== undefined) return
       const text = answersRef.current[i] ?? it.incorrect
-      finalResults[i] = normalizeSentence(text) === normalizeSentence(it.correct)
+      finalResults[i] = isCorrectTheMistakeCorrect(text, it.correct)
     })
     resultsRef.current = finalResults
     setResults(finalResults)
@@ -183,13 +178,12 @@ export function CorrectTheMistakePlayerPanel({
     if (checked || !item) return
     if (broadcastTimerRef.current) { clearTimeout(broadcastTimerRef.current); broadcastTimerRef.current = null }
     const text = answersRef.current[currentIndex] ?? item.incorrect
-    const isCorrect = normalizeSentence(text) === normalizeSentence(item.correct)
+    const isCorrect = isCorrectTheMistakeCorrect(text, item.correct)
     const nextResults = { ...resultsRef.current, [currentIndex]: isCorrect }
     resultsRef.current = nextResults
     setResults(nextResults)
     setIsEditing(false)
     broadcastAnswer(currentIndex, text, true, isCorrect)
-    onItemAnswer?.(item.id, text)
   }
 
   const correctCount = Object.values(results).filter(Boolean).length
@@ -274,7 +268,7 @@ export function CorrectTheMistakePlayerPanel({
                   </div>
                   {!results[currentIndex] && (
                     <div className="mt-2 text-center text-sm text-emerald-400">
-                      Correct: <span className="font-semibold">{item.correct}</span>
+                      Correct: <span className="font-semibold">{displayAnswer(item.correct)}</span>
                     </div>
                   )}
                 </div>
@@ -297,14 +291,7 @@ export function CorrectTheMistakePlayerPanel({
                 Check
               </button>
             )}
-            {checked && onSelfNext && (
-              <button onClick={onSelfNext}
-                className="w-full py-3.5 rounded-2xl font-bold text-sm transition-all
-                  bg-violet-600 hover:bg-violet-500 text-white active:scale-[0.98] shadow-sm">
-                Next
-              </button>
-            )}
-            {checked && !onSelfNext && (
+            {checked && (
               <p className="text-center text-xs text-slate-400">Waiting for the teacher to continue…</p>
             )}
           </motion.div>
@@ -323,7 +310,7 @@ export function CorrectTheMistakePlayerPanel({
                   : <X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />}
                 <div className="flex-1 min-w-0">
                   <p className={results[i] ? 'text-emerald-200' : 'text-red-200'}>{answers[i] ?? it.incorrect}</p>
-                  {!results[i] && <p className="text-emerald-400 text-xs mt-1">Correct: {it.correct}</p>}
+                  {!results[i] && <p className="text-emerald-400 text-xs mt-1">Correct: {displayAnswer(it.correct)}</p>}
                 </div>
               </div>
             ))}
@@ -371,7 +358,7 @@ export function CorrectTheMistakeSharedPlayerPanel({
     return `${itemIndex}_${segIdx}`
   }
 
-  const itemSegments = items.map(it => computeWordDiff(it.incorrect, it.correct))
+  const itemSegments = items.map(it => computeWordDiff(it.incorrect, primaryAnswer(it.correct)))
   const totalChanges = itemSegments.reduce((s, segs) => s + changeSegments(segs).length, 0)
   const fixedCount = Object.values(fixes).filter(v => v !== '').length
 

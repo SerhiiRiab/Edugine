@@ -34,8 +34,6 @@ export interface FillTheGapPlayerPanelProps {
   accumulatedScore: number
   totalActivities: number
   onComplete: (result: IndividualQuizResult) => void
-  /** Self-paced tests: called once per submitted sentence (stored server-side). */
-  onItemAnswer?: (itemId: string, blanks: Array<string | null>) => void
 }
 
 // ── FillTheGapPlayerPanel ─────────────────────────────────────────────────────
@@ -52,7 +50,6 @@ export function FillTheGapPlayerPanel({
   accumulatedScore,
   totalActivities,
   onComplete,
-  onItemAnswer,
 }: FillTheGapPlayerPanelProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -144,7 +141,6 @@ export function FillTheGapPlayerPanel({
 
     // A blank's answer may list alternatives: "am/'m"
     const blankResults = item.blanks.map((blank, i) => isFillTheGapBlankCorrect(answers[i], blank.answer))
-    onItemAnswer?.(item.id, item.blanks.map((_, i) => answers[i] ?? null))
 
     const allCorrect = blankResults.every(Boolean)
     const correctBlanks = blankResults.filter(Boolean).length

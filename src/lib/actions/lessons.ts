@@ -11,6 +11,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/constants'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canUseSchoolCabinet } from '@/lib/auth/roles'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -677,3 +679,58 @@ export async function reorderActivities(lessonId: string, orderedIds: string[]) 
   }
 }
 
+
+/**
+ * Coordinator/admin: turn a lesson the user owns into a student test
+ * (087: lessons.self_serve) at /test/<slug>, or back. The lesson's
+ * visibility is untouched: a private lesson stays private (not listed, not
+ * copyable). The address shares lessons.slug with the public library page,
+ * so a public lesson keeps its public slug.
+ */
+export async function setLessonStudentTest(
+  id: string,
+  enabled: boolean,
+  slugInput?: string,
+): Promise<{ error?: string; slug?: string }> {
+  const profile = await getCurrentProfile()
+  if (!profile || !canUseSchoolCabinet(profile.role)) return { error: 'Only coordinators and admins can do this' }
+
+  const supabase = await createClient()
+  const { data: lesson } = await supabase
+    .from('lessons')
+    .select('id, visibility, slug')
+    .eq('id', id)
+    .eq('owner_id', profile.user.id)
+    .maybeSingle()
+  if (!lesson) return { error: 'Lesson not found or you do not have permission to edit it' }
+
+  if (!enabled) {
+    const { error } = await supabase.from('lessons').update({ self_serve: false }).eq('id', id).eq('owner_id', profile.user.id)
+    if (error) return { error: error.message }
+  } else {
+    const slug = lesson.visibility === 'public' && lesson.slug ? lesson.slug : (slugInput ?? '').trim()
+    if (!slug) return { error: 'Enter an address for the test' }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 60) {
+      return { error: 'Address may only contain lowercase letters, numbers, and hyphens' }
+    }
+    if (slug === 'share') return { error: '"share" is a reserved word — choose another address' }
+    const { error } = await supabase
+      .from('lessons')
+      .update({ self_serve: true, slug })
+      .eq('id', id)
+      .eq('owner_id', profile.user.id)
+    if (error) {
+      if (error.code === '23505') return { error: 'This address is already taken — choose another' }
+      return { error: error.message }
+    }
+    revalidatePath(`/test/${slug}`)
+    revalidatePath(`/tutor/lessons/${id}/edit`)
+    revalidatePath('/student')
+    revalidatePath('/school')
+    return { slug }
+  }
+  revalidatePath(`/tutor/lessons/${id}/edit`)
+  revalidatePath('/student')
+  revalidatePath('/school')
+  return {}
+}
