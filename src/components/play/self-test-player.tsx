@@ -37,13 +37,23 @@ const NOOP_INPUT = {
 } as const
 
 const INSTRUCTIONS: Record<string, string> = {
-  fill_the_gap: 'Впишіть пропущене. У дужках — підказка.',
+  fill_the_gap: 'Впишіть пропущене.',
   word_choice: 'Оберіть правильний варіант.',
   correct_the_mistake: 'У реченні є помилка. Виправте її прямо в реченні.',
   sentence_builder: 'Складіть речення з плиток. Деякі плитки зайві.',
   find_the_mistake: 'Торкніться слова з помилкою.',
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
+}
+
+/** «У дужках — підказка» only when the sentence has a (hint): items that
+ *  test a word choice (do/make a favour) have none on purpose. */
+function instructionFor(mechanicId: string, item: SelfTestItem | undefined): string {
+  const base = INSTRUCTIONS[mechanicId] ?? ''
+  if (mechanicId === 'fill_the_gap' && /\(.+\)/.test(item?.sentence ?? '')) {
+    return `${base} У дужках — підказка.`
+  }
+  return base
 }
 
 export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds }: Props) {
@@ -195,7 +205,7 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
         ) : item ? (
           <>
             {context && <ContextText key={index} texts={context} />}
-            <p className="text-sm text-slate-400">{INSTRUCTIONS[activity.mechanic_id]}</p>
+            <p className="text-sm text-slate-400">{instructionFor(activity.mechanic_id, item)}</p>
             {activity.mechanic_id === 'speed_match' ? (
               <MatchCard key={index} items={remaining[index]} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll} />
             ) : (
@@ -334,7 +344,7 @@ export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
         ) : activity?.kind === 'items' && item ? (
           <>
             {step.kind === 'step' && step.context && <ContextText texts={step.context} />}
-            <p className="text-sm text-slate-400">{INSTRUCTIONS[activity.mechanic_id]}</p>
+            <p className="text-sm text-slate-400">{instructionFor(activity.mechanic_id, item)}</p>
             {activity.mechanic_id === 'speed_match' ? (
               <MatchCard key={stepKey} items={activity.items} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll} />
             ) : (
