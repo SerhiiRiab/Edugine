@@ -160,7 +160,8 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `docs/karta/plan-cefr-overlay.md`). The panel counts per level with
   everything below («До B1 включно», plus «з них B1») and marks the nearest
   level not closed (< 80% of its own checked skills known).
-  **«✦ Мій рівень B1: що вмію»** button (under the level filter; the chosen
+  **«✦ Мій рівень B1: що вмію →»** — a big bright button (top right under the
+  level filter; on phones a full-width row under the map; the chosen
   level, else the nearest not closed): opens `LevelView` over the dimmed sky —
   every skill of that level written out, topic by topic (Граматика / Лексика /
   Читання / Мовлення, easier → harder): known etc. glow in their colour, fog is
