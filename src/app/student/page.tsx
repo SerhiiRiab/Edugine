@@ -66,7 +66,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
       {map && (
         <section className="bg-white rounded-3xl border border-violet-200 p-6 space-y-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">Ваша карта англійської</h2>
+            <h2 className="text-lg font-semibold text-slate-800">My English Map</h2>
             {map.steps[0] && (
               <p className="text-slate-500 text-sm mt-1">
                 Перший наступний крок: <span className="text-slate-700 font-medium">{map.steps[0].skill}</span>.
@@ -96,7 +96,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
       {tests.length === 0 ? (
         <section className="bg-white rounded-3xl border border-slate-200 p-6">
-          <h2 className="text-lg font-semibold text-slate-800">Карта англійської</h2>
+          <h2 className="text-lg font-semibold text-slate-800">My English Map</h2>
           <p className="text-slate-500 text-sm mt-1">Тут з’явиться тест і ваша перша карта.</p>
         </section>
       ) : (

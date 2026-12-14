@@ -76,6 +76,10 @@ import text, a self-test, items for the bank — not only to the platform code.
   (not their own admin role); coordinator → anyone except an admin, never to
   admin. Users can't change their own role (trigger).
 - Don't show UI for things a role can't use.
+- The map's name for students is **My English Map** — in headings only
+  (`/student/map` h1 + Ukrainian subtitle, the `/student` card, tab titles;
+  `/start` invites with «Build your English Map»). In sentences and buttons it
+  stays «карта» («Відкрити карту», «Повернутися до карти»).
 - Language: **student-facing screens in Ukrainian** (`/start`, `/student`,
   `/test`, self-test player chrome); staff-facing UI (tutor, school cabinet,
   role names) in English.
