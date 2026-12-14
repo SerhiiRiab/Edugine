@@ -8,6 +8,7 @@ import type { AdaptiveStep } from '@/lib/self-test/adaptive'
 import type { ItemAnswer } from '@/lib/self-test/grading'
 import type { SelfTestActivity, SelfTestItem, SelfTestText } from '@/lib/self-test/safe-items'
 import { ReadingPaper } from '@/lib/mechanics/content-block/reading-text'
+import { MatchCard } from './self-test-match'
 
 // Self-paced test runner (no host), used by /play/[code] for sessions with a
 // student_id. It is a diagnostic, not a lesson: the student sees no right or
@@ -575,74 +576,3 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   )
 }
 
-function MatchCard({ items, meanings, busy, onSubmit }: {
-  items: SelfTestItem[]
-  meanings: Array<{ token: string; text: string }>
-  busy: boolean
-  onSubmit: (answers: Array<{ item: SelfTestItem; answer: ItemAnswer }>) => void
-}) {
-  const [active, setActive] = useState<string | null>(items[0]?.id ?? null)
-  const [chosen, setChosen] = useState<Record<string, string>>({})
-  const usedBy = (token: string) => Object.keys(chosen).find(id => chosen[id] === token)
-
-  function pick(token: string) {
-    if (!active) return
-    const next = { ...chosen }
-    for (const id of Object.keys(next)) if (next[id] === token) delete next[id]
-    next[active] = token
-    setChosen(next)
-    setActive(items.find(i => !next[i.id])?.id ?? null)
-  }
-
-  function send(skip: boolean) {
-    onSubmit(items.map(item => ({
-      item,
-      answer: { mechanic: 'speed_match', choice: skip ? null : chosen[item.id] ?? null },
-    })))
-  }
-
-  return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2">
-          {items.map((it, k) => {
-            const token = chosen[it.id]
-            return (
-              <button key={it.id} type="button" onClick={() => setActive(it.id)}
-                className={`w-full text-left rounded-xl border-2 px-3 py-3 text-base transition-colors ${
-                  active === it.id ? 'border-violet-400 bg-violet-500/15' : token ? 'border-slate-500 bg-slate-800' : 'border-slate-700 bg-slate-800'
-                }`}>
-                <span className="text-xs text-slate-400 mr-1.5">{k + 1}</span>{it.front}
-              </button>
-            )
-          })}
-        </div>
-        <div className="space-y-2">
-          {meanings.map(m => {
-            const owner = usedBy(m.token)
-            const n = owner ? items.findIndex(i => i.id === owner) + 1 : 0
-            return (
-              <button key={m.token} type="button" onClick={() => pick(m.token)} disabled={!active}
-                className={`w-full text-left rounded-xl border-2 px-3 py-3 text-sm transition-colors disabled:opacity-60 ${
-                  owner ? 'border-violet-400/60 bg-violet-500/10 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
-                }`}>
-                {n > 0 && <span className="text-xs text-violet-300 mr-1.5">{n}</span>}{m.text}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      <p className="text-xs text-slate-500">Торкніться слова зліва, потім значення справа.</p>
-      <div className="flex gap-3">
-        <button type="button" onClick={() => send(true)} disabled={busy}
-          className="flex-1 py-3.5 rounded-2xl font-semibold border border-slate-600 text-slate-300 hover:bg-slate-800 disabled:opacity-50">
-          Не знаю
-        </button>
-        <button type="button" onClick={() => send(false)} disabled={busy}
-          className="flex-[2] py-3.5 rounded-2xl font-bold bg-violet-600 hover:bg-violet-500 disabled:opacity-50">
-          Далі →
-        </button>
-      </div>
-    </div>
-  )
-}
