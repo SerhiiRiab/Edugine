@@ -1,4 +1,3 @@
-import { Download } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadReport } from '@/lib/map/report'
@@ -20,16 +19,6 @@ export default async function SchoolReportPage() {
             at an item that misleads; <b>needs review</b> lists typed answers marked wrong that may be correct variants.
           </p>
         </div>
-        {report && (
-          <div className="flex gap-2">
-            <a href="/school/report/clusters.csv" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
-              <Download className="w-4 h-4" /> Clusters CSV
-            </a>
-            <a href="/school/report/items.csv" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
-              <Download className="w-4 h-4" /> Items CSV
-            </a>
-          </div>
-        )}
       </div>
 
       {!report ? (

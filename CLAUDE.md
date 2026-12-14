@@ -155,8 +155,8 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - `/school/report`: per cluster (states, provisional share, contradictions,
   tutor disagreeing = `student_map_history` rows from lesson/tutor that
   changed the state, answers correct/skipped, needs review) and per item
-  (correct/wrong/skipped, typed answers marked wrong, grouped). CSV:
-  `/school/report/clusters.csv`, `/school/report/items.csv` (BOM for Excel).
+  (correct/wrong/skipped, typed answers marked wrong, grouped). No CSV
+  export (removed at the owner's request, 2026-12-14).
   Pure aggregation `lib/map/report-core.ts` (tested), reads `lib/map/report.ts`
   (pages through 1000-row limits). **needs review** is computed, not stored:
   distinct typed answers graded wrong — possible variants to accept.
@@ -201,8 +201,7 @@ tables (clusters, nodes, edges, student states + history; seeds from
 `docs/karta/`) · 4 state rules + **adaptive next-item selection**
 (`docs/karta/adaptive.md`) + recompute_map on Finish + unit tests ✅ · 5 map screen,
 trial booking, coordinator view + per-cluster report (share of provisional,
-contradictions, tutor disagreeing after a lesson, needs_review answers; CSV
-export — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet ✅.
+contradictions, tutor disagreeing after a lesson, needs_review answers — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet ✅.
 Not now: auto set B, multiple schools, "supernova".
 After the pilot: CEFR level overlay on the map — `docs/karta/plan-cefr-overlay.md`;
 the map stays A2–B2 for now, extending it to C1 → C2 — `docs/karta/plan-levels-c1-c2.md`.

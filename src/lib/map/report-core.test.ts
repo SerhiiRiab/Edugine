@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildReport, clustersCsv, itemsCsv, typedAnswerText } from './report-core'
+import { buildReport, typedAnswerText } from './report-core'
 
 const clusters = [
   { code: 'G3', name: 'Present Perfect', level: 'B1', check_method: 'test', position: 3 },
@@ -63,12 +63,5 @@ describe('coordinator report', () => {
     expect(typedAnswerText('fill_the_gap', { blanks: ['', null] })).toBeNull()
     expect(typedAnswerText('correct_the_mistake', { text: ' I saw it. ' })).toBe('I saw it.')
     expect(typedAnswerText('word_choice', { selections: [1] })).toBeNull()
-  })
-
-  it('CSV: BOM, header, quoting', () => {
-    const csv = clustersCsv(report.clusters)
-    expect(csv.startsWith('﻿cluster,name,')).toBe(true)
-    expect(csv).toContain('"Непряма мова, ""reported"""')
-    expect(itemsCsv(report.items)).toContain('was never ×2')
   })
 })
