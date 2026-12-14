@@ -15,9 +15,14 @@ export function shownState(state: MapState, provisional: boolean): ShownState {
   return state === 'knows' && provisional ? 'likely' : state
 }
 
+/** A skill on the map: a guess from its topic always reads «Схоже, знаєте». */
+export function shownNode(node: { state: MapState; guess?: boolean }, provisional: boolean): ShownState {
+  return node.guess ? 'likely' : shownState(node.state, provisional)
+}
+
 export const STATE_TEXT: Record<ShownState, { label: string; hint: string }> = {
   knows: { label: 'Знаєте', hint: 'вживаєте правильно' },
-  likely: { label: 'Схоже, знаєте', hint: 'висновок за одним завданням, перевіримо ще раз' },
+  likely: { label: 'Схоже, знаєте', hint: 'висновок за одним завданням або за темою загалом, перевіримо ще раз' },
   passive: { label: 'Впізнаєте', hint: 'впізнаєте, але ще не вживаєте самі' },
   border: { label: 'Ростете', hint: 'тут ростете найшвидше: наступний крок' },
   fading: { label: 'Забувається', hint: 'колись знали, тепер була помилка' },
