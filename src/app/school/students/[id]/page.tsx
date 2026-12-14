@@ -56,8 +56,8 @@ export default async function SchoolStudentPage({ params }: Props) {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <Link href="/school" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-          <ArrowLeft className="w-4 h-4" /> School
+        <Link href="/school/students" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+          <ArrowLeft className="w-4 h-4" /> Students
         </Link>
         <h1 className="text-xl font-semibold text-slate-800">{p.full_name ?? 'Student'}</h1>
         <p className="text-sm text-slate-500">

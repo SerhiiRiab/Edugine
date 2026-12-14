@@ -19,7 +19,7 @@ export default async function TutorStudentsPage() {
         <h1 className="text-2xl font-bold text-slate-800">Students</h1>
         <p className="text-sm text-slate-500 mt-1">
           Students whose trial lesson you teach. Open one to see their competency map and record the lesson.
-          {canUseSchoolCabinet(me.role) && <> All students are in the <Link href="/school" className="text-violet-600 hover:underline">school cabinet</Link>.</>}
+          {canUseSchoolCabinet(me.role) && <> All students are in the <Link href="/school/students" className="text-violet-600 hover:underline">school cabinet</Link>.</>}
         </p>
       </div>
       {students.length === 0 ? (
