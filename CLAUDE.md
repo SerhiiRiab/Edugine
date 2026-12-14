@@ -204,3 +204,4 @@ trial booking, coordinator view + per-cluster report (share of provisional,
 contradictions, tutor disagreeing after a lesson, needs_review answers; CSV
 export — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet ✅.
 Not now: auto set B, multiple schools, "supernova".
+After the pilot: CEFR level overlay on the map — `docs/karta/plan-cefr-overlay.md`.
