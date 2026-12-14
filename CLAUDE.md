@@ -20,6 +20,26 @@ school pilot: a public **competency-map test** as a lead magnet.
 - `npm run build` runs in the pre-push hook. `npm test` runs vitest
   (not in the hook).
 
+## When Claude writes lessons or exercises (owner's rule, 2026-12-14)
+Applies to any lesson content you draft for Edugine — a lesson plan, a bulk
+import text, a self-test, items for the bank — not only to the platform code.
+- **Start from the map, not from the topic.** Before writing, pick the 1–4
+  skills the lesson really trains from the code list in
+  `docs/lesson-codes.md` (generated from `docs/karta/nodes.csv`; node level
+  A2 / B1 / B1+ / B2 — match the lesson's level).
+- Put the codes at the top of what you hand over, as lesson tags ready to
+  paste into **Tags**: `karta:G11`, `karta:G11.3` (node code when the lesson is
+  about one skill, cluster code when it is broad; max 15 tags).
+- Every exercise should practise one of those skills; say which, per
+  activity, in your notes to the author (not in the student-visible text).
+  Don't put `{@G11.3}` into bulk-import lines yet — the parser doesn't support
+  it (`docs/karta/plan-learning-loop.md`). `{A7 G3}` is only for test-bank
+  items that exist in `map_items`.
+- **Existing lessons:** when you touch or review one, propose its `karta:`
+  tags too (B1 first, then A2, B2).
+- No fitting code (A1, C1–C2, Business English, a skill not on the map):
+  never invent one — say «чекає коду» and name the missing skill.
+
 ## Migrations
 - Plain numbered SQL files in `supabase/migrations/NNN_name.sql` (no Supabase
   CLI config). Next number = highest + 1.
