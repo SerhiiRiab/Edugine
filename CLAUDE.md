@@ -90,7 +90,15 @@ import text, a self-test, items for the bank — not only to the platform code.
 `registerStudent` server action → `updateUser({ email })` sends the
 "Change Email Address" mail = the link back from another device →
 `/student/goals` (optional goals, `profiles.goals[]` + `goal_note`, 085) → on.
-`/start/login` sends a magic link to an existing account.
+`/start/login`: **a one-time code by email** (default) or **a password**.
+The code: `signInWithOtp` (the letter carries `{{ .Token }}` and the link;
+Supabase template «Magic Link»), typed in `EmailCodeStep`
+(`components/student/email-code-step.tsx`, `verifyOtp` type `email`) — works
+on any device, unlike the link. Also used when `/start` finds the email
+already registered. Password: optional, set on `/student`
+(`SetPasswordCard`, `updateUser({ password, data: { has_password } })`,
+shown only once the email is confirmed); sign-in with
+`signInWithPassword`; a forgotten password = the code.
 **One account per email**: before anything is created, `/start` calls
 `prepareEmailSignIn`; if the email already has a profile (another device, a
 second try) no anonymous user is made — a sign-in link goes to that account

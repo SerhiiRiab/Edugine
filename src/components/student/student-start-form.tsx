@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { prepareEmailSignIn, registerStudent } from '@/lib/actions/students'
+import { EmailCodeStep } from '@/components/student/email-code-step'
 
 function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
@@ -49,7 +50,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
         // 429: Supabase lets one sign-in mail go per address a minute (and caps
         // mails per hour) — usually a link was just sent.
         setError(otpError.status === 429
-          ? 'Лист для входу на цю адресу щойно вже надсилали. Перевірте пошту (і папку «Спам») — посилання з нього відкриє вашу карту. Якщо листа немає, спробуйте ще раз за кілька хвилин.'
+          ? 'Лист для входу на цю адресу щойно вже надсилали. Перевірте пошту (і папку «Спам») — код або посилання з нього відкриє вашу карту. Якщо листа немає, спробуйте ще раз за кілька хвилин.'
           : 'Цей email уже зареєстрований, але лист для входу не надіслався. Спробуйте ще раз за хвилину.')
       } else {
         setLinkSentTo(cleanEmail)
@@ -112,16 +113,12 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
 
   if (linkSentTo) {
     return (
-      <div className="space-y-3 text-sm text-slate-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-4">
-        <p className="font-semibold text-slate-800">Ви вже зареєстровані</p>
-        <p>
-          Надіслали посилання для входу на <span className="font-medium">{linkSentTo}</span>. Відкрийте лист на
-          цьому пристрої — і продовжите зі свого акаунта.
-        </p>
-        <button type="button" onClick={() => setLinkSentTo('')} className="text-violet-600 font-semibold hover:underline">
-          Інший email
-        </button>
-      </div>
+      <EmailCodeStep
+        email={linkSentTo}
+        next={next}
+        title="Ви вже зареєстровані"
+        onBack={() => setLinkSentTo('')}
+      />
     )
   }
 
@@ -151,7 +148,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
           onChange={(e) => setEmail(e.target.value)}
           className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
         />
-        <p className="text-xs text-slate-400">Надішлемо посилання, щоб ви могли повернутися до карти з будь-якого пристрою.</p>
+        <p className="text-xs text-slate-400">Сюди надішлемо лист, щоб ви могли повернутися до карти з будь-якого пристрою.</p>
       </div>
 
 

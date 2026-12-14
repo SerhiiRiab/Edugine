@@ -7,6 +7,7 @@ import { loadStudentMap } from '@/lib/map/student-map'
 import { MapStrip } from '@/components/student/competency-map'
 import { TrialRequestStatus } from '@/components/student/trial-request'
 import { loadOwnTrialRequest } from '@/lib/trial/server'
+import { SetPasswordCard } from '@/components/student/set-password'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -48,7 +49,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
       {!emailLinked && (
         <div className="text-sm rounded-2xl border px-4 py-3 bg-amber-50 border-amber-200 text-slate-700">
           {emailNotice === 'existing' ? (
-            <>Цей email уже є в нас. Ми надіслали на <b>{profile.email}</b> посилання для входу в ваш акаунт.</>
+            <>Цей email уже є в нас. Ми надіслали на <b>{profile.email}</b> лист для входу в ваш акаунт.</>
           ) : emailNotice === 'not_sent' ? (
             <>Не вдалося надіслати лист на <b>{profile.email}</b>. Ваші дані збережені на цьому пристрої — спробуйте пізніше.</>
           ) : (
@@ -123,6 +124,8 @@ export default async function StudentHomePage({ searchParams }: Props) {
           </section>
         ))
       )}
+
+      {emailLinked && <SetPasswordCard hasPassword={profile.user.user_metadata?.has_password === true} />}
     </div>
   )
 }
