@@ -104,7 +104,7 @@ export async function registerStudent(input: RegisterStudentInput): Promise<{ er
   // One account per email: if it already belongs to someone else, the form
   // should have sent a sign-in link instead (prepareEmailSignIn).
   if (await otherAccountWithEmail(email, user.id)) {
-    return { error: 'Цей email уже зареєстрований. Скористайтеся посиланням для входу, яке ми надіслали.' }
+    return { error: 'Цей email уже зареєстрований. Увійдіть кодом або посиланням із листа, який ми надіслали.' }
   }
 
   const fields = {

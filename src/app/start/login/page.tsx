@@ -20,7 +20,7 @@ export default function StudentLoginPage() {
         </div>
         <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
           <h1 className="text-2xl font-bold text-slate-800 mb-1">Повернутися до карти</h1>
-          <p className="text-slate-500 text-sm mb-6">Вкажіть email, з яким проходили тест — надішлемо посилання для входу.</p>
+          <p className="text-slate-500 text-sm mb-6">Вкажіть email, з яким проходили тест: надішлемо код для входу. Якщо встановили пароль, можна увійти ним.</p>
           <StudentLoginForm />
         </div>
         <p className="text-center text-sm text-violet-100 mt-6">
