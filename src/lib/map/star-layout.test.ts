@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { learningOrder, starLayout, territoryOf } from './star-layout'
+import { learningOrder, levelBand, ringOf, starLayout, territoryOf } from './star-layout'
 
 describe('star map layout', () => {
   it('puts prerequisites first inside a constellation', () => {
@@ -11,21 +11,27 @@ describe('star map layout', () => {
     expect(order).toEqual(['G1.1', 'G1.2', 'G1.3'])
   })
 
-  it('rings by state: known core, in progress, fog outside', () => {
-    expect(['knows', 'passive', 'border', 'fading', 'fog'].map(s => territoryOf(s as never))).toEqual(['k', 'd', 'd', 'd', 'x'])
+  it('rings by the average level of the skills: basics in the centre', () => {
+    expect(ringOf(['A2', 'A2', 'B1'])).toBe(0)
+    expect(ringOf(['B1', 'B1', 'B1'])).toBe(1)
+    expect(ringOf(['B1', 'B1+', 'B1+'])).toBe(2)
+    expect(ringOf(['B1+', 'B2', 'B2'])).toBe(3)
+  })
+
+  it('places harder clusters further out, whatever the student knows', () => {
     const L = starLayout([
-      { code: 'A', state: 'knows', nodes: [{ code: 'A.1' }] },
-      { code: 'B', state: 'border', nodes: [{ code: 'B.1' }, { code: 'B.2' }] },
-      { code: 'C', state: 'fog', nodes: [] },
+      { code: 'A', state: 'fog', nodes: [{ code: 'A.1', level: 'A2' }] },
+      { code: 'B', state: 'knows', nodes: [{ code: 'B.1', level: 'B1' }, { code: 'B.2', level: 'B1' }] },
+      { code: 'C', state: 'knows', nodes: [{ code: 'C.1', level: 'B2' }] },
     ], [])
     const r = (code: string) => { const c = L.clusters.find(c => c.code === code)!; return Math.hypot(c.x - 500, c.y - 500) }
     expect(r('A')).toBeLessThan(r('B'))
     expect(r('B')).toBeLessThan(r('C'))
-    expect(L.front.startsWith('M')).toBe(true)
-    expect(L.outer.startsWith('M')).toBe(true)
+    expect(L.rings.map(x => x.label)).toEqual(['Основа', 'B1', 'B2'])
+    expect(territoryOf('border')).toBe('d')
   })
 
-  it('no known core → no front line', () => {
-    expect(starLayout([{ code: 'A', state: 'fog', nodes: [] }], []).front).toBe('')
+  it('B1+ belongs to B1 in the level filter', () => {
+    expect(['A2', 'B1', 'B1+', 'B2', 'C1'].map(levelBand)).toEqual(['A2', 'B1', 'B1', 'B2', null])
   })
 })

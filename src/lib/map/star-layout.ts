@@ -1,14 +1,14 @@
 // Layout of the star map (/student/map), ported from the clickable prototype
 // («Карта компетенцій: прототип»). Pure: positions only, no DOM.
 //
-// - Each cluster is a constellation; its nodes sit on a small circle in the
-//   order they are learned (prerequisites first).
-// - Clusters go on three rings around the centre: known (gold core), in
-//   progress (passive / border / fading), not seen yet (fog, outer ring).
-//   Each cluster keeps roughly its own angle, so the map doesn't reshuffle
-//   much as the student grows.
-// - Two smooth outlines: the edge of what is known ("межа засвоєного") and
-//   the outer edge of everything seen.
+// Geography = difficulty, and it never moves: the basics sit in the centre,
+// harder topics further out. Each cluster goes on one of four rings by the
+// average CEFR level of its skills (map_nodes.level): basics (A2–B1), B1,
+// upper B1, B2. On a ring, clusters keep the order of map_clusters.position,
+// so grammar, vocabulary, speaking and reading stay in their own sectors.
+// Progress is shown by colour only.
+// Each cluster is a constellation: its nodes sit on a small circle in the
+// order they are learned (prerequisites first).
 
 import type { MapEdge, MapState } from './engine'
 
@@ -17,7 +17,7 @@ export type Territory = 'k' | 'd' | 'x'
 export interface LayoutClusterIn {
   code: string
   state: MapState
-  nodes: { code: string }[]
+  nodes: { code: string; level: string }[]
 }
 
 export interface LayoutNode { code: string; x: number; y: number }
@@ -25,32 +25,62 @@ export interface LayoutNode { code: string; x: number; y: number }
 export interface LayoutCluster {
   code: string
   territory: Territory
+  ring: number
   /** Centre in map units (the map is 1000×1000 around (500, 500)). */
   x: number
   y: number
-  ang: number
   /** Radius of the node circle: labels go below it. */
   radius: number
   /** Learning order, offsets from the cluster centre. */
   nodes: LayoutNode[]
-  /** Edges between nodes of this cluster (offsets). */
+  /** Edges between nodes of this cluster. */
   edges: { from: string; to: string; soft: boolean }[]
+}
+
+export interface LayoutRing {
+  index: number
+  r: number
+  label: string
+  /** Where to write the label: halfway between two clusters, near the top. */
+  labelX: number
+  labelY: number
 }
 
 export interface StarLayout {
   clusters: LayoutCluster[]
-  /** Outline of the known core; '' when nothing is known yet. */
-  front: string
-  /** Outline of everything the test has seen. */
-  outer: string
-  frontLabelY: number
+  /** Only rings that hold a cluster. */
+  rings: LayoutRing[]
 }
 
 export const CENTRE = 500
-const RINGS: Record<Territory, number> = { k: 175, d: 320, x: 445 }
+
+/** Ring by the average level of a cluster's skills. */
+export const RINGS = [
+  { r: 105, label: 'Основа', upTo: 0.8 },
+  { r: 250, label: 'B1', upTo: 1.15 },
+  { r: 380, label: 'Верхній B1', upTo: 1.45 },
+  { r: 500, label: 'B2', upTo: Infinity },
+] as const
+
+export const LEVEL_RANK: Record<string, number> = { A1: -1, A2: 0, B1: 1, 'B1+': 1.5, B2: 2, C1: 3, C2: 4 }
+
+/** Student-facing levels for the filter: B1+ belongs to B1. */
+export type LevelBand = 'A2' | 'B1' | 'B2'
+export function levelBand(level: string): LevelBand | null {
+  if (level === 'A1' || level === 'A2') return 'A2'
+  if (level === 'B1' || level === 'B1+') return 'B1'
+  if (level === 'B2') return 'B2'
+  return null
+}
 
 export function territoryOf(state: MapState): Territory {
   return state === 'knows' ? 'k' : state === 'fog' ? 'x' : 'd'
+}
+
+export function ringOf(levels: string[]): number {
+  const ranks = levels.map(l => LEVEL_RANK[l]).filter((r): r is number => r !== undefined)
+  const avg = ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : 1
+  return RINGS.findIndex(r => avg < r.upTo)
 }
 
 /** Nodes in learning order: every in-cluster prerequisite before the node. */
@@ -74,94 +104,76 @@ export function learningOrder(nodes: { code: string }[], edges: MapEdge[]): stri
 }
 
 const TAU = 2 * Math.PI
-
-function blob(set: LayoutCluster[], pad: number, sigma: number, floor: number): string {
-  const K = 96
-  const raw: number[] = []
-  for (let i = 0; i < K; i++) {
-    const th = (i / K) * TAU - Math.PI / 2
-    let r = floor
-    for (const c of set) {
-      const d = Math.abs((((th - c.ang) % TAU) + 3 * Math.PI) % TAU - Math.PI)
-      const R = Math.hypot(c.x - CENTRE, c.y - CENTRE) + pad
-      r = Math.max(r, R * Math.exp(-(d * d) / (2 * sigma * sigma)))
-    }
-    raw.push(r)
-  }
-  const smooth = raw.map((_, i) => {
-    let v = 0
-    for (let k = -3; k <= 3; k++) v += raw[(i + k + K) % K]
-    return v / 7
-  })
-  const pts = smooth.map((r, i) => {
-    const th = (i / K) * TAU - Math.PI / 2
-    return [CENTRE + r * Math.cos(th), CENTRE + r * Math.sin(th)] as const
-  })
-  const f = (v: number) => v.toFixed(1)
-  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`
-  for (let i = 0; i < K; i++) {
-    const p0 = pts[(i - 1 + K) % K], p1 = pts[i], p2 = pts[(i + 1) % K], p3 = pts[(i + 2) % K]
-    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`
-  }
-  return d + 'Z'
-}
+// Rounded: the same string on the server and in the browser (hydration).
+const round = (v: number) => Math.round(v * 10) / 10
 
 export function starLayout(clusters: LayoutClusterIn[], nodeEdges: MapEdge[]): StarLayout {
   const n = clusters.length || 1
-  const out: LayoutCluster[] = clusters.map((c, i) => {
+  const placed = clusters.map((c, i) => {
     const order = learningOrder(c.nodes, nodeEdges)
     const m = order.length
     const radius = m <= 4 ? 24 : 31
-    const pos = new Map<string, LayoutNode>()
-    const nodes = order.map((code, j) => {
-      const a = -Math.PI / 2 + (j / Math.max(m, 1)) * TAU
-      const p = { code, x: Math.round(radius * Math.cos(a) * 10) / 10, y: Math.round(radius * Math.sin(a) * 10) / 10 }
-      pos.set(code, p)
-      return p
-    })
-    const edges = nodeEdges
-      .filter(e => pos.has(e.from_code) && pos.has(e.to_code))
-      .map(e => ({ from: e.from_code, to: e.to_code, soft: e.kind === 'soft' }))
+    const pos = new Set(order)
     return {
       code: c.code,
       territory: territoryOf(c.state),
-      ang: (i / n) * TAU - Math.PI / 2, // the "ideal" angle for now
+      ring: ringOf(c.nodes.map(x => x.level)),
+      ideal: (i / n) * TAU - Math.PI / 2,
       x: CENTRE,
       y: CENTRE,
       radius,
-      nodes,
-      edges,
+      nodes: order.map((code, j) => {
+        const a = -Math.PI / 2 + (j / Math.max(m, 1)) * TAU
+        return { code, x: round(radius * Math.cos(a)), y: round(radius * Math.sin(a)) }
+      }),
+      edges: nodeEdges
+        .filter(e => pos.has(e.from_code) && pos.has(e.to_code))
+        .map(e => ({ from: e.from_code, to: e.to_code, soft: e.kind === 'soft' })),
     }
   })
 
-  // Spread each ring evenly, rotated to keep clusters near their ideal angle.
-  for (const t of ['k', 'd', 'x'] as const) {
-    const ring = out.filter(c => c.territory === t).sort((a, b) => a.ang - b.ang)
-    const m = ring.length
-    if (!m) continue
+  const rings: LayoutRing[] = []
+  // Spread each ring evenly, rotated so clusters stay near their own angle
+  // (keeps the sectors: grammar, vocabulary, speaking, reading).
+  RINGS.forEach((ring, k) => {
+    const on = placed.filter(c => c.ring === k).sort((a, b) => a.ideal - b.ideal)
+    const m = on.length
+    if (!m) return
     let sx = 0, sy = 0
-    ring.forEach((c, j) => {
-      const d = c.ang - (j / m) * TAU
+    on.forEach((c, j) => {
+      const d = c.ideal - (j / m) * TAU
       sx += Math.cos(d)
       sy += Math.sin(d)
     })
-    const off = Math.atan2(sy, sx)
-    ring.forEach((c, j) => {
-      c.ang = off + (j / m) * TAU
-      const r = RINGS[t] + (t === 'x' && m > 8 && j % 2 ? -30 : 0)
-      // Rounded: the same string on the server and in the browser (hydration).
-      c.x = Math.round((CENTRE + r * Math.cos(c.ang)) * 10) / 10
-      c.y = Math.round((CENTRE + r * Math.sin(c.ang)) * 10) / 10
+    // Rotate the ring a little (within half a slot) so its constellations
+    // don't sit right on top of those already placed on inner rings.
+    const base = Math.atan2(sy, sx)
+    const slot = TAU / m
+    const inner = placed.filter(c => c.ring < k)
+    let off = base, best = -Infinity
+    for (let t = -4; t <= 4; t++) {
+      const o = base + (t / 8) * slot
+      let min = Infinity
+      on.forEach((_, j) => {
+        const x = CENTRE + ring.r * Math.cos(o + j * slot), y = CENTRE + ring.r * Math.sin(o + j * slot)
+        for (const c of inner) min = Math.min(min, Math.hypot(c.x - x, c.y - y))
+      })
+      const score = Math.min(min, 170) - Math.abs(t) * 2 // clear enough → stay near the sectors
+      if (score > best) { best = score; off = o }
+    }
+    on.forEach((c, j) => {
+      const a = off + (j / m) * TAU
+      c.x = round(CENTRE + ring.r * Math.cos(a))
+      c.y = round(CENTRE + ring.r * Math.sin(a))
     })
-  }
+    const gaps = on.map((_, j) => off + ((j + 0.5) / m) * TAU)
+    const dist = (a: number) => Math.abs((((a + Math.PI / 2) % TAU) + 3 * Math.PI) % TAU - Math.PI)
+    const la = gaps.reduce((best, a) => (dist(a) < dist(best) ? a : best), gaps[0])
+    rings.push({ index: k, r: ring.r, label: ring.label, labelX: round(CENTRE + ring.r * Math.cos(la)), labelY: round(CENTRE + ring.r * Math.sin(la)) })
+  })
 
-  const known = out.filter(c => c.territory === 'k')
-  const seen = out.filter(c => c.territory !== 'x')
-  const top = known.reduce((a, c) => (c.y < a ? c.y : a), Infinity)
   return {
-    clusters: out,
-    front: known.length ? blob(known, 62, 0.5, 120) : '',
-    outer: seen.length ? blob(seen, 70, 0.45, 240) : '',
-    frontLabelY: Math.min(CENTRE - 140, top - 70),
+    clusters: placed.map(({ ideal: _ideal, ...c }) => c),
+    rings,
   }
 }
