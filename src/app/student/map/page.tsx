@@ -36,7 +36,10 @@ export default async function StudentMapPage() {
         </p>
       </div>
 
-      <StarMap map={map} />
+      {/* The student pages are narrow (max-w-3xl): the map takes more room. */}
+      <div className="mx-[calc(50%_-_min(36rem,50vw_-_1.5rem))]">
+        <StarMap map={map} />
+      </div>
 
       <section className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
         <h2 className="text-lg font-semibold text-slate-800">Три наступні кроки</h2>

@@ -136,12 +136,23 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `components/student/competency-map.tsx`. The adaptive test's Finish goes
   straight to `/student/map`.
 - **Star map** on top of `/student/map` (`components/student/star-map.tsx`,
-  client; ported from the clickable prototype): clusters = constellations on
-  three rings (known core / in progress / fog) with the edge of what is known,
-  nodes in learning order, click → panel with the skills, pan/zoom, the first
-  next step pulses. Pure layout `lib/map/star-layout.ts` (tested; coordinates
-  rounded for hydration). `loadStudentMap` also returns `clusterEdges`,
-  `nodeEdges` and node `level`. The old list is under «Показати всі теми списком».
+  client; ported from the clickable prototype). Geography = difficulty and
+  never moves: clusters (constellations) sit on four rings by the average
+  level of their nodes — basics in the centre, then B1, upper B1, B2
+  (`RINGS` in `lib/map/star-layout.ts`, pure, tested; sectors keep
+  `map_clusters.position` order; rings rotate a little to avoid collisions;
+  coordinates rounded for hydration). Progress is colour only. Nodes in
+  learning order; click → panel with the skills (state + level); pan/zoom;
+  the first next step pulses. **Level filter** «Усі · A2 · B1 · B2»
+  (B1+ = «верхня частина B1» inside B1, labelled «рівні орієнтовні» until a
+  methodologist checks the levels — `docs/karta/plan-cefr-overlay.md`): dims
+  other levels; the panel shows per level known / still to learn / not
+  checked and marks the nearest level not closed (< 80% of checked known).
+  `loadStudentMap` also returns `clusterEdges`, `nodeEdges` and node `level`.
+  The old list is under «Показати всі теми списком». Sizes: on `/student/map`
+  the map breaks out of the narrow student layout (negative margins, not a
+  transform — a transform would break the fixed full-screen mode); its height
+  is capped by the viewport; «На весь екран» = fixed inset-0, Esc closes.
   Staff see the same star map (Ukrainian, as the student sees it) on
   `/school/students/[id]` and `/tutor/students/[id]`, above the list.
 - «Три наступні кроки»: `lib/map/next-steps.ts` (pure, tested): border
