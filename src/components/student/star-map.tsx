@@ -294,7 +294,7 @@ export function StarMap({ map }: { map: StudentMap }) {
       </div>
 
       <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
-        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={open} />}
+        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
       </aside>
 
       <style>{`
@@ -389,7 +389,7 @@ function LevelView({ map, layout, level, focus, onOpen, onClose }: {
     <div className="absolute inset-0 overflow-y-auto px-3 sm:px-5 pt-16 pb-20">
       <button type="button" onClick={onClose}
         className="absolute left-3 sm:left-5 top-3 rounded-xl border border-[#27346a] bg-[#0f1a46e6] px-3 py-1.5 text-sm text-[#a8cfff] hover:bg-[#1a2760]">
-        ← Зоряне небо
+        ← Карта
       </button>
       <div className="mb-4">
         <div className="text-xl font-bold">Мій рівень {level}: що вмію</div>
