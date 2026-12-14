@@ -49,7 +49,11 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [method, setMethod] = useState<ContactMethod>('telegram')
-  const [contact, setContact] = useState('')
+  // One value per method: switching Telegram → Viber → email shows what was
+  // typed for that method (email starts with the student's own address).
+  const [contacts, setContacts] = useState<Partial<Record<ContactMethod, string>>>(() => (defaultEmail ? { email: defaultEmail } : {}))
+  const contact = contacts[method] ?? ''
+  const setContact = (v: string) => setContacts(c => ({ ...c, [method]: v }))
   const [times, setTimes] = useState<TrialTime[]>([])
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -65,7 +69,6 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
 
   function pickMethod(m: ContactMethod) {
     setMethod(m)
-    if (m === 'email' && !contact && defaultEmail) setContact(defaultEmail)
   }
 
   async function submit(e: React.FormEvent) {
