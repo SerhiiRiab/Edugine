@@ -103,7 +103,9 @@ shown only once the email is confirmed); sign-in with
 `prepareEmailSignIn`; if the email already has a profile (another device, a
 second try) no anonymous user is made — a sign-in link goes to that account
 (its pending email is confirmed on the auth user first, so the link reaches
-it). `registerStudent` refuses an email that belongs to another profile.
+it; a student account whose email is set but unconfirmed is confirmed too,
+so Supabase sends «Magic Link» with the code, never «Confirm signup» — that
+template stays link-only for tutor sign-ups). `registerStudent` refuses an email that belongs to another profile.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
 ## Self-paced test (stage 2, 087; player v2)

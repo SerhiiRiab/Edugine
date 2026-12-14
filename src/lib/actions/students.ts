@@ -35,6 +35,11 @@ async function otherAccountWithEmail(email: string, currentUserId: string | null
   return other?.id ?? null
 }
 
+async function isStudent(id: string): Promise<boolean> {
+  const { data } = await createAdminClient().from('profiles').select('role').eq('id', id).maybeSingle()
+  return toRole(data?.role) === 'student'
+}
+
 /**
  * Before /start creates anything: is this email already someone's account?
  * If so the browser must NOT sign in anonymously / make a new profile — it
@@ -44,7 +49,8 @@ async function otherAccountWithEmail(email: string, currentUserId: string | null
  * An account made on /start keeps its email "pending" until the student
  * clicks the confirmation mail, so auth.users.email is still empty and the
  * sign-in link would not reach it. Here it is set (confirmed) on that auth
- * user. Safe: nobody gets in without opening the link in that mailbox.
+ * user (also a student account whose email is set but was never confirmed).
+ * Safe: nobody gets in without the code or link from that mailbox.
  */
 export async function prepareEmailSignIn(rawEmail: string): Promise<{ existing: boolean }> {
   const email = (rawEmail ?? '').trim().toLowerCase()
@@ -58,9 +64,15 @@ export async function prepareEmailSignIn(rawEmail: string): Promise<{ existing: 
   const admin = createAdminClient()
   const { data: found } = await admin.auth.admin.getUserById(id)
   const authUser = found?.user
-  if (authUser && (authUser.email ?? '').toLowerCase() !== email) {
+  if (!authUser) return { existing: true }
+  const pending = (authUser.email ?? '').toLowerCase() !== email
+  // Same email but never confirmed: Supabase would answer signInWithOtp with
+  // the «Confirm signup» letter (no code field fits it) instead of «Magic
+  // Link» (code + link). Students only: staff accounts are left as they are.
+  const unconfirmed = !pending && !authUser.email_confirmed_at && (await isStudent(id))
+  if (pending || unconfirmed) {
     const { error } = await admin.auth.admin.updateUserById(id, { email, email_confirm: true })
-    if (error) console.error('[prepareEmailSignIn] could not set the email on', id, error.message)
+    if (error) console.error('[prepareEmailSignIn] could not confirm the email on', id, error.message)
   }
   return { existing: true }
 }
