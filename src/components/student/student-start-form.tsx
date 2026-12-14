@@ -46,8 +46,10 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
       })
       if (otpError) {
         console.error('[start] signInWithOtp failed:', otpError.code, otpError.message)
+        // 429: Supabase lets one sign-in mail go per address a minute (and caps
+        // mails per hour) — usually a link was just sent.
         setError(otpError.status === 429
-          ? 'Забагато спроб. Спробуйте за кілька хвилин.'
+          ? 'Лист для входу на цю адресу щойно вже надсилали. Перевірте пошту (і папку «Спам») — посилання з нього відкриє вашу карту. Якщо листа немає, спробуйте ще раз за кілька хвилин.'
           : 'Цей email уже зареєстрований, але лист для входу не надіслався. Спробуйте ще раз за хвилину.')
       } else {
         setLinkSentTo(cleanEmail)
