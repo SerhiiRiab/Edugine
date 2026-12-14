@@ -142,6 +142,8 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   next step pulses. Pure layout `lib/map/star-layout.ts` (tested; coordinates
   rounded for hydration). `loadStudentMap` also returns `clusterEdges`,
   `nodeEdges` and node `level`. The old list is under «Показати всі теми списком».
+  Staff see the same star map (Ukrainian, as the student sees it) on
+  `/school/students/[id]` and `/tutor/students/[id]`, above the list.
 - «Три наступні кроки»: `lib/map/next-steps.ts` (pure, tested): border
   clusters with all firm prerequisites known; goal (`GOAL_CLUSTERS`) → soft
   prerequisites known → most dependents; filled up with passive clusters.
