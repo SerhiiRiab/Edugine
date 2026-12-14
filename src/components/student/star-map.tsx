@@ -242,7 +242,7 @@ export function StarMap({ map }: { map: StudentMap }) {
         </svg>
 
         {sheet && (
-          <LevelView map={map} layout={layout} level={sheetLevel} focus={focus} onOpen={open} onClose={() => setSheet(false)} />
+          <LevelView map={map} layout={layout} level={sheetLevel} focus={focus} onOpen={open} />
         )}
 
         <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
@@ -255,16 +255,7 @@ export function StarMap({ map }: { map: StudentMap }) {
             ))}
           </div>
           <span className="text-[11px] text-[#8fa4e0] bg-[#0a1230aa] px-2 rounded pointer-events-none">рівні орієнтовні</span>
-          {!sheet && (
-            <button type="button" onClick={() => setSheet(true)}
-              className="group mt-2 hidden sm:flex items-center gap-1.5 rounded-full border border-[#57e4ff8c] bg-[#57e4ff1f] text-[#c6f6ff] font-semibold px-3.5 py-1.5 text-sm
-                shadow-[0_0_18px_#57e4ff33] backdrop-blur-sm hover:bg-[#57e4ff33] hover:border-[#57e4ff] hover:text-white
-                transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#57e4ff]">
-              <span aria-hidden className="text-[#57e4ff]">✦</span>
-              Мій рівень {sheetLevel}: що вмію
-              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-            </button>
-          )}
+          <SheetToggle open={sheet} level={sheetLevel} onClick={() => setSheet(v => !v)} className="mt-2 hidden sm:flex" />
         </div>
         <span className={`${sheet ? 'hidden' : 'hidden sm:block'} absolute left-3.5 top-3 text-xs text-[#a0abcc] bg-[#0a1230aa] px-2.5 py-1 rounded-lg pointer-events-none`}>
           Натисніть на сузір&apos;я, щоб відкрити
@@ -283,18 +274,9 @@ export function StarMap({ map }: { map: StudentMap }) {
         </div>
       </div>
 
-      {!sheet && (
-        <div className="sm:hidden px-3 py-2.5 border-t border-[#27346a] bg-[#0b1438]">
-              <button type="button" onClick={() => setSheet(true)}
-                className="group mx-auto flex items-center justify-center gap-1.5 rounded-full border border-[#57e4ff8c] bg-[#57e4ff1f] text-[#c6f6ff] font-semibold px-3.5 py-1.5 text-sm
-                  shadow-[0_0_18px_#57e4ff33] backdrop-blur-sm hover:bg-[#57e4ff33] hover:border-[#57e4ff] hover:text-white
-                  transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#57e4ff]">
-                <span aria-hidden className="text-[#57e4ff]">✦</span>
-                Мій рівень {sheetLevel}: що вмію
-                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-              </button>
-        </div>
-      )}
+      <div className="sm:hidden px-3 py-2.5 border-t border-[#27346a] bg-[#0b1438]">
+        <SheetToggle open={sheet} level={sheetLevel} onClick={() => setSheet(v => !v)} className="mx-auto flex" />
+      </div>
       {/* Legend: what each colour means; tap one to light only those skills. */}
       <div role="group" aria-label="Що означають кольори" className="flex flex-wrap gap-1.5 px-3 py-2 border-t border-[#27346a] bg-[#0b1438]">
         {SHOWN_ORDER.map(st => (
@@ -381,14 +363,38 @@ function Constellation({ c, view, selected, level, focus, onOpen }: {
 
 const BANDS: LevelBand[] = ['A2', 'B1', 'B2']
 
+/** One button, one place: opens «Мій рівень» and, once open, brings you
+ *  back to the map. Top right on wide screens, a row under the map on phones. */
+function SheetToggle({ open, level, onClick, className }: { open: boolean; level: LevelBand; onClick: () => void; className: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={open}
+      className={`group ${className} items-center justify-center gap-1.5 rounded-full border border-[#57e4ff8c] bg-[#0f2c5ee6] text-[#c6f6ff] font-semibold px-3.5 py-1.5 text-sm
+        shadow-[0_0_18px_#57e4ff33] backdrop-blur-sm hover:bg-[#164079] hover:border-[#57e4ff] hover:text-white
+        transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#57e4ff]`}>
+      {open ? (
+        <>
+          <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">←</span>
+          Повернутися до карти
+        </>
+      ) : (
+        <>
+          <span aria-hidden className="text-[#57e4ff]">✦</span>
+          Мій рівень {level}: що вмію
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+        </>
+      )}
+    </button>
+  )
+}
+
 const SECTIONS: [string, string][] = [['G', 'Граматика'], ['L', 'Лексика'], ['R', 'Читання'], ['F', 'Мовлення']]
 
 /** Choosing a level opens every skill of that level, written out: what you
  *  know glows in its colour, what is still in the fog is written in grey and
  *  doesn't glow — so it's plain what is done and what is worth learning.
  *  Topics go from easier to harder (the rings of the star map). */
-function LevelView({ map, layout, level, focus, onOpen, onClose }: {
-  map: StudentMap; layout: ReturnType<typeof starLayout>; level: LevelBand; focus: ShownState | null; onOpen: (code: string) => void; onClose: () => void
+function LevelView({ map, layout, level, focus, onOpen }: {
+  map: StudentMap; layout: ReturnType<typeof starLayout>; level: LevelBand; focus: ShownState | null; onOpen: (code: string) => void
 }) {
   const [lower, setLower] = useState(false)
   const rank = new Map(layout.clusters.map(c => [c.code, c.ring * 1000 + Math.hypot(c.x - 500, c.y - 500)]))
@@ -402,11 +408,7 @@ function LevelView({ map, layout, level, focus, onOpen, onClose }: {
     .filter(c => c.nodes.some(shows))
     .sort((a, b) => (rank.get(a.code) ?? 0) - (rank.get(b.code) ?? 0))
   return (
-    <div className="absolute inset-0 overflow-y-auto px-3 sm:px-5 pt-16 pb-20">
-      <button type="button" onClick={onClose}
-        className="absolute left-3 sm:left-5 top-3 rounded-xl border border-[#27346a] bg-[#0f1a46e6] px-3 py-1.5 text-sm text-[#a8cfff] hover:bg-[#1a2760]">
-        ← Карта
-      </button>
+    <div className="absolute inset-0 overflow-y-auto px-3 sm:px-5 pt-24 sm:pt-16 pb-20">
       <div className="mb-4">
         <div className="text-xl font-bold">Мій рівень {level}: що вмію</div>
         <div className="text-sm text-[#a0abcc] mt-0.5">

@@ -186,7 +186,7 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   every skill of that level written out, topic by topic (Граматика / Лексика /
   Читання / Мовлення, easier → harder): known etc. glow in their colour, fog is
   a hollow star with grey text, no glow; «Показати нижчі рівні» adds lower
-  levels; a topic opens its panel; «← Карта» closes (so does «Показати на карті» —
+  levels; a topic opens its panel; the same button, now «← Повернутися до карти», closes (so does «Показати на карті» —
   the next-step button in the side panel, which flies to that constellation). The sky itself is
   unchanged by it.
   `loadStudentMap` also returns `clusterEdges`, `nodeEdges` and node `level`.
