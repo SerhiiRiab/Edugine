@@ -141,13 +141,20 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   level of their nodes — basics in the centre, then B1, upper B1, B2
   (`RINGS` in `lib/map/star-layout.ts`, pure, tested; sectors keep
   `map_clusters.position` order; rings rotate a little to avoid collisions;
-  coordinates rounded for hydration). Progress is colour only. Nodes in
-  learning order; click → panel with the skills (state + level); pan/zoom;
-  the first next step pulses. **Level filter** «Усі · A2 · B1 · B2»
-  (B1+ = «верхня частина B1» inside B1, labelled «рівні орієнтовні» until a
-  methodologist checks the levels — `docs/karta/plan-cefr-overlay.md`): dims
-  other levels; the panel shows per level known / still to learn / not
-  checked and marks the nearest level not closed (< 80% of checked known).
+  coordinates rounded for hydration). Progress is colour only, **one palette
+  everywhere** (`lib/map/palette.ts`, star map + list + legend): green
+  «Знаєте», pale green with a dashed rim «Схоже, знаєте» (= knows +
+  `provisional`, one task decided; cluster-level, so all its known nodes),
+  blue «Впізнаєте» (passive), yellow «Ростете» (border), red «Забувається»
+  (fading), grey dashed «Не перевірено» (fog). Legend bar under the map: tap a
+  state to light only those skills. Nodes in learning order; click → panel
+  with the skills (state + level); pan/zoom; the first next step pulses.
+  **Level filter** «Усі · A2 · B1 · B2» is cumulative: a level lights itself
+  and everything below (B1+ = «верхня частина B1» inside B1; labelled «рівні
+  орієнтовні» until a methodologist checks the levels —
+  `docs/karta/plan-cefr-overlay.md`). The panel counts per level with
+  everything below («До B1 включно», plus «з них B1») and marks the nearest
+  level not closed (< 80% of its own checked skills known).
   `loadStudentMap` also returns `clusterEdges`, `nodeEdges` and node `level`.
   The old list is under «Показати всі теми списком». Sizes: on `/student/map`
   the map breaks out of the narrow student layout (negative margins, not a
