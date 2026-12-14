@@ -135,6 +135,13 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `lib/map/student-map.ts` (service role); UI in
   `components/student/competency-map.tsx`. The adaptive test's Finish goes
   straight to `/student/map`.
+- **Star map** on top of `/student/map` (`components/student/star-map.tsx`,
+  client; ported from the clickable prototype): clusters = constellations on
+  three rings (known core / in progress / fog) with the edge of what is known,
+  nodes in learning order, click → panel with the skills, pan/zoom, the first
+  next step pulses. Pure layout `lib/map/star-layout.ts` (tested; coordinates
+  rounded for hydration). `loadStudentMap` also returns `clusterEdges`,
+  `nodeEdges` and node `level`. The old list is under «Показати всі теми списком».
 - «Три наступні кроки»: `lib/map/next-steps.ts` (pure, tested): border
   clusters with all firm prerequisites known; goal (`GOAL_CLUSTERS`) → soft
   prerequisites known → most dependents; filled up with passive clusters.

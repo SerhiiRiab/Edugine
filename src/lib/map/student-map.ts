@@ -1,14 +1,14 @@
 import 'server-only'
 import type { Goal } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
-import type { MapState } from './engine'
+import type { MapEdge, MapState } from './engine'
 import { CLUSTER_SKILLS, nextSteps, type NextStepPick } from './next-steps'
 
 // A student's map as the /student screens show it: every cluster with its
 // state (fog where nothing is known yet), the "can do" nodes inside, and the
 // three next steps. Read with the service role; callers check who may see it.
 
-export interface MapNodeView { code: string; canDo: string; state: MapState }
+export interface MapNodeView { code: string; canDo: string; level: string; state: MapState }
 
 export interface MapClusterView {
   code: string
@@ -25,17 +25,21 @@ export interface StudentMap {
   clusters: MapClusterView[]
   steps: (NextStepPick & { name: string; skill: string })[]
   updatedAt: string | null
+  /** For the star map: prerequisites between clusters and between nodes. */
+  clusterEdges: MapEdge[]
+  nodeEdges: MapEdge[]
 }
 
 /** null = no map yet (no finished adaptive test), or 089 isn't applied. */
 export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<StudentMap | null> {
   const admin = createAdminClient()
-  const [cl, ed, nd, cs, ns] = await Promise.all([
+  const [cl, ed, nd, cs, ns, ne] = await Promise.all([
     admin.from('map_clusters').select('code, name, level, check_method, position').order('position'),
     admin.from('map_cluster_edges').select('from_code, to_code, kind'),
-    admin.from('map_nodes').select('code, cluster_code, can_do, position').order('position'),
+    admin.from('map_nodes').select('code, cluster_code, can_do, level, position').order('position'),
     admin.from('student_cluster_states').select('cluster_code, state, provisional, updated_at').eq('student_id', studentId),
     admin.from('student_node_states').select('node_code, state').eq('student_id', studentId),
+    admin.from('map_node_edges').select('from_code, to_code, kind'),
   ])
   if (cl.error || cs.error) {
     if (cl.error) console.error('[loadStudentMap]', cl.error.message)
@@ -58,7 +62,7 @@ export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<
       skill: CLUSTER_SKILLS[c.code] ?? c.name,
       nodes: (nd.data ?? [])
         .filter(n => n.cluster_code === c.code)
-        .map(n => ({ code: n.code, canDo: n.can_do, state: nodeState.get(n.code) ?? 'fog' })),
+        .map(n => ({ code: n.code, canDo: n.can_do, level: n.level, state: nodeState.get(n.code) ?? 'fog' })),
     }
   })
 
@@ -74,5 +78,7 @@ export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<
     clusters,
     steps: picks.map(p => ({ ...p, name: byCode.get(p.code)?.name ?? p.code, skill: byCode.get(p.code)?.skill ?? p.code })),
     updatedAt: cs.data.reduce<string | null>((m, r) => (!m || r.updated_at > m ? r.updated_at : m), null),
+    clusterEdges: (ed.data ?? []) as MapEdge[],
+    nodeEdges: (ne.data ?? []) as MapEdge[],
   }
 }
