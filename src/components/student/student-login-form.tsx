@@ -27,7 +27,7 @@ export function StudentLoginForm() {
     // Same answer whether or not the address is known, so the form can't be
     // used to check who is registered.
     if (error?.status === 429) {
-      setError('Забагато спроб. Спробуйте за кілька хвилин.')
+      setError('Лист для входу щойно вже надсилали. Перевірте пошту (і папку «Спам»). Якщо листа немає, спробуйте ще раз за кілька хвилин.')
       return
     }
     setSent(true)
