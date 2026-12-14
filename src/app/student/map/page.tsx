@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
+import { StarMap } from '@/components/student/star-map'
 import { TrialRequestCard } from '@/components/student/trial-request'
 import { loadOwnTrialRequest } from '@/lib/trial/server'
 
@@ -35,6 +36,8 @@ export default async function StudentMapPage() {
         </p>
       </div>
 
+      <StarMap map={map} />
+
       <section className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
         <h2 className="text-lg font-semibold text-slate-800">Три наступні кроки</h2>
         <NextSteps steps={map.steps} />
@@ -42,8 +45,13 @@ export default async function StudentMapPage() {
 
       <TrialRequestCard request={trial} defaultEmail={profile.email} />
 
-      <MapLegend />
-      <CompetencyMap map={map} />
+      <details className="group">
+        <summary className="cursor-pointer text-sm font-medium text-violet-700 hover:underline">Показати всі теми списком</summary>
+        <div className="mt-4 space-y-6">
+          <MapLegend />
+          <CompetencyMap map={map} />
+        </div>
+      </details>
     </div>
   )
 }
