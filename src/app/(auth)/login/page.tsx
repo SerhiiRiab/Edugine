@@ -19,6 +19,30 @@ export default function LoginPage() {
   const [magicEmail, setMagicEmail] = useState('')
   const [magicSent, setMagicSent] = useState(false)
   const [magicLoading, setMagicLoading] = useState(false)
+  const [magicCode, setMagicCode] = useState('')
+  const [codeLoading, setCodeLoading] = useState(false)
+  const [codeError, setCodeError] = useState('')
+
+  // The same letter carries a one-time code ({{ .Token }}) next to the link:
+  // typing it works in any browser, the link only where it opens.
+  async function handleCode(e: React.FormEvent) {
+    e.preventDefault()
+    const token = magicCode.replace(/\D/g, '')
+    if (token.length < 6) return
+    setCodeLoading(true)
+    setCodeError('')
+    const { error } = await createClient().auth.verifyOtp({ email: magicEmail, token, type: 'email' })
+    if (error) {
+      setCodeError(error.status === 429
+        ? 'Too many attempts. Please wait a few minutes.'
+        : 'This code is wrong or has expired. Check the latest email or send a new one.')
+      setCodeLoading(false)
+      return
+    }
+    const redirectTo = new URLSearchParams(window.location.search).get('redirect')
+    router.push(redirectTo || '/go')
+    router.refresh()
+  }
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault()
@@ -198,11 +222,32 @@ export default function LoginPage() {
             <div className="text-center py-2">
               <div className="text-4xl mb-2">📬</div>
               <p className="text-slate-600 text-sm">
-                Magic link sent to{' '}
-                <span className="font-semibold text-violet-600">{magicEmail}</span>
+                Email sent to{' '}
+                <span className="font-semibold text-violet-600">{magicEmail}</span>.
+                Enter the code from it or click the link.
               </p>
+              <form onSubmit={handleCode} className="mt-4 space-y-3">
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={10}
+                  placeholder="123456"
+                  aria-label="Code from the email"
+                  value={magicCode}
+                  onChange={(e) => setMagicCode(e.target.value.replace(/\D/g, ''))}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 text-center text-2xl tracking-[0.4em] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                />
+                {codeError && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{codeError}</p>}
+                <button
+                  type="submit"
+                  disabled={codeLoading || magicCode.length < 6}
+                  className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors"
+                >
+                  {codeLoading ? 'Checking…' : 'Sign in with code'}
+                </button>
+              </form>
               <button
-                onClick={() => { setMagicSent(false); setMagicEmail('') }}
+                onClick={() => { setMagicSent(false); setMagicEmail(''); setMagicCode(''); setCodeError('') }}
                 className="mt-3 text-xs text-violet-500 hover:text-violet-700 underline underline-offset-2 transition-colors"
               >
                 Use a different email
