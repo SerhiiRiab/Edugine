@@ -530,8 +530,11 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
             <div className="text-xl font-bold leading-tight text-[#57e4ff]">{SHORT[step.code] ?? step.name}</div>
             <p className="mt-1.5 mb-3 text-sm text-[#d5dcf2]">Навчитися {step.skill}.</p>
             <button type="button" onClick={() => onOpen(step.code)}
-              className="rounded-xl bg-[#57e4ff] text-[#05202a] font-semibold px-4 py-2.5 text-sm hover:brightness-105">
-              Розібрати
+              className="group w-full flex items-center justify-center gap-2 rounded-xl bg-[#57e4ff] text-[#05202a] font-bold px-4 py-3 text-base
+                shadow-[0_4px_0_#1aa6c4,0_8px_24px_#57e4ff55] hover:brightness-110 hover:-translate-y-px active:translate-y-[3px] active:shadow-[0_1px_0_#1aa6c4]
+                transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Показати на карті
+              <span aria-hidden className="text-lg transition-transform group-hover:translate-x-0.5">→</span>
             </button>
             {map.steps.length > 1 && (
               <div className="flex flex-wrap gap-2 mt-3">
