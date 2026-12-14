@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapState } from '@/lib/map/engine'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
-import { starLayout, type LayoutCluster } from '@/lib/map/star-layout'
+import { levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 
 // The student's map as a star chart (ported from the prototype): clusters are
 // constellations on three rings — known core, in progress, fog — with the edge
@@ -50,7 +50,7 @@ function Dot({ state }: { state: MapState }) {
     : <span className="inline-block w-3 h-3 rounded-full shrink-0" style={{ background: NODE_FILL[state], boxShadow: state === 'knows' ? '0 0 8px #f5c45e90' : undefined }} />
 }
 
-const FULL_VIEW = { x: -40, y: -40, w: 1080 }
+const FULL_VIEW = { x: -60, y: -50, w: 1120 }
 
 // Deterministic background stars.
 const STARS = (() => {
@@ -67,6 +67,7 @@ export function StarMap({ map }: { map: StudentMap }) {
   const byCode = useMemo(() => new Map(map.clusters.map(c => [c.code, c])), [map])
   const pos = useMemo(() => new Map(layout.clusters.map(c => [c.code, c])), [layout])
   const [sel, setSel] = useState<string | null>(null)
+  const [level, setLevel] = useState<LevelBand | null>(null)
   const [view, setView] = useState(FULL_VIEW)
   const svgRef = useRef<SVGSVGElement>(null)
   const viewRef = useRef(view)
@@ -174,24 +175,22 @@ export function StarMap({ map }: { map: StudentMap }) {
             <filter id="sm-gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-gw" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-bl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="18" /></filter>
-            <radialGradient id="sm-gold"><stop offset="0" stopColor="#f5c45e" stopOpacity=".16" /><stop offset="1" stopColor="#f5c45e" stopOpacity=".03" /></radialGradient>
-            <radialGradient id="sm-fog" cx="500" cy="500" r="560" gradientUnits="userSpaceOnUse">
-              <stop offset=".62" stopColor="#0a1230" stopOpacity="0" /><stop offset=".8" stopColor="#0a1230" stopOpacity=".45" /><stop offset="1" stopColor="#070d24" stopOpacity=".9" />
-            </radialGradient>
           </defs>
 
           <g opacity={0.7}>
             {STARS.map((s, i) => <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#c9d6ff" opacity={s.o} />)}
           </g>
 
-          {layout.front && <path d={layout.front} fill="url(#sm-gold)" />}
-          {layout.outer && <path d={layout.outer} fill="none" stroke="#7aa2ff" strokeWidth={1.2} strokeDasharray="4 8" opacity={0.4} />}
-          {layout.front && (
-            <>
-              <path d={layout.front} fill="none" stroke="#57e4ff" strokeWidth={2.5} filter="url(#sm-gw)" />
-              <text x={500} y={layout.frontLabelY} textAnchor="middle" fontSize={14} fill="#57e4ff" opacity={0.8}>межа засвоєного</text>
-            </>
-          )}
+          {/* Rings: basics in the centre, harder further out. */}
+          {layout.rings.map(r => (
+            <g key={r.index} pointerEvents="none">
+              {r.index > 0 && <circle cx={500} cy={500} r={r.r} fill="none" stroke="#7aa2ff" strokeWidth={1.2} strokeDasharray="3 9" opacity={0.3} />}
+              <text className="star-ring" x={r.index === 0 ? 500 : r.labelX} y={(r.index === 0 ? 500 : r.labelY) + 6} textAnchor="middle" fontSize={18} fontWeight={600}
+                fill="#9fb3ec" stroke="#0a1230" strokeWidth={6} strokeLinejoin="round" paintOrder="stroke" letterSpacing="0.04em">
+                {r.label}
+              </text>
+            </g>
+          ))}
 
           {/* Links of the open constellation: what it builds on, what builds on it. */}
           {selPos && map.clusterEdges.map(e => {
@@ -203,7 +202,7 @@ export function StarMap({ map }: { map: StudentMap }) {
           })}
 
           {layout.clusters.map(c => (
-            <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code}
+            <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code} level={level}
               onOpen={() => { if (!moved.current) open(c.code) }} />
           ))}
 
@@ -212,7 +211,6 @@ export function StarMap({ map }: { map: StudentMap }) {
               <circle key={`${c.code}-${i}`} cx={c.x + (i - 1) * 26} cy={c.y + (i % 2 ? 14 : -8)} r={46} fill="#8ea2d6" opacity={0.13} filter="url(#sm-bl)" />
             )))}
           </g>
-          <circle cx={500} cy={500} r={620} fill="url(#sm-fog)" pointerEvents="none" />
 
           {stepMark && (
             <g pointerEvents="none">
@@ -225,7 +223,18 @@ export function StarMap({ map }: { map: StudentMap }) {
           )}
         </svg>
 
-        <span className="absolute left-3.5 top-3 text-xs text-[#a0abcc] bg-[#0a1230aa] px-2.5 py-1 rounded-lg pointer-events-none">
+        <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
+          <div role="group" aria-label="Рівень" className="flex rounded-xl border border-[#27346a] bg-[#0b1438e6] p-0.5 text-sm">
+            {([null, 'A2', 'B1', 'B2'] as const).map(l => (
+              <button key={l ?? 'all'} type="button" aria-pressed={level === l} onClick={() => setLevel(l)}
+                className={`px-3 py-1.5 rounded-lg min-h-9 ${level === l ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
+                {l ?? 'Усі'}
+              </button>
+            ))}
+          </div>
+          <span className="text-[11px] text-[#8fa4e0] bg-[#0a1230aa] px-2 rounded pointer-events-none">рівні орієнтовні</span>
+        </div>
+        <span className="hidden sm:block absolute left-3.5 top-3 text-xs text-[#a0abcc] bg-[#0a1230aa] px-2.5 py-1 rounded-lg pointer-events-none">
           Натисніть на сузір&apos;я, щоб відкрити
         </span>
         <div className="absolute left-3.5 bottom-3.5 flex flex-col gap-1.5">
@@ -239,17 +248,17 @@ export function StarMap({ map }: { map: StudentMap }) {
       </div>
 
       <aside className="border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 lg:max-h-[640px] overflow-auto">
-        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} onBack={close} /> : <Overview map={map} onOpen={open} />}
+        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} onBack={close} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={open} />}
       </aside>
 
       <style>{`
         .star-pulse { animation: star-pu 1.8s ease-out infinite; }
         @keyframes star-pu { 0% { r: 8; opacity: 1 } 100% { r: 26; opacity: 0 } }
-        .star-cl { transition: transform .8s cubic-bezier(.3,.7,.2,1); cursor: pointer; }
+        .star-cl { transition: transform .8s cubic-bezier(.3,.7,.2,1), opacity .4s; cursor: pointer; }
         .star-cl .hit { fill: transparent; }
         .star-cl:hover .hit, .star-cl.sel .hit { fill: #57e4ff12; stroke: #57e4ff55; stroke-width: 1.5; }
         .star-cl, .star-cl:focus { outline: none; }
-        @media (max-width: 860px) { .star-lbl { font-size: 22px; } }
+        @media (max-width: 860px) { .star-lbl { font-size: 22px; } .star-ring { font-size: 24px; } }
         .star-cl:focus-visible .hit { stroke: #57e4ff; stroke-width: 2; }
         @media (prefers-reduced-motion: reduce) { .star-pulse { animation: none; r: 16 } .star-cl { transition: none } }
       `}</style>
@@ -257,13 +266,18 @@ export function StarMap({ map }: { map: StudentMap }) {
   )
 }
 
-function Constellation({ c, view, selected, onOpen }: { c: LayoutCluster; view: MapClusterView; selected: boolean; onOpen: () => void }) {
+const inBand = (nodeLevel: string, level: LevelBand | null) => !level || levelBand(nodeLevel) === level
+
+function Constellation({ c, view, selected, level, onOpen }: { c: LayoutCluster; view: MapClusterView; selected: boolean; level: LevelBand | null; onOpen: () => void }) {
   const state = new Map(view.nodes.map(n => [n.code, n.state]))
+  const lvl = new Map(view.nodes.map(n => [n.code, n.level]))
+  const lit = (code: string) => inBand(lvl.get(code) ?? '', level)
+  const any = view.nodes.some(n => inBand(n.level, level))
   const at = new Map(c.nodes.map(n => [n.code, n]))
   return (
     <g
       className={`star-cl${selected ? ' sel' : ''}`}
-      style={{ transform: `translate(${c.x}px, ${c.y}px)` }}
+      style={{ transform: `translate(${c.x}px, ${c.y}px)`, opacity: any ? 1 : 0.3 }}
       tabIndex={0}
       role="button"
       aria-label={view.name}
@@ -278,10 +292,11 @@ function Constellation({ c, view, selected, onOpen }: { c: LayoutCluster; view: 
       })}
       {c.nodes.map(n => {
         const s = state.get(n.code) ?? 'fog'
+        const dim = lit(n.code) ? 1 : 0.15
         return s === 'fog'
-          ? <circle key={n.code} cx={n.x} cy={n.y} r={6.5} fill="#0a1230" stroke="#5d6a92" strokeWidth={1.5} strokeDasharray="3 3" />
+          ? <circle key={n.code} cx={n.x} cy={n.y} r={6.5} fill="#0a1230" stroke="#5d6a92" strokeWidth={1.5} strokeDasharray="3 3" opacity={dim} />
           : <circle key={n.code} cx={n.x} cy={n.y} r={s === 'knows' ? 7.5 : 6.5} fill={NODE_FILL[s]}
-              opacity={s === 'fading' ? 0.75 : 1} filter={s === 'knows' ? 'url(#sm-gl)' : undefined} />
+              opacity={(s === 'fading' ? 0.75 : 1) * dim} filter={s === 'knows' && dim === 1 ? 'url(#sm-gl)' : undefined} />
       })}
       <text className="star-lbl" y={c.radius + 28} textAnchor="middle" fontSize={17}
         fill={c.territory === 'x' ? '#7b87ab' : c.territory === 'k' ? '#ffe3a6' : '#d9e0f5'}
@@ -293,8 +308,25 @@ function Constellation({ c, view, selected, onOpen }: { c: LayoutCluster; view: 
   )
 }
 
-function Overview({ map, onOpen }: { map: StudentMap; onOpen: (code: string) => void }) {
+const BANDS: LevelBand[] = ['A2', 'B1', 'B2']
+
+/** Per level: known / still to learn / not checked. The nearest level not
+ *  closed yet = the first where under 80% of the *checked* skills are known. */
+function levelSummary(nodes: MapNodeView[]) {
+  const rows = BANDS.map(band => {
+    const ns = nodes.filter(n => levelBand(n.level) === band)
+    const known = ns.filter(n => n.state === 'knows').length
+    const unseen = ns.filter(n => n.state === 'fog').length
+    const growing = ns.length - known - unseen
+    return { band, known, growing, unseen, total: ns.length }
+  }).filter(r => r.total > 0)
+  const nearest = rows.find(r => r.known + r.growing > 0 && r.known / (r.known + r.growing) < 0.8)?.band ?? null
+  return { rows, nearest }
+}
+
+function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: LevelBand | null; onLevel: (l: LevelBand | null) => void; onOpen: (code: string) => void }) {
   const nodes = map.clusters.flatMap(c => c.nodes)
+  const levels = levelSummary(nodes)
   const known = nodes.filter(n => n.state === 'knows').length
   const growing = nodes.filter(n => n.state === 'passive' || n.state === 'border' || n.state === 'fading').length
   const unseen = nodes.filter(n => n.state === 'fog').length
@@ -311,6 +343,33 @@ function Overview({ map, onOpen }: { map: StudentMap; onOpen: (code: string) => 
             </div>
           ))}
         </div>
+      </div>
+
+      <div>
+        <h3 className="text-xs text-[#a0abcc] mb-2">За рівнями <span className="opacity-70">(орієнтовно)</span></h3>
+        <ul className="space-y-1.5">
+          {levels.rows.map(r => {
+            const on = level === r.band
+            const w = (n: number) => `${(100 * n) / r.total}%`
+            return (
+              <li key={r.band}>
+                <button type="button" onClick={() => onLevel(on ? null : r.band)} aria-pressed={on}
+                  className={`w-full text-left rounded-xl border px-3 py-2 ${on ? 'border-[#57e4ff] bg-[#16306e]' : 'border-[#27346a] bg-[#131f4d] hover:border-[#3a56a8]'}`}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <b className="text-base">{r.band}</b>
+                    {levels.nearest === r.band && <span className="text-[11px] font-semibold rounded-full px-2 bg-[#57e4ff] text-[#05202a]">найближчий</span>}
+                  </div>
+                  <div className="flex h-1.5 rounded-full overflow-hidden bg-[#1b2760] my-1.5">
+                    <i style={{ width: w(r.known), background: '#f5c45e' }} />
+                    <i style={{ width: w(r.growing), background: '#4f95ff' }} />
+                  </div>
+                  <div className="text-xs text-[#a0abcc]">знаєте {r.known} · ще вчити {r.growing} · не перевірено {r.unseen}</div>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="text-[11px] text-[#8fa4e0] mt-1.5">Не оцінка: лише показує, що з рівня вже є. Неперевірене не означає «не знаєте».</p>
       </div>
 
       {step && (
@@ -354,7 +413,9 @@ function Overview({ map, onOpen }: { map: StudentMap; onOpen: (code: string) => 
   )
 }
 
-function ClusterPanel({ c, isStep, onBack }: { c: MapClusterView; isStep: boolean; onBack: () => void }) {
+const LEVEL_NOTE: Record<string, string> = { 'B1+': 'верхня частина B1' }
+
+function ClusterPanel({ c, isStep, level, onBack }: { c: MapClusterView; isStep: boolean; level: LevelBand | null; onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const known = c.nodes.filter(n => n.state === 'knows').length
   const pct = c.nodes.length ? Math.round((100 * known) / c.nodes.length) : 0
@@ -373,16 +434,19 @@ function ClusterPanel({ c, isStep, onBack }: { c: MapClusterView; isStep: boolea
 
       <ul className="mt-4 space-y-2">
         {c.nodes.map((n: MapNodeView) => (
-          <li key={n.code}>
+          <li key={n.code} className={inBand(n.level, level) ? undefined : 'opacity-40'}>
             <button type="button" onClick={() => setOpen(open === n.code ? null : n.code)} aria-expanded={open === n.code}
               className={`w-full text-left rounded-xl border bg-[#131f4d] px-3 py-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1 items-center ${open === n.code ? 'border-[#57e4ff]' : 'border-[#27346a]'}`}>
               <Dot state={n.state} />
               <span className="text-[15px] leading-snug">{n.canDo}</span>
-              <span className={`col-start-2 justify-self-start text-xs font-semibold rounded-full px-2.5 py-px ${CHIP[n.state]}`}>{LABEL[n.state]}</span>
+              <span className="col-start-2 flex flex-wrap gap-1.5">
+                <span className={`text-xs font-semibold rounded-full px-2.5 py-px ${CHIP[n.state]}`}>{LABEL[n.state]}</span>
+                <span className="text-xs rounded-full px-2 py-px bg-[#1b2760] text-[#a0abcc]">{LEVEL_NOTE[n.level] ?? n.level}</span>
+              </span>
             </button>
             {open === n.code && (
               <div className="bg-[#0c163e] border border-t-0 border-[#27346a] rounded-b-xl -mt-1.5 p-3 text-sm text-[#d0d8ef]">
-                Рівень {n.level}. {n.state === 'fog'
+                {n.state === 'fog'
                   ? (c.checkMethod === 'speaking' ? 'Перевіримо в розмові на пробному уроці.' : 'Тест цього ще не перевіряв. Відкриємо на уроках.')
                   : n.state === 'border' ? 'Ви вже на межі: тут ростете найшвидше.'
                   : n.state === 'passive' ? 'Впізнаєте, але ще не вживаєте самі.'
