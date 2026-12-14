@@ -257,12 +257,12 @@ export function StarMap({ map }: { map: StudentMap }) {
           <span className="text-[11px] text-[#8fa4e0] bg-[#0a1230aa] px-2 rounded pointer-events-none">рівні орієнтовні</span>
           {!sheet && (
             <button type="button" onClick={() => setSheet(true)}
-              className="star-cta group mt-2 hidden sm:flex items-center gap-2 rounded-xl bg-[#57e4ff] text-[#05202a] font-bold px-4 py-2.5 text-[15px]
-                shadow-[0_4px_0_#1aa6c4,0_8px_28px_#57e4ff66] hover:brightness-110 hover:-translate-y-px active:translate-y-[3px] active:shadow-[0_1px_0_#1aa6c4]
-                transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              <span aria-hidden className="text-lg leading-none">✦</span>
+              className="group mt-2 hidden sm:flex items-center gap-1.5 rounded-full border border-[#57e4ff8c] bg-[#57e4ff1f] text-[#c6f6ff] font-semibold px-3.5 py-1.5 text-sm
+                shadow-[0_0_18px_#57e4ff33] backdrop-blur-sm hover:bg-[#57e4ff33] hover:border-[#57e4ff] hover:text-white
+                transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#57e4ff]">
+              <span aria-hidden className="text-[#57e4ff]">✦</span>
               Мій рівень {sheetLevel}: що вмію
-              <span aria-hidden className="text-lg leading-none transition-transform group-hover:translate-x-0.5">→</span>
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
             </button>
           )}
         </div>
@@ -284,14 +284,14 @@ export function StarMap({ map }: { map: StudentMap }) {
       </div>
 
       {!sheet && (
-        <div className="sm:hidden px-3 pt-3 pb-2 border-t border-[#27346a] bg-[#0b1438]">
+        <div className="sm:hidden px-3 py-2.5 border-t border-[#27346a] bg-[#0b1438]">
               <button type="button" onClick={() => setSheet(true)}
-                className="star-cta group w-full flex items-center justify-center gap-2 rounded-xl bg-[#57e4ff] text-[#05202a] font-bold px-4 py-2.5 text-[15px]
-                  shadow-[0_4px_0_#1aa6c4,0_8px_28px_#57e4ff66] hover:brightness-110 hover:-translate-y-px active:translate-y-[3px] active:shadow-[0_1px_0_#1aa6c4]
-                  transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                <span aria-hidden className="text-lg leading-none">✦</span>
+                className="group mx-auto flex items-center justify-center gap-1.5 rounded-full border border-[#57e4ff8c] bg-[#57e4ff1f] text-[#c6f6ff] font-semibold px-3.5 py-1.5 text-sm
+                  shadow-[0_0_18px_#57e4ff33] backdrop-blur-sm hover:bg-[#57e4ff33] hover:border-[#57e4ff] hover:text-white
+                  transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#57e4ff]">
+                <span aria-hidden className="text-[#57e4ff]">✦</span>
                 Мій рівень {sheetLevel}: що вмію
-                <span aria-hidden className="text-lg leading-none transition-transform group-hover:translate-x-0.5">→</span>
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
               </button>
         </div>
       )}
@@ -321,13 +321,11 @@ export function StarMap({ map }: { map: StudentMap }) {
         .star-cl:hover .hit, .star-cl.sel .hit { fill: #57e4ff12; stroke: #57e4ff55; stroke-width: 1.5; }
         .star-cl, .star-cl:focus { outline: none; }
         @media (max-width: 860px) { .star-lbl { font-size: 22px; } .star-ring { font-size: 24px; } }
-        .star-cta { animation: star-cta 2.6s ease-in-out 3; }
-        @keyframes star-cta { 0%, 100% { box-shadow: 0 4px 0 #1aa6c4, 0 8px 28px #57e4ff66 } 50% { box-shadow: 0 4px 0 #1aa6c4, 0 0 0 6px #57e4ff33, 0 8px 36px #57e4ffaa } }
         .star-bg .star-lbl, .star-bg .star-ring { display: none; }
         .star-fade { animation: star-in .5s ease-out both; }
         @keyframes star-in { from { opacity: 0; transform: scale(.96) } to { opacity: 1; transform: none } }
         .star-cl:focus-visible .hit { stroke: #57e4ff; stroke-width: 2; }
-        @media (prefers-reduced-motion: reduce) { .star-pulse { animation: none; r: 16 } .star-cl { transition: none } .star-fade { animation: none } .star-cta { animation: none } }
+        @media (prefers-reduced-motion: reduce) { .star-pulse { animation: none; r: 16 } .star-cl { transition: none } .star-fade { animation: none } }
       `}</style>
     </div>
   )
