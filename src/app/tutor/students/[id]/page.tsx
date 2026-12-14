@@ -53,7 +53,7 @@ export default async function TutorStudentPage({ params }: Props) {
 
       {map && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-slate-800">Map (as the student sees it)</h2>
+          <h2 className="text-lg font-semibold text-slate-800">My English Map (as the student sees it)</h2>
           <StarMap map={map} />
         </section>
       )}

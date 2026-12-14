@@ -7,7 +7,7 @@ import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
 
 export const metadata: Metadata = {
-  title: 'Карта англійської — Edugine',
+  title: 'My English Map — Edugine',
   description: 'Пройдіть короткий тест і одразу отримайте свою карту англійської.',
   robots: { index: false, follow: false },
 }
@@ -33,7 +33,7 @@ export default async function StartPage() {
         </div>
 
         <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
-          <h1 className="text-2xl font-bold text-slate-800 mb-1">Ваша карта англійської</h1>
+          <h1 className="text-2xl font-bold text-slate-800 mb-1">Build your English Map</h1>
           <p className="text-slate-500 text-sm mb-6">
             Короткий письмовий тест — і одразу побачите, що вже вмієте і куди рухатися далі.
           </p>

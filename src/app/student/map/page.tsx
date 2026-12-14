@@ -29,9 +29,9 @@ export default async function StudentMapPage() {
         <Link href="/student" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
           <ArrowLeft className="w-4 h-4" /> Кабінет
         </Link>
-        <h1 className="text-2xl font-bold text-slate-800">Ваша карта англійської</h1>
+        <h1 className="text-2xl font-bold text-slate-800">My English Map</h1>
         <p className="text-slate-500 text-sm">
-          Не оцінка і не рівень, а те, що ви вже вмієте, і куди рухатися далі.
+          Ваша карта англійської: не оцінка і не рівень, а те, що ви вже вмієте, і куди рухатися далі.
           {updated && <> Оновлено {updated}.</>}
         </p>
       </div>

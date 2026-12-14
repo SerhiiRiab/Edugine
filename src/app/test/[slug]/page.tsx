@@ -15,7 +15,7 @@ interface Props {
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Карта англійської — Edugine',
+  title: 'My English Map — Edugine',
   robots: { index: false, follow: false },
 }
 
