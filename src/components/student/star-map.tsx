@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
 import { levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
-import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownState, type ShownState } from '@/lib/map/palette'
+import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
 // The student's map as a star chart (ported from the prototype): clusters are
 // constellations on rings by difficulty (basics in the centre), skills are
@@ -318,7 +318,7 @@ function Constellation({ c, view, selected, level, focus, onOpen }: {
   c: LayoutCluster; view: MapClusterView; selected: boolean; level: LevelBand | null; focus: ShownState | null; onOpen: () => void
 }) {
   const node = new Map(view.nodes.map(n => [n.code, n]))
-  const shown = (code: string): ShownState => shownState(node.get(code)?.state ?? 'fog', view.provisional)
+  const shown = (code: string): ShownState => { const n = node.get(code); return n ? shownNode(n, view.provisional) : 'fog' }
   const lit = (code: string) => upToLevel(node.get(code)?.level ?? '', level) && (!focus || shown(code) === focus)
   const any = c.nodes.some(n => lit(n.code))
   const at = new Map(c.nodes.map(n => [n.code, n]))
@@ -443,7 +443,7 @@ function LevelView({ map, layout, level, focus, onOpen }: {
                       {/* the constellation line through its stars */}
                       <span aria-hidden className="absolute left-[8px] top-3 bottom-3 w-px bg-[#6f82c0] opacity-40" />
                       {nodes.map(n => {
-                        const st = shownState(n.state, c.provisional)
+                        const st = shownNode(n, c.provisional)
                         const hex = STATE_HEX[st]
                         const fog = st === 'fog'
                         const dim = focus && focus !== st
@@ -602,7 +602,7 @@ function ClusterPanel({ c, isStep, level, focus, onBack }: { c: MapClusterView; 
 
       <ul className="mt-4 space-y-2">
         {c.nodes.map((n: MapNodeView) => {
-          const st = shownState(n.state, c.provisional)
+          const st = shownNode(n, c.provisional)
           const lit = upToLevel(n.level, level) && (!focus || focus === st)
           return (
           <li key={n.code} className={lit ? undefined : 'opacity-40'}>

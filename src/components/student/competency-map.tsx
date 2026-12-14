@@ -1,5 +1,5 @@
 import { Check, ChevronDown, CloudFog, Eye, Flag, TrendingDown, Target } from 'lucide-react'
-import { shownState, STATE_TEXT, SHOWN_ORDER, type ShownState } from '@/lib/map/palette'
+import { shownNode, shownState, STATE_TEXT, SHOWN_ORDER, type ShownState } from '@/lib/map/palette'
 import type { MapClusterView, StudentMap } from '@/lib/map/student-map'
 
 // Student-facing competency map (Ukrainian). Server component: no client JS,
@@ -104,7 +104,7 @@ function ClusterRow({ c }: { c: MapClusterView }) {
           <ul className="space-y-1.5">
             {c.nodes.map(n => (
               <li key={n.code} className="flex items-start gap-2 text-sm text-slate-700">
-                <span className={`mt-1.5 w-2 h-2 shrink-0 rounded-full ${STATE_META[shownState(n.state, c.provisional)].dot}`} title={STATE_META[shownState(n.state, c.provisional)].label} />
+                <span className={`mt-1.5 w-2 h-2 shrink-0 rounded-full ${STATE_META[shownNode(n, c.provisional)].dot}`} title={STATE_META[shownNode(n, c.provisional)].label} />
                 <span>{n.canDo}</span>
               </li>
             ))}

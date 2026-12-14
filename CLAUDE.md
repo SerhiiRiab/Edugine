@@ -200,6 +200,11 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   levels; a topic opens its panel; the same button, now «← Повернутися до карти», closes (so does «Показати на карті» —
   the next-step button in the side panel, which flies to that constellation). The sky itself is
   unchanged by it.
+  **Guess from the topic** (`lib/map/guess.ts`, view only): the test asks 1–2
+  tasks per topic (60 tasks, 126 skills), so in a topic the test found
+  «knows», unchecked skills up to the highest known skill's level are shown
+  «Схоже, знаєте» (`MapNodeView.guess`, state 'knows'); harder ones stay fog.
+  Stored states, the report and next steps don't change.
   `loadStudentMap` also returns `clusterEdges`, `nodeEdges` and node `level`.
   The old list is under «Показати всі теми списком». Sizes: on `/student/map`
   the map breaks out of the narrow student layout (negative margins, not a

@@ -3,12 +3,15 @@ import type { Goal } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { MapEdge, MapState } from './engine'
 import { CLUSTER_SKILLS, nextSteps, type NextStepPick } from './next-steps'
+import { guessFromTopic } from './guess'
 
 // A student's map as the /student screens show it: every cluster with its
 // state (fog where nothing is known yet), the "can do" nodes inside, and the
 // three next steps. Read with the service role; callers check who may see it.
 
-export interface MapNodeView { code: string; canDo: string; level: string; state: MapState }
+/** guess: not checked, drawn «Схоже, знаєте» from its known topic (lib/map/guess.ts);
+ *  state is then 'knows' so counts and levels treat it like the colour shows. */
+export interface MapNodeView { code: string; canDo: string; level: string; state: MapState; guess?: boolean }
 
 export interface MapClusterView {
   code: string
@@ -52,6 +55,10 @@ export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<
 
   const clusters: MapClusterView[] = (cl.data ?? []).map(c => {
     const s = stateOf.get(c.code)
+    const raw = (nd.data ?? [])
+      .filter(n => n.cluster_code === c.code)
+      .map(n => ({ code: n.code, canDo: n.can_do, level: n.level, state: (nodeState.get(n.code) ?? 'fog') as MapState }))
+    const guessed = guessFromTopic((s?.state as MapState) ?? 'fog', raw)
     return {
       code: c.code,
       name: c.name,
@@ -60,9 +67,7 @@ export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<
       state: (s?.state as MapState) ?? 'fog',
       provisional: Boolean(s?.provisional),
       skill: CLUSTER_SKILLS[c.code] ?? c.name,
-      nodes: (nd.data ?? [])
-        .filter(n => n.cluster_code === c.code)
-        .map(n => ({ code: n.code, canDo: n.can_do, level: n.level, state: nodeState.get(n.code) ?? 'fog' })),
+      nodes: raw.map(n => (guessed.has(n.code) ? { ...n, state: 'knows' as MapState, guess: true } : n)),
     }
   })
 
