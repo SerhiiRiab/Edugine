@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { rememberLoginMethod } from '@/lib/auth/login-method'
 
 const MIN = 8
 
@@ -40,6 +41,7 @@ export function SetPasswordCard({ hasPassword }: { hasPassword: boolean }) {
       )
       return
     }
+    rememberLoginMethod('password')
     setDone(true)
     setSaved(true)
     setOpen(false)

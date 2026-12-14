@@ -99,6 +99,8 @@ already registered. Password: optional, set on `/student`
 (`SetPasswordCard`, `updateUser({ password, data: { has_password } })`,
 shown only once the email is confirmed); sign-in with
 `signInWithPassword`; a forgotten password = the code.
+/start/login opens on the tab this device used last (`lib/auth/login-method.ts`,
+localStorage; 'password' also right after setting one), else «Код на email».
 **One account per email**: before anything is created, `/start` calls
 `prepareEmailSignIn`; if the email already has a profile (another device, a
 second try) no anonymous user is made — a sign-in link goes to that account

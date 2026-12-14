@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { rememberLoginMethod } from '@/lib/auth/login-method'
 
 /**
  * Second step of a sign-in by email: the letter carries a one-time code
@@ -44,6 +45,7 @@ export function EmailCodeStep({
       setLoading(false)
       return
     }
+    rememberLoginMethod('code')
     router.push(next)
     router.refresh()
   }

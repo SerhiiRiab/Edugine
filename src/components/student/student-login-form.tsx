@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { prepareEmailSignIn } from '@/lib/actions/students'
 import { EmailCodeStep } from '@/components/student/email-code-step'
+import { readLoginMethod, rememberLoginMethod } from '@/lib/auth/login-method'
 
 const inputClass =
   'w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition'
@@ -23,6 +24,11 @@ export function StudentLoginForm() {
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
   const [error, setError] = useState('')
+
+  // Open on the way this device signed in last time (after hydration).
+  useEffect(() => {
+    if (readLoginMethod() === 'password') setMode('password')
+  }, [])
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault()
@@ -65,6 +71,7 @@ export function StudentLoginForm() {
       )
       return
     }
+    rememberLoginMethod('password')
     router.push('/go')
     router.refresh()
   }
