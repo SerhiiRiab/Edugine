@@ -150,39 +150,3 @@ export function buildReport(input: {
 
   return { clusters, items }
 }
-
-// ── CSV ─────────────────────────────────────────────────────────────────────
-
-function csvCell(v: unknown): string {
-  const s = v === null || v === undefined ? '' : String(v)
-  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-}
-
-/** RFC 4180 CSV with a BOM, so Excel opens Cyrillic correctly. */
-export function toCsv(header: string[], rows: unknown[][]): string {
-  return '﻿' + [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'
-}
-
-const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : '')
-
-export function clustersCsv(rows: ClusterReportRow[]): string {
-  return toCsv(
-    ['cluster', 'name', 'level', 'students', 'knows', 'passive', 'border', 'fog', 'fading',
-      'provisional', 'provisional_%', 'contradictions', 'tutor_disagree', 'answers', 'correct_%', 'wrong_%', 'skipped_%', 'needs_review'],
-    rows.map(r => [
-      r.code, r.name, r.level, r.students, r.knows, r.passive, r.border, r.fog, r.fading,
-      r.provisional, r.provisionalShare === null ? '' : Math.round(r.provisionalShare * 100), r.contradictions, r.tutorDisagree,
-      r.answers, pct(r.correct, r.answers), pct(r.wrong, r.answers), pct(r.skipped, r.answers), r.needsReview,
-    ]),
-  )
-}
-
-export function itemsCsv(rows: ItemReportRow[]): string {
-  return toCsv(
-    ['item', 'cluster', 'kind', 'active', 'mechanics', 'answers', 'correct', 'wrong', 'skipped', 'correct_%', 'skipped_%', 'wrong_typed_answers'],
-    rows.map(r => [
-      r.itemCode, r.clusterCode, r.kind, r.active ? 'yes' : 'no', r.mechanics.join(' '), r.answers, r.correct, r.wrong, r.skipped,
-      pct(r.correct, r.answers), pct(r.skipped, r.answers), r.wrongTyped.map(w => `${w.text} ×${w.count}`).join('; '),
-    ]),
-  )
-}
