@@ -1,14 +1,15 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { MapState } from '@/lib/map/engine'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
 import { levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
+import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownState, type ShownState } from '@/lib/map/palette'
 
 // The student's map as a star chart (ported from the prototype): clusters are
-// constellations on three rings — known core, in progress, fog — with the edge
-// of what is known drawn around the core. Click a constellation to open its
-// skills; drag to pan, wheel or +/− to zoom.
+// constellations on rings by difficulty (basics in the centre), skills are
+// stars coloured by state (lib/map/palette.ts). Click a constellation to open
+// its skills; drag to pan, wheel or +/− to zoom. A level filter lights a level
+// and everything below it; the legend under the map lights one state.
 
 /** Short labels for the map; the full name is in the panel. */
 const SHORT: Record<string, string> = {
@@ -20,34 +21,24 @@ const SHORT: Record<string, string> = {
   F4: 'Проблема і прохання', F5: 'Гіпотетичне', R1: 'Читання',
 }
 
-const NODE_FILL: Record<MapState, string> = {
-  knows: '#f5c45e',
-  passive: '#a8cfff',
-  border: '#4f95ff',
-  fading: '#c48a40',
-  fog: '#0a1230',
+function Dot({ state }: { state: ShownState }) {
+  const hex = STATE_HEX[state]
+  if (state === 'fog') return <span className="inline-block w-3 h-3 rounded-full border-[1.5px] border-dashed shrink-0" style={{ borderColor: hex }} />
+  if (state === 'likely') return <span className="inline-block w-3 h-3 rounded-full border-[1.5px] border-dashed shrink-0" style={{ borderColor: STATE_HEX.knows, background: hex }} />
+  return <span className="inline-block w-3 h-3 rounded-full shrink-0" style={{ background: hex, boxShadow: state === 'knows' ? `0 0 8px ${hex}90` : undefined }} />
 }
 
-const LABEL: Record<MapState, string> = {
-  knows: 'Засвоєно',
-  passive: 'Пасивне знання',
-  border: 'Треба практики',
-  fading: 'Забувається',
-  fog: 'Не перевірено',
+function Chip({ state }: { state: ShownState }) {
+  const hex = STATE_HEX[state]
+  return <span className="text-xs font-semibold rounded-full px-2.5 py-px" style={{ background: `${hex}26`, color: state === 'fog' ? '#a6b0cf' : hex }}>{STATE_TEXT[state].label}</span>
 }
 
-const CHIP: Record<MapState, string> = {
-  knows: 'bg-[#f5c45e26] text-[#f5c45e]',
-  passive: 'bg-[#a8cfff22] text-[#a8cfff]',
-  border: 'bg-[#4f95ff2e] text-[#8db9ff]',
-  fading: 'bg-[#c48a4030] text-[#e0a965]',
-  fog: 'bg-[#5d6a9230] text-[#a6b0cf]',
-}
-
-function Dot({ state }: { state: MapState }) {
-  return state === 'fog'
-    ? <span className="inline-block w-3 h-3 rounded-full border-[1.5px] border-dashed border-[#5d6a92] shrink-0" />
-    : <span className="inline-block w-3 h-3 rounded-full shrink-0" style={{ background: NODE_FILL[state], boxShadow: state === 'knows' ? '0 0 8px #f5c45e90' : undefined }} />
+/** Level filter: a level includes everything below it. */
+const BAND_RANK: Record<LevelBand, number> = { A2: 0, B1: 1, B2: 2 }
+function upToLevel(nodeLevel: string, level: LevelBand | null) {
+  if (!level) return true
+  const b = levelBand(nodeLevel)
+  return b !== null && BAND_RANK[b] <= BAND_RANK[level]
 }
 
 const FULL_VIEW = { x: -60, y: -50, w: 1120 }
@@ -69,6 +60,7 @@ export function StarMap({ map }: { map: StudentMap }) {
   const [sel, setSel] = useState<string | null>(null)
   const [level, setLevel] = useState<LevelBand | null>(null)
   const [full, setFull] = useState(false)
+  const [focus, setFocus] = useState<ShownState | null>(null)
   const [view, setView] = useState(FULL_VIEW)
   const svgRef = useRef<SVGSVGElement>(null)
   const viewRef = useRef(view)
@@ -170,7 +162,8 @@ export function StarMap({ map }: { map: StudentMap }) {
   return (
     <div className={`grid lg:grid-cols-[minmax(0,1fr)_340px] overflow-hidden border-[#27346a] bg-[#101b45] text-[#e9edf9] ${
       full ? 'fixed inset-0 z-50 overflow-y-auto lg:overflow-hidden' : 'rounded-3xl border'}`}>
-      <div className={`relative overflow-hidden ${full ? 'h-[70vh] lg:h-screen' : 'h-[min(100vw,560px)] lg:h-[min(680px,calc(100vh-8rem))] lg:min-h-[440px]'}`} style={{ background: 'radial-gradient(circle at 50% 50%, #13225a 0, #0a1230 62%)' }}>
+      <div className={`flex flex-col ${full ? 'h-[75vh] lg:h-screen' : 'h-[min(115vw,620px)] lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
+      <div className="relative flex-1 min-h-0 overflow-hidden" style={{ background: 'radial-gradient(circle at 50% 50%, #13225a 0, #0a1230 62%)' }}>
         <svg
           ref={svgRef}
           viewBox={`${view.x} ${view.y} ${view.w} ${view.w}`}
@@ -212,7 +205,7 @@ export function StarMap({ map }: { map: StudentMap }) {
           })}
 
           {layout.clusters.map(c => (
-            <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code} level={level}
+            <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code} level={level} focus={focus}
               onOpen={() => { if (!moved.current) open(c.code) }} />
           ))}
 
@@ -261,8 +254,22 @@ export function StarMap({ map }: { map: StudentMap }) {
         </div>
       </div>
 
-      <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(680px,calc(100vh-8rem))] lg:min-h-[440px]'}`}>
-        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} onBack={close} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={open} />}
+      {/* Legend: what each colour means; tap one to light only those skills. */}
+      <div role="group" aria-label="Що означають кольори" className="flex flex-wrap gap-1.5 px-3 py-2 border-t border-[#27346a] bg-[#0b1438]">
+        {SHOWN_ORDER.map(st => (
+          <button key={st} type="button" aria-pressed={focus === st} title={STATE_TEXT[st].hint}
+            onClick={() => setFocus(f => (f === st ? null : st))}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs sm:text-sm ${
+              focus === st ? 'border-[#57e4ff] bg-[#16306e] text-white' : focus ? 'border-transparent text-[#6f7aa0] hover:text-white' : 'border-transparent text-[#d0d8ef] hover:border-[#27346a]'}`}>
+            <Dot state={st} />
+            {STATE_TEXT[st].label}
+          </button>
+        ))}
+      </div>
+      </div>
+
+      <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
+        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={open} />}
       </aside>
 
       <style>{`
@@ -280,13 +287,13 @@ export function StarMap({ map }: { map: StudentMap }) {
   )
 }
 
-const inBand = (nodeLevel: string, level: LevelBand | null) => !level || levelBand(nodeLevel) === level
-
-function Constellation({ c, view, selected, level, onOpen }: { c: LayoutCluster; view: MapClusterView; selected: boolean; level: LevelBand | null; onOpen: () => void }) {
-  const state = new Map(view.nodes.map(n => [n.code, n.state]))
-  const lvl = new Map(view.nodes.map(n => [n.code, n.level]))
-  const lit = (code: string) => inBand(lvl.get(code) ?? '', level)
-  const any = view.nodes.some(n => inBand(n.level, level))
+function Constellation({ c, view, selected, level, focus, onOpen }: {
+  c: LayoutCluster; view: MapClusterView; selected: boolean; level: LevelBand | null; focus: ShownState | null; onOpen: () => void
+}) {
+  const node = new Map(view.nodes.map(n => [n.code, n]))
+  const shown = (code: string): ShownState => shownState(node.get(code)?.state ?? 'fog', view.provisional)
+  const lit = (code: string) => upToLevel(node.get(code)?.level ?? '', level) && (!focus || shown(code) === focus)
+  const any = c.nodes.some(n => lit(n.code))
   const at = new Map(c.nodes.map(n => [n.code, n]))
   return (
     <g
@@ -302,18 +309,24 @@ function Constellation({ c, view, selected, level, onOpen }: { c: LayoutCluster;
       {c.edges.map(e => {
         const a = at.get(e.from)!, b = at.get(e.to)!
         return <line key={`${e.from}-${e.to}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#6f82c0" strokeWidth={1.3}
-          opacity={e.soft ? 0.35 : 0.55} strokeDasharray={e.soft ? '3 4' : undefined} />
+          opacity={(e.soft ? 0.35 : 0.55) * (any ? 1 : 0.5)} strokeDasharray={e.soft ? '3 4' : undefined} />
       })}
       {c.nodes.map(n => {
-        const s = state.get(n.code) ?? 'fog'
-        const dim = lit(n.code) ? 1 : 0.15
-        return s === 'fog'
-          ? <circle key={n.code} cx={n.x} cy={n.y} r={6.5} fill="#0a1230" stroke="#5d6a92" strokeWidth={1.5} strokeDasharray="3 3" opacity={dim} />
-          : <circle key={n.code} cx={n.x} cy={n.y} r={s === 'knows' ? 7.5 : 6.5} fill={NODE_FILL[s]}
-              opacity={(s === 'fading' ? 0.75 : 1) * dim} filter={s === 'knows' && dim === 1 ? 'url(#sm-gl)' : undefined} />
+        const st = shown(n.code)
+        const hex = STATE_HEX[st]
+        const dim = lit(n.code) ? 1 : 0.13
+        if (st === 'fog') return <circle key={n.code} cx={n.x} cy={n.y} r={6.5} fill="#0a1230" stroke={hex} strokeWidth={1.5} strokeDasharray="3 3" opacity={dim} />
+        if (st === 'likely') return (
+          <g key={n.code} opacity={dim}>
+            <circle cx={n.x} cy={n.y} r={6} fill={hex} />
+            <circle cx={n.x} cy={n.y} r={9.5} fill="none" stroke={STATE_HEX.knows} strokeWidth={1.4} strokeDasharray="2.5 2.5" />
+          </g>
+        )
+        return <circle key={n.code} cx={n.x} cy={n.y} r={st === 'knows' ? 7.5 : 6.5} fill={hex}
+          opacity={dim} filter={st === 'knows' && dim === 1 ? 'url(#sm-gl)' : undefined} />
       })}
       <text className="star-lbl" y={c.radius + 28} textAnchor="middle" fontSize={17}
-        fill={c.territory === 'x' ? '#7b87ab' : c.territory === 'k' ? '#ffe3a6' : '#d9e0f5'}
+        fill={c.territory === 'x' ? '#7b87ab' : c.territory === 'k' ? '#bbf7d0' : '#d9e0f5'}
         fontWeight={c.territory === 'k' ? 600 : 400}
         stroke="#0a1230" strokeWidth={5} strokeLinejoin="round" paintOrder="stroke">
         {SHORT[c.code] ?? view.name}
@@ -324,17 +337,23 @@ function Constellation({ c, view, selected, level, onOpen }: { c: LayoutCluster;
 
 const BANDS: LevelBand[] = ['A2', 'B1', 'B2']
 
-/** Per level: known / still to learn / not checked. The nearest level not
- *  closed yet = the first where under 80% of the *checked* skills are known. */
+type Counts = { known: number; growing: number; unseen: number; total: number }
+function count(ns: MapNodeView[]): Counts {
+  const known = ns.filter(n => n.state === 'knows').length
+  const unseen = ns.filter(n => n.state === 'fog').length
+  return { known, growing: ns.length - known - unseen, unseen, total: ns.length }
+}
+
+/** Per level, counted with everything below it (B1 = A2 + B1), plus the level
+ *  alone. The nearest level not closed yet = the first level where under 80%
+ *  of its own *checked* skills are known. */
 function levelSummary(nodes: MapNodeView[]) {
-  const rows = BANDS.map(band => {
-    const ns = nodes.filter(n => levelBand(n.level) === band)
-    const known = ns.filter(n => n.state === 'knows').length
-    const unseen = ns.filter(n => n.state === 'fog').length
-    const growing = ns.length - known - unseen
-    return { band, known, growing, unseen, total: ns.length }
-  }).filter(r => r.total > 0)
-  const nearest = rows.find(r => r.known + r.growing > 0 && r.known / (r.known + r.growing) < 0.8)?.band ?? null
+  const rows = BANDS.map(band => ({
+    band,
+    upTo: count(nodes.filter(n => upToLevel(n.level, band))),
+    own: count(nodes.filter(n => levelBand(n.level) === band)),
+  })).filter(r => r.own.total > 0)
+  const nearest = rows.find(r => r.own.known + r.own.growing > 0 && r.own.known / (r.own.known + r.own.growing) < 0.8)?.band ?? null
   return { rows, nearest }
 }
 
@@ -350,7 +369,7 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
       <div>
         <h3 className="text-xs text-[#a0abcc] mb-2">Що на карті</h3>
         <div className="grid grid-cols-3 gap-2">
-          {[[known, 'засвоєно', '#f5c45e'], [growing, 'у розвитку', '#a8cfff'], [unseen, 'ще не відкрито', '#b3bcd8']].map(([n, l, col]) => (
+          {[[known, 'знаєте', STATE_HEX.knows], [growing, 'ще вчити', STATE_HEX.border], [unseen, 'не перевірено', '#b3bcd8']].map(([n, l, col]) => (
             <div key={l as string} className="bg-[#131f4d] rounded-xl px-3 py-2.5">
               <b className="block text-2xl leading-tight" style={{ color: col as string }}>{n as number}</b>
               <span className="text-xs text-[#a0abcc]">{l as string}</span>
@@ -362,22 +381,25 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
       <div>
         <h3 className="text-xs text-[#a0abcc] mb-2">За рівнями <span className="opacity-70">(орієнтовно)</span></h3>
         <ul className="space-y-1.5">
-          {levels.rows.map(r => {
+          {levels.rows.map((r, i) => {
             const on = level === r.band
-            const w = (n: number) => `${(100 * n) / r.total}%`
+            const w = (n: number) => `${(100 * n) / r.upTo.total}%`
             return (
               <li key={r.band}>
                 <button type="button" onClick={() => onLevel(on ? null : r.band)} aria-pressed={on}
                   className={`w-full text-left rounded-xl border px-3 py-2 ${on ? 'border-[#57e4ff] bg-[#16306e]' : 'border-[#27346a] bg-[#131f4d] hover:border-[#3a56a8]'}`}>
                   <div className="flex items-baseline justify-between gap-2">
-                    <b className="text-base">{r.band}</b>
+                    <b className="text-base">{i === 0 ? r.band : `До ${r.band} включно`}</b>
                     {levels.nearest === r.band && <span className="text-[11px] font-semibold rounded-full px-2 bg-[#57e4ff] text-[#05202a]">найближчий</span>}
                   </div>
                   <div className="flex h-1.5 rounded-full overflow-hidden bg-[#1b2760] my-1.5">
-                    <i style={{ width: w(r.known), background: '#f5c45e' }} />
-                    <i style={{ width: w(r.growing), background: '#4f95ff' }} />
+                    <i style={{ width: w(r.upTo.known), background: STATE_HEX.knows }} />
+                    <i style={{ width: w(r.upTo.growing), background: STATE_HEX.border }} />
                   </div>
-                  <div className="text-xs text-[#a0abcc]">знаєте {r.known} · ще вчити {r.growing} · не перевірено {r.unseen}</div>
+                  <div className="text-xs text-[#d0d8ef]">знаєте {r.upTo.known} · ще вчити {r.upTo.growing} · не перевірено {r.upTo.unseen}</div>
+                  {i > 0 && (
+                    <div className="text-[11px] text-[#8fa4e0] mt-0.5">з них {r.band}: знаєте {r.own.known} · ще вчити {r.own.growing} · не перевірено {r.own.unseen}</div>
+                  )}
                 </button>
               </li>
             )
@@ -413,15 +435,13 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
       <div>
         <h3 className="text-xs text-[#a0abcc] mb-2">Як читати</h3>
         <ul className="space-y-1.5 text-sm">
-          <li className="flex items-center gap-2.5"><Dot state="knows" />Засвоєно: золоте ядро</li>
-          <li className="flex items-center gap-2.5"><Dot state="passive" />Пасивне знання: впізнаєте, але ще не вживаєте</li>
-          <li className="flex items-center gap-2.5"><Dot state="border" />Треба практики: ваша межа, тут ростете найшвидше</li>
-          <li className="flex items-center gap-2.5"><Dot state="fading" />Забувається: колись знали, тепер помилка</li>
-          <li className="flex items-center gap-2.5"><Dot state="fog" />Не перевірено: туман, відкриємо на уроках</li>
+          {SHOWN_ORDER.map(st => (
+            <li key={st} className="flex items-start gap-2.5"><span className="mt-1"><Dot state={st} /></span><span><b className="font-semibold">{STATE_TEXT[st].label}</b>: {STATE_TEXT[st].hint}</span></li>
+          ))}
         </ul>
       </div>
       <p className="text-xs text-[#a0abcc]">
-        Тест бачить письмо і читання. Говоріння (сузір&apos;я на краю карти) уточнимо на пробному уроці.
+        Тест бачить письмо і читання. Говоріння уточнимо на пробному уроці.
       </p>
     </div>
   )
@@ -429,7 +449,7 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
 
 const LEVEL_NOTE: Record<string, string> = { 'B1+': 'верхня частина B1' }
 
-function ClusterPanel({ c, isStep, level, onBack }: { c: MapClusterView; isStep: boolean; level: LevelBand | null; onBack: () => void }) {
+function ClusterPanel({ c, isStep, level, focus, onBack }: { c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const known = c.nodes.filter(n => n.state === 'knows').length
   const pct = c.nodes.length ? Math.round((100 * known) / c.nodes.length) : 0
@@ -439,44 +459,45 @@ function ClusterPanel({ c, isStep, level, onBack }: { c: MapClusterView; isStep:
       <div className="text-2xl font-bold leading-tight mt-1">{c.name}</div>
       <div className="text-sm text-[#a0abcc] mt-1">
         {c.level} · {c.nodes.length} вмінь
-        {c.provisional && <> · попередньо</>}
+        {c.provisional && <> · висновок за одним завданням</>}
       </div>
       <div className="h-2 rounded-full bg-[#1b2760] overflow-hidden mt-3 mb-1">
-        <i className="block h-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#f5c45e,#ffd98a)' }} />
+        <i className="block h-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#10b981,#34d399)' }} />
       </div>
-      <div className="text-sm text-[#a0abcc]">Засвоєно {pct}%</div>
+      <div className="text-sm text-[#a0abcc]">Знаєте {pct}%</div>
 
       <ul className="mt-4 space-y-2">
-        {c.nodes.map((n: MapNodeView) => (
-          <li key={n.code} className={inBand(n.level, level) ? undefined : 'opacity-40'}>
+        {c.nodes.map((n: MapNodeView) => {
+          const st = shownState(n.state, c.provisional)
+          const lit = upToLevel(n.level, level) && (!focus || focus === st)
+          return (
+          <li key={n.code} className={lit ? undefined : 'opacity-40'}>
             <button type="button" onClick={() => setOpen(open === n.code ? null : n.code)} aria-expanded={open === n.code}
               className={`w-full text-left rounded-xl border bg-[#131f4d] px-3 py-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1 items-center ${open === n.code ? 'border-[#57e4ff]' : 'border-[#27346a]'}`}>
-              <Dot state={n.state} />
+              <Dot state={st} />
               <span className="text-[15px] leading-snug">{n.canDo}</span>
               <span className="col-start-2 flex flex-wrap gap-1.5">
-                <span className={`text-xs font-semibold rounded-full px-2.5 py-px ${CHIP[n.state]}`}>{LABEL[n.state]}</span>
+                <Chip state={st} />
                 <span className="text-xs rounded-full px-2 py-px bg-[#1b2760] text-[#a0abcc]">{LEVEL_NOTE[n.level] ?? n.level}</span>
               </span>
             </button>
             {open === n.code && (
               <div className="bg-[#0c163e] border border-t-0 border-[#27346a] rounded-b-xl -mt-1.5 p-3 text-sm text-[#d0d8ef]">
-                {n.state === 'fog'
-                  ? (c.checkMethod === 'speaking' ? 'Перевіримо в розмові на пробному уроці.' : 'Тест цього ще не перевіряв. Відкриємо на уроках.')
-                  : n.state === 'border' ? 'Ви вже на межі: тут ростете найшвидше.'
-                  : n.state === 'passive' ? 'Впізнаєте, але ще не вживаєте самі.'
-                  : n.state === 'fading' ? 'Колись знали, тепер була помилка: варто повторити.'
-                  : 'Вже вживаєте правильно.'}
+                {st === 'fog' && c.checkMethod === 'speaking'
+                  ? 'Перевіримо в розмові на пробному уроці.'
+                  : `${STATE_TEXT[st].label}: ${STATE_TEXT[st].hint}.`}
               </div>
             )}
           </li>
-        ))}
+          )
+        })}
       </ul>
 
       <h3 className="text-xs text-[#a0abcc] mt-5 mb-1.5">Що далі тут</h3>
       <p className="text-sm text-[#a0abcc]">
         {isStep ? `Це ваш наступний крок: навчитися ${c.skill}.`
           : c.state === 'fog' ? (c.checkMethod === 'speaking' ? 'Говоріння тест не бачить. Подивимося разом на пробному уроці.' : 'Цю ділянку тест ще не бачив. Відкриємо на уроках.')
-          : c.state === 'knows' ? 'Ядро засвоєне. Повернемось сюди для повторення.'
+          : c.state === 'knows' ? (c.provisional ? 'Схоже, знаєте: перевіримо ще одним завданням або на уроці.' : 'Тут усе гаразд. Повернемось сюди для повторення.')
           : 'Тут поки треба закріпити те, на що ця тема спирається.'}
       </p>
     </div>

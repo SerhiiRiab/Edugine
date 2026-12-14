@@ -1,16 +1,19 @@
 import { Check, ChevronDown, CloudFog, Eye, Flag, TrendingDown, Target } from 'lucide-react'
-import type { MapState } from '@/lib/map/engine'
+import { shownState, STATE_TEXT, SHOWN_ORDER, type ShownState } from '@/lib/map/palette'
 import type { MapClusterView, StudentMap } from '@/lib/map/student-map'
 
 // Student-facing competency map (Ukrainian). Server component: no client JS,
 // clusters open with <details>.
 
-export const STATE_META: Record<MapState, { label: string; short: string; hint: string; dot: string; chip: string; Icon: typeof Check }> = {
-  knows:   { label: 'Знаєте', short: 'Знаєте', hint: 'вживаєте правильно', dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: Check },
-  passive: { label: 'Пасивно', short: 'Пасивно', hint: 'впізнаєте, але ще не вживаєте самі', dot: 'bg-sky-500', chip: 'bg-sky-50 text-sky-700 border-sky-200', Icon: Eye },
-  border:  { label: 'Межа', short: 'Межа', hint: 'наступний крок — уже майже', dot: 'bg-amber-500', chip: 'bg-amber-50 text-amber-700 border-amber-200', Icon: Flag },
-  fog:     { label: 'Туман', short: 'Туман', hint: 'поки не видно — тест сюди не дійшов або ви пропустили', dot: 'bg-slate-300', chip: 'bg-slate-50 text-slate-500 border-slate-200', Icon: CloudFog },
-  fading:  { label: 'Згасає', short: 'Згасає', hint: 'колись знали, тепер помилка', dot: 'bg-rose-500', chip: 'bg-rose-50 text-rose-700 border-rose-200', Icon: TrendingDown },
+// Words from lib/map/palette.ts; the same colours as the star map.
+const T = (st: ShownState) => ({ label: STATE_TEXT[st].label, short: STATE_TEXT[st].label, hint: STATE_TEXT[st].hint })
+export const STATE_META: Record<ShownState, { label: string; short: string; hint: string; dot: string; chip: string; Icon: typeof Check }> = {
+  knows:   { ...T('knows'), dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200', Icon: Check },
+  likely:  { ...T('likely'), dot: 'bg-emerald-200 ring-1 ring-emerald-500', chip: 'bg-emerald-50/60 text-emerald-700 border-dashed border-emerald-300', Icon: Check },
+  passive: { ...T('passive'), dot: 'bg-sky-500', chip: 'bg-sky-50 text-sky-700 border-sky-200', Icon: Eye },
+  border:  { ...T('border'), dot: 'bg-amber-400', chip: 'bg-amber-50 text-amber-700 border-amber-200', Icon: Flag },
+  fog:     { ...T('fog'), dot: 'bg-slate-300', chip: 'bg-slate-50 text-slate-500 border-slate-200', Icon: CloudFog },
+  fading:  { ...T('fading'), dot: 'bg-rose-500', chip: 'bg-rose-50 text-rose-700 border-rose-200', Icon: TrendingDown },
 }
 
 const GROUPS: { title: string; note?: string; match: (c: MapClusterView) => boolean }[] = [
@@ -27,7 +30,7 @@ function capitalize(s: string) {
 export function MapLegend() {
   return (
     <ul className="flex flex-wrap gap-2 text-xs">
-      {(['knows', 'passive', 'border', 'fog', 'fading'] as const).map(s => {
+      {SHOWN_ORDER.map(s => {
         const m = STATE_META[s]
         return (
           <li key={s} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${m.chip}`} title={m.hint}>
@@ -76,7 +79,7 @@ export function NextSteps({ steps }: { steps: StudentMap['steps'] }) {
 
 function ClusterRow({ c }: { c: MapClusterView }) {
   const speakingUntested = c.checkMethod === 'speaking' && c.state === 'fog'
-  const m = STATE_META[c.state]
+  const m = STATE_META[shownState(c.state, c.provisional)]
   return (
     <details className="group rounded-2xl border border-slate-200 bg-white open:shadow-sm">
       <summary className="list-none cursor-pointer flex items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -88,20 +91,20 @@ function ClusterRow({ c }: { c: MapClusterView }) {
         <span className={`shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border ${m.chip}`}>
           <m.Icon className="w-3 h-3" />
           {speakingUntested ? 'На уроці' : m.short}
-          {c.provisional && <span className="font-normal opacity-75">· попередньо</span>}
+          {c.provisional && c.state !== 'knows' && <span className="font-normal opacity-75">· попередньо</span>}
         </span>
         <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" />
       </summary>
       <div className="px-4 pb-4 pt-1 space-y-3">
         <p className="text-sm text-slate-600">
           Уміння: {c.skill}.
-          {c.provisional && ' «Попередньо» — висновок за одним завданням, уточнимо на уроці.'}
+          {c.provisional && ' Висновок за одним завданням, уточнимо на уроці.'}
         </p>
         {c.nodes.length > 0 && (
           <ul className="space-y-1.5">
             {c.nodes.map(n => (
               <li key={n.code} className="flex items-start gap-2 text-sm text-slate-700">
-                <span className={`mt-1.5 w-2 h-2 shrink-0 rounded-full ${STATE_META[n.state].dot}`} title={STATE_META[n.state].label} />
+                <span className={`mt-1.5 w-2 h-2 shrink-0 rounded-full ${STATE_META[shownState(n.state, c.provisional)].dot}`} title={STATE_META[shownState(n.state, c.provisional)].label} />
                 <span>{n.canDo}</span>
               </li>
             ))}
@@ -141,7 +144,7 @@ export function MapStrip({ map }: { map: StudentMap }) {
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1">
         {map.clusters.map(c => (
-          <span key={c.code} className={`w-4 h-4 rounded ${STATE_META[c.state].dot}`} title={`${c.name}: ${STATE_META[c.state].label}`} />
+          <span key={c.code} className={`w-4 h-4 rounded ${STATE_META[shownState(c.state, c.provisional)].dot}`} title={`${c.name}: ${STATE_META[shownState(c.state, c.provisional)].label}`} />
         ))}
       </div>
       <p className="text-xs text-slate-500 flex flex-wrap gap-x-3">
