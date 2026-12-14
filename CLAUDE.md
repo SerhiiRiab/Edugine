@@ -13,10 +13,14 @@ school pilot: a public **competency-map test** as a lead magnet.
 - Don't push new commits to a PR the owner may already be merging without
   saying so; prefer a new PR for follow-ups.
 - **Every lesson carries competency-map codes** (owner's rule): new lessons
-  are built with them, existing ones get them added (B1 first). Lesson tags
-  `karta:G11` / `karta:G11.3` (stored lower-case). Guide + code list for
-  authors: `docs/lesson-codes.md` (regenerate the list when `nodes.csv`
-  changes).
+  are built with them, existing ones get them added (B1 first). They live in
+  `lessons.map_codes` (094: `G11` / `G11.3`, validated against the map, max 15),
+  edited in the lesson editor's **Map codes** block
+  (`components/tutor/lesson-map-codes.tsx`, `updateLessonMapCodes`, pure
+  `lib/map/lesson-codes.ts`) — **not tags**: tags are public (public lessons,
+  cards, preview), map codes are shown nowhere else. Copied on duplication.
+  Guide + code list for authors: `docs/lesson-codes.md` (regenerate the list
+  when `nodes.csv` changes).
 - `npm run build` runs in the pre-push hook. `npm test` runs vitest
   (not in the hook).
 
@@ -27,16 +31,17 @@ import text, a self-test, items for the bank — not only to the platform code.
   skills the lesson really trains from the code list in
   `docs/lesson-codes.md` (generated from `docs/karta/nodes.csv`; node level
   A2 / B1 / B1+ / B2 — match the lesson's level).
-- Put the codes at the top of what you hand over, as lesson tags ready to
-  paste into **Tags**: `karta:G11`, `karta:G11.3` (node code when the lesson is
-  about one skill, cluster code when it is broad; max 15 tags).
+- Put the codes at the top of what you hand over, ready to paste into the
+  lesson's **Map codes** field (never into Tags — tags are public): `G11`,
+  `G11.3` (node code when the lesson is about one skill, cluster code when it
+  is broad; max 15).
 - Every exercise should practise one of those skills; say which, per
   activity, in your notes to the author (not in the student-visible text).
   Don't put `{@G11.3}` into bulk-import lines yet — the parser doesn't support
   it (`docs/karta/plan-learning-loop.md`). `{A7 G3}` is only for test-bank
   items that exist in `map_items`.
-- **Existing lessons:** when you touch or review one, propose its `karta:`
-  tags too (B1 first, then A2, B2).
+- **Existing lessons:** when you touch or review one, propose its map codes
+  too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
   never invent one — say «чекає коду» and name the missing skill.
 
@@ -274,5 +279,5 @@ After the pilot: CEFR level overlay on the map — `docs/karta/plan-cefr-overlay
 the map stays A2–B2 for now, extending it to C1 → C2 — `docs/karta/plan-levels-c1-c2.md`;
 exercises update the map + skill → lessons + node codes in all content
 (A1–C2, Business English) — `docs/karta/plan-learning-loop.md`. **Rule now:**
-tag lessons with map codes `karta:G11` / `karta:G11.3` (`lessons.tags`);
-exercise-level codes only once the parser supports `{@G11.3}`.
+every lesson gets map codes `G11` / `G11.3` in its Map codes field
+(`lessons.map_codes`, 094 — not tags); exercise-level codes only once the parser supports `{@G11.3}`.

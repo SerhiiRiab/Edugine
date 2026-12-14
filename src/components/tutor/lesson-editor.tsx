@@ -1,6 +1,8 @@
 'use client'
 
 import { StudentTestPanel } from '@/components/tutor/student-test-panel'
+import { LessonMapCodes } from '@/components/tutor/lesson-map-codes'
+import type { MapCodeOption } from '@/lib/map/lesson-codes'
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -672,9 +674,12 @@ interface Props {
   contentSets: ContentSetOption[]
   /** Coordinator/admin: show the Student test panel. */
   canManageStudentTest?: boolean
+  /** `lessons.map_codes` (094); null = column or map not available → field hidden. */
+  mapCodes?: string[] | null
+  mapCodeOptions?: MapCodeOption[]
 }
 
-export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false }: Props) {
+export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [] }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(lesson.title)
   const [description, setDescription] = useState(lesson.description ?? '')
@@ -1092,6 +1097,17 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
             />
           </div>
         </div>
+
+        {mapCodes && (
+          <LessonMapCodes
+            lessonId={lesson.id}
+            initial={mapCodes}
+            options={mapCodeOptions}
+            onSaving={() => setSaveStatus('saving')}
+            onSaved={markSaved}
+            onError={() => setSaveStatus('error')}
+          />
+        )}
 
         {/* Visibility selector */}
         <div className="mb-8 p-4 rounded-2xl border border-slate-100 bg-white space-y-3">

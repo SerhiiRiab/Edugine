@@ -4,6 +4,7 @@ import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
+import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
 type RawActivity = {
@@ -25,7 +26,7 @@ export default async function LessonEditPage({
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  const [lessonResult, rawSetsResult, linkedProgramsResult, allProgramsResult] = await Promise.all([
+  const [lessonResult, rawSetsResult, linkedProgramsResult, allProgramsResult, mapCodesResult, mapCodeOptions] = await Promise.all([
     supabase
       .from('lessons')
       .select(`
@@ -56,6 +57,12 @@ export default async function LessonEditPage({
       .select('id, title')
       .eq('tutor_id', user!.id)
       .order('title'),
+
+    // Read on its own: before migration 094 the column is missing and the
+    // editor must still open (the Map codes field is then hidden).
+    supabase.from('lessons').select('map_codes').eq('id', id).eq('owner_id', user!.id).maybeSingle(),
+
+    loadMapCodeOptions(supabase),
   ])
 
   // Deleted, or never belonged to this tutor — send them back to the list
@@ -113,6 +120,12 @@ export default async function LessonEditPage({
           cover_image_url: lesson.cover_image_url ?? null,
           self_serve: Boolean(lesson.self_serve),
         }}
+        mapCodes={
+          mapCodesResult.error || mapCodeOptions.length === 0
+            ? null
+            : ((mapCodesResult.data?.map_codes ?? []) as string[])
+        }
+        mapCodeOptions={mapCodeOptions}
         canManageStudentTest={profile ? canManageStudentTests(profile.role) : false}
         initialActivities={activities}
         contentSets={contentSets}
