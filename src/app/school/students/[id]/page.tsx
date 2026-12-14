@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { typedAnswerText } from '@/lib/map/report-core'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
+import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
 
 export const dynamic = 'force-dynamic'
@@ -70,6 +71,11 @@ export default async function SchoolStudentPage({ params }: Props) {
       {!map ? (
         <p className="text-sm text-slate-500">No map yet: the student hasn&apos;t finished an adaptive test.</p>
       ) : (
+        <>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-800">Map (as the student sees it)</h2>
+          <StarMap map={map} />
+        </section>
         <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-slate-800">Next steps (as the student sees them)</h2>
@@ -80,6 +86,7 @@ export default async function SchoolStudentPage({ params }: Props) {
             <CompetencyMap map={map} />
           </div>
         </div>
+        </>
       )}
 
       <LessonWorkspace studentId={id} />

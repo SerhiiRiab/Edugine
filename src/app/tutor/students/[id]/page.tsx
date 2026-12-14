@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { canTeachStudent } from '@/lib/tutor/access'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
+import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
 import { CONTACT_LABELS, TIME_LABELS_EN, cleanTimes, isContactMethod } from '@/lib/trial/types'
 
@@ -49,6 +50,13 @@ export default async function TutorStudentPage({ params }: Props) {
         </div>
         {trial?.note && <p className="text-sm text-slate-600 italic">“{trial.note}”</p>}
       </div>
+
+      {map && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-800">Map (as the student sees it)</h2>
+          <StarMap map={map} />
+        </section>
+      )}
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
