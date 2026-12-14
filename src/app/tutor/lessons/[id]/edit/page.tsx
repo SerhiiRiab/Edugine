@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageStudentTests } from '@/lib/auth/roles'
+import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
@@ -121,7 +121,8 @@ export default async function LessonEditPage({
           self_serve: Boolean(lesson.self_serve),
         }}
         mapCodes={
-          mapCodesResult.error || mapCodeOptions.length === 0
+          // Admin only (owner's decision); hidden for everyone else.
+          !profile || !canManageMapCodes(profile.role) || mapCodesResult.error || mapCodeOptions.length === 0
             ? null
             : ((mapCodesResult.data?.map_codes ?? []) as string[])
         }

@@ -15,7 +15,8 @@ school pilot: a public **competency-map test** as a lead magnet.
 - **Every lesson carries competency-map codes** (owner's rule): new lessons
   are built with them, existing ones get them added (B1 first). They live in
   `lessons.map_codes` (094: `G11` / `G11.3`, validated against the map, max 15),
-  edited in the lesson editor's **Map codes** block
+  edited **by admins only** in the lesson editor's **Map codes** block (hidden
+  for everyone else; `canManageMapCodes`, also checked in the action)
   (`components/tutor/lesson-map-codes.tsx`, `updateLessonMapCodes`, pure
   `lib/map/lesson-codes.ts`) — **not tags**: tags are public (public lessons,
   cards, preview), map codes are shown nowhere else. Copied on duplication.

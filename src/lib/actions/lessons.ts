@@ -14,7 +14,7 @@ import { normalizeMapCodes } from '@/lib/map/lesson-codes'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageStudentTests } from '@/lib/auth/roles'
+import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -174,6 +174,8 @@ export async function updateLessonMapCodes(
   id: string,
   input: string[],
 ): Promise<{ codes: string[]; unknown: string[] }> {
+  const profile = await getCurrentProfile()
+  if (!profile || !canManageMapCodes(profile.role)) throw new Error('Only admins can edit map codes')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Unauthorized')
