@@ -10,6 +10,8 @@ import { redirect } from 'next/navigation'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/constants'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
+import { normalizeMapCodes } from '@/lib/map/lesson-codes'
+import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageStudentTests } from '@/lib/auth/roles'
@@ -163,6 +165,32 @@ export async function updateLesson(
   revalidatePath('/tutor/lessons')
 }
 
+/**
+ * Competency-map codes of a lesson (094, `lessons.map_codes`). Not tags: tags
+ * are public, these are only for the editor and the map. Unknown codes are
+ * refused and returned so the editor can say which.
+ */
+export async function updateLessonMapCodes(
+  id: string,
+  input: string[],
+): Promise<{ codes: string[]; unknown: string[] }> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Unauthorized')
+
+  const known = (await loadMapCodeOptions(supabase)).map((o) => o.code)
+  if (known.length === 0) throw new Error('Map codes are not available')
+  const { codes, unknown } = normalizeMapCodes(input, known)
+
+  const { error } = await supabase
+    .from('lessons')
+    .update({ map_codes: codes })
+    .eq('id', id)
+    .eq('owner_id', user.id)
+  if (error) throw new Error(error.message)
+  return { codes, unknown }
+}
+
 export async function deleteLesson(id: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -237,6 +265,17 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     .single()
 
   if (insertErr || !newLesson) throw new Error('Failed to duplicate')
+
+  // Map codes (094) travel with the copy. Read separately so duplication
+  // still works on a database where 094 hasn't run yet.
+  {
+    const admin = createAdminClient()
+    const { data: codesRow } = await admin.from('lessons').select('map_codes').eq('id', id).maybeSingle()
+    const codes = (codesRow?.map_codes ?? []) as string[]
+    if (codes.length > 0) {
+      await supabase.from('lessons').update({ map_codes: codes }).eq('id', newLesson.id)
+    }
+  }
 
   const acts = (original.lesson_activities ?? []) as Array<{
     content_set_id: string
