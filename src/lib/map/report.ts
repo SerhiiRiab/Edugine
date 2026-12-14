@@ -5,7 +5,7 @@ import { buildReport, type ReportResponse } from './report-core'
 type Admin = ReturnType<typeof createAdminClient>
 
 /** Supabase caps a select at 1000 rows: page through. */
-async function all<T>(query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+export async function all<T>(query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const out: T[] = []
   const size = 1000
   for (let from = 0; ; from += size) {

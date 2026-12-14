@@ -163,6 +163,12 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - `/school/students/[id]`: a student's map + next steps + every test answer;
   linked from the Users table and from trial requests.
 - vitest resolves `@/` via `vitest.config.mts`.
+- `/school/students` («Students» in the school header): every student with a
+  map summary (state counts bar, provisional), test date / in progress, latest
+  trial request status and tutor; search by name/email, "with a map only".
+  Pure rows: `lib/school/students-core.ts` (tested); loader
+  `lib/school/students.ts`. Tutors see only their own students
+  (`/tutor/students`).
 
 ## Student funnel (stage 5d, 092)
 - Events in `product_events` (077, `trackEvent`, wrapped in `after()`):
