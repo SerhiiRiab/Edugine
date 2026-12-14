@@ -38,6 +38,11 @@ export function canManageStudentTests(role: Role): boolean {
   return role === 'admin'
 }
 
+/** Competency-map codes on lessons (Map codes field, 094): admin only. */
+export function canManageMapCodes(role: Role): boolean {
+  return role === 'admin'
+}
+
 /**
  * Mirrors set_user_role() in 084 so the UI only offers changes the DB will
  * accept. The DB function is the actual guard.
