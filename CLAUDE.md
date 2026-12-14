@@ -12,6 +12,11 @@ school pilot: a public **competency-map test** as a lead magnet.
   migration in the chat too, ready to copy.
 - Don't push new commits to a PR the owner may already be merging without
   saying so; prefer a new PR for follow-ups.
+- **Every lesson carries competency-map codes** (owner's rule): new lessons
+  are built with them, existing ones get them added (B1 first). Lesson tags
+  `karta:G11` / `karta:G11.3` (stored lower-case). Guide + code list for
+  authors: `docs/lesson-codes.md` (regenerate the list when `nodes.csv`
+  changes).
 - `npm run build` runs in the pre-push hook. `npm test` runs vitest
   (not in the hook).
 
