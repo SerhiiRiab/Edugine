@@ -66,7 +66,8 @@ export function StarMap({ map }: { map: StudentMap }) {
   const byCode = useMemo(() => new Map(map.clusters.map(c => [c.code, c])), [map])
   const pos = useMemo(() => new Map(layout.clusters.map(c => [c.code, c])), [layout])
   const [sel, setSel] = useState<string | null>(null)
-  const [level, setLevel] = useState<LevelBand | null>(null)
+  // Opens on the nearest level not closed yet (B1 lights A2 + B1); «Усі» shows all.
+  const [level, setLevel] = useState<LevelBand | null>(() => levelSummary(map.clusters.flatMap(c => c.nodes)).nearest)
   // «Мій рівень»: the level's skills written out over the sky (LevelView).
   // The star map itself stays as it is; this opens only on the button.
   const [sheet, setSheet] = useState(false)

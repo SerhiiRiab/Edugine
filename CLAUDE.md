@@ -180,7 +180,8 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   (fading), grey dashed «Не перевірено» (fog). Legend bar under the map: tap a
   state to light only those skills. Nodes in learning order; click → panel
   with the skills (state + level); pan/zoom; the first next step pulses.
-  **Level filter** «Усі · A2 · B1 · B2» is cumulative: a level lights itself
+  **Level filter** «Усі · A2 · B1 · B2» (opens on the nearest level not closed;
+  «Усі» if none) is cumulative: a level lights itself
   and everything below (B1+ = «верхня частина B1» inside B1; labelled «рівні
   орієнтовні» until a methodologist checks the levels —
   `docs/karta/plan-cefr-overlay.md`). The panel counts per level with
