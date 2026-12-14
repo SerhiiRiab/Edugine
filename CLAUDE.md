@@ -230,4 +230,8 @@ trial booking, coordinator view + per-cluster report (share of provisional,
 contradictions, tutor disagreeing after a lesson, needs_review answers — decides where to grow the bank), funnel events ✅ · 6 tutor cabinet ✅.
 Not now: auto set B, multiple schools, "supernova".
 After the pilot: CEFR level overlay on the map — `docs/karta/plan-cefr-overlay.md`;
-the map stays A2–B2 for now, extending it to C1 → C2 — `docs/karta/plan-levels-c1-c2.md`.
+the map stays A2–B2 for now, extending it to C1 → C2 — `docs/karta/plan-levels-c1-c2.md`;
+exercises update the map + skill → lessons + node codes in all content
+(A1–C2, Business English) — `docs/karta/plan-learning-loop.md`. **Rule now:**
+tag lessons with map codes `karta:G11` / `karta:G11.3` (`lessons.tags`);
+exercise-level codes only once the parser supports `{@G11.3}`.
