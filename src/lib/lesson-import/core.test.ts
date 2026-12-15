@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MECHANICS } from '@/lib/mechanics/registry'
-import { validateLessonImport, allowedModes, type ImportOptions } from './core'
+import { validateLessonImport, validateSetEdit, allowedModes, type ImportOptions } from './core'
 
 const opts: ImportOptions = { mechanics: MECHANICS, canSetMapCodes: false, knownMapCodes: ['G11', 'G11.3', 'V2'] }
 const admin: ImportOptions = { ...opts, canSetMapCodes: true }
@@ -123,5 +123,26 @@ describe('validateLessonImport', () => {
     const r = validateLessonImport({ level: 'X9', activities: [] }, opts)
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.errors).toHaveLength(3)
+  })
+})
+
+describe('validateSetEdit', () => {
+  const mechanics = MECHANICS
+  it('keeps the title when left out and parses lines', () => {
+    const r = validateSetEdit({ lines: ['cat, кіт'] }, { mechanics, mechanic: 'speed_match', currentTitle: 'Animals' })
+    expect(r.ok && r.title).toBe('Animals')
+    expect(r.ok && r.items.length).toBe(1)
+  })
+  it("refuses another mechanic and a lesson board", () => {
+    expect(validateSetEdit({ mechanic: 'sorting', items: [] }, { mechanics, mechanic: 'speed_match', currentTitle: 'x' }).ok).toBe(false)
+    expect(validateSetEdit({}, { mechanics, mechanic: 'lesson_board', currentTitle: 'x' }).ok).toBe(false)
+  })
+  it('Reading / Video: exactly one item, filled with defaults', () => {
+    const one = validateSetEdit({ items: [{ videoUrl: 'https://youtu.be/x', discussionQuestions: ['Why?'] }] },
+      { mechanics, mechanic: 'content_block:video', currentTitle: 'Video' })
+    expect(one.ok && one.items[0].data.type).toBe('video')
+    const two = validateSetEdit({ items: [{ videoUrl: 'a' }, { videoUrl: 'b' }] },
+      { mechanics, mechanic: 'content_block:video', currentTitle: 'Video' })
+    expect(two.ok).toBe(false)
   })
 })

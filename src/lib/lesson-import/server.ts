@@ -5,7 +5,8 @@ import { MECHANICS } from '@/lib/mechanics/registry'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { canManageApiKeys, canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
 import { trackEvent } from '@/lib/analytics/track'
-import { validateLessonImport, summarizePlan, allowedModes, type ImportError } from './core'
+import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, type ImportError } from './core'
+import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
 
 export type ImportOutcome =
@@ -98,12 +99,34 @@ export async function listLessons(owner: Owner) {
   }
 }
 
+type StoredItem = { data: Record<string, unknown>; position: number; item_code: string | null; cluster_code: string | null }
+
+/** Items in position order; a Reading / Video block exports its one item. */
+function exportItemsOf(mechanicId: string, raw: StoredItem[]): StoredItem[] {
+  if (mechanicId === CONTENT_BLOCK_ID) {
+    const one = primaryContentBlockItem(raw)
+    return one ? [one] : []
+  }
+  return [...raw].sort((x, y) => x.position - y.position)
+}
+
+function catalogIdOf(mechanicId: string, items: StoredItem[]): string {
+  if (mechanicId !== CONTENT_BLOCK_ID) return mechanicId
+  return `content_block:${(items[0]?.data as { type?: string } | undefined)?.type === 'video' ? 'video' : 'reading'}`
+}
+
+const exportItem = (it: StoredItem) => ({
+  ...it.data,
+  ...(it.item_code ? { item_code: it.item_code } : {}),
+  ...(it.cluster_code ? { cluster_code: it.cluster_code } : {}),
+})
+
 interface ActivityRow {
   content_set_id: string
   mechanic_id: string
   mode: string
   position: number
-  content_sets: { title: string; content_items: { data: Record<string, unknown>; position: number; item_code: string | null; cluster_code: string | null }[] } | null
+  content_sets: { title: string; content_items: StoredItem[] } | null
 }
 
 /** A lesson in the import format, with activity ids, ready to edit and PUT back. */
@@ -117,10 +140,8 @@ export async function exportLesson(owner: Owner, lessonId: string) {
 
   const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
   const activities = acts.map(a => {
-    const items = [...(a.content_sets?.content_items ?? [])].sort((x, y) => x.position - y.position)
-    const mechanic = a.mechanic_id === 'content_block'
-      ? `content_block:${(items[0]?.data as { type?: string } | undefined)?.type === 'video' ? 'video' : 'reading'}`
-      : a.mechanic_id
+    const items = exportItemsOf(a.mechanic_id, a.content_sets?.content_items ?? [])
+    const mechanic = catalogIdOf(a.mechanic_id, items)
     return {
       id: a.content_set_id,
       mechanic,
@@ -128,13 +149,7 @@ export async function exportLesson(owner: Owner, lessonId: string) {
       // The mode the editor shows: old rows can hold one the mechanic can't
       // run in (e.g. roleplay_quest stored as individual, always played shared).
       mode: (allowedModes(a.mechanic_id) as string[]).includes(a.mode) ? a.mode : allowedModes(a.mechanic_id)[0],
-      ...(a.mechanic_id === 'lesson_board' ? {} : {
-        items: items.map(it => ({
-          ...it.data,
-          ...(it.item_code ? { item_code: it.item_code } : {}),
-          ...(it.cluster_code ? { cluster_code: it.cluster_code } : {}),
-        })),
-      }),
+      ...(a.mechanic_id === 'lesson_board' ? {} : { items: items.map(exportItem) }),
     }
   })
   return {
@@ -223,4 +238,99 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
     status: 200 as const,
     body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings },
   }
+}
+
+// ── Edit one activity in place (101) ─────────────────────────────────────────
+
+const setNotFound = { status: 404 as const, body: { ok: false as const, errors: [{ message: 'Activity not found in this account.' }] } }
+
+type SetRow = {
+  id: string
+  owner_id: string
+  title: string
+  mechanic_id: string
+  content_items: StoredItem[]
+  lesson_activities: { lesson_id: string; lessons: { title: string; visibility: string | null; self_serve: boolean | null } | null }[]
+}
+
+async function loadSet(setId: string) {
+  const { data } = await createAdminClient()
+    .from('content_sets')
+    .select('id, owner_id, title, mechanic_id, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
+    .eq('id', setId)
+    .maybeSingle()
+  return data as unknown as SetRow | null
+}
+
+/** Every lesson the set is in (once each) — an edit shows in all of them. */
+function usedIn(set: SetRow) {
+  const seen = new Map<string, { lesson_id: string; title: string; visibility: string | null; student_test: boolean }>()
+  for (const a of set.lesson_activities ?? []) {
+    if (!seen.has(a.lesson_id)) {
+      seen.set(a.lesson_id, {
+        lesson_id: a.lesson_id, title: a.lessons?.title ?? '', visibility: a.lessons?.visibility ?? null,
+        student_test: !!a.lessons?.self_serve,
+      })
+    }
+  }
+  return [...seen.values()]
+}
+
+/** One activity in the lesson-import format, plus the lessons that use it. */
+export async function exportSet(owner: Owner, setId: string) {
+  const set = await loadSet(setId)
+  if (!set || set.owner_id !== owner.id) return setNotFound
+  const items = exportItemsOf(set.mechanic_id, set.content_items ?? [])
+  return {
+    status: 200 as const,
+    body: {
+      ok: true as const,
+      set_id: set.id,
+      used_in: usedIn(set),
+      activity: {
+        mechanic: catalogIdOf(set.mechanic_id, items),
+        title: set.title,
+        ...(set.mechanic_id === 'lesson_board' ? {} : { items: items.map(exportItem) }),
+      },
+    },
+  }
+}
+
+/**
+ * Replace one activity's title and items in place (update_set, 101). The set
+ * is NOT copied: every lesson that uses it gets the change (listed in
+ * "used_in"). Refused when one of those lessons is a student test.
+ */
+export async function updateSetFromJson(owner: Owner, setId: string, body: unknown, dryRun: boolean) {
+  if (!canManageApiKeys(owner.role)) {
+    return { status: 403 as const, body: { ok: false as const, errors: [{ message: 'Admins only.' }] } }
+  }
+  const set = await loadSet(setId)
+  if (!set || set.owner_id !== owner.id) return setNotFound
+  const lessons = usedIn(set)
+  if (lessons.some(l => l.student_test)) {
+    return {
+      status: 409 as const,
+      body: { ok: false as const, errors: [{ message: 'This activity is in a student test (/test/…); it is edited only in the editor, so students\' answers and maps stay intact.' }] },
+    }
+  }
+
+  const items = exportItemsOf(set.mechanic_id, set.content_items ?? [])
+  const result = validateSetEdit(body, { mechanics: MECHANICS, mechanic: catalogIdOf(set.mechanic_id, items), currentTitle: set.title })
+  if (!result.ok) return { status: 400 as const, body: { ok: false as const, errors: result.errors, warnings: result.warnings } }
+
+  const summary = { title: result.title, items: result.items.length, used_in: lessons }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, activity: summary, warnings: result.warnings } }
+
+  const { error } = await createAdminClient().rpc('update_set', {
+    p_owner: owner.id, p_set: setId, p: { title: result.title, items: result.items },
+  })
+  if (error) {
+    console.error('[lesson-import] update_set failed:', error.code, error.message)
+    return {
+      status: 500 as const,
+      body: { ok: false as const, errors: [{ message: 'The activity could not be saved; nothing was changed. Try again.' }], warnings: result.warnings },
+    }
+  }
+  return { status: 200 as const, body: { ok: true as const, set_id: setId, activity: summary, warnings: result.warnings } }
 }

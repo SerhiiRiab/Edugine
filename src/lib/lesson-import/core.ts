@@ -171,6 +171,46 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
   }
 }
 
+export type SetEditResult =
+  | { ok: true; title: string; items: PlanItem[]; warnings: string[] }
+  | { ok: false; errors: ImportError[]; warnings: string[] }
+
+/**
+ * Validate an edit of one existing activity (PUT /api/sets/<id>): the same
+ * rules as an activity in a lesson import, for the set's own mechanic.
+ * Body: { title?, items } or { title?, lines, separator?, correct? };
+ * "mechanic" may be given but must match. Title left out = kept.
+ */
+export function validateSetEdit(
+  input: unknown,
+  opts: { mechanics: ImportOptions['mechanics']; mechanic: string; currentTitle: string },
+): SetEditResult {
+  const errors: ImportError[] = []
+  const warnings: string[] = []
+  if (!isObj(input)) return { ok: false, errors: [{ message: 'The body must be a JSON object.' }], warnings }
+  if (opts.mechanic === 'lesson_board') {
+    return { ok: false, errors: [{ message: 'A Lesson Board has no content to edit.' }], warnings }
+  }
+  const given = str(input.mechanic)
+  if (given && parseCatalogMechanicId(given).mechanicId !== parseCatalogMechanicId(opts.mechanic).mechanicId) {
+    return { ok: false, errors: [{ message: `"mechanic" is ${opts.mechanic} for this activity and can't be changed.` }], warnings }
+  }
+  const raw = {
+    mechanic: opts.mechanic,
+    title: input.title === undefined ? opts.currentTitle : input.title,
+    ...(input.items !== undefined ? { items: input.items } : {}),
+    ...(input.lines !== undefined ? { lines: input.lines } : {}),
+    ...(input.separator !== undefined ? { separator: input.separator } : {}),
+    ...(input.correct !== undefined ? { correct: input.correct } : {}),
+  }
+  const act = validateActivity(raw, 1, { mechanics: opts.mechanics, canSetMapCodes: false, knownMapCodes: [] }, errors, warnings)
+  if (!act || errors.length) return { ok: false, errors: errors.map(({ activity: _a, ...e }) => e), warnings: warnings.map(w => w.replace(/^Activity 1: /, '')) }
+  if (act.mechanic_id === CONTENT_BLOCK_ID && act.items.length !== 1) {
+    return { ok: false, errors: [{ message: 'A Reading / Video activity has exactly one item.' }], warnings }
+  }
+  return { ok: true, title: act.title, items: act.items, warnings: warnings.map(w => w.replace(/^Activity 1: /, '')) }
+}
+
 function validateActivity(
   raw: unknown,
   n: number,
