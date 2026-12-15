@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
@@ -25,6 +26,8 @@ export default async function LessonEditPage({
   const { id } = await params
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  const profile = await getCurrentProfile()
+  const mapAdmin = !!profile && canManageMapCodes(profile.role)
 
   const [lessonResult, rawSetsResult, linkedProgramsResult, allProgramsResult, mapCodesResult, mapCodeOptions] = await Promise.all([
     supabase
@@ -59,8 +62,12 @@ export default async function LessonEditPage({
       .order('title'),
 
     // Read on its own: before migration 094 the column is missing and the
-    // editor must still open (the Map codes field is then hidden).
-    supabase.from('lessons').select('map_codes').eq('id', id).eq('owner_id', user!.id).maybeSingle(),
+    // editor must still open (the Map codes field is then hidden). Admins
+    // only, with the service role: since 103 the browser roles can't read
+    // map_codes at all (owner still checked here).
+    mapAdmin
+      ? createAdminClient().from('lessons').select('map_codes').eq('id', id).eq('owner_id', user!.id).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
 
     loadMapCodeOptions(supabase),
   ])
@@ -96,7 +103,6 @@ export default async function LessonEditPage({
       : null,
   }))
 
-  const profile = await getCurrentProfile()
 
   const linkedPrograms = (linkedProgramsResult.data ?? []).map(pl => ({
     programId: pl.program_id,
@@ -122,7 +128,7 @@ export default async function LessonEditPage({
         }}
         mapCodes={
           // Admin only (owner's decision); hidden for everyone else.
-          !profile || !canManageMapCodes(profile.role) || mapCodesResult.error || mapCodeOptions.length === 0
+          !mapAdmin || mapCodesResult.error || mapCodeOptions.length === 0
             ? null
             : ((mapCodesResult.data?.map_codes ?? []) as string[])
         }

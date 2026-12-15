@@ -19,7 +19,10 @@ school pilot: a public **competency-map test** as a lead magnet.
   for everyone else; `canManageMapCodes`, also checked in the action)
   (`components/tutor/lesson-map-codes.tsx`, `updateLessonMapCodes`, pure
   `lib/map/lesson-codes.ts`) — **not tags**: tags are public (public lessons,
-  cards, preview), map codes are shown nowhere else. Copied on duplication.
+  cards, preview), map codes are shown nowhere else. Hidden in the database
+  too (103): anon / authenticated can't read or write `lessons.map_codes`
+  (column privileges), so server code reads and writes them with the
+  service role, admins only. Copied on duplication only when an admin copies.
   Guide + code list for authors: `docs/lesson-codes.md` (regenerate the list
   when `nodes.csv` changes).
 - `npm run build` runs in the pre-push hook. `npm test` runs vitest
@@ -84,6 +87,9 @@ import text, a self-test, items for the bank — not only to the platform code.
   (086). **Any migration that adds a column to `profiles` must end with
   `SELECT regrant_profiles_select();`**, otherwise the new column is
   unreadable from the browser. Server code reads emails with the service role.
+- Same for `lessons` (103, hides `map_codes`): **a migration that adds a
+  column to `lessons` must end with `SELECT regrant_lessons_columns();`**,
+  otherwise the browser can't read or write it (inserts that send it fail).
 
 ## Roles and cabinets (084)
 `profiles.role`: `student | tutor | coordinator | admin`
