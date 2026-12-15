@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Plus, GraduationCap } from 'lucide-react'
 import { fetchLessons } from '@/lib/actions/lessons'
 import { LessonsList } from '@/components/tutor/lessons-list'
+import { ImportLessonButton } from '@/components/tutor/import-lesson-button'
 
 export default async function LessonsPage() {
   const { items, hasMore } = await fetchLessons({ limit: 20 })
@@ -15,6 +16,8 @@ export default async function LessonsPage() {
           </h1>
           <p className="text-slate-400 mt-1">Compose multi-activity lessons for your students</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <ImportLessonButton />
         <Link
           href="/tutor/lessons/new"
           data-tour="new-lesson-btn"
@@ -22,6 +25,7 @@ export default async function LessonsPage() {
         >
           <Plus className="w-4 h-4" />New Lesson
         </Link>
+        </div>
       </div>
 
       <LessonsList initialItems={items} initialHasMore={hasMore} />

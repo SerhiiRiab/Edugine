@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { MECHANICS } from '@/lib/mechanics/registry'
+import { validateLessonImport, allowedModes, type ImportOptions } from './core'
+
+const opts: ImportOptions = { mechanics: MECHANICS, canSetMapCodes: false, knownMapCodes: ['G11', 'G11.3', 'V2'] }
+const admin: ImportOptions = { ...opts, canSetMapCodes: true }
+
+const base = (activities: unknown[], extra: Record<string, unknown> = {}) => ({ title: 'Past Simple', activities, ...extra })
+
+describe('validateLessonImport', () => {
+  it('accepts every mechanic\'s own bulk-import example', () => {
+    for (const [id, def] of Object.entries(MECHANICS)) {
+      const bulk = def.bulkImport
+      if (!bulk?.enabled) continue
+      const sep = bulk.defaultSeparator
+      const text = typeof bulk.placeholder === 'function' ? bulk.placeholder(sep) : bulk.placeholder
+      const r = validateLessonImport(base([{ mechanic: id, title: id, lines: text }]), opts)
+      expect(r.ok, `${id}: ${JSON.stringify(!r.ok && r.errors)}`).toBe(true)
+    }
+  })
+
+  it('builds a plan with items, tags, modes and defaults', () => {
+    const r = validateLessonImport(base([
+      { mechanic: 'fill_the_gap', title: 'Gaps', lines: ['I **am/\'m** from Kyiv. {A7 G3}', '', 'She ___ home. | went'] },
+      { mechanic: 'content_block:reading', title: 'Text', items: [{ text: 'Once upon a time' }] },
+      { mechanic: 'true_false', title: 'TF', mode: 'vote', lines: 'The sky is blue | T' },
+    ], { level: 'b1', language: 'en' }), opts)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const [gaps, text, tf] = r.plan.activities
+    expect(r.plan.level).toBe('B1')
+    expect(gaps.items).toHaveLength(2)
+    expect(gaps.items[0]).toMatchObject({ item_code: 'A7', cluster_code: 'G3' })
+    expect(gaps.items[0].data).not.toHaveProperty('item_code')
+    expect(gaps.mode).toBe('individual')
+    expect(text.mechanic_id).toBe('content_block')
+    expect(text.items[0].data).toMatchObject({ type: 'text', text: 'Once upon a time', videoUrl: '' })
+    expect(tf.mode).toBe('vote')
+  })
+
+  it('reports every bad line with activity and line numbers, and writes nothing', () => {
+    const r = validateLessonImport(base([
+      { mechanic: 'speed_match', title: 'Pairs', lines: ['apple, яблуко', 'no separator here', 'dog, пес'] },
+      { mechanic: 'fill_the_gap', title: 'Gaps', lines: ['I like {@G11.3} cats | x'] },
+      { mechanic: 'nope', title: 'X', lines: ['a'] },
+    ]), opts)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.errors).toEqual(expect.arrayContaining([
+      expect.objectContaining({ activity: 1, line: 2 }),
+      expect.objectContaining({ activity: 2, line: 1 }),
+      expect.objectContaining({ activity: 3, message: expect.stringContaining('Unknown mechanic') }),
+    ]))
+  })
+
+  it('checks modes, lines vs items, a single lesson board and limits', () => {
+    expect(allowedModes('speed_match')).toEqual(['individual'])
+    expect(allowedModes('talk_time')).toEqual(['shared'])
+    const r = validateLessonImport(base([
+      { mechanic: 'speed_match', title: 'A', mode: 'shared', lines: 'a, b' },
+      { mechanic: 'speed_match', title: 'B', items: [{ front: 'a', back: 'b' }] },
+      { mechanic: 'lesson_board', title: 'Board' },
+      { mechanic: 'lesson_board', title: 'Board 2' },
+    ]), opts)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.errors.map(e => e.activity)).toEqual([1, 2, 4])
+    // content_block with no items gets one empty-but-typed reading → needs text
+    const empty = validateLessonImport(base([{ mechanic: 'content_block:reading', title: 'R' }]), opts)
+    expect(empty.ok).toBe(false)
+    const many = validateLessonImport(base(Array.from({ length: 41 }, (_, i) => ({ mechanic: 'speed_match', title: `${i}`, lines: 'a, b' }))), opts)
+    expect(many.ok).toBe(false)
+  })
+
+  it('checks items for multiple choice, word bank and readings', () => {
+    const r = validateLessonImport(base([
+      { mechanic: 'multiple_choice', title: 'MC', items: [
+        { question: 'Q?', options: ['a', 'b'], correctIndex: 1 },
+        { question: 'Q?', options: ['a', 'b'], correctIndex: 2 },
+      ] },
+      { mechanic: 'word_bank', title: 'WB', items: [{ text: 'I ___ it.', blanks: [{ answer: 'like' }], wordBank: ['like', 'hate'] }] },
+      { mechanic: 'content_block:video', title: 'Video', items: [{ text: '' }] },
+      { mechanic: 'lesson_board', title: 'Board', items: [] },
+    ]), opts)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.errors.map(e => [e.activity, e.item])).toEqual([[1, 2], [3, 1], [4, undefined]])
+  })
+
+  it('map codes: admin only, unknown codes are errors', () => {
+    const tutor = validateLessonImport(base([{ mechanic: 'speed_match', title: 'A', lines: 'a, b' }], { map_codes: ['G11.3'] }), opts)
+    expect(tutor.ok && tutor.plan.map_codes).toEqual([])
+    expect(tutor.warnings[0]).toContain('only an admin')
+    const ok = validateLessonImport(base([{ mechanic: 'speed_match', title: 'A', lines: 'a, b' }], { map_codes: ['g11.3', 'G11'] }), admin)
+    expect(ok.ok && ok.plan.map_codes).toEqual(['G11', 'G11.3'])
+    const bad = validateLessonImport(base([{ mechanic: 'speed_match', title: 'A', lines: 'a, b' }], { map_codes: ['Z9'] }), admin)
+    expect(bad.ok).toBe(false)
+  })
+
+  it('rejects a missing title, bad level and non-object bodies', () => {
+    expect(validateLessonImport(null, opts).ok).toBe(false)
+    const r = validateLessonImport({ level: 'X9', activities: [] }, opts)
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.errors).toHaveLength(3)
+  })
+})

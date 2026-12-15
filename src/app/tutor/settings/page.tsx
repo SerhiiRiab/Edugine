@@ -5,6 +5,7 @@ import { ProfileForm } from './profile-form'
 import { ContactForm } from './contact-form'
 import { RecentMessages } from './recent-messages'
 import { getRecentContactMessages } from '@/lib/actions/contact'
+import { ApiKeysSection, type ApiKeyRow } from './api-keys'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -23,6 +24,14 @@ export default async function SettingsPage() {
   const plan = (profile?.plan as 'free' | 'pro') ?? 'free'
   const proExpiresAt = profile?.pro_expires_at ?? null
   const recentMessages = await getRecentContactMessages()
+
+  // Personal API keys (095). Missing table (migration not run yet) → no section.
+  const { data: keyRows, error: keysError } = await supabase
+    .from('tutor_api_keys')
+    .select('id, name, prefix, created_at, last_used_at')
+    .is('revoked_at', null)
+    .order('created_at', { ascending: false })
+  const apiKeys = keysError ? null : ((keyRows ?? []) as ApiKeyRow[])
 
   return (
     <div className="p-8 max-w-2xl space-y-6">
@@ -61,6 +70,8 @@ export default async function SettingsPage() {
         initialBio={profile?.bio ?? ''}
         initialWebsite={profile?.website ?? ''}
       />
+
+      {apiKeys && <ApiKeysSection keys={apiKeys} />}
 
       {/* Plan & Billing */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
