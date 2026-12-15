@@ -131,7 +131,7 @@ describe('validateSetEdit', () => {
   it('keeps the title when left out and parses lines', () => {
     const r = validateSetEdit({ lines: ['cat, кіт'] }, { mechanics, mechanic: 'speed_match', currentTitle: 'Animals' })
     expect(r.ok && r.title).toBe('Animals')
-    expect(r.ok && r.items.length).toBe(1)
+    expect(r.ok && r.items?.length).toBe(1)
   })
   it("refuses another mechanic and a lesson board", () => {
     expect(validateSetEdit({ mechanic: 'sorting', items: [] }, { mechanics, mechanic: 'speed_match', currentTitle: 'x' }).ok).toBe(false)
@@ -140,9 +140,37 @@ describe('validateSetEdit', () => {
   it('Reading / Video: exactly one item, filled with defaults', () => {
     const one = validateSetEdit({ items: [{ videoUrl: 'https://youtu.be/x', discussionQuestions: ['Why?'] }] },
       { mechanics, mechanic: 'content_block:video', currentTitle: 'Video' })
-    expect(one.ok && one.items[0].data.type).toBe('video')
+    expect(one.ok && one.items?.[0].data.type).toBe('video')
     const two = validateSetEdit({ items: [{ videoUrl: 'a' }, { videoUrl: 'b' }] },
       { mechanics, mechanic: 'content_block:video', currentTitle: 'Video' })
     expect(two.ok).toBe(false)
+  })
+  it('description only: items and title kept, CRLF normalised', () => {
+    const r = validateSetEdit({ description: 'I think...\r\nI agree because...\n' },
+      { mechanics, mechanic: 'speed_debate', currentTitle: 'Debate' })
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.items).toBeUndefined()
+      expect(r.title).toBe('Debate')
+      expect(r.description).toBe('I think...\nI agree because...')
+    }
+  })
+  it('description with items; null clears; left out = kept', () => {
+    const both = validateSetEdit({ description: 'Scenario', lines: ['Cats are better than dogs.'] },
+      { mechanics, mechanic: 'speed_debate', currentTitle: 'Debate' })
+    expect(both.ok && both.items?.length).toBe(1)
+    expect(both.ok && both.description).toBe('Scenario')
+    const cleared = validateSetEdit({ description: null }, { mechanics, mechanic: 'speed_debate', currentTitle: 'Debate' })
+    expect(cleared.ok && cleared.description).toBe('')
+    const kept = validateSetEdit({ lines: ['A.'] }, { mechanics, mechanic: 'speed_debate', currentTitle: 'Debate' })
+    expect(kept.ok && 'description' in kept).toBe(false)
+  })
+  it('refuses an empty body, a non-text or too long description, a bad title', () => {
+    const o = { mechanics, mechanic: 'speed_debate', currentTitle: 'Debate' }
+    expect(validateSetEdit({}, o).ok).toBe(false)
+    expect(validateSetEdit({ description: 5 }, o).ok).toBe(false)
+    expect(validateSetEdit({ description: 'x'.repeat(10001) }, o).ok).toBe(false)
+    expect(validateSetEdit({ title: '', description: 'x' }, o).ok).toBe(false)
+    expect(validateSetEdit({ title: 'New name' }, o).ok).toBe(true)
   })
 })
