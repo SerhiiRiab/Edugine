@@ -1,0 +1,155 @@
+# Life Happens in English: B1 — документація програми
+
+*Копія документа власника, покладена в репозиторій 2026-12-15, щоб сесії Claude мали її під рукою. Уроки 1–8 є на платформі, Map codes проставлено (урок 8 — приватна чернетка; в ньому лист A підписано Sam, а не Lena: у сюжеті два покупці). Інші документи, на які посилається програма: `visual-style-guide.md`, `new-mechanics.md` (у цій теці), `../lesson-codes.md`, `../lesson-import.md`.*
+
+Оновлено: 2026-12-15. Статус: **написано уроки 1–8 з 43** (модулі 1–2 закрито).
+
+## Про програму
+
+- **Назва:** Life Happens in English: B1 (продовження A2-програми *Life Happens in English*, яку варто перейменувати на *…: A2*).
+- **Рівень:** B1. Закриває головну прогалину бібліотеки (B1 між A2-програмою і B2-уроками).
+- **Роль:** флагман школи й Edugine — «вічні B1» як цільова аудиторія; уроки-досвіди з симуляціями.
+- **Джерело:** 41 урок шкільного курсу B1(+) Сергія (Units 1–7, уроки 1–42; уроку 30 немає). Матеріал переписано під механіки Edugine: Wordwall / LearningApps / Google Drive-аудіо не використовуються, застарілі приклади (Covid, фільми 90-х, статистика) прибрано, теми тіла й гендерних стереотипів прибрано.
+- **Структура:** 10 модулів × 4 уроки + 3 квести = 43 уроки (40 звичайних + Checkpoint 1, Checkpoint 2, Final Quest).
+
+**Опис програми (452 зн.):**
+> A complete B1 English course for adults who are ready to say more than the basics. 40 interactive lessons cover films and free time, style and shopping, hobbies, technology, life changes, work and generations, family, emotions and life choices. Learners move from present tenses to the third conditional through roleplays, debates, detective games and real-life tasks: writing a complaint, telling a story, making small talk at a conference. Level: B1.
+
+## Правила, які діють для всіх уроків
+
+Головне джерело — `Edugine-Lesson-Handoff.md`, `Edugine-Lesson-Development-Guide.docx`, `claude/platform-updates-2026-12.md`, `lesson-codes.md`, `visual-style-guide.md`, `new-mechanics-2026-12.md`. Коротко:
+
+- **Назва уроку:** [пошукова тема]: [хук], без граматики. **Назви активностей:** «Механіка — цікава зрозуміла назва» (граматичні терміни в назвах активностей дозволені, для SEO).
+- **Опис:** ≤500 знаків; граматика в 1-му реченні, хук, SEO-хвіст.
+- **6–7 активностей**, жодна механіка не повторюється в уроці, ≥3 оцінювані; відкриття щоразу різне; Lesson Board після контексту («📋 Lesson Board — open here»), лише промпт інфографіки + Teacher's note, приклади з персонажів уроку.
+- **Map codes:** 1–4 коди карти на урок у поле Map codes; для кожної вправи — у нотатках, яке вміння тренує. Коди вправ `{@…}` не ставити, поки платформа не підтримує. Якщо вміння немає на карті — «чекає коду».
+- **Reading / Video** (не «Content Block»): Markdown, `==виділення==` 5–10 одиниць лексики; граматику під noticing не виділяти; діалоги — кожна репліка окремим абзацом, ім'я жирним; без `***…***`. Вступ до Video ≤ ~300 зн.
+- **Swipe Battle з мітками:** `Labels: left = …, right = …` + до якої мітки кожна картка; Correct? ON = right. Класичний режим — 12–16 карток, 28–33% неправильних near-miss.
+- **True/False:** випадковий порядок, без чергування T/F.
+- **Ролі:** імена гендерно-нейтральні (Alex, Sam, Robin, Jordan, Kai, Sasha, Charlie, Jamie, Kim, Taylor, Riley, Casey, Noa); без he/she про гравців. Персонажі текстів — будь-якої статі. Логіка сценаріїв перевіряється (мотив, звідки в ролей підказки).
+- **Нові механіки (Sentence Builder, Find the Mistake)** доступні тьюторам. Sentence Builder — усі правильні порядки через `/`, пастки, підказка-дія. Find the Mistake — лише заміна одного слова. Find і Correct the Mistake не в одному уроці.
+- **Відео:** лише YouTube; без перевіреного відео — пошуковий запит + критерії.
+- **🎨 Images:** у кожному уроці — обкладинка 16:9 + сцена для кожної Hidden Role / Mission Briefing / Drama Event / Roleplay Quest; стиль v7 (`visual-style-guide.md`). Обкладинка прямо показує дію/тему уроку; ігрові ролі не зображуються.
+
+## Карта програми
+
+Статус: ✅ написано · ⬜ ще ні. Map codes для ⬜ — попередні, уточнюються під час написання.
+
+### Module 1: Films & Free Time
+*How we live, watch and choose. Learners compare their usual routines with what's happening in their lives right now, rate films with strong adjectives, recommend what to watch and write reviews that sell.*
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 1 | Daily Routines in English: What If You Swapped Lives for a Month? | Present simple vs continuous, stative verbs | G1.3 G1.4 G1.5 | L2 | ✅ |
+| 2 | Talking About Films: Fantastic, Terrible or Just Average? | Gradable vs extreme adjectives + modifiers | F2.1 F2.2 (граматика — чекає коду) | L1 | ✅ |
+| 3 | Giving Recommendations in English: What Should I Watch Tonight? | recommend / suggest / How about + -ing, I'd rather | F3.2 G13.1 F2.2 | L3 | ✅ |
+| 4 | How to Write a Film Review in English: Make People Want to Watch It | Present simple passive | G9.1 G9.5 R1.1 | L4 | ✅ |
+
+### Module 2: Style & Shopping
+*What we wear and what we pay for it. Learners describe outfits, compare fashion trends, shop for clothes and complain when something goes wrong.*
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 5 | Clothes Vocabulary in English: How Much Is Your Outfit Really Worth? | Countable / uncountable / plural-only nouns, a pair of | G14.4 L2.4 (іменники — чекає коду) | L7 | ✅ |
+| 6 | Fast Fashion vs Sustainable Fashion: Is Cheap Really Cheaper? | Comparatives & superlatives + much / far / a bit | G14.1 G14.2 G14.6 F3.3 | L8 | ✅ |
+| 7 | Shopping for Clothes in English: Does It Really Suit Me? | (not) as…as, fit / suit / match | G14.5 L2.4 F3.1 | L9 | ✅ |
+| 8 | How to Write a Complaint Email in English: Get Your Money Back | Past simple passive, formal register | G9.2 L2.4 F4.1 F4.2 | L10 | ✅ |
+
+### Module 3: Passions & Habits
+
+| # | Урок (робоча назва) | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 9 | Weird Hobbies: Would You Try Extreme Ironing? | -ed / -ing adjectives + prepositions | L5.1 | L5 | ⬜ |
+| 10 | Find Your Passion: How People Discover What They Love | Verb + -ing / to-infinitive | G13.1 G13.2 G13.4 | нове (ідея з відео L5) | ⬜ |
+| 11 | Small Changes, Big Results: Building Healthy Habits | the more…, the more; too / enough | G14.3 G14.6 | L11 (без теми зовнішності) | ⬜ |
+| 12 | Nomophobia: Can You Survive Without Your Phone? | Quantifiers | G14.4 | L19 | ⬜ |
+| 13 | **Checkpoint 1: Midway Quest 1** | Ревізія модулів 1–3 | — | L6, L12 | ⬜ |
+
+### Module 4: Tech & Tomorrow
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 14 | Career Pivot: Your Next Move in an AI World | will / going to / present continuous for future | G6.1 G6.2 G6.4 G6.5 | L20 | ⬜ |
+| 15 | App Wars: Pitch the App of the Future | Defining relative clauses | G12.1 G12.3 | L21 | ⬜ |
+| 16 | AI in Your Daily Life: What Happens Next? | Future time clauses (as soon as, once, until) | G6.6 | L22 (тема змінена — *Will AI Replace Teachers?* уже є) | ⬜ |
+| 17 | Happy Accidents: Inventions Nobody Planned | Past simple vs past continuous | G2.4 F1.1 | L23 | ⬜ |
+
+### Module 5: Life Changes
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 18 | Starting Over: How to Handle Big Changes | get + adjective / past participle; go/do/get/take collocations | чекає коду (L3 — частково) | L31 | ⬜ |
+| 19 | Challenge or Blessing? People Who Changed Everything | Present perfect vs past simple | G3.1 G3.3 G3.4 | L32 | ⬜ |
+| 20 | Adopt or Not? Is a Pet Right for You? | First conditional | G7.1 | L34 | ⬜ |
+| 21 | Work From Anywhere: The Remote Work Debate | Linking: so that, unless, as long as, as a result | L6.4 L6.5 G7.5 | L35 (без Covid) | ⬜ |
+
+### Module 6: Generations at Work
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 22 | Millennials at Work: The Training Video Nobody Asked For | Subject vs object questions | G1.5 (частково) | L13 (YouTube Sz0o9clVQu8) | ⬜ |
+| 23 | Too Old for This Job? Ageism at Work | used to / be used to / get used to | G2.5 (be/get used to — чекає коду) | L14 | ⬜ |
+| 24 | Living Paycheck to Paycheck: Gen Z and Money | Present perfect continuous | G4.1 G4.3 | L15 | ⬜ |
+| 25 | Gen Z vs Millennials: Who Has It Harder? | whereas, while, on the other hand, both…and | L6.1 L6.3 | L16 | ⬜ |
+
+### Module 7: People Skills
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 26 | Small Talk at a Conference: Beyond the Weather | Question tags | чекає коду | L17 | ⬜ |
+| 27 | Could You Tell Me…? Asking Politely Without Sounding Rude | Indirect questions | чекає коду | нове | ⬜ |
+| 28 | Office Gossip: Guess What She Told Me! | Reported speech (statements) | G11.1 G11.2 | нове | ⬜ |
+| 29 | You Won't Believe What Happened: Telling a Great Story | Past perfect + storytelling phrases | G5.1 F1.1 F1.3 | L33 | ⬜ |
+| 30 | **Checkpoint 2: Midway Quest 2** | Ревізія модулів 4–7 | — | L18, L24, L36 | ⬜ |
+
+### Module 8: Family & Growing Up
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 31 | Helicopter or Free-Range? Parenting Styles Today | make / let / allow + object | G13.6 | L25 (YouTube ZJmT3cjqdFQ) | ⬜ |
+| 32 | Great Expectations: Who Sets the Rules? | must vs have to, mustn't vs don't have to | G10.1 G10.2 | L26 | ⬜ |
+| 33 | Screen Time for Kids: Is There a Right Answer? | Possibility: might / may / probably | G10.4 | L27 | ⬜ |
+| 34 | Young Changemakers: You're Never Too Young | can / could / be able to / manage to | чекає коду | L28 | ⬜ |
+
+### Module 9: Emotions
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 35 | Name That Feeling: Your Emotional Vocabulary | Emotion adjectives + prepositions | F1.3 (adj + prep — чекає коду) | L37 | ⬜ |
+| 36 | Say It Without Exploding: Expressing Emotions Calmly | What-clauses: What I need is… | чекає коду | L39 | ⬜ |
+| 37 | Why Do We React Like That? | blame sb for, apologise for, lose one's temper | чекає коду | L40 | ⬜ |
+| 38 | React or Respond? Keeping Calm Under Pressure | Imperatives, try + -ing for strategies | G13.3 | L41 | ⬜ |
+
+### Module 10: Choices & Regrets
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 39 | What Would You Tell Your Best Friend? | Second conditional, If I were you | G7.2 G7.4 F5.1 | L38 | ⬜ |
+| 40 | Exam Stories: What If I Had Studied Harder? | Third conditional + education collocations | G8.1 | L29 | ⬜ |
+| 41 | I Wish I Could…: Dreams and Regrets | wish + past simple / past perfect | G8.3 G8.4 F5.3 | нове | ⬜ |
+| 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
+| 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
+
+## Деталі написаних уроків (1–8)
+
+| # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
+|---|---|---|---|
+| 1 | Talk Time → Reading (Life Swap Diary) → Speed Match → 📋 → Word Choice → Correct the Mistake → Word Cards → Hidden Role | Hidden Role «Life Swap Live» (Alex, Kai = hidden, Sasha, Robin) | Maya (Manchester), Diego, Mrs Alves |
+| 2 | Multiple Choice (genre) → Reading (Film Club chat) → 📋 → Sorting → Word Bank → Taboo → Speaking Challenge → Speed Debate | — | Film Club: Leo, Amira, Kofi, Hanna |
+| 3 | Elevator Pitch → Sequence → 📋 → Swipe Battle → Sorting → Correct the Mistake → Multiple Choice → Roleplay Quest | Roleplay Quest «Movie Night Negotiation» (Alex, Sam, Jordan, Robin) | Hanna, Kofi |
+| 4 | True/False → Reading (*The Last Ferry* review) → 📋 → Fill the Gap → Word Choice → Sequence → Story Builder | — | вигадані фільми й автори |
+| 5 | Video («How much is your outfit?», YouTube-запит) → Speed Match → 📋 → Sorting → Word Choice → Word Cards → Mission Briefing | Mission Briefing «Lost Luggage» (Sam, Charlie, Jamie, Noa) | — |
+| 6 | Predict & Verify (30-Item Challenge) → Jigsaw Reading → 📋 → Correct the Mistake → Fill the Gap → Swipe Battle → Drama Event | Drama Event «Save the Brand» (бренд LOOP) | Zoe |
+| 7 | Swipe Battle (labels: Customer / Shop assistant) → Reading (Personal Shopper) → 📋 → Multiple Choice → Word Bank → Taboo → Roleplay Quest | Roleplay Quest «Vintage Market» (Kim, Taylor, Riley, Casey) | Nadia, Ben |
+| 8 | Speaking Challenge → Reading (two complaint emails) → Speed Match → 📋 → Sorting → Fill the Gap → Sequence → Story Builder | — | Lena Fischer, Sam Okafor |
+
+**Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
+
+**Правки після оновлень платформи (грудень 2026), уже видані:** Markdown-тексти Reading для уроків 1, 2, 4, 5, 7; Swipe Battle з мітками в уроці 7; нейтральні імена ролей в уроках 1, 3, 5, 7.
+
+## Відкриті питання
+
+1. **Вміння, яких немає на карті** (уроки з позначкою «чекає коду»): gradable / extreme adjectives (2); countable / uncountable / plural-only (5); get + adj / pp (18); question tags (26); indirect questions (27); be / get used to (23); ability modals (34); adjective + preposition (35); what-clauses (36); verb + preposition (37). Якщо їх додадуть на карту — дописати коди.
+2. **Коди вправ `{@…}`** — чекають підтримки платформи; до того — у нотатках для автора.
+3. **Can-do для модулів і запис «до/після»** (урок 1 ↔ Final Quest) — запропоновано для позиціонування флагмана, не затверджено.
+4. **Обкладинки уроків 1–7** — перегенерувати у v7.

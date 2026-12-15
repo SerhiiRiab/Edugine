@@ -44,6 +44,12 @@ import text, a self-test, items for the bank — not only to the platform code.
   Don't put `{@G11.3}` into bulk-import lines yet — the parser doesn't support
   it (`docs/karta/plan-learning-loop.md`). `{A7 G3}` is only for test-bank
   items that exist in `map_items`.
+- **Content docs** (owner's, copied 2026-12-15) in `docs/content/`: the B1
+  program «Life Happens in English: B1» (`b1-program.md`, 43 lessons, map
+  codes per lesson, status), the image style guide v7
+  (`visual-style-guide.md`) and the new mechanics (`new-mechanics.md`).
+  Read them before writing a lesson or an image prompt; update the program's
+  status table when a lesson is added.
 - **Existing lessons:** when you touch or review one, propose its map codes
   too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
