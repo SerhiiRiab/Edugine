@@ -27,7 +27,7 @@ The **Import lesson (JSON)** button needs no key; it is admin only too.
 ## Request
 
 ```bash
-curl -X POST https://edugine.app/api/import/lesson \
+curl -X POST https://www.edugine.app/api/import/lesson \
   -H "Authorization: Bearer egk_…" \
   -H "Content-Type: application/json" \
   --data @lesson.json
@@ -37,7 +37,7 @@ Add `"dry_run": true` to the JSON (or `?dry_run=true` to the URL) to only
 check the lesson. Nothing is written and you get a summary:
 
 ```bash
-curl -X POST "https://edugine.app/api/import/lesson?dry_run=true" \
+curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
   -H "Authorization: Bearer egk_…" -H "Content-Type: application/json" --data @lesson.json
 ```
 
@@ -163,7 +163,7 @@ stored in their own columns, like the `{A7 G3}` tag.
 
 ```json
 { "ok": true, "lesson_id": "…", "edit_path": "/tutor/lessons/…/edit",
-  "edit_url": "https://edugine.app/tutor/lessons/…/edit", "warnings": [] }
+  "edit_url": "https://www.edugine.app/tutor/lessons/…/edit", "warnings": [] }
 ```
 
 **Dry run** (`200`):
@@ -194,6 +194,50 @@ Activities, lines and items are numbered from 1. An error without
 - `413`: body over 512 KB;
 - `500`: the save failed and nothing was written.
 
+## Editing existing lessons (096)
+
+Admin key only. You can read and edit only the key owner's own lessons.
+
+| Request | Does |
+|---|---|
+| `GET /api/lessons` | lists your lessons: `id`, `title`, `level`, `visibility`, `student_test`, `updated_at` |
+| `GET /api/lessons/<id>` | returns the lesson in the same JSON format, and each activity has its `"id"` |
+| `PUT /api/lessons/<id>` | replaces the lesson from that JSON; `dry_run` works as for import |
+
+```bash
+curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/lessons/<id> > lesson.json
+# edit lesson.json, then:
+curl -X PUT "https://www.edugine.app/api/lessons/<id>?dry_run=true" \
+  -H "Authorization: Bearer egk_…" -H "Content-Type: application/json" --data @lesson.json
+```
+
+What PUT does with the activity list:
+
+- **An activity with `"id"`** is updated in place, keeping its settings
+  (instructions, timer, swipe labels). Its title, mode and position come from
+  the JSON. Its items are **replaced** by the JSON's `items` / `lines`.
+  A `lesson_board` with an `"id"` keeps its drawing.
+- **An activity without `"id"`** is a new activity.
+- **An activity left out** is unlinked from the lesson. Its content set stays in
+  *My Activities* and is not deleted.
+- The order in the JSON becomes the lesson's order.
+- `"map_codes"` left out keeps the lesson's codes; `[]` clears them.
+
+Every mechanic also takes `items`, the shape the export returns. `lines` work
+too for the mechanics that have a line format.
+
+Refused:
+
+- `409`: a **student test** lesson (`/test/…`). Students' answers and maps
+  depend on its items, so it is edited only in the lesson editor.
+- `400`: an `"id"` that is not an activity of this lesson, or an activity also
+  used in another lesson (editing it would change both). Leave `"id"` out to
+  save a new copy instead.
+- `404`: not the key owner's lesson.
+
+As with import, everything is checked first. The change is one transaction
+(`update_lesson()`), so either all of it is saved or nothing.
+
 ## How it is built
 
 - `src/lib/lesson-import/core.ts`: pure validation, which turns the JSON into
@@ -203,5 +247,6 @@ Activities, lines and items are numbered from 1. An error without
 - `src/lib/lesson-import/server.ts`: checks the key, then writes through
   `import_lesson()` (migration 095), so the lesson, content sets, items and
   activities are saved in one transaction.
-- `src/app/api/import/lesson/route.ts`: the endpoint.
+- `src/app/api/import/lesson/route.ts`, `src/app/api/lessons/…`: the endpoints
+  (shared key check and body limits in `lib/lesson-import/http.ts`).
   `src/lib/actions/lesson-import.ts`: keys and the file button.

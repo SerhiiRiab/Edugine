@@ -9,7 +9,7 @@ import type { ImportError } from '@/lib/lesson-import/core'
 interface Summary {
   title: string
   level: string | null
-  map_codes: string[]
+  map_codes: string[] | null
   activities: { title: string; mechanic: string; mode: string; items: number }[]
 }
 
@@ -106,7 +106,7 @@ export function ImportLessonButton() {
                 <p className="text-sm text-slate-700">
                   <span className="font-semibold">{summary.title}</span>
                   {summary.level ? ` · ${summary.level}` : ''}
-                  {summary.map_codes.length > 0 ? ` · map codes ${summary.map_codes.join(', ')}` : ''}
+                  {summary.map_codes?.length ? ` · map codes ${summary.map_codes.join(', ')}` : ''}
                 </p>
                 <ol className="text-sm text-slate-600 space-y-1 list-decimal list-inside">
                   {summary.activities.map((a, i) => (

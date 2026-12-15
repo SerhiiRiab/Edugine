@@ -71,3 +71,148 @@ export async function importLesson(
     body: { ok: true, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, warnings: result.warnings },
   }
 }
+
+// ── Edit existing lessons (096) ──────────────────────────────────────────────
+
+type Owner = { id: string; role: Role }
+const notFound = { status: 404 as const, body: { ok: false as const, errors: [{ message: 'Lesson not found in this account.' }] } }
+
+/** The key owner's lessons, newest first. */
+export async function listLessons(owner: Owner) {
+  const { data, error } = await createAdminClient()
+    .from('lessons')
+    .select('id, title, level, visibility, self_serve, updated_at')
+    .eq('owner_id', owner.id)
+    .order('updated_at', { ascending: false })
+    .limit(500)
+  if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'Could not read lessons.' }] } }
+  return {
+    status: 200 as const,
+    body: {
+      ok: true as const,
+      lessons: (data ?? []).map(l => ({
+        id: l.id, title: l.title, level: l.level, visibility: l.visibility,
+        student_test: !!l.self_serve, updated_at: l.updated_at,
+      })),
+    },
+  }
+}
+
+interface ActivityRow {
+  content_set_id: string
+  mechanic_id: string
+  mode: string
+  position: number
+  content_sets: { title: string; content_items: { data: Record<string, unknown>; position: number; item_code: string | null; cluster_code: string | null }[] } | null
+}
+
+/** A lesson in the import format, with activity ids, ready to edit and PUT back. */
+export async function exportLesson(owner: Owner, lessonId: string) {
+  const { data: lesson } = await createAdminClient()
+    .from('lessons')
+    .select('id, owner_id, title, description, language, level, map_codes, self_serve, lesson_activities(content_set_id, mechanic_id, mode, position, content_sets(title, content_items(data, position, item_code, cluster_code)))')
+    .eq('id', lessonId)
+    .maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return notFound
+
+  const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
+  const activities = acts.map(a => {
+    const items = [...(a.content_sets?.content_items ?? [])].sort((x, y) => x.position - y.position)
+    const mechanic = a.mechanic_id === 'content_block'
+      ? `content_block:${(items[0]?.data as { type?: string } | undefined)?.type === 'video' ? 'video' : 'reading'}`
+      : a.mechanic_id
+    return {
+      id: a.content_set_id,
+      mechanic,
+      title: a.content_sets?.title ?? '',
+      mode: a.mode,
+      ...(a.mechanic_id === 'lesson_board' ? {} : {
+        items: items.map(it => ({
+          ...it.data,
+          ...(it.item_code ? { item_code: it.item_code } : {}),
+          ...(it.cluster_code ? { cluster_code: it.cluster_code } : {}),
+        })),
+      }),
+    }
+  })
+  return {
+    status: 200 as const,
+    body: {
+      ok: true as const,
+      lesson_id: lesson.id,
+      student_test: !!lesson.self_serve,
+      lesson: {
+        title: lesson.title,
+        description: lesson.description ?? '',
+        language: lesson.language ?? 'en',
+        level: lesson.level,
+        ...(canManageMapCodes(owner.role) ? { map_codes: lesson.map_codes ?? [] } : {}),
+        activities,
+      },
+    },
+  }
+}
+
+/**
+ * Replace a lesson from JSON (the export format). Activities with "id" are
+ * updated in place, new ones created, left-out ones unlinked (sets stay in
+ * My Activities). Student-test lessons are refused. One transaction (096).
+ */
+export async function updateLessonFromJson(owner: Owner, lessonId: string, body: unknown, dryRun: boolean) {
+  if (!canManageApiKeys(owner.role)) {
+    return { status: 403 as const, body: { ok: false as const, errors: [{ message: 'Admins only.' }] } }
+  }
+  const admin = createAdminClient()
+  const { data: lesson } = await admin
+    .from('lessons')
+    .select('id, owner_id, self_serve, lesson_activities(content_set_id)')
+    .eq('id', lessonId)
+    .maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return notFound
+  if (lesson.self_serve) {
+    return {
+      status: 409 as const,
+      body: { ok: false as const, errors: [{ message: 'This lesson is a student test (/test/…); it is edited only in the lesson editor, so students\' answers and maps stay intact.' }] },
+    }
+  }
+
+  const knownMapCodes = canManageMapCodes(owner.role) ? (await loadMapCodeOptions(admin)).map(o => o.code) : []
+  const result = validateLessonImport(body, {
+    mechanics: MECHANICS, canSetMapCodes: canManageMapCodes(owner.role), knownMapCodes, allowIds: true,
+  })
+  if (!result.ok) return { status: 400 as const, body: { ok: false as const, errors: result.errors, warnings: result.warnings } }
+
+  // Ids must be this lesson's own activities, not shared with another lesson.
+  const inLesson = new Set(((lesson.lesson_activities ?? []) as { content_set_id: string }[]).map(a => a.content_set_id))
+  const ids = result.plan.activities.map(a => a.set_id).filter((x): x is string => !!x)
+  const errors: ImportError[] = []
+  const { data: elsewhere } = ids.length
+    ? await admin.from('lesson_activities').select('content_set_id').in('content_set_id', ids).neq('lesson_id', lessonId)
+    : { data: [] as { content_set_id: string }[] }
+  const shared = new Set((elsewhere ?? []).map(r => r.content_set_id))
+  result.plan.activities.forEach((a, i) => {
+    if (!a.set_id) return
+    if (!inLesson.has(a.set_id)) errors.push({ activity: i + 1, message: `"id" ${a.set_id} is not an activity of this lesson. Leave "id" out to add a new one.` })
+    else if (shared.has(a.set_id)) errors.push({ activity: i + 1, message: 'This activity is also used in another lesson; editing it here would change both. Leave "id" out to save it as a new copy.' })
+  })
+  if (errors.length) return { status: 400 as const, body: { ok: false as const, errors, warnings: result.warnings } }
+
+  const kept = new Set(ids)
+  const removed = [...inLesson].filter(id => !kept.has(id)).length
+  const summary = { ...summarizePlan(result.plan), unlinked: removed }
+
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, lesson: summary, warnings: result.warnings } }
+
+  const { error } = await admin.rpc('update_lesson', { p_owner: owner.id, p_lesson: lessonId, p: result.plan })
+  if (error) {
+    console.error('[lesson-import] update_lesson failed:', error.code, error.message)
+    return {
+      status: 500 as const,
+      body: { ok: false as const, errors: [{ message: 'The lesson could not be saved; nothing was changed. Try again.' }], warnings: result.warnings },
+    }
+  }
+  return {
+    status: 200 as const,
+    body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings: result.warnings },
+  }
+}
