@@ -169,7 +169,9 @@ export async function updateLessonMapCodes(
   if (known.length === 0) throw new Error('Map codes are not available')
   const { codes, unknown } = normalizeMapCodes(input, known)
 
-  const { error } = await supabase
+  // Service role: since 103 the browser roles can't write map_codes. The
+  // owner check stays in the query.
+  const { error } = await createAdminClient()
     .from('lessons')
     .update({ map_codes: codes })
     .eq('id', id)
@@ -253,14 +255,16 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
 
   if (insertErr || !newLesson) throw new Error('Failed to duplicate')
 
-  // Map codes (094) travel with the copy. Read separately so duplication
-  // still works on a database where 094 hasn't run yet.
-  {
+  // Map codes (094) travel with the copy only when an admin copies: tutors
+  // never see them, and since 103 only the service role reads and writes
+  // them. Read separately so duplication still works before 094.
+  const copier = await getCurrentProfile()
+  if (copier && canManageMapCodes(copier.role)) {
     const admin = createAdminClient()
     const { data: codesRow } = await admin.from('lessons').select('map_codes').eq('id', id).maybeSingle()
     const codes = (codesRow?.map_codes ?? []) as string[]
     if (codes.length > 0) {
-      await supabase.from('lessons').update({ map_codes: codes }).eq('id', newLesson.id)
+      await admin.from('lessons').update({ map_codes: codes }).eq('id', newLesson.id)
     }
   }
 
