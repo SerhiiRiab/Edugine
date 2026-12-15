@@ -6,6 +6,8 @@ import { ContactForm } from './contact-form'
 import { RecentMessages } from './recent-messages'
 import { getRecentContactMessages } from '@/lib/actions/contact'
 import { ApiKeysSection, type ApiKeyRow } from './api-keys'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canManageApiKeys } from '@/lib/auth/roles'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -25,13 +27,17 @@ export default async function SettingsPage() {
   const proExpiresAt = profile?.pro_expires_at ?? null
   const recentMessages = await getRecentContactMessages()
 
-  // Personal API keys (095). Missing table (migration not run yet) → no section.
-  const { data: keyRows, error: keysError } = await supabase
-    .from('tutor_api_keys')
-    .select('id, name, prefix, created_at, last_used_at')
-    .is('revoked_at', null)
-    .order('created_at', { ascending: false })
-  const apiKeys = keysError ? null : ((keyRows ?? []) as ApiKeyRow[])
+  // Personal API keys (095): admins only. Missing table → no section.
+  const me = await getCurrentProfile()
+  let apiKeys: ApiKeyRow[] | null = null
+  if (me && canManageApiKeys(me.role)) {
+    const { data: keyRows, error: keysError } = await supabase
+      .from('tutor_api_keys')
+      .select('id, name, prefix, created_at, last_used_at')
+      .is('revoked_at', null)
+      .order('created_at', { ascending: false })
+    apiKeys = keysError ? null : ((keyRows ?? []) as ApiKeyRow[])
+  }
 
   return (
     <div className="p-8 max-w-2xl space-y-6">
