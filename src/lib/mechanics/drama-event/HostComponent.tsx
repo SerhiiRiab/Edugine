@@ -163,8 +163,17 @@ export function EventWheel({
             <div className="relative w-full h-full">{half(leaf.from, 'top')}</div>
           </motion.div>
         )}
-        {/* the split */}
-        <div className="absolute left-0 right-0 z-20" style={{ top: '50%', height: 2, marginTop: -1, background: '#000' }} />
+        {/* The seam between the two plates: a faint line with a light edge, and hinge pins */}
+        <div className="absolute left-0 right-0 z-20 pointer-events-none" style={{
+          top: '50%', height: 2, marginTop: -1,
+          background: 'linear-gradient(rgba(0,0,0,0.45) 50%, rgba(255,255,255,0.05) 50%)',
+        }} />
+        {(['left', 'right'] as const).map(side => (
+          <div key={side} className="absolute z-20 pointer-events-none rounded-sm" style={{
+            [side]: -3, top: '50%', width: 6, height: 10, marginTop: -5,
+            background: 'linear-gradient(#3a3a3a, #1a1a1a)', boxShadow: '0 0 0 1px #000',
+          }} />
+        ))}
       </div>
 
       {/* One light per event type */}
