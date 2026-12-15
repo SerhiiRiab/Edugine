@@ -45,6 +45,17 @@ import text, a self-test, items for the bank — not only to the platform code.
   too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
   never invent one — say «чекає коду» and name the missing skill.
+- **Characters students play are gender-neutral** (owner's rule,
+  2026-12-15): in Roleplay Quest, Hidden Role and Mission Briefing (and any
+  simulation) any student can get any role, so role names are unisex (Alex,
+  Sam, Robin, Jordan, Taylor, Kim, Noa, Ari, Sasha, Jamie, Morgan, Drew, Lee,
+  Sky…; no Anna/Tom/Max) and the lesson refers to them as they / their / the
+  name — in the role cards, events, readings, jigsaw texts and exercises
+  about them. No gendered labels (Mum of Three → Parent of Three) and no
+  plot that depends on a role's gender. Background characters nobody plays
+  (a thief, a neighbour, a real person) and plain grammar sentences can keep
+  he / she. Existing lessons were converted on 2026-12-15 through the set
+  API.
 
 ## Public pages (landing, public lessons, lesson pages, blog, Teaching Lab)
 - One header everywhere: `components/marketing/site-header.tsx` (`SiteHeader`);
