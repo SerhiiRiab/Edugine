@@ -7,26 +7,24 @@ import { Play, Pause, RotateCcw, Plus, StopCircle, Dices, Timer, ChevronDown, Ch
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { DramaEventState, EventType } from './types'
 import { EVENT_TYPES, EVENT_CONFIG, computeTimeLeft, eventPool, availableEventTypes } from './types'
+import { flapSequence, flapDurations } from './flap-plan'
 
 export function DramaEventHostComponent(_props: MechanicHostProps<DramaEventState>) {
   return null
 }
 
-// ── Wheel helpers ─────────────────────────────────────────────────────────────
+// ── EventWheel: split-flap event board ───────────────────────────────────────
+// A "breaking event" board that flips through the 8 event types, slowing down
+// until it stops on the one the server picked (spinTargetIndex). Keeps its old
+// name and props. Before the first spin it shows a READY card.
 
-function polarToXY(cx: number, cy: number, r: number, angleDeg: number) {
-  const rad = (angleDeg - 90) * (Math.PI / 180)
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+function FlapText({ index, fontSize }: { index: number; fontSize: number }) {
+  if (index < 0) {
+    return <><span aria-hidden style={{ fontSize: fontSize * 1.25 }}>🎭</span><span>Ready</span></>
+  }
+  const cfg = EVENT_CONFIG[EVENT_TYPES[index]]
+  return <><span aria-hidden style={{ fontSize: fontSize * 1.25 }}>{cfg.emoji}</span><span>{cfg.label}</span></>
 }
-
-function slicePath(cx: number, cy: number, r: number, start: number, end: number): string {
-  const s = polarToXY(cx, cy, r, start)
-  const e = polarToXY(cx, cy, r, end)
-  const large = end - start > 180 ? 1 : 0
-  return `M ${cx} ${cy} L ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)} Z`
-}
-
-// ── EventWheel ────────────────────────────────────────────────────────────────
 
 export function EventWheel({
   spinState,
@@ -37,110 +35,135 @@ export function EventWheel({
   spinTargetIndex: number | null
   size?: number
 }) {
-  const N = 8
-  const [rotation, setRotation] = useState(0)
-  const prevTargetRef = useRef<number | null>(null)
-  const idPrefix = useRef(`ew${Math.random().toString(36).slice(2, 7)}`).current
+  const N = EVENT_TYPES.length
+  // What the board shows (-1 = READY) and the leaf that is falling, if any
+  const [shown, setShown] = useState(spinState === 'done' && spinTargetIndex !== null ? spinTargetIndex : -1)
+  const [leaf, setLeaf] = useState<{ from: number; to: number; ms: number; key: number } | null>(null)
+  const shownRef = useRef(shown)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const startedFor = useRef<number | null>(null)
 
   useEffect(() => {
+    const clear = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+    const show = (i: number) => { shownRef.current = i; setShown(i) }
+
     if (spinState === 'idle') {
-      prevTargetRef.current = null
+      startedFor.current = null
       return
     }
-    if (spinState !== 'spinning' || spinTargetIndex === null) return
-    if (spinTargetIndex === prevTargetRef.current) return
-    prevTargetRef.current = spinTargetIndex
+    if (spinState === 'done') {
+      // Landed (or the host picked a type by hand): show it at once
+      clear()
+      setLeaf(null)
+      if (spinTargetIndex !== null) show(spinTargetIndex)
+      return
+    }
+    if (spinTargetIndex === null || startedFor.current === spinTargetIndex) return
+    startedFor.current = spinTargetIndex
 
-    const segAngle = 360 / N
-    const targetCentre = (spinTargetIndex + 0.5) * segAngle
-    const targetR = (360 - (targetCentre % 360)) % 360
-    const currentMod = ((rotation % 360) + 360) % 360
-    let delta = targetR - currentMod
-    if (delta <= 0) delta += 360
-    setRotation(r => r + delta + 5 * 360)
+    clear()
+    const seq = flapSequence(shownRef.current, spinTargetIndex, N)
+    const durs = flapDurations(seq.length)
+    let t = 0
+    seq.forEach((next, k) => {
+      const ms = durs[k]
+      timers.current.push(setTimeout(() => {
+        setLeaf({ from: shownRef.current, to: next, ms, key: k })
+      }, t))
+      t += ms
+      timers.current.push(setTimeout(() => show(next), t))
+    })
+    timers.current.push(setTimeout(() => setLeaf(null), t))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spinState, spinTargetIndex])
 
-  const cx = 150, cy = 150, r = 138
-  const segAngle = 360 / N
-  const isSpinning = spinState === 'spinning'
+  useEffect(() => () => { timers.current.forEach(clearTimeout) }, [])
+
+  const landed = spinState === 'done' && shown >= 0
+  const accent = shown >= 0 ? EVENT_CONFIG[EVENT_TYPES[shown]].color : '#f59e0b'
+  const flapH = Math.round(size * 0.34)
+  const fontSize = Math.round(size * 0.074)
+  const top = leaf ? leaf.to : shown       // upper half: the next card
+  const bottom = leaf ? leaf.from : shown  // lower half: still the old one
+
+  const half = (index: number, part: 'top' | 'bottom') => (
+    <div
+      className="absolute left-0 right-0 overflow-hidden"
+      style={{
+        height: flapH / 2,
+        [part]: 0,
+        background: 'linear-gradient(#232323, #1a1a1a)',
+        borderRadius: part === 'top' ? '8px 8px 0 0' : '0 0 8px 8px',
+      }}
+    >
+      <div
+        className="absolute left-0 right-0 flex items-center justify-center gap-3 font-bold uppercase text-neutral-50"
+        style={{
+          height: flapH,
+          [part]: 0,
+          fontSize,
+          letterSpacing: '0.12em',
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        }}
+      >
+        <FlapText index={index} fontSize={fontSize} />
+      </div>
+    </div>
+  )
 
   return (
-    <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-      {/* Pointer */}
-      <div className="absolute top-0 left-1/2 z-20 pointer-events-none"
-        style={{ transform: 'translateX(-50%) translateY(-4px)' }}>
-        <svg width="22" height="26" viewBox="0 0 22 26">
-          <polygon points="11,24 1,1 21,1" fill="white" stroke="#0f172a" strokeWidth="1.5" />
-          <polygon points="11,24 2,2 20,2" fill="#1e293b" />
-        </svg>
+    <div
+      className="flex-shrink-0 rounded-2xl"
+      style={{
+        width: size,
+        padding: Math.round(size * 0.05),
+        background: '#0a0a0a',
+        boxShadow: landed
+          ? `inset 0 0 0 2px ${accent}, 0 0 28px -4px ${accent}, 0 12px 30px -12px rgba(0,0,0,0.7)`
+          : 'inset 0 0 0 2px #262626, 0 12px 30px -12px rgba(0,0,0,0.7)',
+        transition: 'box-shadow 0.4s',
+      }}
+    >
+      <div className="flex items-center justify-between mb-2.5 text-[10px] font-semibold uppercase text-neutral-400"
+        style={{ letterSpacing: '0.2em' }}>
+        <span>⚡ Breaking event</span>
+        <span className="flex items-center gap-1.5">
+          <span className={`inline-block w-1.5 h-1.5 rounded-full ${spinState === 'spinning' ? 'animate-pulse' : ''}`}
+            style={{ background: spinState === 'spinning' ? '#ef4444' : landed ? accent : '#404040' }} />
+          {spinState === 'spinning' ? 'Live' : landed ? 'On air' : 'Standby'}
+        </span>
       </div>
 
-      {/* Spinning wheel */}
-      <motion.div
-        className="w-full h-full"
-        animate={{ rotate: rotation }}
-        transition={isSpinning
-          ? { duration: 3.5, ease: [0.22, 0.68, 0.12, 1.0] }
-          : { duration: 0 }}
-      >
-        <svg viewBox="0 0 300 300" className="w-full h-full" style={{ filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.5))' }}>
-          <defs>
-            {EVENT_TYPES.map((_, i) => {
-              const midA = (i + 0.5) * segAngle
-              const inner = polarToXY(cx, cy, 26, midA)
-              const outer = polarToXY(cx, cy, 130, midA)
-              return (
-                <path
-                  key={i}
-                  id={`${idPrefix}-${i}`}
-                  d={`M ${inner.x.toFixed(1)} ${inner.y.toFixed(1)} L ${outer.x.toFixed(1)} ${outer.y.toFixed(1)}`}
-                />
-              )
-            })}
-          </defs>
+      {/* The flap */}
+      <div className="relative" style={{ height: flapH, perspective: 600 }}>
+        {half(top, 'top')}
+        {half(bottom, 'bottom')}
+        {leaf && (
+          <motion.div
+            key={leaf.key}
+            className="absolute left-0 right-0 top-0 z-10"
+            style={{ height: flapH / 2, transformOrigin: 'bottom' }}
+            initial={{ rotateX: 0 }}
+            animate={{ rotateX: -90 }}
+            transition={{ duration: (leaf.ms * 0.9) / 1000, ease: 'easeIn' }}
+          >
+            <div className="relative w-full h-full">{half(leaf.from, 'top')}</div>
+          </motion.div>
+        )}
+        {/* the split */}
+        <div className="absolute left-0 right-0 z-20" style={{ top: '50%', height: 2, marginTop: -1, background: '#000' }} />
+      </div>
 
-          <circle cx="150" cy="150" r="149" fill="#0f172a" />
-          <circle cx="150" cy="150" r="143" fill="#1e293b" />
-
-          {EVENT_TYPES.map((type, i) => {
-            const startA = i * segAngle
-            const endA = (i + 1) * segAngle
-            const cfg = EVENT_CONFIG[type]
-            return (
-              <g key={i}>
-                <path d={slicePath(cx, cy, r, startA, endA)} fill={cfg.color} />
-                <line
-                  x1={cx} y1={cy}
-                  x2={polarToXY(cx, cy, r, startA).x.toFixed(1)}
-                  y2={polarToXY(cx, cy, r, startA).y.toFixed(1)}
-                  stroke="rgba(0,0,0,0.3)" strokeWidth="1.5"
-                />
-                <text
-                  fill="rgba(255,255,255,0.95)"
-                  fontSize="10"
-                  fontWeight="700"
-                  fontFamily="system-ui, -apple-system, sans-serif"
-                  style={{ userSelect: 'none' }}
-                >
-                  <textPath
-                    href={`#${idPrefix}-${i}`}
-                    startOffset="50%"
-                    textAnchor="middle"
-                  >
-                    {cfg.label}
-                  </textPath>
-                </text>
-              </g>
-            )
-          })}
-
-          {/* Centre hub */}
-          <circle cx={cx} cy={cy} r="22" fill="#0f172a" />
-          <circle cx={cx} cy={cy} r="15" fill="#1e293b" />
-          <circle cx={cx} cy={cy} r="7" fill="#475569" />
-        </svg>
-      </motion.div>
+      {/* One light per event type */}
+      <div className="flex justify-center gap-1.5 mt-3">
+        {EVENT_TYPES.map((type, i) => (
+          <span key={type} className="w-1.5 h-1.5 rounded-full transition-colors"
+            style={{
+              background: i === shown ? EVENT_CONFIG[type].color : '#333',
+              boxShadow: i === shown ? `0 0 6px ${EVENT_CONFIG[type].color}` : 'none',
+            }} />
+        ))}
+      </div>
     </div>
   )
 }
@@ -447,7 +470,7 @@ export function DramaEventHostPanel({
                   : 'bg-sky-600 hover:bg-sky-700'
               }`}
             >
-              <Dices className="w-4 h-4" />{state.timerExpired ? 'Spin again 🎡' : 'Spin the Wheel'}
+              <Dices className="w-4 h-4" />{state.timerExpired ? 'Next event ⚡' : 'Draw an event'}
             </button>
 
             {state.timerExpired && (
