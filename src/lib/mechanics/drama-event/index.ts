@@ -9,11 +9,14 @@ import { DramaEventContentEditor } from './ContentEditor'
 // VALUES ('drama_event', 'Drama Event', 'Spin the wheel to trigger dramatic events. Students react, discuss and decide together.',
 //         ARRAY['shared'], 'simulations', ARRAY['simulations']);
 
-const VALID_EVENT_TYPES = ['twist', 'pressure', 'conflict', 'revelation', 'constraint', 'decision', 'crisis', 'opportunity']
+// 'wordlist' is the activity's useful-phrases card the editor stores as an item (not spun).
+const VALID_EVENT_TYPES = ['twist', 'pressure', 'conflict', 'revelation', 'constraint', 'decision', 'crisis', 'opportunity', 'wordlist']
 
 function validateItem(data: unknown): data is DramaEventItem {
   if (typeof data !== 'object' || data === null) return false
   const d = data as Record<string, unknown>
+  // The editor also stores one 'settings' item (built-in events switched off).
+  if (d.eventType === 'settings') return Array.isArray(d.builtInDisabled) && d.builtInDisabled.every(x => typeof x === 'string')
   return typeof d.eventType === 'string' && VALID_EVENT_TYPES.includes(d.eventType) && typeof d.text === 'string'
 }
 

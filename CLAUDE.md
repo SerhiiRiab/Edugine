@@ -167,8 +167,9 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   **Editing (096):** `GET /api/lessons`, `GET /api/lessons/<id>` (export with
   activity ids), `PUT /api/lessons/<id>` → `update_lesson()` in one
   transaction: id = update in place (settings kept, items replaced), no id =
-  new, left out = unlinked (set kept). Refused: student-test lessons
-  (`self_serve`), sets shared with another lesson, others' lessons.
+  new, left out = unlinked (set kept); a set shared with another lesson (or
+  twice in this one) → copied for this lesson (copy on write). Refused:
+  student-test lessons (`self_serve`), others' lessons.
   The Edugine cloud environment allows www.edugine.app and carries the
   owner's admin key, so Claude can import/edit lessons there directly.
 
