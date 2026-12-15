@@ -86,7 +86,9 @@ describe('validateLessonImport', () => {
     ]), opts)
     expect(r.ok).toBe(false)
     if (r.ok) return
-    expect(r.errors.map(e => [e.activity, e.item])).toEqual([[1, 2], [3, 1], [4, undefined]])
+    expect(r.errors.map(e => [e.activity, e.item])).toEqual([[1, 2], [4, undefined]])
+    // an empty video is only a warning (old lessons have them)
+    expect(r.warnings).toEqual(['Activity 3: Item 1: the video has no "videoUrl".'])
   })
 
   it('map codes: admin only, unknown codes are errors', () => {
@@ -112,7 +114,8 @@ describe('validateLessonImport', () => {
     if (!edit.ok) return
     expect(edit.plan.activities.map(a => [a.set_id, a.keep_items])).toEqual([[id, undefined], ['1b6c3f0e-6a51-4d2b-9a57-1f0a2b3c4d5e', true], [undefined, undefined]])
     const twice = validateLessonImport(base([acts[0], acts[0]]), { ...opts, allowIds: true })
-    expect(twice.ok).toBe(false)
+    expect(twice.ok && twice.plan.activities.map(a => a.set_id)).toEqual([id, undefined])
+    expect(twice.warnings[0]).toContain('new copy')
   })
 
   it('rejects a missing title, bad level and non-object bodies', () => {

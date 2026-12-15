@@ -5,7 +5,7 @@ import { MECHANICS } from '@/lib/mechanics/registry'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { canManageApiKeys, canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
 import { trackEvent } from '@/lib/analytics/track'
-import { validateLessonImport, summarizePlan, type ImportError } from './core'
+import { validateLessonImport, summarizePlan, allowedModes, type ImportError } from './core'
 import { hashApiKey } from './keys'
 
 export type ImportOutcome =
@@ -125,7 +125,9 @@ export async function exportLesson(owner: Owner, lessonId: string) {
       id: a.content_set_id,
       mechanic,
       title: a.content_sets?.title ?? '',
-      mode: a.mode,
+      // The mode the editor shows: old rows can hold one the mechanic can't
+      // run in (e.g. roleplay_quest stored as individual, always played shared).
+      mode: (allowedModes(a.mechanic_id) as string[]).includes(a.mode) ? a.mode : allowedModes(a.mechanic_id)[0],
       ...(a.mechanic_id === 'lesson_board' ? {} : {
         items: items.map(it => ({
           ...it.data,
@@ -186,6 +188,7 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
   const inLesson = new Set(((lesson.lesson_activities ?? []) as { content_set_id: string }[]).map(a => a.content_set_id))
   const ids = result.plan.activities.map(a => a.set_id).filter((x): x is string => !!x)
   const errors: ImportError[] = []
+  const warnings = [...result.warnings]
   const { data: elsewhere } = ids.length
     ? await admin.from('lesson_activities').select('content_set_id').in('content_set_id', ids).neq('lesson_id', lessonId)
     : { data: [] as { content_set_id: string }[] }
@@ -193,26 +196,31 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
   result.plan.activities.forEach((a, i) => {
     if (!a.set_id) return
     if (!inLesson.has(a.set_id)) errors.push({ activity: i + 1, message: `"id" ${a.set_id} is not an activity of this lesson. Leave "id" out to add a new one.` })
-    else if (shared.has(a.set_id)) errors.push({ activity: i + 1, message: 'This activity is also used in another lesson; editing it here would change both. Leave "id" out to save it as a new copy.' })
+    else if (shared.has(a.set_id)) {
+      // Copy on write: the other lesson keeps its version untouched.
+      warnings.push(`Activity ${i + 1}: also used in another lesson — saved as a new copy for this lesson (the other lesson is unchanged; this activity's settings such as instructions start empty).`)
+      delete a.set_id
+      delete a.keep_items
+    }
   })
-  if (errors.length) return { status: 400 as const, body: { ok: false as const, errors, warnings: result.warnings } }
+  if (errors.length) return { status: 400 as const, body: { ok: false as const, errors, warnings } }
 
-  const kept = new Set(ids)
+  const kept = new Set(result.plan.activities.map(a => a.set_id).filter(Boolean))
   const removed = [...inLesson].filter(id => !kept.has(id)).length
   const summary = { ...summarizePlan(result.plan), unlinked: removed }
 
-  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, lesson: summary, warnings: result.warnings } }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, lesson: summary, warnings } }
 
   const { error } = await admin.rpc('update_lesson', { p_owner: owner.id, p_lesson: lessonId, p: result.plan })
   if (error) {
     console.error('[lesson-import] update_lesson failed:', error.code, error.message)
     return {
       status: 500 as const,
-      body: { ok: false as const, errors: [{ message: 'The lesson could not be saved; nothing was changed. Try again.' }], warnings: result.warnings },
+      body: { ok: false as const, errors: [{ message: 'The lesson could not be saved; nothing was changed. Try again.' }], warnings },
     }
   }
   return {
     status: 200 as const,
-    body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings: result.warnings },
+    body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings },
   }
 }

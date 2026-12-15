@@ -220,7 +220,15 @@ What PUT does with the activity list:
 - **An activity without `"id"`** is a new activity.
 - **An activity left out** is unlinked from the lesson. Its content set stays in
   *My Activities* and is not deleted.
+- **An activity also used in another lesson**, or the same `"id"` twice, is
+  saved as a **new copy** for this lesson, with a warning. The other lesson
+  keeps its version, and the copy's settings (instructions, timer) start empty.
 - The order in the JSON becomes the lesson's order.
+- The export gives each activity the mode the editor shows. Some old rows
+  store a mode the mechanic can't run in, and the export corrects it.
+- Empty content that exists in old lessons is a warning, not an error: a
+  video with no link, a reading with no text, an empty sorting category or
+  sequence step.
 - `"map_codes"` left out keeps the lesson's codes; `[]` clears them.
 
 Every mechanic also takes `items`, the shape the export returns. `lines` work
@@ -230,9 +238,7 @@ Refused:
 
 - `409`: a **student test** lesson (`/test/…`). Students' answers and maps
   depend on its items, so it is edited only in the lesson editor.
-- `400`: an `"id"` that is not an activity of this lesson, or an activity also
-  used in another lesson (editing it would change both). Leave `"id"` out to
-  save a new copy instead.
+- `400`: an `"id"` that is not an activity of this lesson.
 - `404`: not the key owner's lesson.
 
 As with import, everything is checked first. The change is one transaction

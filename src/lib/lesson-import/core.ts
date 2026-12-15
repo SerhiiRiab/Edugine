@@ -153,15 +153,21 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
     const ids = new Set<string>()
     rawActs.forEach((raw, idx) => {
       const n = idx + 1
-      const act = validateActivity(raw, n, opts, errors)
+      const act = validateActivity(raw, n, opts, errors, warnings)
       if (!act) return
       if (act.mechanic_id === 'lesson_board' && ++boards > 1) {
         errors.push({ activity: n, message: 'A lesson can have only one lesson_board activity.' })
         return
       }
       if (act.set_id) {
-        if (ids.has(act.set_id)) { errors.push({ activity: n, message: `"id" ${act.set_id} is used twice.` }); return }
-        ids.add(act.set_id)
+        if (ids.has(act.set_id)) {
+          // The same set twice in one lesson: the second becomes its own copy.
+          warnings.push(`Activity ${n}: same "id" as an earlier activity — saved as a new copy.`)
+          delete act.set_id
+          delete act.keep_items
+        } else {
+          ids.add(act.set_id)
+        }
       }
       activities.push(act)
     })
@@ -180,6 +186,7 @@ function validateActivity(
   n: number,
   opts: ImportOptions,
   errors: ImportError[],
+  warnings: string[],
 ): PlanActivity | null {
   if (!isObj(raw)) {
     errors.push({ activity: n, message: 'Each activity must be an object.' })
@@ -187,6 +194,7 @@ function validateActivity(
   }
   const before = errors.length
   const err = (message: string, at: Partial<ImportError> = {}) => errors.push({ activity: n, ...at, message })
+  const warn = (message: string) => warnings.push(`Activity ${n}: ${message}`)
 
   const catalogId = str(raw.mechanic)
   const { mechanicId, displayType } = parseCatalogMechanicId(catalogId)
@@ -224,7 +232,7 @@ function validateActivity(
     if (hasLines) err('Reading / Video takes "items", not "lines".')
     const t = displayType ?? 'reading'
     if (!hasItems) err('"items" is required (usually one reading or video).')
-    else items = checkItems(raw.items, mechanicId, def, err, data => ({ ...emptyContentBlockItem(t), ...data }))
+    else items = checkItems(raw.items, mechanicId, def, err, warn, data => ({ ...emptyContentBlockItem(t), ...data }))
   } else if (mechanicId === 'lesson_board') {
     if (hasLines || hasItems) err('lesson_board takes no content — leave out "lines" and "items".')
   } else if (bulk && hasLines) {
@@ -234,7 +242,7 @@ function validateActivity(
   } else if (hasLines) {
     err(`${mechanicId} has no line format — use "items".`)
   } else if (hasItems) {
-    items = checkItems(raw.items, mechanicId, def, err, data => data)
+    items = checkItems(raw.items, mechanicId, def, err, warn, data => data)
   } else {
     err('"items" is required.')
   }
@@ -252,6 +260,7 @@ function checkItems(
   mechanicId: string,
   def: ImportMechanic,
   err: (message: string, at?: Partial<ImportError>) => void,
+  warn: (message: string) => void,
   fill: (data: Record<string, unknown>) => Record<string, unknown>,
 ): PlanItem[] {
   if (!Array.isArray(list)) { err('"items" must be an array of objects.'); return [] }
@@ -264,8 +273,10 @@ function checkItems(
     if (!isObj(raw)) { err('Each item must be an object.', { item: i + 1 }); return }
     const tagged = takeItemTag(raw)
     const data = fill(tagged.data)
-    const problem = def.validateItem(data) ? extraItemCheck(mechanicId, data) : 'Item does not match this mechanic\'s fields.'
-    if (problem) { err(problem, { item: i + 1 }); return }
+    if (!def.validateItem(data)) { err('Item does not match this mechanic\'s fields.', { item: i + 1 }); return }
+    const check = extraItemCheck(mechanicId, data)
+    if (check.error) { err(check.error, { item: i + 1 }); return }
+    if (check.warning) warn(`Item ${i + 1}: ${check.warning}.`)
     out.push(withTag(data, tagged.item_code, tagged.cluster_code))
   })
   return out
@@ -328,39 +339,42 @@ function parseLines(
 
 const isStrArr = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string')
 
-/** Checks the registry validators leave out, for the "items" mechanics. */
-export function extraItemCheck(mechanicId: string, d: Record<string, unknown>): string | null {
+/** Checks the registry validators leave out, for "items". Errors block the
+ *  import; warnings flag content that is empty but already exists in old lessons. */
+export function extraItemCheck(mechanicId: string, d: Record<string, unknown>): { error?: string; warning?: string } {
   switch (mechanicId) {
     case 'multiple_choice': {
       const opts = d.options as unknown[]
-      if (!isStrArr(opts) || opts.length < 2 || opts.length > 6) return '"options" must be 2–6 strings.'
+      if (!isStrArr(opts) || opts.length < 2 || opts.length > 6) return { error: '"options" must be 2–6 strings.' }
       const ci = d.correctIndex as number
-      if (!Number.isInteger(ci) || ci < 0 || ci >= opts.length) return '"correctIndex" must point at one of the options (0-based).'
-      return null
+      if (!Number.isInteger(ci) || ci < 0 || ci >= opts.length) return { error: '"correctIndex" must point at one of the options (0-based).' }
+      return {}
     }
     case 'word_bank': {
       const blanks = (String(d.text).match(/___/g) ?? []).length
-      if (blanks === 0 || blanks !== (d.blanks as unknown[]).length) return '"text" needs one ___ per entry in "blanks".'
-      if (!isStrArr(d.wordBank)) return '"wordBank" must be an array of strings.'
-      return null
+      if (blanks !== (d.blanks as unknown[]).length) return { error: '"text" needs one ___ per entry in "blanks".' }
+      if (!isStrArr(d.wordBank)) return { error: '"wordBank" must be an array of strings.' }
+      return {}
     }
     case 'sorting':
-      return str(d.name) && (d.blocks as unknown[]).length > 0 ? null : 'A category needs a "name" and at least one block.'
+      return str(d.name) && (d.blocks as unknown[]).length > 0 ? {} : { warning: 'a category has no name or no blocks' }
     case 'sequence':
-      return str(d.text) ? null : '"text" is empty.'
+      return str(d.text) ? {} : { warning: 'a step is empty' }
     case CONTENT_BLOCK_ID: {
-      if (d.type !== 'text' && d.type !== 'video') return '"type" must be "text" or "video" (or use content_block:reading / :video).'
-      if (!isStrArr(d.discussionQuestions)) return '"discussionQuestions" must be an array of strings.'
+      if (!['text', 'video', 'grammar_table', 'vocab_cards'].includes(d.type as string)) {
+        return { error: '"type" must be "text" or "video" (or use content_block:reading / :video).' }
+      }
+      if (!isStrArr(d.discussionQuestions)) return { error: '"discussionQuestions" must be an array of strings.' }
       const cards = d.trueFalseCards
       if (!Array.isArray(cards) || !cards.every(c => isObj(c) && typeof c.statement === 'string' && typeof c.isTrue === 'boolean')) {
-        return '"trueFalseCards" must be [{ "statement": "…", "isTrue": true }].'
+        return { error: '"trueFalseCards" must be [{ "statement": "…", "isTrue": true }].' }
       }
-      if (d.type === 'text' && !str(d.text)) return 'A reading needs "text".'
-      if (d.type === 'video' && !str(d.videoUrl)) return 'A video needs "videoUrl".'
-      return null
+      if (d.type === 'text' && !str(d.text)) return { warning: 'the reading has no text' }
+      if (d.type === 'video' && !str(d.videoUrl)) return { warning: 'the video has no "videoUrl"' }
+      return {}
     }
     default:
-      return null
+      return {}
   }
 }
 
