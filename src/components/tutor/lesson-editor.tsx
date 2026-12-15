@@ -92,6 +92,7 @@ import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/con
 import { INDIVIDUAL_ONLY, SHARED_ONLY, TIMER_SUPPORTED } from '@/lib/mechanics/activity-mode-capabilities'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
 import { LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
+import { MAX_TAGS, normalizeTags, splitTag } from '@/lib/lesson-tags'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -848,14 +849,14 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
   }
 
   function addTag() {
-    const val = tagInput.trim().toLowerCase()
+    const added = splitTag(tagInput).filter(t => !tags.includes(t))
     setTagInput('')
-    if (!val || tags.includes(val)) return
-    if (tags.length >= 15) {
-      toast.error('Up to 15 tags allowed')
+    if (added.length === 0) return
+    if (tags.length >= MAX_TAGS) {
+      toast.error(`Up to ${MAX_TAGS} tags allowed`)
       return
     }
-    const next = [...tags, val]
+    const next = normalizeTags([...tags, ...added])
     setTags(next)
     persistTags(next)
   }

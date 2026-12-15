@@ -1,12 +1,13 @@
 import Link from 'next/link'
-import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
+import { SiteHeader } from '@/components/marketing/site-header'
 import { PublicLessonActions } from './lesson-preview-actions'
+import { effectiveMode } from '@/lib/mechanics/activity-mode-capabilities'
 import { MechanicPreview, type PreviewContentItem } from './mechanic-preview'
 import { CONTENT_BLOCK_ID, CONTENT_DISPLAY_META, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 import { LessonCoverBanner } from './lesson-image'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
-import { POSITIONING } from '@/lib/copy/positioning'
+import { POSITIONING, SIGNUP_CTA } from '@/lib/copy/positioning'
 import {
   GraduationCap,
   LayoutList,
@@ -113,42 +114,7 @@ export function normalizeActivities(rawActivities: unknown): RawActivity[] {
 }
 
 export function TopBar({ user }: { user: { id: string } | null }) {
-  return (
-    <header className="bg-white border-b border-slate-100 px-6 py-3 flex items-center justify-between gap-3">
-      <div className="flex items-center gap-4 min-w-0">
-        <Link href="/" className="flex items-center gap-2 shrink-0 min-w-0">
-          <GraduationCap className="w-5 h-5 text-violet-600 shrink-0" />
-          <span className="flex flex-col leading-tight min-w-0">
-            <span className="font-extrabold text-slate-800 text-lg tracking-tight">Edugine</span>
-            <span className="block text-[10px] font-medium text-slate-400 tracking-wide truncate">
-              {POSITIONING.tagline}
-            </span>
-          </span>
-        </Link>
-        <Link href="/public-lessons" className="hidden sm:inline text-slate-500 hover:text-violet-600 font-medium text-sm transition-colors shrink-0">
-          Browse lessons
-        </Link>
-      </div>
-      {user ? (
-        <Link
-          href="/tutor/dashboard"
-          className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
-        >
-          Dashboard →
-        </Link>
-      ) : (
-        <div className="flex items-center gap-1">
-          <JoinLessonLink />
-          <Link
-            href="/signup"
-            className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
-          >
-            Sign up
-          </Link>
-        </div>
-      )}
-    </header>
-  )
+  return <SiteHeader user={user} active="public-lessons" />
 }
 
 // Compact positioning intro — sits above the lesson card so a visitor who
@@ -157,9 +123,10 @@ export function TopBar({ user }: { user: { id: string } | null }) {
 function LessonHero() {
   return (
     <div className="mb-4 px-1">
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight leading-tight">
+      {/* Not an h1: the lesson title is the page's heading. */}
+      <p className="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight leading-tight">
         {POSITIONING.heroTitle}
-      </h1>
+      </p>
       <p className="text-violet-700 font-semibold text-sm sm:text-base mt-1">
         {POSITIONING.heroSubtitle}
       </p>
@@ -348,6 +315,12 @@ export function LessonPreviewBody({
 
           <HowThisLessonWorks />
 
+          {!isOwner && activities.length > 0 && (
+            <p className="text-xs text-slate-400 text-center mb-3">
+              Answers are hidden in this preview. Add the lesson to your account to see them.
+            </p>
+          )}
+
           {/* Activities — full content, per mechanic */}
           <div className="space-y-4">
             {activities.length === 0 ? (
@@ -360,7 +333,7 @@ export function LessonPreviewBody({
                   ? CONTENT_DISPLAY_META[contentDisplayTypeFromItems(activity.content_sets?.content_items)]
                   : MECHANIC_META[activity.mechanic_id] ?? { label: activity.mechanic_id, Icon: Gamepad2 }
                 const { Icon } = meta
-                const isShared = activity.mode !== 'individual'
+                const mode = effectiveMode(activity.mechanic_id, activity.mode)
                 return (
                   <div key={activity.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 bg-slate-50/40">
@@ -377,9 +350,11 @@ export function LessonPreviewBody({
                         <p className="text-xs text-slate-400">{meta.label}</p>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-slate-50 text-slate-400 border-slate-100">
-                        {isShared
+                        {mode === 'shared'
                           ? <><Users className="w-3 h-3" />Shared</>
-                          : <><User className="w-3 h-3" />Individual</>}
+                          : mode === 'vote'
+                            ? <><Users className="w-3 h-3" />Vote</>
+                            : <><User className="w-3 h-3" />Individual</>}
                       </span>
                     </div>
                     <div className="px-5 py-4">
@@ -388,6 +363,7 @@ export function LessonPreviewBody({
                         config={activity.config ?? {}}
                         description={activity.content_sets?.description ?? ''}
                         items={activity.content_sets?.content_items ?? []}
+                        hideAnswers={!isOwner}
                       />
                     </div>
                   </div>
@@ -411,7 +387,7 @@ export function LessonPreviewBody({
                   href={`/signup?redirect=${redirectPath}`}
                   className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
                 >
-                  Use this lesson with your students → Sign up free
+                  Use this lesson with your students → {SIGNUP_CTA}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
                 <Link

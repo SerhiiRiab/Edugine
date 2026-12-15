@@ -1,0 +1,93 @@
+import Link from 'next/link'
+import { GraduationCap } from 'lucide-react'
+import { JoinLessonLink } from './join-lesson-link'
+import { SIGNUP_CTA } from '@/lib/copy/positioning'
+
+export type SiteSection = 'public-lessons' | 'blog' | 'teaching-lab'
+
+const NAV: { href: string; label: string; section: SiteSection }[] = [
+  { href: '/public-lessons', label: 'Public Lessons', section: 'public-lessons' },
+  { href: '/blog', label: 'Blog', section: 'blog' },
+  { href: '/teaching-lab', label: 'Teaching Lab', section: 'teaching-lab' },
+]
+
+/**
+ * The one header for every public page (landing, public lessons, lesson
+ * pages, blog, Teaching Lab, shared programs): same links, same buttons,
+ * same sign-up label. `dark` = on the landing page's violet hero.
+ */
+export function SiteHeader({
+  user,
+  active,
+  variant = 'light',
+  signupHref = '/signup',
+  sticky = false,
+}: {
+  user: { id: string } | null
+  active?: SiteSection
+  variant?: 'light' | 'dark'
+  signupHref?: string
+  sticky?: boolean
+}) {
+  const dark = variant === 'dark'
+  const navClass = (on: boolean) =>
+    dark
+      ? `text-sm font-medium transition-colors ${on ? 'text-white' : 'text-white/80 hover:text-white'}`
+      : `text-sm transition-colors ${on ? 'text-violet-600 font-semibold' : 'text-slate-500 hover:text-violet-600 font-medium'}`
+  const primary = dark
+    ? 'bg-white text-violet-700 hover:bg-white/90 shadow-sm'
+    : 'bg-violet-600 hover:bg-violet-700 text-white'
+
+  return (
+    <header
+      className={
+        dark
+          ? 'px-3 sm:px-6 py-5'
+          : `bg-white border-b border-slate-100 px-3 sm:px-6 py-3 ${sticky ? 'sticky top-0 z-10' : ''}`
+      }
+    >
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+        <Link href="/" className="flex items-center gap-2 shrink-0">
+          <GraduationCap className={`hidden min-[400px]:block w-5 h-5 ${dark ? 'text-white' : 'text-violet-600'}`} />
+          <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>Edugine</span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6">
+          {NAV.map(n => (
+            <Link key={n.href} href={n.href} className={navClass(active === n.section)}>
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center sm:gap-2 shrink-0">
+          {user ? (
+            <Link
+              href="/go"
+              className={`px-4 py-2 font-semibold rounded-xl text-sm transition-colors whitespace-nowrap ${primary}`}
+            >
+              Dashboard →
+            </Link>
+          ) : (
+            <>
+              <JoinLessonLink variant={variant} compact />
+              <Link
+                href="/login"
+                className={`px-1.5 sm:px-4 py-2 font-medium transition-colors text-sm whitespace-nowrap ${
+                  dark ? 'text-white/90 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                Sign in
+              </Link>
+              <Link
+                href={signupHref}
+                className={`px-2.5 sm:px-4 py-2 font-semibold rounded-xl text-sm transition-colors whitespace-nowrap ${primary}`}
+              >
+                {SIGNUP_CTA}
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}

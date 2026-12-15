@@ -10,6 +10,8 @@ export interface RendererProps {
   config: Record<string, unknown>
   description: string
   items: PreviewContentItem[]
+  /** Public preview for anyone but the owner: show the task, not the key. */
+  hideAnswers?: boolean
 }
 
 export function ScenarioBlock({ text }: { text: string }) {

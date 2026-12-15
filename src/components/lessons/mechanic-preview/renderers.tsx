@@ -35,20 +35,37 @@ import type { SortingCategoryItem } from '@/lib/mechanics/sorting/types'
 
 type RendererFn = (props: RendererProps) => React.ReactElement
 
-function SwipeBattle({ items }: RendererProps) {
+/** Stable order (no Math.random → no hydration mismatch). */
+function previewShuffle<T>(xs: T[], seed: number): T[] {
+  const out = [...xs]
+  let h = seed * 2654435761 + 1
+  for (let i = out.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) & 0x7fffffff
+    const j = h % (i + 1)
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+const BLANK = <span className="mx-1 inline-block min-w-[3rem] border-b-2 border-slate-300 align-baseline">&nbsp;</span>
+
+
+function SwipeBattle({ items, hideAnswers }: RendererProps) {
   const cards = items.map(i => i.data as unknown as SwipeBattleItem)
   if (!cards.length) return <EmptyNote />
   return (
     <ul className="space-y-2">
       {cards.map((it, i) => (
         <li key={i} className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-100 bg-slate-50/50">
-          {it.isCorrect
-            ? <Check className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-            : <X className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />}
+          {hideAnswers
+            ? <span className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-2 shrink-0" />
+            : it.isCorrect
+              ? <Check className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+              : <X className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />}
           <div className="min-w-0">
             <p className="font-medium text-slate-800 text-sm">{it.word}</p>
             {it.translation && <p className="text-xs text-slate-400">{it.translation}</p>}
-            {it.explanation && <p className="text-xs text-slate-400 mt-1 italic">{it.explanation}</p>}
+            {!hideAnswers && it.explanation && <p className="text-xs text-slate-400 mt-1 italic">{it.explanation}</p>}
           </div>
         </li>
       ))}
@@ -218,7 +235,7 @@ function RoleplayQuest({ description, items }: RendererProps) {
   )
 }
 
-function WordChoice({ items }: RendererProps) {
+function WordChoice({ items, hideAnswers }: RendererProps) {
   const sentences = items.map(i => i.data as unknown as WordChoiceItem)
   if (!sentences.length) return <EmptyNote />
   return (
@@ -230,7 +247,12 @@ function WordChoice({ items }: RendererProps) {
             {parts.map((part, pi) => (
               <span key={pi}>
                 {part}
-                {pi < parts.length - 1 && s.blanks[pi] && (
+                {pi < parts.length - 1 && s.blanks[pi] && hideAnswers && (
+                  <span className="mx-1 text-slate-500">
+                    ({previewShuffle(s.blanks[pi].options, si * 31 + pi + 1).join(' / ')})
+                  </span>
+                )}
+                {pi < parts.length - 1 && s.blanks[pi] && !hideAnswers && (
                   <span className="mx-1">
                     {s.blanks[pi].options.map((opt, oi) => (
                       <span
@@ -253,7 +275,7 @@ function WordChoice({ items }: RendererProps) {
   )
 }
 
-function TrueFalse({ items }: RendererProps) {
+function TrueFalse({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as TrueFalseItem)
   if (!rows.length) return <EmptyNote />
   return (
@@ -261,14 +283,14 @@ function TrueFalse({ items }: RendererProps) {
       {rows.map((r, i) => (
         <li key={i} className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-100">
           <span className="text-sm text-slate-700">{r.statement}</span>
-          <TrueFalseTag value={r.isTrue} />
+          {!hideAnswers && <TrueFalseTag value={r.isTrue} />}
         </li>
       ))}
     </ul>
   )
 }
 
-function FillTheGap({ items }: RendererProps) {
+function FillTheGap({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as FillTheGapItem)
   if (!rows.length) return <EmptyNote />
   return (
@@ -280,7 +302,8 @@ function FillTheGap({ items }: RendererProps) {
             {parts.map((part, pi) => (
               <span key={pi}>
                 {part}
-                {pi < parts.length - 1 && r.blanks[pi] && (
+                {pi < parts.length - 1 && r.blanks[pi] && hideAnswers && BLANK}
+                {pi < parts.length - 1 && r.blanks[pi] && !hideAnswers && (
                   <span className="mx-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
                     {displayAnswer(r.blanks[pi].answer)}
                   </span>
@@ -294,29 +317,33 @@ function FillTheGap({ items }: RendererProps) {
   )
 }
 
-function CorrectTheMistake({ items }: RendererProps) {
+function CorrectTheMistake({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as CorrectTheMistakeItem)
   if (!rows.length) return <EmptyNote />
   return (
     <ul className="space-y-2">
       {rows.map((r, i) => (
         <li key={i} className="p-2.5 rounded-lg border border-slate-100 text-sm">
-          <p className="text-rose-500 line-through decoration-rose-300">{r.incorrect}</p>
-          <p className="text-emerald-700 font-medium mt-0.5">{displayAnswer(r.correct)}</p>
+          {hideAnswers
+            ? <p className="text-slate-700">{r.incorrect}</p>
+            : <>
+                <p className="text-rose-500 line-through decoration-rose-300">{r.incorrect}</p>
+                <p className="text-emerald-700 font-medium mt-0.5">{displayAnswer(r.correct)}</p>
+              </>}
         </li>
       ))}
     </ul>
   )
 }
 
-function FindTheMistake({ items }: RendererProps) {
+function FindTheMistake({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as CorrectTheMistakeItem)
   if (!rows.length) return <EmptyNote />
   return (
     <ul className="space-y-2">
       {rows.map((r, i) => {
         const words = findTheMistakeWords(r.incorrect ?? '')
-        const wrong = new Set(mistakeWordIndexes(r.incorrect ?? '', r.correct ?? ''))
+        const wrong = new Set(hideAnswers ? [] : mistakeWordIndexes(r.incorrect ?? '', r.correct ?? ''))
         return (
           <li key={i} className="p-2.5 rounded-lg border border-slate-100 text-sm">
             <p className="leading-relaxed text-slate-700">
@@ -329,10 +356,12 @@ function FindTheMistake({ items }: RendererProps) {
                 </span>
               ))}
             </p>
-            <p className="text-emerald-700 font-medium mt-1 flex items-start gap-1.5">
-              <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              <span>{displayAnswer(r.correct ?? '')}</span>
-            </p>
+            {!hideAnswers && (
+              <p className="text-emerald-700 font-medium mt-1 flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                <span>{displayAnswer(r.correct ?? '')}</span>
+              </p>
+            )}
           </li>
         )
       })}
@@ -340,19 +369,7 @@ function FindTheMistake({ items }: RendererProps) {
   )
 }
 
-/** Stable order (no Math.random → no hydration mismatch). */
-function previewShuffle<T>(xs: T[], seed: number): T[] {
-  const out = [...xs]
-  let h = seed * 2654435761 + 1
-  for (let i = out.length - 1; i > 0; i--) {
-    h = (h * 1103515245 + 12345) & 0x7fffffff
-    const j = h % (i + 1)
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
-
-function SentenceBuilder({ items }: RendererProps) {
+function SentenceBuilder({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
   if (!rows.length) return <EmptyNote />
   return (
@@ -370,19 +387,21 @@ function SentenceBuilder({ items }: RendererProps) {
               {tiles.map((x, ti) => (
                 <span
                   key={ti}
-                  className={x.extra
+                  className={x.extra && !hideAnswers
                     ? 'px-2 py-0.5 rounded-md border border-dashed border-slate-300 text-slate-400 text-xs'
                     : 'px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-sm'}
-                  title={x.extra ? 'Extra tile' : undefined}
+                  title={x.extra && !hideAnswers ? 'Extra tile' : undefined}
                 >
                   {x.t}
                 </span>
               ))}
             </div>
-            <p className="text-emerald-700 font-medium mt-2 flex items-start gap-1.5">
-              <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              <span>{displayAnswer(r.sentence ?? '')}</span>
-            </p>
+            {!hideAnswers && (
+              <p className="text-emerald-700 font-medium mt-2 flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                <span>{displayAnswer(r.sentence ?? '')}</span>
+              </p>
+            )}
           </li>
         )
       })}
@@ -390,7 +409,7 @@ function SentenceBuilder({ items }: RendererProps) {
   )
 }
 
-function MultipleChoice({ items }: RendererProps) {
+function MultipleChoice({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as MultipleChoiceItem)
   if (!rows.length) return <EmptyNote />
   return (
@@ -403,7 +422,7 @@ function MultipleChoice({ items }: RendererProps) {
               <li
                 key={oi}
                 className={`text-sm px-2.5 py-1 rounded-lg border ${
-                  oi === r.correctIndex
+                  !hideAnswers && oi === r.correctIndex
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold'
                     : 'border-slate-100 text-slate-600'}`}
               >
@@ -417,7 +436,7 @@ function MultipleChoice({ items }: RendererProps) {
   )
 }
 
-function ContentBlock({ items }: RendererProps) {
+function ContentBlock({ items, hideAnswers }: RendererProps) {
   const c = items[0]?.data as unknown as ContentBlockItem | undefined
   if (!c) return <EmptyNote />
   return (
@@ -472,7 +491,7 @@ function ContentBlock({ items }: RendererProps) {
           {c.trueFalseCards.map((tf, i) => (
             <li key={i} className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-100 text-sm">
               <span className="text-slate-700">{tf.statement}</span>
-              <TrueFalseTag value={tf.isTrue} />
+              {!hideAnswers && <TrueFalseTag value={tf.isTrue} />}
             </li>
           ))}
         </ul>
@@ -518,9 +537,22 @@ function Taboo({ items }: RendererProps) {
   )
 }
 
-function SpeedMatch({ items }: RendererProps) {
+function SpeedMatch({ items, hideAnswers }: RendererProps) {
   const pairs = items.map(i => i.data as unknown as SpeedMatchItem)
   if (!pairs.length) return <EmptyNote />
+  if (hideAnswers) {
+    const backs = previewShuffle(pairs.map(p => p.back), pairs.length + 7)
+    return (
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        <ul className="space-y-1.5">
+          {pairs.map((p, i) => <li key={i} className="p-2 rounded-lg border border-slate-100 font-medium text-slate-800">{p.front}</li>)}
+        </ul>
+        <ul className="space-y-1.5">
+          {backs.map((b, i) => <li key={i} className="p-2 rounded-lg border border-slate-100 text-slate-600">{b}</li>)}
+        </ul>
+      </div>
+    )
+  }
   return (
     <ul className="grid sm:grid-cols-2 gap-2">
       {pairs.map((p, i) => (
@@ -592,7 +624,7 @@ function PredictVerify({ description, items }: RendererProps) {
   )
 }
 
-function WordBank({ items }: RendererProps) {
+function WordBank({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as WordBankItem)
   if (!rows.length) return <EmptyNote />
   return (
@@ -601,7 +633,7 @@ function WordBank({ items }: RendererProps) {
         <li key={i}>
           <p className="text-sm text-slate-700 whitespace-pre-line mb-1.5">{r.text}</p>
           <div className="flex flex-wrap gap-1.5">
-            {r.wordBank.map((w, wi) => (
+            {(hideAnswers ? previewShuffle(r.wordBank, i + 3) : r.wordBank).map((w, wi) => (
               <span key={wi} className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-medium">{w}</span>
             ))}
           </div>
@@ -627,15 +659,41 @@ function WordCards({ items }: RendererProps) {
   )
 }
 
-function Sequence({ items }: RendererProps) {
+function Sequence({ items, hideAnswers }: RendererProps) {
   const steps = items.map(i => (i.data as unknown as SequenceItem).text)
   if (!steps.length) return <EmptyNote />
+  if (hideAnswers) {
+    return (
+      <ul className="space-y-1.5 text-sm text-slate-700">
+        {previewShuffle(steps, steps.length + 11).map((t, i) => (
+          <li key={i} className="p-2 rounded-lg border border-slate-100">{t}</li>
+        ))}
+      </ul>
+    )
+  }
   return <NumberedList items={steps} />
 }
 
-function Sorting({ items }: RendererProps) {
+function Sorting({ items, hideAnswers }: RendererProps) {
   const categories = items.map(i => i.data as unknown as SortingCategoryItem)
   if (!categories.length) return <EmptyNote />
+  if (hideAnswers) {
+    const blocks = previewShuffle(categories.flatMap(c => c.blocks ?? []), categories.length + 5)
+    return (
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-1.5">
+          {categories.map((c, i) => (
+            <span key={i} className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-800 text-sm font-semibold">{c.name}</span>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {blocks.map((b, i) => (
+            <span key={i} className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-medium">{b}</span>
+          ))}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="grid sm:grid-cols-2 gap-3">
       {categories.map((c, i) => (

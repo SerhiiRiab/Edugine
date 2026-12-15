@@ -3,11 +3,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import {
-  GraduationCap, LayoutList, ExternalLink, BookOpen, FolderOpen, Eye,
-} from 'lucide-react'
+import { LayoutList, ExternalLink, BookOpen, FolderOpen, Eye } from 'lucide-react'
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { PublicProgramActions } from '@/components/tutor/program-preview-actions'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 type Props = { params: Promise<{ share_token: string }> }
 
@@ -180,27 +179,7 @@ export default async function ProgramSharePage({ params }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-violet-50/30 flex flex-col">
       {/* Top bar */}
-      <header className="bg-white border-b border-slate-100 px-6 py-3 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <GraduationCap className="w-5 h-5 text-violet-600" />
-          <span className="font-extrabold text-slate-800 text-lg tracking-tight">Edugine</span>
-        </Link>
-        {user ? (
-          <Link
-            href="/tutor/dashboard"
-            className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
-          >
-            Dashboard →
-          </Link>
-        ) : (
-          <Link
-            href={`/signup?redirect=/programs/share/${share_token}`}
-            className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
-          >
-            Sign up free
-          </Link>
-        )}
-      </header>
+      <SiteHeader user={user} signupHref={`/signup?redirect=/programs/share/${share_token}`} />
 
       {/* Main content */}
       <main className="flex-1 flex flex-col items-center justify-start pt-12 px-4 pb-16">

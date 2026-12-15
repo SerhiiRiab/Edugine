@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
-import { GraduationCap, ArrowLeft, ListChecks, GitFork, ListOrdered, PlayCircle, Lightbulb } from 'lucide-react'
+import { ArrowLeft, ListChecks, GitFork, ListOrdered, PlayCircle, Lightbulb } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
   title: 'Quick Start Guide — Teaching Lab | Edugine',
@@ -48,50 +48,7 @@ export default async function QuickStartGuidePage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-violet-50/30">
 
       {/* Header */}
-      <header className="bg-white border-b border-slate-100 px-6 py-3 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <GraduationCap className="w-5 h-5 text-violet-600" />
-            <span className="font-extrabold text-slate-800 text-lg tracking-tight">Edugine</span>
-          </Link>
-
-          <nav className="hidden sm:flex items-center gap-6">
-            <Link href="/public-lessons" className="text-slate-500 hover:text-violet-600 font-medium text-sm transition-colors">
-              Public Lessons
-            </Link>
-            <Link href="/teaching-lab" className="text-violet-600 font-semibold text-sm">
-              Teaching Lab
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            {user ? (
-              <Link
-                href="/tutor/dashboard"
-                className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl text-sm transition-colors"
-              >
-                Dashboard →
-              </Link>
-            ) : (
-              <>
-                <JoinLessonLink />
-                <Link
-                  href="/login"
-                  className="px-4 py-2 text-slate-600 font-medium hover:text-slate-900 transition-colors text-sm"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/signup"
-                  className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl text-sm transition-colors"
-                >
-                  Get started
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <SiteHeader user={user} active="teaching-lab" sticky />
 
       <div className="max-w-4xl mx-auto px-6 pt-10 pb-24">
 
