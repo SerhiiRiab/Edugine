@@ -156,7 +156,7 @@ export function DramaEventPlayerPanel({ state, channelRef }: DramaEventPlayerPan
             {state.timerExpired && (
               <div className="rounded-2xl bg-orange-500/15 border border-orange-500/40 px-4 py-3 text-center">
                 <p className="text-orange-300 font-bold text-base">⏰ Time's up!</p>
-                <p className="text-orange-200/80 text-sm">Discussion ended — spin for the next event!</p>
+                <p className="text-orange-200/80 text-sm">Discussion ended — draw the next event!</p>
               </div>
             )}
             {availableEventTypes(state).length === 0 ? (
@@ -170,7 +170,7 @@ export function DramaEventPlayerPanel({ state, channelRef }: DramaEventPlayerPan
                   text-white font-bold text-base transition-colors shadow-md active:scale-[0.98]
                   ${state.timerExpired ? 'bg-orange-500 hover:bg-orange-400' : 'bg-sky-600 hover:bg-sky-500'}`}>
                 <span className="text-lg">🎡</span>
-                {state.timerExpired ? 'Spin again!' : 'Spin the wheel!'}
+                {state.timerExpired ? 'Next event!' : 'Draw an event!'}
               </button>
             )}
           </>
