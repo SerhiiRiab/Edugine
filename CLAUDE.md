@@ -164,6 +164,13 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `validateItem` + editor mode rules; `map_codes` admin only), write via
   `import_lesson()` in one transaction, `"dry_run": true` writes nothing.
   Format: `docs/lesson-import.md`.
+  **Editing (096):** `GET /api/lessons`, `GET /api/lessons/<id>` (export with
+  activity ids), `PUT /api/lessons/<id>` → `update_lesson()` in one
+  transaction: id = update in place (settings kept, items replaced), no id =
+  new, left out = unlinked (set kept). Refused: student-test lessons
+  (`self_serve`), sets shared with another lesson, others' lessons.
+  The Edugine cloud environment allows www.edugine.app and carries the
+  owner's admin key, so Claude can import/edit lessons there directly.
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,

@@ -58,13 +58,15 @@ describe('validateLessonImport', () => {
     expect(allowedModes('talk_time')).toEqual(['shared'])
     const r = validateLessonImport(base([
       { mechanic: 'speed_match', title: 'A', mode: 'shared', lines: 'a, b' },
-      { mechanic: 'speed_match', title: 'B', items: [{ front: 'a', back: 'b' }] },
+      { mechanic: 'speed_match', title: 'B', lines: 'a, b', items: [{ front: 'a', back: 'b' }] },
       { mechanic: 'lesson_board', title: 'Board' },
       { mechanic: 'lesson_board', title: 'Board 2' },
     ]), opts)
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.errors.map(e => e.activity)).toEqual([1, 2, 4])
+    // bulk mechanics also take "items" (that is what an export gives back)
+    expect(validateLessonImport(base([{ mechanic: 'speed_match', title: 'B', items: [{ front: 'a', back: 'b' }] }]), opts).ok).toBe(true)
     // content_block with no items gets one empty-but-typed reading → needs text
     const empty = validateLessonImport(base([{ mechanic: 'content_block:reading', title: 'R' }]), opts)
     expect(empty.ok).toBe(false)
@@ -89,12 +91,28 @@ describe('validateLessonImport', () => {
 
   it('map codes: admin only, unknown codes are errors', () => {
     const tutor = validateLessonImport(base([{ mechanic: 'speed_match', title: 'A', lines: 'a, b' }], { map_codes: ['G11.3'] }), opts)
-    expect(tutor.ok && tutor.plan.map_codes).toEqual([])
+    expect(tutor.ok && tutor.plan.map_codes).toBeUndefined()
     expect(tutor.warnings[0]).toContain('only an admin')
     const ok = validateLessonImport(base([{ mechanic: 'speed_match', title: 'A', lines: 'a, b' }], { map_codes: ['g11.3', 'G11'] }), admin)
     expect(ok.ok && ok.plan.map_codes).toEqual(['G11', 'G11.3'])
     const bad = validateLessonImport(base([{ mechanic: 'speed_match', title: 'A', lines: 'a, b' }], { map_codes: ['Z9'] }), admin)
     expect(bad.ok).toBe(false)
+  })
+
+  it('activity ids: only when editing, unique, lesson board kept as is', () => {
+    const id = '0b6c3f0e-6a51-4d2b-9a57-1f0a2b3c4d5e'
+    const acts = [
+      { id, mechanic: 'speed_match', title: 'A', lines: 'a, b' },
+      { id: '1b6c3f0e-6a51-4d2b-9a57-1f0a2b3c4d5e', mechanic: 'lesson_board', title: 'Board' },
+      { mechanic: 'speed_match', title: 'New', lines: 'c, d' },
+    ]
+    expect(validateLessonImport(base(acts), opts).ok).toBe(false)
+    const edit = validateLessonImport(base(acts), { ...opts, allowIds: true })
+    expect(edit.ok).toBe(true)
+    if (!edit.ok) return
+    expect(edit.plan.activities.map(a => [a.set_id, a.keep_items])).toEqual([[id, undefined], ['1b6c3f0e-6a51-4d2b-9a57-1f0a2b3c4d5e', true], [undefined, undefined]])
+    const twice = validateLessonImport(base([acts[0], acts[0]]), { ...opts, allowIds: true })
+    expect(twice.ok).toBe(false)
   })
 
   it('rejects a missing title, bad level and non-object bodies', () => {

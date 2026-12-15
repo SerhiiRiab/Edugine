@@ -36,6 +36,8 @@ export interface ImportOptions {
   canSetMapCodes: boolean
   /** Valid map codes in map order (loadMapCodeOptions). */
   knownMapCodes: readonly string[]
+  /** Editing an existing lesson (PUT): activities may carry "id" = their content set. */
+  allowIds?: boolean
 }
 
 export interface ImportError {
@@ -55,6 +57,10 @@ export interface PlanItem {
 }
 
 export interface PlanActivity {
+  /** Existing content set of this lesson (edit only). */
+  set_id?: string
+  /** Lesson board kept as is (its drawing is not part of the JSON). */
+  keep_items?: boolean
   title: string
   mechanic_id: string
   mode: ActivityMode
@@ -66,7 +72,8 @@ export interface ImportPlan {
   description: string
   language: string
   level: string | null
-  map_codes: string[]
+  /** Absent = not given (or not allowed): an edit keeps the lesson's codes. */
+  map_codes?: string[]
   activities: PlanActivity[]
 }
 
@@ -89,6 +96,7 @@ export function defaultMode(mechanicId: string): ActivityMode {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 const SEPARATORS = SEPARATOR_OPTIONS.map(o => o.value)
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Validate a whole-lesson JSON. Every problem is reported; nothing partial. */
 export function validateLessonImport(input: unknown, opts: ImportOptions): ImportResult {
@@ -119,19 +127,17 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
     else errors.push({ message: `"level" must be one of ${LESSON_LEVELS.join(', ')}.` })
   }
 
-  let mapCodes: string[] = []
+  let mapCodes: string[] | undefined
   if (input.map_codes !== undefined && input.map_codes !== null) {
     if (!Array.isArray(input.map_codes) || input.map_codes.some(c => typeof c !== 'string')) {
       errors.push({ message: '"map_codes" must be an array of strings like "G11" or "G11.3".' })
-    } else if (input.map_codes.length > 0) {
-      if (!opts.canSetMapCodes) {
-        warnings.push('"map_codes" ignored: only an admin can set map codes.')
-      } else {
-        const { codes, unknown } = normalizeMapCodes(input.map_codes as string[], opts.knownMapCodes)
-        if (unknown.length) errors.push({ message: `Unknown map code${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}.` })
-        if (input.map_codes.length > MAX_MAP_CODES) errors.push({ message: `At most ${MAX_MAP_CODES} map codes.` })
-        mapCodes = codes
-      }
+    } else if (!opts.canSetMapCodes) {
+      if (input.map_codes.length > 0) warnings.push('"map_codes" ignored: only an admin can set map codes.')
+    } else {
+      const { codes, unknown } = normalizeMapCodes(input.map_codes as string[], opts.knownMapCodes)
+      if (unknown.length) errors.push({ message: `Unknown map code${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}.` })
+      if (input.map_codes.length > MAX_MAP_CODES) errors.push({ message: `At most ${MAX_MAP_CODES} map codes.` })
+      mapCodes = codes
     }
   }
 
@@ -144,6 +150,7 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
     errors.push({ message: `At most ${IMPORT_LIMITS.activities} activities per lesson.` })
   } else {
     let boards = 0
+    const ids = new Set<string>()
     rawActs.forEach((raw, idx) => {
       const n = idx + 1
       const act = validateActivity(raw, n, opts, errors)
@@ -152,6 +159,10 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
         errors.push({ activity: n, message: 'A lesson can have only one lesson_board activity.' })
         return
       }
+      if (act.set_id) {
+        if (ids.has(act.set_id)) { errors.push({ activity: n, message: `"id" ${act.set_id} is used twice.` }); return }
+        ids.add(act.set_id)
+      }
       activities.push(act)
     })
   }
@@ -159,7 +170,7 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
   if (errors.length) return { ok: false, errors, warnings }
   return {
     ok: true,
-    plan: { title, description, language, level, map_codes: mapCodes, activities },
+    plan: { title, description, language, level, ...(mapCodes ? { map_codes: mapCodes } : {}), activities },
     warnings,
   }
 }
@@ -182,6 +193,13 @@ function validateActivity(
   const def = opts.mechanics[mechanicId]
   if (!catalogId) { err('"mechanic" is required.'); return null }
   if (!def) { err(`Unknown mechanic "${catalogId}".`); return null }
+
+  let setId: string | undefined
+  if (raw.id !== undefined && raw.id !== null && raw.id !== '') {
+    if (!opts.allowIds) err('"id" is only for editing an existing lesson (PUT /api/lessons/<id>).')
+    else if (typeof raw.id !== 'string' || !UUID_RE.test(raw.id)) err('"id" must be the activity id from the exported lesson.')
+    else setId = raw.id.toLowerCase()
+  }
 
   const title = str(raw.title)
   if (!title) err('"title" is required.')
@@ -207,12 +225,12 @@ function validateActivity(
     const t = displayType ?? 'reading'
     if (!hasItems) err('"items" is required (usually one reading or video).')
     else items = checkItems(raw.items, mechanicId, def, err, data => ({ ...emptyContentBlockItem(t), ...data }))
-  } else if (bulk) {
-    if (hasItems) err(`${mechanicId} takes "lines" (the bulk-import format), not "items".`)
-    else if (!hasLines) err('"lines" is required.')
-    else items = parseLines(raw.lines, raw.separator, raw.correct, bulk, def, err)
   } else if (mechanicId === 'lesson_board') {
     if (hasLines || hasItems) err('lesson_board takes no content — leave out "lines" and "items".')
+  } else if (bulk && hasLines) {
+    items = parseLines(raw.lines, raw.separator, raw.correct, bulk, def, err)
+  } else if (bulk && !hasItems) {
+    err('"lines" (or "items") is required.')
   } else if (hasLines) {
     err(`${mechanicId} has no line format — use "items".`)
   } else if (hasItems) {
@@ -222,7 +240,11 @@ function validateActivity(
   }
 
   if (errors.length > before) return null
-  return { title, mechanic_id: mechanicId, mode, items }
+  return {
+    ...(setId ? { set_id: setId } : {}),
+    ...(setId && mechanicId === 'lesson_board' ? { keep_items: true } : {}),
+    title, mechanic_id: mechanicId, mode, items,
+  }
 }
 
 function checkItems(
@@ -355,7 +377,10 @@ export function summarizePlan(plan: ImportPlan) {
   return {
     title: plan.title,
     level: plan.level,
-    map_codes: plan.map_codes,
-    activities: plan.activities.map(a => ({ title: a.title, mechanic: a.mechanic_id, mode: a.mode, items: a.items.length })),
+    map_codes: plan.map_codes ?? null,
+    activities: plan.activities.map(a => ({
+      ...(a.set_id ? { id: a.set_id } : {}),
+      title: a.title, mechanic: a.mechanic_id, mode: a.mode, items: a.items.length,
+    })),
   }
 }
