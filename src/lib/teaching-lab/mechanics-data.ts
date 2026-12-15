@@ -42,7 +42,7 @@ export const CATEGORY_COLORS: Record<MechanicCategory, string> = {
 
 // Short, category-level SEO taglines shown directly under each mechanic's H1
 // and folded into its meta description. Rotated per category (rather than
-// repeating one boilerplate phrase on all 23 pages) so the target keyword
+// repeating one boilerplate phrase on every page) so the target keyword
 // set — ESL/EFL activity, Business English lesson, interactive classroom
 // activity, language tutor tool, online teaching activity, vocabulary game,
 // speaking activity, roleplay for ESL — appears naturally across the set
@@ -208,6 +208,38 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bestFor: ['Common grammar mistakes', 'Editing skills', 'Error awareness'],
     example: '"We are looking forward to work with you." → "We are looking forward to working with you."',
     bulkFormat: ['Incorrect sentence | Correct sentence'],
+  },
+  {
+    slug: 'find-the-mistake',
+    name: 'Find the Mistake',
+    description: 'Each sentence hides one wrong word. Students tap the word they think is wrong — a quick way to check whether they notice the error.',
+    category: 'grammar',
+    emoji: '🔍',
+    howItWorks: [
+      'A sentence with one deliberate mistake appears',
+      'Each student taps the word they think is wrong',
+      'The right word is shown with the corrected sentence',
+      'Tutor sees who spotted the mistake and discusses the rule',
+    ],
+    bestFor: ['Error awareness', 'Grammar review', 'Quick checks before writing', 'Recognition before production'],
+    example: '"She don\'t like coffee." → tap "don\'t" (doesn\'t)',
+    bulkFormat: ['Sentence with the mistake | Corrected sentence'],
+  },
+  {
+    slug: 'sentence-builder',
+    name: 'Sentence Builder',
+    description: 'Students build a sentence from word tiles in the right order. Some tiles are extra, so they have to think about the grammar, not just the order.',
+    category: 'grammar',
+    emoji: '🧱',
+    howItWorks: [
+      'Students see a prompt (optional) and a set of shuffled word tiles',
+      'They tap the tiles in order to build the sentence',
+      'Extra tiles are distractors — not every tile belongs in the answer',
+      'The correct sentence is shown after they check',
+    ],
+    bestFor: ['Word order', 'Questions and negatives', 'Reported speech', 'Tense forms'],
+    example: 'Prompt: He asked me: "Where do you live?" → He asked me where I lived. (extra tiles: did, live)',
+    bulkFormat: ['Correct sentence | extra words, comma-separated | Prompt (optional)'],
   },
   {
     slug: 'speed-match',

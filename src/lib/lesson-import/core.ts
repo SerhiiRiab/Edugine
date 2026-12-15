@@ -7,7 +7,8 @@ import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/util
 import { takeItemTag } from '@/lib/item-tags'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
-import { INDIVIDUAL_ONLY, SHARED_ONLY, VOTE_CAPABLE } from '@/lib/mechanics/activity-mode-capabilities'
+import { allowedModes, defaultMode, type ActivityMode } from '@/lib/mechanics/activity-mode-capabilities'
+export { allowedModes, defaultMode }
 import {
   CONTENT_BLOCK_ID, emptyContentBlockItem, parseCatalogMechanicId,
 } from '@/lib/mechanics/content-block/display-type'
@@ -22,7 +23,7 @@ export const IMPORT_LIMITS = {
 } as const
 
 export const LESSON_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
-export type ActivityMode = 'individual' | 'shared' | 'vote'
+export type { ActivityMode } from '@/lib/mechanics/activity-mode-capabilities'
 
 /** What the importer needs to know about a mechanic (registry entry). */
 export interface ImportMechanic {
@@ -82,17 +83,6 @@ export type ImportResult =
   | { ok: false; errors: ImportError[]; warnings: string[] }
 
 /** Modes a mechanic can run in — same rules as the lesson editor. */
-export function allowedModes(mechanicId: string): ActivityMode[] {
-  if (SHARED_ONLY.has(mechanicId)) return ['shared']
-  if (INDIVIDUAL_ONLY.has(mechanicId)) return ['individual']
-  if (VOTE_CAPABLE.has(mechanicId)) return ['individual', 'vote']
-  return ['individual', 'shared']
-}
-
-export function defaultMode(mechanicId: string): ActivityMode {
-  return SHARED_ONLY.has(mechanicId) ? 'shared' : 'individual'
-}
-
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 const SEPARATORS = SEPARATOR_OPTIONS.map(o => o.value)

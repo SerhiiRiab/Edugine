@@ -8,3 +8,6 @@ export const POSITIONING = {
   productExplanation:
     'Edugine helps tutors create and run live learning experiences where students actively participate, interact and collaborate — while tutors see what students are doing and guide the lesson in real time.',
 } as const
+
+/** The one sign-up label on every public page (header and page CTAs). */
+export const SIGNUP_CTA = 'Sign up free'

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
-import { GraduationCap, ListOrdered, CheckCircle2, Lightbulb, Code2, ArrowLeft, PlayCircle, LayoutGrid } from 'lucide-react'
+import { ListOrdered, CheckCircle2, Lightbulb, Code2, ArrowLeft, PlayCircle, LayoutGrid } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import {
   TEACHING_LAB_MECHANICS,
@@ -34,6 +33,7 @@ import { SpeakingChallengeDemo } from '@/components/teaching-lab/speaking-challe
 import { SortingDemo } from '@/components/teaching-lab/sorting-demo'
 import { SequenceDemo } from '@/components/teaching-lab/sequence-demo'
 import { WordCardsDemo } from '@/components/teaching-lab/word-cards-demo'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 const DEMO_COMPONENTS: Partial<Record<string, React.ComponentType>> = {
   'swipe-battle': SwipeBattleDemo,
@@ -115,50 +115,7 @@ export default async function MechanicPage({ params }: Props) {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-violet-50/30">
 
       {/* Header */}
-      <header className="bg-white border-b border-slate-100 px-6 py-3 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <GraduationCap className="w-5 h-5 text-violet-600" />
-            <span className="font-extrabold text-slate-800 text-lg tracking-tight">Edugine</span>
-          </Link>
-
-          <nav className="hidden sm:flex items-center gap-6">
-            <Link href="/public-lessons" className="text-slate-500 hover:text-violet-600 font-medium text-sm transition-colors">
-              Public Lessons
-            </Link>
-            <Link href="/teaching-lab" className="text-violet-600 font-semibold text-sm">
-              Teaching Lab
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            {user ? (
-              <Link
-                href="/tutor/dashboard"
-                className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl text-sm transition-colors"
-              >
-                Dashboard →
-              </Link>
-            ) : (
-              <>
-                <JoinLessonLink />
-                <Link
-                  href="/login"
-                  className="px-4 py-2 text-slate-600 font-medium hover:text-slate-900 transition-colors text-sm"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/signup"
-                  className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl text-sm transition-colors"
-                >
-                  Get started
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <SiteHeader user={user} active="teaching-lab" sticky />
 
       <div className="max-w-4xl mx-auto px-6 pt-10 pb-24">
 
@@ -241,7 +198,7 @@ export default async function MechanicPage({ params }: Props) {
                 <Code2 className="w-4 h-4 text-violet-500" />
                 <h2 className="text-lg font-bold text-slate-800">Bulk import format</h2>
               </div>
-              <pre className="bg-slate-900 text-slate-100 rounded-xl p-5 text-xs leading-relaxed overflow-x-auto">
+              <pre className="bg-slate-900 text-slate-100 rounded-xl p-5 text-xs leading-relaxed whitespace-pre-wrap break-words">
                 <code>{mechanic.bulkFormat.join('\n')}</code>
               </pre>
             </section>

@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { Fragment } from 'react'
 import { Zap, Users, Play, BookOpen, ArrowRight, ArrowDown } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { JoinLessonLink } from '@/components/marketing/join-lesson-link'
+import { SiteHeader } from '@/components/marketing/site-header'
+import { SIGNUP_CTA } from '@/lib/copy/positioning'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://edugine.app' },
@@ -17,56 +18,7 @@ export default async function Home() {
     <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700">
 
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-5 max-w-6xl mx-auto">
-        <div className="flex items-center gap-2.5">
-          <span className="text-white font-extrabold text-xl tracking-tight">Edugine</span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/public-lessons"
-            className="px-4 py-2 text-white/80 font-medium hover:text-white transition-colors text-sm"
-          >
-            Public Lessons
-          </Link>
-          <Link
-            href="/blog"
-            className="px-4 py-2 text-white/80 font-medium hover:text-white transition-colors text-sm"
-          >
-            Blog
-          </Link>
-          <Link
-            href="/teaching-lab"
-            className="px-4 py-2 text-white/80 font-medium hover:text-white transition-colors text-sm"
-          >
-            Teaching Lab
-          </Link>
-          {user ? (
-            <Link
-              href="/tutor/dashboard"
-              className="px-5 py-2 bg-white text-violet-700 font-semibold rounded-xl hover:bg-white/90 transition-colors text-sm shadow-sm"
-            >
-              Go to Dashboard →
-            </Link>
-          ) : (
-            <>
-              <JoinLessonLink variant="dark" />
-              <Link
-                href="/login"
-                className="px-4 py-2 text-white/90 font-medium hover:text-white transition-colors text-sm"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/signup"
-                className="px-5 py-2 bg-white text-violet-700 font-semibold rounded-xl hover:bg-white/90 transition-colors text-sm shadow-sm"
-              >
-                Sign up
-              </Link>
-            </>
-          )}
-        </div>
-      </header>
+      <SiteHeader user={user} variant="dark" />
 
       {/* Hero */}
       <section className="flex flex-col items-center justify-center text-center px-6 py-28 max-w-4xl mx-auto">
@@ -84,10 +36,10 @@ export default async function Home() {
 
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
-            href={user ? '/tutor/dashboard' : '/signup'}
+            href={user ? '/go' : '/signup'}
             className="px-8 py-4 bg-white text-violet-700 font-bold text-lg rounded-2xl hover:bg-white/90 transition-colors shadow-xl shadow-violet-900/20"
           >
-            Start Free
+            {user ? 'Go to Dashboard →' : SIGNUP_CTA}
           </Link>
           {!user && (
             <Link

@@ -15,6 +15,7 @@ import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
+import { normalizeTags } from '@/lib/lesson-tags'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -129,22 +130,6 @@ export async function updateLessonVisibility(
     revalidatePath(`/lessons/${meta.slug}`)
   }
   return {}
-}
-
-const MAX_TAGS = 15
-const MAX_TAG_LENGTH = 30
-
-function normalizeTags(tags: string[]): string[] {
-  const seen = new Set<string>()
-  const normalized: string[] = []
-  for (const raw of tags) {
-    const tag = raw.trim().toLowerCase().slice(0, MAX_TAG_LENGTH)
-    if (!tag || seen.has(tag)) continue
-    seen.add(tag)
-    normalized.push(tag)
-    if (normalized.length >= MAX_TAGS) break
-  }
-  return normalized
 }
 
 export async function updateLesson(

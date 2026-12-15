@@ -46,6 +46,19 @@ import text, a self-test, items for the bank — not only to the platform code.
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
   never invent one — say «чекає коду» and name the missing skill.
 
+## Public pages (landing, public lessons, lesson pages, blog, Teaching Lab)
+- One header everywhere: `components/marketing/site-header.tsx` (`SiteHeader`);
+  one sign-up label: `SIGNUP_CTA` («Sign up free», `lib/copy/positioning.ts`).
+- Lesson pages (`/lessons/<slug>`, share links) hide answers from everyone
+  but the owner (`hideAnswers` in `components/lessons/mechanic-preview`,
+  server-rendered, so keys never reach the browser); the lesson title is the
+  only h1. Modes are shown as `effectiveMode()`
+  (`lib/mechanics/activity-mode-capabilities.ts`, also `allowedModes`).
+- Tags are public: cleaned by `lib/lesson-tags.ts` (no «#», no end
+  punctuation, split on commas, lowercase, max 15 × 30).
+- Teaching Lab mechanic pages come from `lib/teaching-lab/mechanics-data.ts`
+  — add an entry for every new mechanic.
+
 ## Migrations
 - Plain numbered SQL files in `supabase/migrations/NNN_name.sql` (no Supabase
   CLI config). Next number = highest + 1.

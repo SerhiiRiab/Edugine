@@ -25,3 +25,27 @@ export const VOTE_CAPABLE = new Set(['true_false', 'multiple_choice'])
 // left off the Settings panel for those mechanics — the tutor sets it, and
 // starts/pauses it, entirely from the session host view.
 export const TIMER_SUPPORTED = new Set(['talk_time'])
+
+export type ActivityMode = 'individual' | 'shared' | 'vote'
+
+/** Modes the editor offers for a mechanic. */
+export function allowedModes(mechanicId: string): ActivityMode[] {
+  if (SHARED_ONLY.has(mechanicId)) return ['shared']
+  if (INDIVIDUAL_ONLY.has(mechanicId)) return ['individual']
+  if (VOTE_CAPABLE.has(mechanicId)) return ['individual', 'vote']
+  return ['individual', 'shared']
+}
+
+export function defaultMode(mechanicId: string): ActivityMode {
+  return SHARED_ONLY.has(mechanicId) ? 'shared' : 'individual'
+}
+
+/**
+ * The mode an activity really runs in. Old rows can hold a mode the
+ * mechanic can't run in (e.g. a Roleplay Quest stored as 'individual');
+ * the session always runs it in its only mode, so show that one.
+ */
+export function effectiveMode(mechanicId: string, stored: string | null | undefined): ActivityMode {
+  const modes = allowedModes(mechanicId)
+  return modes.includes(stored as ActivityMode) ? (stored as ActivityMode) : defaultMode(mechanicId)
+}

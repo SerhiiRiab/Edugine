@@ -21,14 +21,16 @@ function RawJsonFallback({ mechanicId, config, items }: {
   )
 }
 
-export function MechanicPreview({ mechanicId, config, description, items }: RendererProps & { mechanicId: string }) {
+export function MechanicPreview({ mechanicId, config, description, items, hideAnswers }: RendererProps & { mechanicId: string }) {
   const renderer = RENDERERS[mechanicId as MechanicId]
   if (!renderer) {
+    if (hideAnswers) return <p className="text-sm text-slate-400 italic">Preview not available for this activity.</p>
     return <RawJsonFallback mechanicId={mechanicId} config={config} items={items} />
   }
   try {
-    return renderer({ config, description, items })
+    return renderer({ config, description, items, hideAnswers })
   } catch {
+    if (hideAnswers) return <p className="text-sm text-slate-400 italic">Preview not available for this activity.</p>
     return <RawJsonFallback mechanicId={mechanicId} config={config} items={items} />
   }
 }

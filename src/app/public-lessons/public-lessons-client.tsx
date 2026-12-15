@@ -35,6 +35,7 @@ import type { PublicLesson, PublicProgram } from './page'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
+import { SIGNUP_CTA } from '@/lib/copy/positioning'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -337,7 +338,7 @@ function LessonsSection({ lessons }: { lessons: PublicLesson[] }) {
             href="/signup"
             className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-3 rounded-xl text-sm transition-colors"
           >
-            Create an account — it&apos;s free
+            {SIGNUP_CTA}
           </Link>
         </div>
       )}
@@ -426,7 +427,7 @@ function ProgramsSection({ programs }: { programs: PublicProgram[] }) {
             href="/signup"
             className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-3 rounded-xl text-sm transition-colors"
           >
-            Create an account — it&apos;s free
+            {SIGNUP_CTA}
           </Link>
         </div>
       )}
