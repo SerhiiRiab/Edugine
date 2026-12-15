@@ -76,6 +76,12 @@ import text, a self-test, items for the bank — not only to the platform code.
   (not their own admin role); coordinator → anyone except an admin, never to
   admin. Users can't change their own role (trigger).
 - Don't show UI for things a role can't use.
+- **Anyone can sign up as a tutor** (`/signup`), so the tutor role is not
+  trusted (owner's rule, 2026-12-15): new staff features — API keys, imports,
+  anything that writes in bulk, touches other accounts or the map/tests —
+  are **admin only** by default (a `can…` helper in `lib/auth/roles.ts`,
+  checked in the UI and again in the action / route). Open a feature to
+  tutors or coordinators only when the owner asks.
 - The map's name for students is **My English Map** — in headings only
   (`/student/map` h1 + Ukrainian subtitle, the `/student` card, tab titles;
   `/start` invites with «Build your English Map»). In sentences and buttons it
@@ -152,7 +158,7 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - **Whole-lesson import (095):** `POST /api/import/lesson` with a personal key
   (`Authorization: Bearer egk_…`; *Settings → API keys*, **admin only** (`canManageApiKeys`, also checked when a key is used); only the
   SHA-256 is stored in `tutor_api_keys`) or the «Import lesson (JSON)» button
-  on `/tutor/lessons` (same format, as the signed-in user). The owner comes
+  on `/tutor/lessons` (admin only too; same format, as the signed-in user). The owner comes
   from the key/session, never the body; always a private draft. Pure
   validation `lib/lesson-import/core.ts` (tested; bulk-import `parseLine` +
   `validateItem` + editor mode rules; `map_codes` admin only), write via

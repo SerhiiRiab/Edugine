@@ -8,8 +8,8 @@ lesson.
 There are two ways in:
 
 - **API:** `POST /api/import/lesson` with a personal API key.
-- **File:** the **Import lesson (JSON)** button on *My Lessons* takes the same
-  JSON as a file and imports it as the signed-in user.
+- **File:** the **Import lesson (JSON)** button on *My Lessons* (**admins only**)
+  takes the same JSON as a file and imports it as the signed-in user.
 
 ## API keys
 
@@ -22,7 +22,7 @@ There are two ways in:
 
 You can have up to 10 active keys. A key acts as its owner. A key works only
 while its owner is an admin: if the role changes, the API refuses the key.
-The **Import lesson (JSON)** button needs no key and works for every tutor.
+The **Import lesson (JSON)** button needs no key; it is admin only too.
 
 ## Request
 
