@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
-import { motion } from 'framer-motion'
 import { Play, Pause, RotateCcw, ChevronRight, StopCircle, Dices, Timer, Users, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react'
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { DebateRouletteState } from './types'
@@ -13,33 +12,46 @@ export function DebateRouletteHostComponent(_props: MechanicHostProps<DebateRoul
   return null
 }
 
-// ── Wheel helpers ─────────────────────────────────────────────────────────────
+// ── Topic reel ────────────────────────────────────────────────────────────────
+// A slot-machine cylinder turned on its side: topics sit on the faces and the
+// reel rolls vertically until the chosen one stops in the lit window. The
+// export keeps its old name (RouletteWheel) and props.
 
-const SEGMENT_COLORS = [
-  '#6d28d9', '#0369a1', '#065f46', '#92400e', '#9f1239',
-  '#4338ca', '#0e7490', '#15803d', '#b45309', '#be185d',
-  '#7c3aed', '#0284c7', '#16a34a', '#d97706', '#e11d48',
+const REEL_COLORS: [string, string][] = [
+  ['#8b5cf6', '#5b21b6'], // violet
+  ['#0ea5e9', '#075985'], // sky
+  ['#10b981', '#065f46'], // emerald
+  ['#f59e0b', '#92400e'], // amber
+  ['#ec4899', '#9d174d'], // pink
+  ['#14b8a6', '#115e59'], // teal
+  ['#6366f1', '#3730a3'], // indigo
+  ['#f43f5e', '#9f1239'], // rose
 ]
 
-function polarToXY(cx: number, cy: number, r: number, angleDeg: number) {
-  const rad = (angleDeg - 90) * (Math.PI / 180)
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+function reelColor(i: number, N: number): [string, string] {
+  const L = REEL_COLORS.length
+  // Keep the last topic from matching the first one when the reel wraps
+  if (i === N - 1 && N > 1 && i % L === 0) return REEL_COLORS[(i + 3) % L]
+  return REEL_COLORS[i % L]
 }
 
-function slicePath(cx: number, cy: number, r: number, start: number, end: number): string {
-  const s = polarToXY(cx, cy, r, start)
-  const e = polarToXY(cx, cy, r, end)
-  const large = end - start > 180 ? 1 : 0
-  return `M ${cx} ${cy} L ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)} Z`
+/** Faces on the reel: at least 12 so the cylinder stays round, a whole number of rounds of topics. */
+export function reelFaceCount(N: number): number {
+  return Math.max(12, Math.ceil(12 / Math.max(N, 1)) * N)
 }
 
-// First 2-3 words, capped by character width for the segment arc
-function wheelLabel(topic: string, N: number): string {
-  const words = topic.trim().split(/\s+/)
-  const maxWords = N <= 4 ? 4 : N <= 6 ? 3 : 2
-  const short = words.slice(0, maxWords).join(' ')
-  const maxChars = N <= 4 ? 22 : N <= 6 ? 16 : N <= 8 ? 11 : 8
-  return short.length > maxChars ? short.slice(0, maxChars - 1) + '…' : short
+/**
+ * Rotation (deg) that brings topic `target` into the window, at least `turns`
+ * full turns past `current`. Face j sits at rotateX(-j·step), so rotating the
+ * reel by R shows the face with j·step ≡ R (mod 360); face `target` shows topic
+ * `target`.
+ */
+export function reelRotationFor(current: number, target: number, N: number, turns = 4): number {
+  const step = 360 / reelFaceCount(N)
+  const cur = ((current % 360) + 360) % 360
+  let delta = target * step - cur
+  if (delta < 0.5) delta += 360 // same face again (or float noise): one more round
+  return current + delta + turns * 360
 }
 
 // ── RouletteWheel ─────────────────────────────────────────────────────────────
@@ -58,8 +70,6 @@ export function RouletteWheel({
   const N = topics.length
   const [rotation, setRotation] = useState(0)
   const prevTargetRef = useRef<number | null>(null)
-  // Stable per-instance ID prefix so path IDs don't clash when two wheels are on the same page
-  const idPrefix = useRef(`rw${Math.random().toString(36).slice(2, 7)}`).current
 
   useEffect(() => {
     // Reset guard when turn resets so the same index can be reused next turn
@@ -70,117 +80,91 @@ export function RouletteWheel({
     if (spinState !== 'spinning' || spinTargetIndex === null) return
     if (spinTargetIndex === prevTargetRef.current) return
     prevTargetRef.current = spinTargetIndex
-
-    const segAngle = 360 / Math.max(N, 1)
-    // Centre angle of target segment (clockwise from top)
-    const targetCentre = (spinTargetIndex + 0.5) * segAngle
-
-    // CSS rotate(R) moves a point from θ to θ+R, so the segment AT the pointer
-    // after rotation is the one originally at 360-R.  To land segment i:  R = 360 - centre
-    const targetR = (360 - (targetCentre % 360)) % 360
-    const currentMod = ((rotation % 360) + 360) % 360
-    let delta = targetR - currentMod
-    if (delta <= 0) delta += 360
-    setRotation(r => r + delta + 5 * 360)
+    setRotation(r => reelRotationFor(r, spinTargetIndex, N))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spinState, spinTargetIndex])
 
   if (N === 0) {
     return (
-      <div style={{ width: size, height: size }}
-        className="flex items-center justify-center rounded-full bg-slate-800 border-4 border-slate-700">
-        <p className="text-slate-400 text-sm text-center px-6">No topics yet — add some in the content editor</p>
+      <div style={{ width: size, height: Math.round(size * 0.78) }}
+        className="flex items-center justify-center rounded-2xl bg-indigo-950 border-2 border-violet-400/40">
+        <p className="text-slate-300 text-sm text-center px-6">No topics yet — add some in the content editor</p>
       </div>
     )
   }
 
-  const cx = 150, cy = 150, r = 138
-  const segAngle = 360 / N
+  const M = reelFaceCount(N)
+  const step = 360 / M
+  const faceH = Math.round(size * 0.165)
+  const radius = faceH / (2 * Math.tan(Math.PI / M))
+  const height = Math.round(size * 0.78)
   const isSpinning = spinState === 'spinning'
-  const fontSize = N <= 4 ? 12 : N <= 6 ? 11 : N <= 8 ? 10 : 9
+  const landed = spinState === 'done' && spinTargetIndex !== null
+  const fontSize = size >= 270 ? 14 : 13
 
   return (
-    <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-      {/* Pointer */}
-      <div className="absolute top-0 left-1/2 z-20 pointer-events-none"
-        style={{ transform: 'translateX(-50%) translateY(-4px)' }}>
-        <svg width="22" height="26" viewBox="0 0 22 26">
-          <polygon points="11,24 1,1 21,1" fill="white" stroke="#0f172a" strokeWidth="1.5" />
-          <polygon points="11,24 2,2 20,2" fill="#7c3aed" />
-        </svg>
+    <div
+      className="relative flex-shrink-0 overflow-hidden rounded-2xl"
+      style={{
+        width: size,
+        height,
+        perspective: 900,
+        background: 'linear-gradient(#1b1440, #2a1f5c 50%, #1b1440)',
+        boxShadow: 'inset 0 0 0 2px #3b2f7a, inset 0 10px 30px rgba(0,0,0,0.55), 0 12px 30px -10px rgba(0,0,0,0.6)',
+      }}
+    >
+      {/* The reel */}
+      <div
+        className="absolute"
+        style={{
+          left: 14, right: 14, top: '50%', height: 0,
+          transformStyle: 'preserve-3d',
+          transform: `translateZ(${-radius}px) rotateX(${rotation}deg)`,
+          transition: isSpinning ? 'transform 3.5s cubic-bezier(0.22, 0.68, 0.12, 1)' : 'none',
+        }}
+      >
+        {Array.from({ length: M }, (_, j) => {
+          const i = j % N
+          const [light, dark] = reelColor(i, N)
+          return (
+            <div
+              key={j}
+              className="absolute left-0 right-0 flex items-center justify-center text-center font-semibold text-white"
+              style={{
+                height: faceH,
+                marginTop: -faceH / 2,
+                padding: '0 16px',
+                fontSize,
+                lineHeight: 1.2,
+                background: `linear-gradient(160deg, ${light}, ${dark})`,
+                borderTop: '1px solid rgba(255,255,255,0.14)',
+                borderBottom: '1px solid rgba(0,0,0,0.25)',
+                backfaceVisibility: 'hidden',
+                transform: `rotateX(${-j * step}deg) translateZ(${radius}px)`,
+              }}
+            >
+              <span className="line-clamp-2">{topics[i]}</span>
+            </div>
+          )
+        })}
       </div>
 
-      {/* Spinning wheel */}
-      <motion.div
-        className="w-full h-full"
-        animate={{ rotate: rotation }}
-        transition={isSpinning
-          ? { duration: 3.5, ease: [0.22, 0.68, 0.12, 1.0] }
-          : { duration: 0 }}
-      >
-        <svg viewBox="0 0 300 300" className="w-full h-full" style={{ filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.5))' }}>
-          {/* Radial text paths — one per segment, from inner hub → outer rim */}
-          <defs>
-            {topics.map((_, i) => {
-              const midA = (i + 0.5) * segAngle
-              const inner = polarToXY(cx, cy, 24, midA)
-              const outer = polarToXY(cx, cy, 132, midA)
-              return (
-                <path
-                  key={i}
-                  id={`${idPrefix}-${i}`}
-                  d={`M ${inner.x.toFixed(1)} ${inner.y.toFixed(1)} L ${outer.x.toFixed(1)} ${outer.y.toFixed(1)}`}
-                />
-              )
-            })}
-          </defs>
+      {/* Fade the faces that turn away */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'linear-gradient(#0b1020 0%, rgba(11,16,32,0.8) 14%, transparent 38%, transparent 62%, rgba(11,16,32,0.8) 86%, #0b1020 100%)',
+      }} />
 
-          {/* Outer ring */}
-          <circle cx="150" cy="150" r="149" fill="#0f172a" />
-          <circle cx="150" cy="150" r="143" fill="#1e293b" />
-
-          {topics.map((topic, i) => {
-            const startA = i * segAngle
-            const endA = (i + 1) * segAngle
-            const label = wheelLabel(topic, N)
-            const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length]
-
-            return (
-              <g key={i}>
-                <path d={slicePath(cx, cy, r, startA, endA)} fill={color} />
-                {/* Segment divider */}
-                <line
-                  x1={cx} y1={cy}
-                  x2={polarToXY(cx, cy, r, startA).x.toFixed(1)}
-                  y2={polarToXY(cx, cy, r, startA).y.toFixed(1)}
-                  stroke="rgba(0,0,0,0.3)" strokeWidth="1.5"
-                />
-                {/* Text radiating from center outward along midpoint angle */}
-                <text
-                  fill="rgba(255,255,255,0.95)"
-                  fontSize={fontSize}
-                  fontWeight="700"
-                  fontFamily="system-ui, -apple-system, sans-serif"
-                  style={{ userSelect: 'none' }}
-                >
-                  <textPath
-                    href={`#${idPrefix}-${i}`}
-                    startOffset="50%"
-                    textAnchor="middle"
-                  >
-                    {label}
-                  </textPath>
-                </text>
-              </g>
-            )
-          })}
-
-          {/* Centre hub */}
-          <circle cx={cx} cy={cy} r="20" fill="#0f172a" />
-          <circle cx={cx} cy={cy} r="14" fill="#1e293b" />
-          <circle cx={cx} cy={cy} r="7" fill="#7c3aed" />
-        </svg>
-      </motion.div>
+      {/* Window with side arrows */}
+      <div className="absolute pointer-events-none rounded-xl transition-shadow duration-500" style={{
+        left: 6, right: 6, top: '50%', height: faceH + 6, marginTop: -(faceH + 6) / 2,
+        border: `2px solid ${landed ? '#fde68a' : '#c4b5fd'}`,
+        boxShadow: landed
+          ? '0 0 22px rgba(253,230,138,0.7), inset 0 0 12px rgba(253,230,138,0.35)'
+          : '0 0 18px rgba(167,139,250,0.55), inset 0 0 12px rgba(167,139,250,0.27)',
+      }}>
+        <span className="absolute" style={{ top: '50%', left: -2, marginTop: -9, border: '9px solid transparent', borderLeftColor: '#fde68a' }} />
+        <span className="absolute" style={{ top: '50%', right: -2, marginTop: -9, border: '9px solid transparent', borderRightColor: '#fde68a' }} />
+      </div>
     </div>
   )
 }
