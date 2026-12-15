@@ -15,11 +15,25 @@ export function DebateRouletteHostComponent(_props: MechanicHostProps<DebateRoul
 
 // ── Wheel helpers ─────────────────────────────────────────────────────────────
 
-const SEGMENT_COLORS = [
-  '#6d28d9', '#0369a1', '#065f46', '#92400e', '#9f1239',
-  '#4338ca', '#0e7490', '#15803d', '#b45309', '#be185d',
-  '#7c3aed', '#0284c7', '#16a34a', '#d97706', '#e11d48',
+// Jewel tones that sit well together; each slice is a soft radial gradient
+// (lighter near the rim). Neighbours never share a colour.
+const SEGMENT_COLORS: [string, string][] = [
+  ['#7c3aed', '#5b21b6'], // violet
+  ['#0284c7', '#075985'], // sky
+  ['#059669', '#065f46'], // emerald
+  ['#d97706', '#92400e'], // amber
+  ['#db2777', '#9d174d'], // pink
+  ['#0d9488', '#115e59'], // teal
+  ['#4f46e5', '#3730a3'], // indigo
+  ['#e11d48', '#9f1239'], // rose
 ]
+
+function segmentColor(i: number, N: number): [string, string] {
+  const L = SEGMENT_COLORS.length
+  // Avoid the last slice matching the first when N wraps the palette
+  if (i === N - 1 && N > 1 && i % L === 0) return SEGMENT_COLORS[(i + 3) % L]
+  return SEGMENT_COLORS[i % L]
+}
 
 function polarToXY(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = (angleDeg - 90) * (Math.PI / 180)
@@ -33,13 +47,21 @@ function slicePath(cx: number, cy: number, r: number, start: number, end: number
   return `M ${cx} ${cy} L ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)} Z`
 }
 
-// First 2-3 words, capped by character width for the segment arc
+// Short label along the radius: whole words while they fit, else an ellipsis
 function wheelLabel(topic: string, N: number): string {
-  const words = topic.trim().split(/\s+/)
-  const maxWords = N <= 4 ? 4 : N <= 6 ? 3 : 2
-  const short = words.slice(0, maxWords).join(' ')
-  const maxChars = N <= 4 ? 22 : N <= 6 ? 16 : N <= 8 ? 11 : 8
-  return short.length > maxChars ? short.slice(0, maxChars - 1) + '…' : short
+  // Fits the ~100-unit radius at the font size RouletteWheel picks for N
+  const maxChars = N <= 6 ? 15 : N <= 10 ? 16 : 17
+  const full = topic.trim()
+  if (full.length <= maxChars) return full
+  const words = full.split(/\s+/)
+  let out = ''
+  for (const w of words) {
+    const next = out ? `${out} ${w}` : w
+    if (next.length > maxChars - 1) break
+    out = next
+  }
+  if (!out) out = words[0].slice(0, maxChars - 1)
+  return out + '…'
 }
 
 // ── RouletteWheel ─────────────────────────────────────────────────────────────
@@ -88,43 +110,45 @@ export function RouletteWheel({
   if (N === 0) {
     return (
       <div style={{ width: size, height: size }}
-        className="flex items-center justify-center rounded-full bg-slate-800 border-4 border-slate-700">
+        className="flex items-center justify-center rounded-full bg-indigo-950 border-4 border-violet-300/60">
         <p className="text-slate-400 text-sm text-center px-6">No topics yet — add some in the content editor</p>
       </div>
     )
   }
 
-  const cx = 150, cy = 150, r = 138
+  const cx = 150, cy = 150, r = 134
   const segAngle = 360 / N
   const isSpinning = spinState === 'spinning'
-  const fontSize = N <= 4 ? 12 : N <= 6 ? 11 : N <= 8 ? 10 : 9
+  const fontSize = N <= 6 ? 11 : N <= 10 ? 10 : 9
+  const dots = Math.max(N * 2, 16)
 
   return (
-    <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-      {/* Pointer */}
-      <div className="absolute top-0 left-1/2 z-20 pointer-events-none"
-        style={{ transform: 'translateX(-50%) translateY(-4px)' }}>
-        <svg width="22" height="26" viewBox="0 0 22 26">
-          <polygon points="11,24 1,1 21,1" fill="white" stroke="#0f172a" strokeWidth="1.5" />
-          <polygon points="11,24 2,2 20,2" fill="#7c3aed" />
-        </svg>
-      </div>
-
-      {/* Spinning wheel */}
+    <div className="relative flex-shrink-0" style={{ position: 'relative', width: size, height: size }}>
+      {/* Spinning part: slices, labels, rim lights */}
       <motion.div
         className="w-full h-full"
+        style={{ width: '100%', height: '100%' }}
         animate={{ rotate: rotation }}
         transition={isSpinning
           ? { duration: 3.5, ease: [0.22, 0.68, 0.12, 1.0] }
           : { duration: 0 }}
       >
-        <svg viewBox="0 0 300 300" className="w-full h-full" style={{ filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.5))' }}>
-          {/* Radial text paths — one per segment, from inner hub → outer rim */}
+        <svg viewBox="0 0 300 300" className="w-full h-full" style={{ display: 'block', width: '100%', height: '100%' }}>
           <defs>
             {topics.map((_, i) => {
+              const [light, dark] = segmentColor(i, N)
+              return (
+                <radialGradient key={`g${i}`} id={`${idPrefix}-g${i}`} cx="150" cy="150" r={r} gradientUnits="userSpaceOnUse">
+                  <stop offset="0.15" stopColor={dark} />
+                  <stop offset="1" stopColor={light} />
+                </radialGradient>
+              )
+            })}
+            {/* Radial text paths — from the hub out to the rim */}
+            {topics.map((_, i) => {
               const midA = (i + 0.5) * segAngle
-              const inner = polarToXY(cx, cy, 24, midA)
-              const outer = polarToXY(cx, cy, 132, midA)
+              const inner = polarToXY(cx, cy, 27, midA)
+              const outer = polarToXY(cx, cy, 130, midA)
               return (
                 <path
                   key={i}
@@ -133,54 +157,91 @@ export function RouletteWheel({
                 />
               )
             })}
+            <linearGradient id={`${idPrefix}-rim`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#f5f3ff" />
+              <stop offset="0.5" stopColor="#c4b5fd" />
+              <stop offset="1" stopColor="#7c3aed" />
+            </linearGradient>
           </defs>
 
-          {/* Outer ring */}
-          <circle cx="150" cy="150" r="149" fill="#0f172a" />
-          <circle cx="150" cy="150" r="143" fill="#1e293b" />
+          {/* Rim */}
+          <circle cx={cx} cy={cy} r="149" fill="#1e1b4b" />
+          <circle cx={cx} cy={cy} r="147" fill="none" stroke={`url(#${idPrefix}-rim)`} strokeWidth="2" opacity="0.9" />
+          <circle cx={cx} cy={cy} r="141.5" fill="#1e1b4b" />
 
-          {topics.map((topic, i) => {
-            const startA = i * segAngle
-            const endA = (i + 1) * segAngle
-            const label = wheelLabel(topic, N)
-            const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length]
-
-            return (
-              <g key={i}>
-                <path d={slicePath(cx, cy, r, startA, endA)} fill={color} />
-                {/* Segment divider */}
-                <line
-                  x1={cx} y1={cy}
-                  x2={polarToXY(cx, cy, r, startA).x.toFixed(1)}
-                  y2={polarToXY(cx, cy, r, startA).y.toFixed(1)}
-                  stroke="rgba(0,0,0,0.3)" strokeWidth="1.5"
-                />
-                {/* Text radiating from center outward along midpoint angle */}
-                <text
-                  fill="rgba(255,255,255,0.95)"
-                  fontSize={fontSize}
-                  fontWeight="700"
-                  fontFamily="system-ui, -apple-system, sans-serif"
-                  style={{ userSelect: 'none' }}
-                >
-                  <textPath
-                    href={`#${idPrefix}-${i}`}
-                    startOffset="50%"
-                    textAnchor="middle"
-                  >
-                    {label}
-                  </textPath>
-                </text>
-              </g>
-            )
+          {/* Rim lights */}
+          {Array.from({ length: dots }, (_, i) => {
+            const p = polarToXY(cx, cy, 141.5, (i * 360) / dots)
+            return <circle key={`d${i}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="2.2"
+              fill={i % 2 === 0 ? '#fef3c7' : '#c4b5fd'} opacity={i % 2 === 0 ? 0.95 : 0.6} />
           })}
 
-          {/* Centre hub */}
-          <circle cx={cx} cy={cy} r="20" fill="#0f172a" />
-          <circle cx={cx} cy={cy} r="14" fill="#1e293b" />
-          <circle cx={cx} cy={cy} r="7" fill="#7c3aed" />
+          {topics.map((topic, i) => (
+            <g key={i}>
+              {N === 1
+                ? <circle cx={cx} cy={cy} r={r} fill={`url(#${idPrefix}-g${i})`} />
+                : <path d={slicePath(cx, cy, r, i * segAngle, (i + 1) * segAngle)} fill={`url(#${idPrefix}-g${i})`} />}
+              <text
+                fill="#ffffff"
+                fontSize={fontSize}
+                fontWeight="600"
+                letterSpacing="0.2"
+                fontFamily="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+                style={{ userSelect: 'none', paintOrder: 'stroke', stroke: 'rgba(15,23,42,0.25)', strokeWidth: 2 }}
+              >
+                <textPath href={`#${idPrefix}-${i}`} startOffset="50%" textAnchor="middle" dominantBaseline="central">
+                  {wheelLabel(topic, N)}
+                </textPath>
+              </text>
+            </g>
+          ))}
+
+          {/* Thin light dividers */}
+          {N > 1 && topics.map((_, i) => {
+            const e = polarToXY(cx, cy, r, i * segAngle)
+            return <line key={`l${i}`} x1={cx} y1={cy} x2={e.x.toFixed(1)} y2={e.y.toFixed(1)}
+              stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
+          })}
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
         </svg>
       </motion.div>
+
+      {/* Static layer: soft gloss, hub and pointer (they don't spin) */}
+      <svg viewBox="0 0 300 300" className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
+        <defs>
+          <radialGradient id={`${idPrefix}-gloss`} cx="0.35" cy="0.25" r="0.75">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.22" />
+            <stop offset="0.55" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000000" stopOpacity="0.18" />
+          </radialGradient>
+          <radialGradient id={`${idPrefix}-hub`} cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="1" stopColor="#ddd6fe" />
+          </radialGradient>
+          <filter id={`${idPrefix}-sh`} x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#1e1b4b" floodOpacity="0.45" />
+          </filter>
+        </defs>
+        {/* Soft ground shadow */}
+        <ellipse cx={cx} cy="296" rx="110" ry="5" fill="#0f172a" opacity="0.12" />
+        <circle cx={cx} cy={cy} r={r} fill={`url(#${idPrefix}-gloss)`} />
+
+        {/* Hub */}
+        <g filter={`url(#${idPrefix}-sh)`}>
+          <circle cx={cx} cy={cy} r="22" fill={`url(#${idPrefix}-hub)`} />
+        </g>
+        <circle cx={cx} cy={cy} r="22" fill="none" stroke="#c4b5fd" strokeWidth="1.5" />
+        <circle cx={cx} cy={cy} r="8" fill="#7c3aed" />
+        <circle cx={cx - 2} cy={cy - 2} r="2.5" fill="#ffffff" opacity="0.7" />
+
+        {/* Pointer: a pin that dips into the wheel at the top */}
+        <g filter={`url(#${idPrefix}-sh)`}>
+          <path d="M 150 30 C 146 22, 136 14, 136 4 A 14 14 0 1 1 164 4 C 164 14, 154 22, 150 30 Z"
+            fill={`url(#${idPrefix}-hub)`} stroke="#7c3aed" strokeWidth="2" />
+        </g>
+        <circle cx={cx} cy="4" r="5" fill="#7c3aed" />
+      </svg>
     </div>
   )
 }
