@@ -42,14 +42,38 @@ export function getContentDisplayType(data: unknown): ContentDisplayType {
   return (data as { type?: unknown }).type === 'video' ? 'video' : 'reading'
 }
 
+/** True when a Content Block item holds anything a student would see. */
+export function hasContentBlockContent(data: unknown): boolean {
+  if (typeof data !== 'object' || data === null) return false
+  const d = data as Partial<ContentBlockItem>
+  const filled = (v: unknown) => typeof v === 'string' && v.trim() !== ''
+  const some = (v: unknown) => Array.isArray(v) && v.length > 0
+  return filled(d.text) || filled(d.videoUrl) || some(d.images)
+    || some(d.discussionQuestions) || some(d.trueFalseCards)
+    || some(d.grammarTable?.rows) || some(d.vocabCards?.cards)
+}
+
+/**
+ * The one item a Content Block shows. A set should hold one item, but some
+ * hold two (an empty preset + the real one, or the same video saved twice):
+ * take the lowest position that has content, else the lowest position.
+ * Use this everywhere a block is shown — editor, live session, preview.
+ */
+export function primaryContentBlockItem<T extends { data?: unknown; position?: number | null }>(
+  items: ReadonlyArray<T> | null | undefined,
+): T | undefined {
+  if (!items || items.length === 0) return undefined
+  const sorted = [...items].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+  return sorted.find(i => hasContentBlockContent(i.data)) ?? sorted[0]
+}
+
 /** From a set's embedded content_items — either full `data` or the `ctype`
- *  alias (`content_items(id, ctype:data->>type)`). A Content Block set has
- *  one item; the lowest position wins if there are more. */
+ *  alias (`content_items(id, ctype:data->>type)`). */
 export function contentDisplayTypeFromItems(
   items: ReadonlyArray<{ ctype?: string | null; data?: unknown; position?: number }> | null | undefined,
 ): ContentDisplayType {
-  if (!items || items.length === 0) return 'reading'
-  const first = [...items].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0]
+  const first = primaryContentBlockItem(items)
+  if (!first) return 'reading'
   return getContentDisplayType(first.data ?? { type: first.ctype })
 }
 
