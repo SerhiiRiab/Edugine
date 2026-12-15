@@ -3,15 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageApiKeys, canUseTutorCabinet } from '@/lib/auth/roles'
+import { canManageApiKeys } from '@/lib/auth/roles'
 import { generateApiKey, MAX_ACTIVE_KEYS, KEY_NAME_MAX } from '@/lib/lesson-import/keys'
 import { IMPORT_LIMITS, type ImportError } from '@/lib/lesson-import/core'
 import { importLesson } from '@/lib/lesson-import/server'
-
-async function staff() {
-  const profile = await getCurrentProfile()
-  return profile && canUseTutorCabinet(profile.role) ? profile : null
-}
 
 async function keyAdmin() {
   const profile = await getCurrentProfile()
@@ -57,12 +52,12 @@ export async function revokeApiKey(id: string): Promise<{ error?: string }> {
   return {}
 }
 
-/** «Import lesson (JSON)» on /tutor/lessons: same format, as the signed-in user. */
+/** «Import lesson (JSON)» on /tutor/lessons (admin only): same format, as the signed-in user. */
 export async function importLessonFromJson(
   text: string,
   dryRun: boolean,
 ): Promise<{ ok: boolean; lessonId?: string; summary?: unknown; errors?: ImportError[]; warnings?: string[] }> {
-  const me = await staff()
+  const me = await keyAdmin()
   if (!me) return { ok: false, errors: [{ message: 'Not allowed.' }] }
   if (new TextEncoder().encode(text).length > IMPORT_LIMITS.bodyBytes) {
     return { ok: false, errors: [{ message: `The file is larger than ${IMPORT_LIMITS.bodyBytes / 1024} KB.` }] }

@@ -3,9 +3,12 @@ import { Plus, GraduationCap } from 'lucide-react'
 import { fetchLessons } from '@/lib/actions/lessons'
 import { LessonsList } from '@/components/tutor/lessons-list'
 import { ImportLessonButton } from '@/components/tutor/import-lesson-button'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canManageApiKeys } from '@/lib/auth/roles'
 
 export default async function LessonsPage() {
-  const { items, hasMore } = await fetchLessons({ limit: 20 })
+  const [{ items, hasMore }, me] = await Promise.all([fetchLessons({ limit: 20 }), getCurrentProfile()])
+  const canImport = !!me && canManageApiKeys(me.role)
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto">
@@ -17,7 +20,7 @@ export default async function LessonsPage() {
           <p className="text-slate-400 mt-1">Compose multi-activity lessons for your students</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-        <ImportLessonButton />
+        {canImport && <ImportLessonButton />}
         <Link
           href="/tutor/lessons/new"
           data-tour="new-lesson-btn"
