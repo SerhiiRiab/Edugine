@@ -150,7 +150,7 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - The competency-map spec (test set A/B, clusters, state rules, nodes and
   edges) is in `docs/karta/`.
 - **Whole-lesson import (095):** `POST /api/import/lesson` with a personal key
-  (`Authorization: Bearer egk_…`; *Settings → API keys*, staff only; only the
+  (`Authorization: Bearer egk_…`; *Settings → API keys*, **admin only** (`canManageApiKeys`, also checked when a key is used); only the
   SHA-256 is stored in `tutor_api_keys`) or the «Import lesson (JSON)» button
   on `/tutor/lessons` (same format, as the signed-in user). The owner comes
   from the key/session, never the body; always a private draft. Pure

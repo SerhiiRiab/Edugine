@@ -3,7 +3,7 @@ import { after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { MECHANICS } from '@/lib/mechanics/registry'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
-import { canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
+import { canManageApiKeys, canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
 import { trackEvent } from '@/lib/analytics/track'
 import { validateLessonImport, summarizePlan, type ImportError } from './core'
 import { hashApiKey } from './keys'
@@ -13,7 +13,7 @@ export type ImportOutcome =
   | { status: 201; body: { ok: true; lesson_id: string; edit_path: string; warnings: string[] } }
   | { status: 400 | 403 | 500; body: { ok: false; errors: ImportError[]; warnings?: string[] } }
 
-/** The owner of a live API key (role allowed to build lessons), or null. */
+/** The owner of a live API key — only while they are an admin — or null. */
 export async function ownerFromApiKey(key: string): Promise<{ id: string; role: Role } | null> {
   const admin = createAdminClient()
   const { data: row } = await admin
@@ -25,7 +25,7 @@ export async function ownerFromApiKey(key: string): Promise<{ id: string; role: 
   if (!row) return null
   const { data: profile } = await admin.from('profiles').select('role').eq('id', row.owner_id).maybeSingle()
   const role = toRole(profile?.role)
-  if (!profile || !canUseTutorCabinet(role)) return null
+  if (!profile || !canManageApiKeys(role)) return null
   after(async () => {
     await admin.from('tutor_api_keys').update({ last_used_at: new Date().toISOString() }).eq('id', row.id)
   })

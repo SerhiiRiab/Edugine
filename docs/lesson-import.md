@@ -13,15 +13,16 @@ There are two ways in:
 
 ## API keys
 
-*Settings → API keys* (tutors, coordinators, admins):
+*Settings → API keys* (**admins only**; tutors and coordinators don't see it):
 
 1. Name the key (e.g. "Claude") → **Create key**.
 2. Copy it: `egk_…`. **It is shown once.** Only its SHA-256 is stored.
 3. The list shows each key's prefix, creation date and last use.
    **Revoke** stops a key at once.
 
-You can have up to 10 active keys. A key acts as its owner. A key is only
-valid while its owner is a tutor, coordinator or admin.
+You can have up to 10 active keys. A key acts as its owner. A key works only
+while its owner is an admin: if the role changes, the API refuses the key.
+The **Import lesson (JSON)** button needs no key and works for every tutor.
 
 ## Request
 

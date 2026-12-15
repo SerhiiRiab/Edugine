@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canUseTutorCabinet } from '@/lib/auth/roles'
+import { canManageApiKeys, canUseTutorCabinet } from '@/lib/auth/roles'
 import { generateApiKey, MAX_ACTIVE_KEYS, KEY_NAME_MAX } from '@/lib/lesson-import/keys'
 import { IMPORT_LIMITS, type ImportError } from '@/lib/lesson-import/core'
 import { importLesson } from '@/lib/lesson-import/server'
@@ -13,9 +13,14 @@ async function staff() {
   return profile && canUseTutorCabinet(profile.role) ? profile : null
 }
 
-/** New personal API key. The key is returned once and never stored. */
+async function keyAdmin() {
+  const profile = await getCurrentProfile()
+  return profile && canManageApiKeys(profile.role) ? profile : null
+}
+
+/** New personal API key (admin only). The key is returned once and never stored. */
 export async function createApiKey(rawName: string): Promise<{ key?: string; error?: string }> {
-  const me = await staff()
+  const me = await keyAdmin()
   if (!me) return { error: 'Not allowed.' }
   const name = (rawName ?? '').trim().slice(0, KEY_NAME_MAX)
   if (!name) return { error: 'Give the key a name, e.g. "Claude".' }
@@ -39,7 +44,7 @@ export async function createApiKey(rawName: string): Promise<{ key?: string; err
 }
 
 export async function revokeApiKey(id: string): Promise<{ error?: string }> {
-  const me = await staff()
+  const me = await keyAdmin()
   if (!me) return { error: 'Not allowed.' }
   const { error } = await createAdminClient()
     .from('tutor_api_keys')

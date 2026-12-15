@@ -38,6 +38,12 @@ export function canManageStudentTests(role: Role): boolean {
   return role === 'admin'
 }
 
+/** Personal API keys for lesson import (095): admin only. A key of anyone
+ *  else (or of an admin who lost the role) is refused by the API. */
+export function canManageApiKeys(role: Role): boolean {
+  return role === 'admin'
+}
+
 /** Competency-map codes on lessons (Map codes field, 094): admin only. */
 export function canManageMapCodes(role: Role): boolean {
   return role === 'admin'
