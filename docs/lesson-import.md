@@ -1,0 +1,206 @@
+# Lesson import (JSON)
+
+Use this to create a whole lesson in one request: the lesson, all its
+activities and their items. The lesson is always saved as a **private
+draft** in the key owner's account. After that it is edited like any other
+lesson.
+
+There are two ways in:
+
+- **API:** `POST /api/import/lesson` with a personal API key.
+- **File:** the **Import lesson (JSON)** button on *My Lessons* takes the same
+  JSON as a file and imports it as the signed-in user.
+
+## API keys
+
+*Settings → API keys* (tutors, coordinators, admins):
+
+1. Name the key (e.g. "Claude") → **Create key**.
+2. Copy it: `egk_…`. **It is shown once.** Only its SHA-256 is stored.
+3. The list shows each key's prefix, creation date and last use.
+   **Revoke** stops a key at once.
+
+You can have up to 10 active keys. A key acts as its owner. A key is only
+valid while its owner is a tutor, coordinator or admin.
+
+## Request
+
+```bash
+curl -X POST https://edugine.app/api/import/lesson \
+  -H "Authorization: Bearer egk_…" \
+  -H "Content-Type: application/json" \
+  --data @lesson.json
+```
+
+Add `"dry_run": true` to the JSON (or `?dry_run=true` to the URL) to only
+check the lesson. Nothing is written and you get a summary:
+
+```bash
+curl -X POST "https://edugine.app/api/import/lesson?dry_run=true" \
+  -H "Authorization: Bearer egk_…" -H "Content-Type: application/json" --data @lesson.json
+```
+
+**Limits:**
+
+- request body: 512 KB;
+- activities per lesson: 40;
+- lines or items per activity: 300;
+- characters per line: 2000.
+
+## Format
+
+```json
+{
+  "title": "Past Simple: holidays",
+  "description": "Regular and irregular verbs in holiday stories.",
+  "language": "en",
+  "level": "B1",
+  "map_codes": ["G3", "G3.2"],
+  "activities": [
+    {
+      "mechanic": "content_block:reading",
+      "title": "Read: My trip to Lviv",
+      "items": [{
+        "text": "Last summer I went to Lviv...",
+        "discussionQuestions": ["Where did you go last summer?"],
+        "trueFalseCards": [{ "statement": "The writer went to Odesa.", "isTrue": false }]
+      }]
+    },
+    {
+      "mechanic": "fill_the_gap",
+      "title": "Past forms",
+      "lines": [
+        "I **went** to the sea last year.",
+        "She ___ a lot of photos. | took"
+      ]
+    },
+    {
+      "mechanic": "true_false",
+      "title": "True or false?",
+      "mode": "vote",
+      "lines": "Lviv is in the west of Ukraine | T\nLviv is by the sea | F"
+    },
+    {
+      "mechanic": "multiple_choice",
+      "title": "Choose",
+      "items": [{ "question": "Yesterday I ___ late.", "options": ["get up", "got up", "getted up"], "correctIndex": 1 }]
+    }
+  ]
+}
+```
+
+### Lesson fields
+
+| Field | |
+|---|---|
+| `title` | required, up to 100 characters |
+| `description` | optional, up to 500 characters |
+| `language` | `en` (default), `uk`, … |
+| `level` | `A1` `A2` `B1` `B2` `C1` `C2` or omitted |
+| `map_codes` | competency-map codes (`G11`, `G11.3`; `docs/lesson-codes.md`), up to 15. **Admin keys only.** An unknown code is an error. For anyone else the field is ignored with a warning. `{@G11.3}` inside lines is not supported yet. |
+
+### Activity fields
+
+| Field | |
+|---|---|
+| `mechanic` | the mechanic id, see the table below. Reading / Video: `content_block:reading`, `content_block:video` |
+| `title` | required, up to 100 characters (the content set's title) |
+| `mode` | optional; the default and the allowed values are in the table below |
+| `lines` | for mechanics with a line format: an array of lines or one string with `\n`. The same text as the bulk import in the editor (`docs/bulk-import.md`). A line can end with an item tag like `{A7 G3}`. Blank lines are skipped. |
+| `separator` | optional: `comma`, `tab`, `dash`, `semicolon`, `pipe`. The default is the mechanic's own (see the table) |
+| `correct` | Swipe Battle only: mark all pairs correct (`true`, the default) or incorrect |
+| `items` | for the other mechanics: an array of item objects (shapes below) |
+
+### Mechanics
+
+**With `lines`** (one item per line):
+
+| mechanic | line | separator | mode |
+|---|---|---|---|
+| `fill_the_gap` | `She ___ to school. \| goes` or `I **am/'m** from Kyiv.` | comma (the parts use `\|`) | individual |
+| `word_choice` | `sentence \| correct answer(s) \| options for blank 1 …` | pipe | individual / shared |
+| `correct_the_mistake` | `wrong sentence \| correct sentence (alternatives with /)` | pipe | individual / shared |
+| `find_the_mistake` | `sentence with the mistake \| corrected sentence` | pipe | individual |
+| `sentence_builder` | `correct sentence (/ alternatives) \| extra words, comma-separated \| prompt` | pipe | individual |
+| `true_false` | `statement \| T` or `statement \| F` | dash | individual / vote |
+| `swipe_battle` | `word \| translation` or a single statement | pipe | individual |
+| `speed_match` | `front, back` | comma | individual |
+| `word_cards` | `front, back` | comma | individual |
+| `story_builder` | a target word | comma | shared |
+| `talk_time` | a speaking prompt | comma | shared |
+| `speaking_challenge` | a word | comma | shared |
+| `speed_debate`, `debate_roulette` | a statement / topic | comma | shared |
+| `roleplay_quest` | `Role \| Description \| Secret goal` | pipe | shared |
+| `hidden_role` | `Role \| Description \| Secret goal \| isSpy (true/false) \| constraints; …` | pipe | shared |
+| `mission_briefing` | `Player label \| Briefing \| constraints; …` | pipe | shared |
+| `drama_event` | `eventType \| card text` | pipe | shared |
+| `taboo` | `Word \| forbidden 1, forbidden 2, …` | pipe | shared |
+| `elevator_pitch` | `Topic \| Context (optional)` | pipe | shared |
+| `jigsaw_reading` | `Title \| Text` | pipe | shared |
+| `predict_verify` | `Headline \| Full text` | pipe | shared |
+
+The first mode listed is the default.
+
+**With `items`:**
+
+| mechanic | item | mode |
+|---|---|---|
+| `content_block:reading` | `{ "text": "…", "discussionQuestions": ["…"], "trueFalseCards": [{ "statement": "…", "isTrue": true }] }`. Fields you leave out get the editor's empty values. | individual / shared |
+| `content_block:video` | `{ "videoUrl": "https://youtube.com/…", "videoStart": "0:30", "videoEnd": "", "discussionQuestions": [] }` | individual / shared |
+| `multiple_choice` | `{ "question": "…", "options": ["a", "b", "c"], "correctIndex": 1 }` (2–6 options, index from 0) | individual / vote |
+| `word_bank` | `{ "text": "I ___ tea and ___ coffee.", "blanks": [{ "answer": "like" }, { "answer": "hate" }], "wordBank": ["like", "hate", "love"] }` | individual / shared |
+| `sorting` | one item per category: `{ "name": "Verbs", "blocks": ["run", "eat"] }` | individual / shared |
+| `sequence` | one item per step, in the right order: `{ "text": "First, …" }` | individual / shared |
+| `lesson_board` | no `lines` / `items`; at most one per lesson | shared |
+
+An item object can also carry `"item_code"` / `"cluster_code"`. They are
+stored in their own columns, like the `{A7 G3}` tag.
+
+## Answers
+
+**Created** (`201`):
+
+```json
+{ "ok": true, "lesson_id": "…", "edit_path": "/tutor/lessons/…/edit",
+  "edit_url": "https://edugine.app/tutor/lessons/…/edit", "warnings": [] }
+```
+
+**Dry run** (`200`):
+
+```json
+{ "ok": true, "dry_run": true,
+  "lesson": { "title": "…", "level": "B1", "map_codes": [],
+              "activities": [{ "title": "…", "mechanic": "fill_the_gap", "mode": "individual", "items": 2 }] },
+  "warnings": [] }
+```
+
+**Errors** (`400`): every problem is listed and **nothing is written**:
+
+```json
+{ "ok": false, "errors": [
+  { "activity": 2, "line": 3, "message": "Could not read this line in the mechanic's format." },
+  { "activity": 4, "item": 1, "message": "\"correctIndex\" must point at one of the options (0-based)." },
+  { "message": "Unknown map code: Z9." }
+] }
+```
+
+Activities, lines and items are numbered from 1. An error without
+`activity` is about the lesson itself.
+
+**Other statuses:**
+
+- `401`: missing, malformed or revoked key;
+- `413`: body over 512 KB;
+- `500`: the save failed and nothing was written.
+
+## How it is built
+
+- `src/lib/lesson-import/core.ts`: pure validation, which turns the JSON into
+  a plan. It uses the same `parseLine` and `parseBulkText` as the editor's
+  bulk import, the registry's `validateItem` plus a few extra checks, and the
+  same mode rules as the lesson editor. Tests: `core.test.ts`.
+- `src/lib/lesson-import/server.ts`: checks the key, then writes through
+  `import_lesson()` (migration 095), so the lesson, content sets, items and
+  activities are saved in one transaction.
+- `src/app/api/import/lesson/route.ts`: the endpoint.
+  `src/lib/actions/lesson-import.ts`: keys and the file button.

@@ -149,6 +149,15 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   Human guide: `docs/bulk-import.md`.
 - The competency-map spec (test set A/B, clusters, state rules, nodes and
   edges) is in `docs/karta/`.
+- **Whole-lesson import (095):** `POST /api/import/lesson` with a personal key
+  (`Authorization: Bearer egk_…`; *Settings → API keys*, staff only; only the
+  SHA-256 is stored in `tutor_api_keys`) or the «Import lesson (JSON)» button
+  on `/tutor/lessons` (same format, as the signed-in user). The owner comes
+  from the key/session, never the body; always a private draft. Pure
+  validation `lib/lesson-import/core.ts` (tested; bulk-import `parseLine` +
+  `validateItem` + editor mode rules; `map_codes` admin only), write via
+  `import_lesson()` in one transaction, `"dry_run": true` writes nothing.
+  Format: `docs/lesson-import.md`.
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,
