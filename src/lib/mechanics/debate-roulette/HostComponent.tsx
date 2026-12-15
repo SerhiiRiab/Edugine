@@ -7,6 +7,8 @@ import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { DebateRouletteState } from './types'
 import { computeTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
+import { bindAudioUnlock, playLand, playTick } from '@/lib/sound/spin-sounds'
+import { SoundToggle } from '@/components/ui/sound-toggle'
 
 export function DebateRouletteHostComponent(_props: MechanicHostProps<DebateRouletteState>) {
   return null
@@ -84,6 +86,41 @@ export function RouletteWheel({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spinState, spinTargetIndex])
 
+  // Sound: a quiet tick each time a face passes the window, a chime on landing
+  const reelRef = useRef<HTMLDivElement>(null)
+  const lastSpinState = useRef(spinState)
+  useEffect(() => { bindAudioUnlock() }, [])
+  useEffect(() => {
+    if (lastSpinState.current === 'spinning' && spinState === 'done') playLand('reel')
+    lastSpinState.current = spinState
+  }, [spinState])
+  useEffect(() => {
+    const el = reelRef.current
+    if (spinState !== 'spinning' || !el || N === 0) return
+    const step = 360 / reelFaceCount(N)
+    const started = performance.now()
+    let prevAngle: number | null = null
+    let travelled = 0
+    let lastFace: number | null = null
+    let raf = 0
+    const loop = () => {
+      // rotateX(a) → matrix3d m22 = cos a, m23 = sin a
+      const m = getComputedStyle(el).transform
+      if (m.startsWith('matrix3d(')) {
+        const v = m.slice(9, -1).split(',').map(Number)
+        const a = (Math.atan2(v[6], v[5]) * 180) / Math.PI
+        if (prevAngle !== null) travelled += ((a - prevAngle + 540) % 360) - 180
+        prevAngle = a
+        const face = Math.floor((travelled + step / 2) / step)
+        if (lastFace !== null && face !== lastFace) playTick('reel')
+        lastFace = face
+      }
+      if (performance.now() - started < 3700) raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [rotation, spinState, N])
+
   if (N === 0) {
     return (
       <div style={{ width: size, height: Math.round(size * 0.78) }}
@@ -115,6 +152,7 @@ export function RouletteWheel({
     >
       {/* The reel */}
       <div
+        ref={reelRef}
         className="absolute"
         style={{
           left: 14, right: 14, top: '50%', height: 0,
@@ -165,6 +203,8 @@ export function RouletteWheel({
         <span className="absolute" style={{ top: '50%', left: -2, marginTop: -9, border: '9px solid transparent', borderLeftColor: '#fde68a' }} />
         <span className="absolute" style={{ top: '50%', right: -2, marginTop: -9, border: '9px solid transparent', borderRightColor: '#fde68a' }} />
       </div>
+
+      <SoundToggle className="absolute top-1.5 right-1.5 z-10 w-7 h-7 bg-black/25 text-violet-200/70 hover:text-white" />
     </div>
   )
 }

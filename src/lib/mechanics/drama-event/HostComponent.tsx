@@ -8,6 +8,8 @@ import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { DramaEventState, EventType } from './types'
 import { EVENT_TYPES, EVENT_CONFIG, computeTimeLeft, eventPool, availableEventTypes } from './types'
 import { flapSequence, flapDurations } from './flap-plan'
+import { bindAudioUnlock, playLand, playTick } from '@/lib/sound/spin-sounds'
+import { SoundToggle } from '@/components/ui/sound-toggle'
 
 export function DramaEventHostComponent(_props: MechanicHostProps<DramaEventState>) {
   return null
@@ -69,6 +71,7 @@ export function EventWheel({
       const ms = durs[k]
       timers.current.push(setTimeout(() => {
         setLeaf({ from: shownRef.current, to: next, ms, key: k })
+        playTick('flap')
       }, t))
       t += ms
       timers.current.push(setTimeout(() => show(next), t))
@@ -78,6 +81,15 @@ export function EventWheel({
   }, [spinState, spinTargetIndex])
 
   useEffect(() => () => { timers.current.forEach(clearTimeout) }, [])
+
+  // Sound: a quiet clack per flip (above), a soft chime when the event is
+  // revealed (after a draw or a manual pick, not when joining mid-event)
+  const lastSpinState = useRef(spinState)
+  useEffect(() => { bindAudioUnlock() }, [])
+  useEffect(() => {
+    if (lastSpinState.current !== 'done' && spinState === 'done') playLand('flap')
+    lastSpinState.current = spinState
+  }, [spinState])
 
   const landed = spinState === 'done' && shown >= 0
   const accent = shown >= 0 ? EVENT_CONFIG[EVENT_TYPES[shown]].color : '#f59e0b'
@@ -125,12 +137,13 @@ export function EventWheel({
       }}
     >
       <div className="flex items-center justify-between mb-2.5 text-[10px] font-semibold uppercase text-neutral-400"
-        style={{ letterSpacing: '0.2em' }}>
-        <span>⚡ Breaking event</span>
+        style={{ letterSpacing: '0.16em' }}>
+        <span className="whitespace-nowrap">⚡ Breaking event</span>
         <span className="flex items-center gap-1.5">
           <span className={`inline-block w-1.5 h-1.5 rounded-full ${spinState === 'spinning' ? 'animate-pulse' : ''}`}
             style={{ background: spinState === 'spinning' ? '#ef4444' : landed ? accent : '#404040' }} />
           {spinState === 'spinning' ? 'Live' : landed ? 'On air' : 'Standby'}
+          <SoundToggle className="ml-1 w-6 h-6 -my-1 text-neutral-500 hover:text-neutral-200" />
         </span>
       </div>
 
