@@ -186,8 +186,16 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   new, left out = unlinked (set kept); a set shared with another lesson (or
   twice in this one) → copied for this lesson (copy on write). Refused:
   student-test lessons (`self_serve`), others' lessons.
+  **One activity in place (101):** `GET` / `PUT /api/sets/<id>` →
+  `update_set()`: title + items replaced, no copy — every lesson using it
+  changes (`used_in` in the response); refused if one is a student test.
   The Edugine cloud environment allows www.edugine.app and carries the
   owner's admin key, so Claude can import/edit lessons there directly.
+  **Content corrections go through this API, never through migrations or
+  PRs** (owner's rule, 2026-12-15): `PUT /api/sets/<id>` for one activity
+  (dry run first, check `used_in`), `PUT /api/lessons/<id>` for lesson
+  fields / map codes / the activity list. Migrations are only for schema and
+  for fixing data broken by a bug across many lessons.
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,

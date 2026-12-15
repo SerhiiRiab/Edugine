@@ -244,6 +244,36 @@ Refused:
 As with import, everything is checked first. The change is one transaction
 (`update_lesson()`), so either all of it is saved or nothing.
 
+## Editing one activity in place (101)
+
+Use this to correct content: a typo, a missing video link, discussion
+questions, an empty category. Admin key only; the key owner's own activities
+only. The activity `"id"` is the one `GET /api/lessons/<id>` returns.
+
+| Request | Does |
+|---|---|
+| `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `items`) and `used_in`: every lesson that uses it |
+| `PUT /api/sets/<id>` | replaces its title and items **in place**; `dry_run` works as for import |
+
+```bash
+curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/sets/<id> > set.json
+# edit "activity" in set.json, send it back as the body:
+curl -X PUT "https://www.edugine.app/api/sets/<id>?dry_run=true" \
+  -H "Authorization: Bearer egk_…" -H "Content-Type: application/json" \
+  -d '{"title": "…", "items": [ … ]}'
+```
+
+- **Not copied.** Unlike `PUT /api/lessons/<id>`, an activity used by several
+  lessons changes in all of them. The response's `used_in` lists them —
+  check it in the dry run.
+- Body: `items` (the export's shape) or `lines` (+ `separator`, `correct`),
+  and `title` (left out = kept). `mechanic` may be sent but can't change.
+- Settings (instructions, timer), mode and position in lessons are kept.
+- A Reading / Video activity has exactly one item.
+- Refused: `409` if any lesson using it is a student test; `400` for a
+  Lesson Board (no content) or invalid items; `404` for someone else's.
+- One transaction (`update_set()`): all or nothing.
+
 ## How it is built
 
 - `src/lib/lesson-import/core.ts`: pure validation, which turns the JSON into
