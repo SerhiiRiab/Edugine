@@ -244,7 +244,7 @@ Refused:
 As with import, everything is checked first. The change is one transaction
 (`update_lesson()`), so either all of it is saved or nothing.
 
-## Editing one activity in place (101)
+## Editing one activity in place (101, 102)
 
 Use this to correct content: a typo, a missing video link, discussion
 questions, an empty category. Admin key only; the key owner's own activities
@@ -252,8 +252,8 @@ only. The activity `"id"` is the one `GET /api/lessons/<id>` returns.
 
 | Request | Does |
 |---|---|
-| `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `items`) and `used_in`: every lesson that uses it |
-| `PUT /api/sets/<id>` | replaces its title and items **in place**; `dry_run` works as for import |
+| `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `description`, `items`) and `used_in`: every lesson that uses it |
+| `PUT /api/sets/<id>` | replaces its title, items and/or description **in place**; `dry_run` works as for import |
 
 ```bash
 curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/sets/<id> > set.json
@@ -267,12 +267,24 @@ curl -X PUT "https://www.edugine.app/api/sets/<id>?dry_run=true" \
   lessons changes in all of them. The response's `used_in` lists them —
   check it in the dry run.
 - Body: `items` (the export's shape) or `lines` (+ `separator`, `correct`),
-  and `title` (left out = kept). `mechanic` may be sent but can't change.
+  `title` and `description` — each left out = kept. `mechanic` may be sent
+  but can't change. `{"description": "…"}` alone changes only the text.
+- `description` (102) is the activity's own text; what it means depends on
+  the mechanic (max 10,000 characters, `""` or `null` clears it):
+
+  | Mechanic | `description` is |
+  |---|---|
+  | Speed Debate, Debate Roulette, Elevator Pitch | shared useful phrases, one per line (a statement's own `usefulPhrases` win) |
+  | Roleplay Quest, Hidden Role, Mission Briefing, Drama Event | the scenario everyone sees |
+  | Jigsaw Reading | the discussion questions |
+  | Story Builder | the story prompt |
+  | other mechanics | whatever their editor keeps there (Predict & Verify stores its mode + questions in its own format): GET it first and keep the format |
+
 - Settings (instructions, timer), mode and position in lessons are kept.
 - A Reading / Video activity has exactly one item.
 - Refused: `409` if any lesson using it is a student test; `400` for a
   Lesson Board (no content) or invalid items; `404` for someone else's.
-- One transaction (`update_set()`): all or nothing.
+- One transaction (`update_set()`, 101; description and kept items: 102): all or nothing.
 
 ## How it is built
 

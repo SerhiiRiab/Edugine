@@ -248,6 +248,7 @@ type SetRow = {
   id: string
   owner_id: string
   title: string
+  description: string | null
   mechanic_id: string
   content_items: StoredItem[]
   lesson_activities: { lesson_id: string; lessons: { title: string; visibility: string | null; self_serve: boolean | null } | null }[]
@@ -256,7 +257,7 @@ type SetRow = {
 async function loadSet(setId: string) {
   const { data } = await createAdminClient()
     .from('content_sets')
-    .select('id, owner_id, title, mechanic_id, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
+    .select('id, owner_id, title, description, mechanic_id, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
     .eq('id', setId)
     .maybeSingle()
   return data as unknown as SetRow | null
@@ -290,14 +291,15 @@ export async function exportSet(owner: Owner, setId: string) {
       activity: {
         mechanic: catalogIdOf(set.mechanic_id, items),
         title: set.title,
-        ...(set.mechanic_id === 'lesson_board' ? {} : { items: items.map(exportItem) }),
+        ...(set.mechanic_id === 'lesson_board' ? {} : { description: set.description ?? '', items: items.map(exportItem) }),
       },
     },
   }
 }
 
 /**
- * Replace one activity's title and items in place (update_set, 101). The set
+ * Replace one activity's title, items and/or description in place (update_set,
+ * 101 + 102; items or description left out = kept). The set
  * is NOT copied: every lesson that uses it gets the change (listed in
  * "used_in"). Refused when one of those lessons is a student test.
  */
@@ -319,11 +321,21 @@ export async function updateSetFromJson(owner: Owner, setId: string, body: unkno
   const result = validateSetEdit(body, { mechanics: MECHANICS, mechanic: catalogIdOf(set.mechanic_id, items), currentTitle: set.title })
   if (!result.ok) return { status: 400 as const, body: { ok: false as const, errors: result.errors, warnings: result.warnings } }
 
-  const summary = { title: result.title, items: result.items.length, used_in: lessons }
+  const summary = {
+    title: result.title,
+    items: result.items ? result.items.length : 'kept',
+    description: result.description === undefined ? 'kept' : result.description === '' ? 'cleared' : `${result.description.length} characters`,
+    used_in: lessons,
+  }
   if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, activity: summary, warnings: result.warnings } }
 
   const { error } = await createAdminClient().rpc('update_set', {
-    p_owner: owner.id, p_set: setId, p: { title: result.title, items: result.items },
+    p_owner: owner.id, p_set: setId,
+    p: { title: result.title, ...(result.items ? { items: result.items } : {}) },
+    // Always sent: before migration 102 the call then fails (no such function)
+    // instead of the 101 version ignoring it — or emptying a set whose items
+    // were left out. null = keep the description.
+    p_description: result.description ?? null,
   })
   if (error) {
     console.error('[lesson-import] update_set failed:', error.code, error.message)

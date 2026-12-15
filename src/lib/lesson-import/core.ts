@@ -20,6 +20,7 @@ export const IMPORT_LIMITS = {
   linesPerActivity: 300,
   lineChars: 2000,
   activityTitle: 100,
+  setDescription: 10000,
 } as const
 
 export const LESSON_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
@@ -172,7 +173,8 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
 }
 
 export type SetEditResult =
-  | { ok: true; title: string; items: PlanItem[]; warnings: string[] }
+  /** items / description undefined = keep the current ones */
+  | { ok: true; title: string; items?: PlanItem[]; description?: string; warnings: string[] }
   | { ok: false; errors: ImportError[]; warnings: string[] }
 
 /**
@@ -180,6 +182,10 @@ export type SetEditResult =
  * rules as an activity in a lesson import, for the set's own mechanic.
  * Body: { title?, items } or { title?, lines, separator?, correct? };
  * "mechanic" may be given but must match. Title left out = kept.
+ * "description" (102): the set's own text — shared useful phrases (Speed
+ * Debate, Debate Roulette, Elevator Pitch), the scenario (Roleplay Quest,
+ * Hidden Role, Mission Briefing, Drama Event), questions (Jigsaw)…; left out
+ * = kept, "" = cleared. With only title / description, the items are kept.
  */
 export function validateSetEdit(
   input: unknown,
@@ -195,6 +201,27 @@ export function validateSetEdit(
   if (given && parseCatalogMechanicId(given).mechanicId !== parseCatalogMechanicId(opts.mechanic).mechanicId) {
     return { ok: false, errors: [{ message: `"mechanic" is ${opts.mechanic} for this activity and can't be changed.` }], warnings }
   }
+  let description: string | undefined
+  if (input.description !== undefined) {
+    if (input.description !== null && typeof input.description !== 'string') {
+      return { ok: false, errors: [{ message: '"description" must be text.' }], warnings }
+    }
+    description = (input.description ?? '').replace(/\r\n?/g, '\n').trim()
+    if (description.length > IMPORT_LIMITS.setDescription) {
+      return { ok: false, errors: [{ message: `"description" must be ${IMPORT_LIMITS.setDescription} characters or less.` }], warnings }
+    }
+  }
+  if (input.items === undefined && input.lines === undefined) {
+    if (description === undefined && input.title === undefined) {
+      return { ok: false, errors: [{ message: 'Nothing to change: send "items" (or "lines"), "title" or "description".' }], warnings }
+    }
+    const title = input.title === undefined ? opts.currentTitle : str(input.title)
+    if (!title) return { ok: false, errors: [{ message: '"title" is required.' }], warnings }
+    if (title.length > IMPORT_LIMITS.activityTitle) {
+      return { ok: false, errors: [{ message: `"title" must be ${IMPORT_LIMITS.activityTitle} characters or less.` }], warnings }
+    }
+    return { ok: true, title, ...(description !== undefined ? { description } : {}), warnings }
+  }
   const raw = {
     mechanic: opts.mechanic,
     title: input.title === undefined ? opts.currentTitle : input.title,
@@ -208,7 +235,10 @@ export function validateSetEdit(
   if (act.mechanic_id === CONTENT_BLOCK_ID && act.items.length !== 1) {
     return { ok: false, errors: [{ message: 'A Reading / Video activity has exactly one item.' }], warnings }
   }
-  return { ok: true, title: act.title, items: act.items, warnings: warnings.map(w => w.replace(/^Activity 1: /, '')) }
+  return {
+    ok: true, title: act.title, items: act.items, ...(description !== undefined ? { description } : {}),
+    warnings: warnings.map(w => w.replace(/^Activity 1: /, '')),
+  }
 }
 
 function validateActivity(
