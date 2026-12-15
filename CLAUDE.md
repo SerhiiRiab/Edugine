@@ -58,6 +58,9 @@ import text, a self-test, items for the bank — not only to the platform code.
   punctuation, split on commas, lowercase, max 15 × 30).
 - Teaching Lab mechanic pages come from `lib/teaching-lab/mechanics-data.ts`
   — add an entry for every new mechanic.
+- A Reading / Video block (`content_block`) has one item: always read it
+  with `primaryContentBlockItem()` (`lib/mechanics/content-block/display-type.ts`;
+  lowest position with content), never `items[0]` (099 removed extra items).
 
 ## Migrations
 - Plain numbered SQL files in `supabase/migrations/NNN_name.sql` (no Supabase

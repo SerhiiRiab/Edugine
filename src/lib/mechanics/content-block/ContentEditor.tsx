@@ -23,7 +23,7 @@ import type { AiFill } from '@/lib/ai/fill-editor-props'
 import { FillWithAiPanel } from '@/components/ai/fill-with-ai-panel'
 import { extractYouTubeId, buildYouTubeEmbedUrl, parseTimeToSeconds } from './youtube'
 import { ReadingTextEditor } from './ReadingTextEditor'
-import { CONTENT_DISPLAY_META, getContentDisplayType, hasVisibleVideoIntro } from './display-type'
+import { CONTENT_DISPLAY_META, getContentDisplayType, hasVisibleVideoIntro, primaryContentBlockItem } from './display-type'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -112,7 +112,7 @@ function parseTFCards(raw: string): ContentBlockTFCard[] {
 export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Props) {
   const router = useRouter()
 
-  const rawItem = initialItems[0] ?? null
+  const rawItem = primaryContentBlockItem(initialItems) ?? null
   const initial: ContentBlockItem = rawItem
     ? {
         type: (rawItem.data.type as ContentBlockItem['type']) ?? 'text',
@@ -137,6 +137,8 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
   const [title, setTitle] = useState(set.title)
   const [editingTitle, setEditingTitle] = useState(false)
   const [itemId, setItemId] = useState<string | null>(rawItem?.id ?? null)
+  const itemIdRef = useRef<string | null>(rawItem?.id ?? null)
+  const creatingRef = useRef<Promise<string> | null>(null)
   // The mode is fixed per block: chosen in the picker (Reading / Video) and
   // preset on creation. Old blocks keep their stored type.
   const type = initial.type
@@ -189,18 +191,29 @@ export function ContentBlockContentEditorPage({ set, initialItems, aiFill }: Pro
       const toSave = pendingContentRef.current
       if (!toSave) return
       try {
-        let id = itemId
-        if (!id) {
-          const created = await createContentItem(set.id, toSave as unknown as Record<string, unknown>)
-          id = created.id
-          setItemId(id)
-        } else {
-          await updateContentItem(id, toSave as unknown as Record<string, unknown>)
+        // Read the id from a ref, and let only one save create the item:
+        // a second autosave that fires while the first create is still in
+        // flight used to see a stale null id and create a second item.
+        if (!itemIdRef.current) {
+          if (!creatingRef.current) {
+            creatingRef.current = createContentItem(set.id, toSave as unknown as Record<string, unknown>)
+              .then(created => {
+                itemIdRef.current = created.id
+                setItemId(created.id)
+                return created.id
+              })
+              .finally(() => { creatingRef.current = null })
+            await creatingRef.current
+            markSaved()
+            return
+          }
+          await creatingRef.current
         }
+        await updateContentItem(itemIdRef.current!, toSave as unknown as Record<string, unknown>)
         markSaved()
       } catch { setSaveStatus('error') }
     }, 1200)
-  }, [itemId, set.id, markSaved])
+  }, [set.id, markSaved])
 
   function buildItem(overrides: Partial<ContentBlockItem> = {}): ContentBlockItem {
     const format = 'textFormat' in overrides ? overrides.textFormat : textFormat

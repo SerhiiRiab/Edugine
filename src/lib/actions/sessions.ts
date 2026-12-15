@@ -9,6 +9,7 @@ import type { StoryBuilderState } from '@/lib/mechanics/story-builder/types'
 import type { TalkTimeState } from '@/lib/mechanics/talk-time/types'
 import type { ContentBlockState, ContentBlockItem, ContentBlockTFCard } from '@/lib/mechanics/content-block/types'
 import { EMPTY_GRAMMAR_TABLE, EMPTY_VOCAB_CARDS } from '@/lib/mechanics/content-block/types'
+import { primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import type { VoteState } from '@/lib/mechanics/vote/types'
 import type { SpeedDebateState } from '@/lib/mechanics/speed-debate/types'
 import type { RoleplayQuestState } from '@/lib/mechanics/roleplay-quest/types'
@@ -438,12 +439,12 @@ export async function initContentBlockState(
 
   const { data: contentSet } = await supabase
     .from('content_sets')
-    .select('content_items(data)')
+    .select('content_items(data, position)')
     .eq('id', contentSetId)
     .single()
 
-  const rawItems = (contentSet?.content_items ?? []) as Array<{ data: Record<string, unknown> }>
-  const rawItem = rawItems[0]?.data ?? {}
+  const rawItems = (contentSet?.content_items ?? []) as Array<{ data: Record<string, unknown>; position: number }>
+  const rawItem = primaryContentBlockItem(rawItems)?.data ?? {}
 
   const content: ContentBlockItem = {
     type: (rawItem.type as ContentBlockItem['type']) ?? 'text',
