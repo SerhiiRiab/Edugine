@@ -540,7 +540,10 @@ export async function addContentSetToLesson(contentSetId: string, lessonId: stri
   if (!user) return { error: 'Unauthorized' }
 
   const [setResult, lastPosResult] = await Promise.all([
-    supabase.from('content_sets').select('mechanic_id').eq('id', contentSetId).single(),
+    // Only your own activity: RLS also lets a tutor read the sets of public /
+    // unlisted lessons, and linking one would make its author's edits change
+    // this lesson too. Copy someone else's lesson instead (duplicateLesson).
+    supabase.from('content_sets').select('mechanic_id').eq('id', contentSetId).eq('owner_id', user.id).maybeSingle(),
     supabase.from('lesson_activities').select('position').eq('lesson_id', lessonId).order('position', { ascending: false }).limit(1),
   ])
 
@@ -573,7 +576,10 @@ export async function linkContentSetToLesson(contentSetId: string, lessonId: str
   if (!user) return { error: 'Unauthorized' }
 
   const [setResult, lastPosResult] = await Promise.all([
-    supabase.from('content_sets').select('mechanic_id').eq('id', contentSetId).single(),
+    // Only your own activity: RLS also lets a tutor read the sets of public /
+    // unlisted lessons, and linking one would make its author's edits change
+    // this lesson too. Copy someone else's lesson instead (duplicateLesson).
+    supabase.from('content_sets').select('mechanic_id').eq('id', contentSetId).eq('owner_id', user.id).maybeSingle(),
     supabase.from('lesson_activities').select('position').eq('lesson_id', lessonId).order('position', { ascending: false }).limit(1),
   ])
 
