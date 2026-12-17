@@ -222,6 +222,12 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   (dry run first, check `used_in`), `PUT /api/lessons/<id>` for lesson
   fields / map codes / the activity list. Migrations are only for schema and
   for fixing data broken by a bug across many lessons.
+  **Apply lesson edits directly** (owner's rule, 2026-12-17): when a lesson
+  fix is asked for (also via another Claude chat on the owner's Allow), save
+  it through the API right away — no PR, no merge, no extra "shall I save?".
+  Still: dry run first, check `used_in`, re-read after saving, check the
+  public lesson page, then report what changed. Ask first only when the
+  content itself is your guess (e.g. reconstructed or newly written items).
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,
