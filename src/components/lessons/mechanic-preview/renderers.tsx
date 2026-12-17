@@ -137,9 +137,15 @@ function SpeedDebate({ description, items }: RendererProps) {
   )
 }
 
-function JigsawReading({ description, items }: RendererProps) {
+function JigsawReading({ description, items, hideAnswers }: RendererProps) {
   const fragments = items.map(i => i.data as unknown as JigsawReadingItem)
-  const questions = (description ?? '').split('\n').map(s => s.trim()).filter(Boolean)
+  // Questions are "Question | suggested answer" lines; the answer is a key —
+  // never shown when answers are hidden (guests, share links).
+  const questions = (description ?? '').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+    const pipe = line.indexOf('|')
+    if (pipe < 0) return { q: line, a: '' }
+    return { q: line.slice(0, pipe).trim(), a: line.slice(pipe + 1).trim() }
+  })
   return (
     <div className="space-y-3">
       {fragments.length === 0 ? <EmptyNote /> : fragments.map((f, i) => (
@@ -148,16 +154,34 @@ function JigsawReading({ description, items }: RendererProps) {
           <FormattedText text={f.text} className="text-sm text-slate-600" />
         </div>
       ))}
-      <NumberedList label="Comprehension questions" items={questions} />
+      {questions.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Comprehension questions</p>
+          <ol className="space-y-1.5 list-decimal list-inside text-sm text-slate-700">
+            {questions.map((x, i) => (
+              <li key={i}>
+                {x.q}
+                {!hideAnswers && x.a && <span className="block text-xs text-slate-400 ml-5">{x.a}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   )
 }
 
 function DramaEvent({ description, items }: RendererProps) {
-  const cards = items.map(i => i.data as unknown as DramaEventItem)
+  // The editor also stores two non-card items in the set: 'wordlist' (the
+  // useful phrases, one per line) and 'settings' (which built-in cards are off).
+  const data = items.map(i => i.data as unknown as DramaEventItem | { eventType: 'wordlist' | 'settings'; text?: string })
+  const cards = data.filter((c): c is DramaEventItem => c.eventType !== 'wordlist' && c.eventType !== 'settings')
+  const wordlist = data.find(c => c.eventType === 'wordlist')
+  const phrases = (wordlist?.text ?? '').split('\n').map(s => s.trim()).filter(Boolean)
   return (
-    <div>
+    <div className="space-y-3">
       <ScenarioBlock text={description} />
+      <NumberedList label="Useful phrases" items={phrases} />
       {cards.length === 0 ? <EmptyNote /> : (
         <ul className="space-y-2">
           {cards.map((c, i) => {

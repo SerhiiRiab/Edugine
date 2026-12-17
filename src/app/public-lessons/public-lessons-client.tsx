@@ -2,34 +2,14 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { MECHANIC_META, mechanicMeta, type MechanicMeta } from '@/lib/mechanics/mechanic-meta'
 import {
   Search,
   X,
-  Target,
-  Zap,
-  BookText,
-  Mic,
-  Mic2,
-  MessageCircle,
-  Theater,
-  Gamepad2,
-  CheckSquare,
-  ListChecks,
-  PenLine,
-  Library,
   LayoutList,
   BookOpen,
   ArrowRight,
-  Clapperboard,
-  ToggleLeft,
-  PencilRuler,
-  Sparkles,
-  Ban,
-  ArrowUpRight,
-  Puzzle,
-  Presentation,
   FolderOpen,
-  Blocks, MousePointerClick,
 } from 'lucide-react'
 import type { PublicLesson, PublicProgram } from './page'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
@@ -50,37 +30,6 @@ const LEVEL_COLORS: Record<string, { badge: string; filter: string }> = {
   C2: { badge: 'bg-purple-100 text-purple-700 border-purple-200',   filter: 'bg-purple-50 text-purple-700 border-purple-300' },
 }
 
-const MECHANIC_META: Record<string, {
-  label: string
-  Icon: React.ComponentType<{ className?: string }>
-  classes: string
-}> = {
-  swipe_battle:       { label: 'Swipe Battle',      Icon: Target,      classes: 'bg-violet-100 text-violet-700' },
-  speed_match:        { label: 'Speed Match',       Icon: Zap,         classes: 'bg-sky-100 text-sky-700' },
-  story_builder:      { label: 'Story Builder',     Icon: BookText,    classes: 'bg-teal-100 text-teal-700' },
-  talk_time:          { label: 'Talk Time',          Icon: Mic,         classes: 'bg-emerald-100 text-emerald-700' },
-  speed_debate:       { label: 'Speed Debate',       Icon: MessageCircle, classes: 'bg-blue-100 text-blue-700' },
-  roleplay_quest:     { label: 'Roleplay Quest',     Icon: Theater,     classes: 'bg-orange-100 text-orange-700' },
-  speaking_challenge: { label: 'Speaking Challenge', Icon: Mic2,        classes: 'bg-emerald-100 text-emerald-700' },
-  true_false:         { label: 'True or False',      Icon: CheckSquare, classes: 'bg-rose-100 text-rose-700' },
-  multiple_choice:    { label: 'Multiple Choice',    Icon: ListChecks,  classes: 'bg-rose-100 text-rose-700' },
-  fill_the_gap:       { label: 'Fill the Gap',       Icon: PenLine,     classes: 'bg-sky-100 text-sky-700' },
-  word_bank:          { label: 'Word Bank',          Icon: Library,     classes: 'bg-violet-100 text-violet-700' },
-  content_block:      { label: 'Reading / Video',    Icon: Clapperboard, classes: 'bg-slate-100 text-slate-600' },
-  word_choice:        { label: 'Word Choice',        Icon: ToggleLeft,  classes: 'bg-violet-100 text-violet-700' },
-  correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler, classes: 'bg-sky-100 text-sky-700' },
-  sentence_builder:   { label: 'Sentence Builder',   Icon: Blocks,      classes: 'bg-teal-100 text-teal-700' },
-  find_the_mistake:   { label: 'Find the Mistake',   Icon: MousePointerClick, classes: 'bg-amber-100 text-amber-700' },
-  debate_roulette:    { label: 'Debate Roulette',    Icon: Gamepad2,    classes: 'bg-purple-100 text-purple-700' },
-  hidden_role:        { label: 'Hidden Role',        Icon: Theater,     classes: 'bg-rose-100 text-rose-700' },
-  mission_briefing:   { label: 'Mission Briefing',   Icon: Target,      classes: 'bg-violet-100 text-violet-700' },
-  drama_event:        { label: 'Drama Event',        Icon: Sparkles,    classes: 'bg-rose-50 text-rose-600' },
-  taboo:              { label: 'Taboo',               Icon: Ban,         classes: 'bg-orange-100 text-orange-700' },
-  elevator_pitch:     { label: 'Elevator Pitch',     Icon: ArrowUpRight, classes: 'bg-emerald-100 text-emerald-700' },
-  jigsaw_reading:     { label: 'Jigsaw Reading',     Icon: Puzzle,      classes: 'bg-teal-100 text-teal-700' },
-  predict_verify:     { label: 'Predict & Verify',   Icon: Search,      classes: 'bg-teal-100 text-teal-700' },
-  lesson_board:       { label: 'Lesson Board',       Icon: Presentation, classes: 'bg-slate-100 text-slate-600' },
-}
 
 // ── Lesson card ───────────────────────────────────────────────────────────────
 
@@ -88,7 +37,7 @@ function LessonCard({ lesson, onTagClick }: { lesson: PublicLesson; onTagClick: 
   const levelMeta = lesson.level ? LEVEL_COLORS[lesson.level] : null
   const visibleMechanics = lesson.mechanic_ids.slice(0, 4)
   const PlaceholderIcon =
-    (lesson.main_mechanic_id ? MECHANIC_META[lesson.main_mechanic_id]?.Icon : undefined) ?? lessonIconFromTags(lesson.tags)
+    (lesson.main_mechanic_id ? (MECHANIC_META as Record<string, MechanicMeta | undefined>)[lesson.main_mechanic_id]?.Icon : undefined) ?? lessonIconFromTags(lesson.tags)
 
   return (
     <div className="group bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col gap-4
@@ -154,7 +103,7 @@ function LessonCard({ lesson, onTagClick }: { lesson: PublicLesson; onTagClick: 
       {visibleMechanics.length > 0 && (
         <div className="flex items-center gap-1.5 flex-wrap">
           {visibleMechanics.map((id) => {
-            const meta = MECHANIC_META[id] ?? { label: id, Icon: Gamepad2, classes: 'bg-slate-100 text-slate-500' }
+            const meta = mechanicMeta(id)
             const { Icon } = meta
             return (
               <span
