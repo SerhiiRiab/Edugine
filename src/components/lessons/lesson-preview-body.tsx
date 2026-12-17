@@ -12,69 +12,16 @@ import {
   GraduationCap,
   LayoutList,
   ExternalLink,
-  Target,
-  Zap,
-  BookText,
-  Mic,
-  Mic2,
-  MessageCircle,
-  Theater,
-  Gamepad2,
-  CheckSquare,
-  ListChecks,
-  PenLine,
-  Library,
   User,
   Users,
-  Clapperboard,
-  ToggleLeft,
-  PencilRuler,
   Sparkles,
-  Ban,
-  ArrowUpRight,
-  Puzzle,
-  Search,
-  Presentation,
-  FolderKanban,
-  ListOrdered,
-  Layers,
   MessageSquare,
   Eye,
   Compass,
   ArrowRight,
-  Blocks, MousePointerClick,
 } from 'lucide-react'
+import { mechanicMeta } from '@/lib/mechanics/mechanic-meta'
 
-const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{ className?: string }> }> = {
-  swipe_battle:       { label: 'Swipe Battle',       Icon: Target },
-  speed_match:        { label: 'Speed Match',        Icon: Zap },
-  story_builder:      { label: 'Story Builder',      Icon: BookText },
-  talk_time:          { label: 'Talk Time',           Icon: Mic },
-  speed_debate:       { label: 'Speed Debate',        Icon: MessageCircle },
-  roleplay_quest:     { label: 'Roleplay Quest',      Icon: Theater },
-  speaking_challenge: { label: 'Speaking Challenge',  Icon: Mic2 },
-  true_false:         { label: 'True or False',       Icon: CheckSquare },
-  multiple_choice:    { label: 'Multiple Choice',     Icon: ListChecks },
-  fill_the_gap:       { label: 'Fill the Gap',        Icon: PenLine },
-  word_bank:          { label: 'Word Bank',           Icon: Library },
-  content_block:      { label: 'Reading / Video',     Icon: Clapperboard },
-  word_choice:        { label: 'Word Choice',         Icon: ToggleLeft },
-  correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler },
-  sentence_builder:   { label: 'Sentence Builder',    Icon: Blocks },
-  find_the_mistake:   { label: 'Find the Mistake',    Icon: MousePointerClick },
-  debate_roulette:    { label: 'Debate Roulette',     Icon: Gamepad2 },
-  hidden_role:        { label: 'Hidden Role',         Icon: Theater },
-  mission_briefing:   { label: 'Mission Briefing',    Icon: Target },
-  drama_event:        { label: 'Drama Event',         Icon: Sparkles },
-  taboo:              { label: 'Taboo',                Icon: Ban },
-  elevator_pitch:     { label: 'Elevator Pitch',      Icon: ArrowUpRight },
-  jigsaw_reading:     { label: 'Jigsaw Reading',      Icon: Puzzle },
-  predict_verify:     { label: 'Predict & Verify',    Icon: Search },
-  lesson_board:       { label: 'Lesson Board',        Icon: Presentation },
-  sorting:            { label: 'Sorting',             Icon: FolderKanban },
-  sequence:           { label: 'Sequence',            Icon: ListOrdered },
-  word_cards:         { label: 'Word Cards',          Icon: Layers },
-}
 
 const LEVEL_COLORS: Record<string, string> = {
   A1: 'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -331,7 +278,7 @@ export function LessonPreviewBody({
               activities.map((activity, index) => {
                 const meta = activity.mechanic_id === CONTENT_BLOCK_ID
                   ? CONTENT_DISPLAY_META[contentDisplayTypeFromItems(activity.content_sets?.content_items)]
-                  : MECHANIC_META[activity.mechanic_id] ?? { label: activity.mechanic_id, Icon: Gamepad2 }
+                  : mechanicMeta(activity.mechanic_id)
                 const { Icon } = meta
                 const mode = effectiveMode(activity.mechanic_id, activity.mode)
                 return (
