@@ -209,6 +209,9 @@ interface Props {
     currentActivityIndex: number
   }
   lesson?: LessonInfo
+  /** A signed-in student: their name is filled in; `auto` (invited to this
+   *  session, 107) joins at once without the name form. */
+  joinAs?: { name: string; auto: boolean }
 }
 
 const MAX_PARTICIPANTS = 8
@@ -221,7 +224,7 @@ function resultLabels(mechanicId: string | null) {
   return { correct: 'Correct', incorrect: 'Wrong', heading: 'correct' }
 }
 
-export function PlayerView({ session, lesson }: Props) {
+export function PlayerView({ session, lesson, joinAs }: Props) {
   const isLesson = !!lesson && !!lesson.id
 
   // ── Session / participant state ───────────────────────────────────────────────
@@ -229,7 +232,7 @@ export function PlayerView({ session, lesson }: Props) {
   // Floating Lesson Board — toggled only by the tutor's board_opened/board_closed
   // broadcast (see session-host-view.tsx); students have no control over it.
   const [boardOpen, setBoardOpen] = useState(false)
-  const [nickname, setNickname] = useState('')
+  const [nickname, setNickname] = useState(joinAs?.name ?? '')
   const [nicknameError, setNicknameError] = useState('')
   const [isJoining, setIsJoining] = useState(false)
   const [participantId, setParticipantId] = useState<string | null>(null)
@@ -790,6 +793,26 @@ export function PlayerView({ session, lesson }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // ── Invited student (107): join at once under their own name ─────────────────
+  // Only when this device hasn't joined yet (the reconnect above handles that).
+  // Waits a moment so the realtime channel below is subscribed before the
+  // join announces itself; a taken name falls back to the name form.
+  const autoJoinTried = useRef(false)
+  useEffect(() => {
+    if (!joinAs?.auto || autoJoinTried.current) return
+    const stored = (() => {
+      try { return JSON.parse(localStorage.getItem(`participant_${session.id}`) ?? 'null') } catch { return null }
+    })()
+    if (stored?.id) return
+    const t = window.setTimeout(() => {
+      if (autoJoinTried.current) return
+      autoJoinTried.current = true
+      void joinWithName(joinAs.name)
+    }, 700)
+    return () => window.clearTimeout(t)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // ── Realtime channel ─────────────────────────────────────────────────────────
   useEffect(() => {
     const supabase = createClient()
@@ -1042,7 +1065,10 @@ export function PlayerView({ session, lesson }: Props) {
   // ── Join handler ─────────────────────────────────────────────────────────────
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault()
-    const name = nickname.trim()
+    await joinWithName(nickname.trim())
+  }
+
+  async function joinWithName(name: string) {
     if (!name) { setNicknameError('Please enter your name'); return }
     if (name.length > 30) { setNicknameError('Name must be 30 characters or less'); return }
 

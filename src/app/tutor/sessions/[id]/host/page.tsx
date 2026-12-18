@@ -3,6 +3,10 @@ import { redirect } from 'next/navigation'
 import { SessionHostView } from '@/components/tutor/session-host-view'
 import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canInviteStudentsToSession } from '@/lib/auth/roles'
+import { loadInviteOptions, loadSessionInvites } from '@/lib/session-invites/server'
+import { SessionInvitePanel } from '@/components/tutor/session-invite-panel'
 
 type RawActivity = {
   id: string
@@ -40,6 +44,9 @@ export default async function HostPage({
   // Session already ended (or never belonged to this tutor) — send them
   // somewhere useful instead of a bare 404, since they're still logged in.
   if (!session) redirect('/tutor/dashboard')
+
+  // "Invite students" in the waiting room (107): admin only for now.
+  const invitePanel = await buildInvitePanel(session.id, session.status)
 
   // ── Lesson mode ─────────────────────────────────────────────────────────────
   if (session.lesson_id) {
@@ -124,6 +131,7 @@ export default async function HostPage({
           activities,
           initialActivityIndex: session.current_activity_index ?? 0,
         }}
+        invitePanel={invitePanel}
       />
     )
   }
@@ -195,6 +203,15 @@ export default async function HostPage({
         }],
         initialActivityIndex: 0,
       }}
+      invitePanel={invitePanel}
     />
   )
+}
+
+async function buildInvitePanel(sessionId: string, status: string) {
+  if (status === 'finished') return null
+  const me = await getCurrentProfile()
+  if (!me || !canInviteStudentsToSession(me.role)) return null
+  const [students, invited] = await Promise.all([loadInviteOptions(me), loadSessionInvites(sessionId)])
+  return <SessionInvitePanel sessionId={sessionId} students={students} initialInvited={invited} />
 }

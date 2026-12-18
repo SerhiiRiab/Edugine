@@ -8,6 +8,8 @@ import { MapStrip } from '@/components/student/competency-map'
 import { TrialRequestStatus } from '@/components/student/trial-request'
 import { loadOwnTrialRequest } from '@/lib/trial/server'
 import { SetPasswordCard } from '@/components/student/set-password'
+import { LiveLessons } from '@/components/student/live-lessons'
+import { loadLiveInvites } from '@/lib/session-invites/server'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -20,10 +22,11 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial] = await Promise.all([
+  const [tests, map, trial, liveInvites] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
+    loadLiveInvites(profile.user.id),
   ])
 
   return (
@@ -45,6 +48,8 @@ export default async function StudentHomePage({ searchParams }: Props) {
           </Link>
         </p>
       </div>
+
+      <LiveLessons invites={liveInvites} />
 
       {!emailLinked && (
         <div className="text-sm rounded-2xl border px-4 py-3 bg-amber-50 border-amber-200 text-slate-700">
