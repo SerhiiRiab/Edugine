@@ -1,6 +1,6 @@
 import { requireRole } from '@/lib/auth/current-profile'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { canUseSchoolCabinet, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
+import { canUseSchoolCabinet, canManageSchoolTutors, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
 import { UsersTable, type SchoolUserRow } from './users-table'
 import { TrialRequestsTable } from './trial-requests-table'
 import { loadTrialRequests } from '@/lib/trial/server'
@@ -18,7 +18,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
   // end-user roles (086_hide_profile_emails.sql).
   const { data, error } = await createAdminClient()
     .from('profiles')
-    .select('id, email, full_name, role, goals, goal_note, created_at')
+    .select('id, email, full_name, role, goals, goal_note, created_at, school_tutor')
     .order('created_at', { ascending: false })
     .limit(1000)
 
@@ -32,6 +32,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
       goals: cleanGoals(p.goals),
       goalNote: (p.goal_note as string | null) ?? null,
       createdAt: p.created_at as string,
+      schoolTutor: (p.school_tutor as boolean | null) === true,
       assignable: assignableRoles(me.role, me.user.id, { id: p.id as string, role }) as Role[],
     }
   })
@@ -47,12 +48,12 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
     : { data: [] as { lesson_id: string; status: string }[] }
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://edugine.app'
-  const [trials, { data: clusterRows }, funnel, staff] = await Promise.all([
+  const [trials, { data: clusterRows }, funnel] = await Promise.all([
     loadTrialRequests(),
     admin.from('map_clusters').select('code, name'),
     loadStudentFunnel(days || null),
-    staffList(),
   ])
+  const staff = await staffList((trials ?? []).map(t => t.tutorId))
   const clusterNames = Object.fromEntries((clusterRows ?? []).map(c => [c.code, c.name]))
   const newTrials = (trials ?? []).filter(t => t.status === 'new').length
 
@@ -128,7 +129,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         {error ? (
           <p className="text-sm text-red-600">Could not load users: {error.message}</p>
         ) : (
-          <UsersTable rows={rows} />
+          <UsersTable rows={rows} canMarkSchoolTutors={canManageSchoolTutors(me.role)} />
         )}
       </section>
     </div>

@@ -12,13 +12,14 @@ export const dynamic = 'force-dynamic'
 export default async function SchoolGroupsPage() {
   const me = await getCurrentProfile()
   if (!me || !canManageStudentGroups(me.role)) redirect('/school')
-  const [groups, tutors] = await Promise.all([loadAllGroups(), staffList()])
+  const groups = await loadAllGroups()
+  const tutors = await staffList(groups.map(g => g.tutorId))
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Groups</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Create a group, pick its tutor and add students. The tutor sees the group on their Students page
+          Create a group, pick its tutor (Englobal tutors only — an admin marks them in Users) and add students. The tutor sees the group on their Students page
           and can invite it to a live lesson in one click; tutors can&apos;t change groups.
         </p>
       </div>

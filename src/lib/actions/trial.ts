@@ -6,6 +6,7 @@ import { trackEvent } from '@/lib/analytics/track'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSchoolStaffId } from '@/lib/tutor/access'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { cleanTimes, isContactMethod, isTrialStatus, type TrialStatus } from '@/lib/trial/types'
 
@@ -79,8 +80,12 @@ export async function updateTrialRequest(id: string, input: TrialRequestUpdate):
   const admin = createAdminClient()
   let tutorId: string | null = null
   if (input.tutorId) {
-    const { data: t } = await admin.from('profiles').select('role').eq('id', input.tutorId).maybeSingle()
-    if (!t || !['tutor', 'coordinator', 'admin'].includes(t.role)) return { error: 'Pick a tutor.' }
+    // Only the school's own staff (113); a tutor already on this request may
+    // stay, so saving a status change doesn't drop an old assignment.
+    const { data: cur } = await admin.from('trial_requests').select('tutor_id').eq('id', id).maybeSingle()
+    if (input.tutorId !== cur?.tutor_id && !(await isSchoolStaffId(input.tutorId))) {
+      return { error: 'Pick an Englobal tutor.' }
+    }
     tutorId = input.tutorId
   }
 
