@@ -19,7 +19,7 @@ const blank = (r: Row) => !r.word.trim() && !r.meaning.trim() && !r.example.trim
 
 /**
  * «Lesson vocabulary» in the lesson editor (111): word, meaning (simple
- * English), Ukrainian translation, optional example; add, remove, reorder,
+ * English), translation, optional example; add, remove, reorder,
  * or paste lines «word | meaning | example». Saved on blur / each change;
  * a row is saved once it has both a word and a meaning.
  *
@@ -160,7 +160,7 @@ export function LessonVocabulary({
       <div className="px-4 pb-4 space-y-3 border-t border-slate-100 pt-3">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-xs text-slate-400">
-          The lesson&apos;s key words. Meaning = a short explanation in simple English; Ukrainian = the translation students see first.
+          The lesson&apos;s key words. Meaning = a short explanation in simple English; Translation = what students see first.
           In the live lesson they get their own step — drag this card to move it — and the Vocabulary button shows them any time.
         </p>
         <p className="text-xs text-slate-400 tabular-nums shrink-0">{count}/{VOCAB_LIMITS.words}</p>
@@ -211,8 +211,8 @@ export function LessonVocabulary({
                   maxLength={VOCAB_LIMITS.meaning}
                   onChange={e => edit(r.key, 'uk', e.target.value)}
                   onBlur={() => persist(rows)}
-                  placeholder="Ukrainian"
-                  aria-label={`Ukrainian ${i + 1}`}
+                  placeholder="translation"
+                  aria-label={`Translation ${i + 1}`}
                   className={`${input} text-slate-700`}
                 />
                 <input
@@ -262,7 +262,7 @@ export function LessonVocabulary({
             placeholder={'commute | the trip to work every day | My commute takes an hour. | поїздка на роботу\nrun late | to be late | | запізнюватися'}
             className="w-full rounded-xl border border-slate-200 focus:border-violet-400 outline-none p-3 text-sm font-mono placeholder:text-slate-300"
           />
-          <p className="text-xs text-slate-400">One word per line: word | meaning | example | Ukrainian (example and Ukrainian are optional). Added after the words above.</p>
+          <p className="text-xs text-slate-400">One word per line: word | meaning | example | translation (example and translation are optional). Added after the words above.</p>
           <button type="button" onClick={addPasted} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold">
             Add
           </button>

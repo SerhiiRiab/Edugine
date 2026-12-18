@@ -285,7 +285,7 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `readVocabulary`.
 - Any author sets it: «Lesson vocabulary» in the lesson editor
   (`components/tutor/lesson-vocabulary.tsx` → `updateLessonVocabulary`, own
-  lessons; columns word / meaning / Ukrainian / example), the lesson import /
+  lessons; columns word / meaning / translation / example; the UI says «translation», not «Ukrainian» — owner, 2026-12-18), the lesson import /
   `PUT /api/lessons/<id>` (`"vocabulary"`; left out = kept, `[]` = cleared;
   export and dry run include it). `import_lesson` / `update_lesson`
   redefined in 111. Copied on duplication.
