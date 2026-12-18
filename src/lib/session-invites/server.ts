@@ -1,7 +1,7 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { assignedStudents } from '@/lib/tutor/access'
-import { loadMyGroups, studentNames } from '@/lib/student-groups/server'
+import { isInTutorGroup, loadTutorGroups, studentNames } from '@/lib/student-groups/server'
 
 // Live lesson for chosen students (107). Reads with the service role; every
 // caller checks who is asking first.
@@ -19,12 +19,12 @@ export interface InviteGroup {
 }
 
 /**
- * What the host may invite: only their own groups (109) and their own
- * students — trial requests that name them plus their groups' members.
+ * What the host may invite: only the groups they teach (109/110) and their
+ * own students — trial requests that name them plus those groups' members.
  * Never every student in the school (owner's rule, 2026-12-18).
  */
 export async function loadInviteOptions(me: { user: { id: string } }): Promise<{ groups: InviteGroup[]; students: InviteOption[] }> {
-  const [groups, assigned] = await Promise.all([loadMyGroups(me.user.id), assignedStudents(me.user.id)])
+  const [groups, assigned] = await Promise.all([loadTutorGroups(me.user.id), assignedStudents(me.user.id)])
   const byId = new Map<string, InviteOption>()
   for (const g of groups) for (const m of g.members) byId.set(m.id, m)
   const missing = assigned.filter(a => !byId.has(a.studentId)).map(a => a.studentId)
@@ -35,15 +35,11 @@ export async function loadInviteOptions(me: { user: { id: string } }): Promise<{
   }
 }
 
-/** Whether the student is one of this host's own (trial request or own group). */
+/** Whether the student is one of this host's own (trial request or a group they teach). */
 export async function isOwnStudent(hostId: string, studentId: string): Promise<boolean> {
-  const admin = createAdminClient()
-  const [{ data: trial }, { data: member }] = await Promise.all([
-    admin.from('trial_requests').select('id').eq('tutor_id', hostId).eq('student_id', studentId).limit(1),
-    admin.from('student_group_members').select('group_id, student_groups!inner(owner_id)')
-      .eq('student_id', studentId).eq('student_groups.owner_id', hostId).limit(1),
-  ])
-  return (trial?.length ?? 0) > 0 || (member?.length ?? 0) > 0
+  const { data: trial } = await createAdminClient()
+    .from('trial_requests').select('id').eq('tutor_id', hostId).eq('student_id', studentId).limit(1)
+  return (trial?.length ?? 0) > 0 || (await isInTutorGroup(hostId, studentId))
 }
 
 /** Student ids invited to a session. [] before 107. */

@@ -1,10 +1,11 @@
 import 'server-only'
 import { canUseSchoolCabinet, type Role } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isInTutorGroup } from '@/lib/student-groups/server'
 
 // Stage 6: who may see a student's map and record a lesson. Coordinators and
 // admins: any student. A tutor: students whose trial request names them
-// (trial_requests.tutor_id, 093).
+// (trial_requests.tutor_id, 093) or who are in a group they teach (110).
 
 export async function canTeachStudent(me: { role: Role; user: { id: string } }, studentId: string): Promise<boolean> {
   if (canUseSchoolCabinet(me.role)) return true
@@ -15,7 +16,8 @@ export async function canTeachStudent(me: { role: Role; user: { id: string } }, 
     .eq('tutor_id', me.user.id)
     .eq('student_id', studentId)
     .limit(1)
-  return !error && (data?.length ?? 0) > 0
+  if (!error && (data?.length ?? 0) > 0) return true
+  return isInTutorGroup(me.user.id, studentId)
 }
 
 export interface AssignedStudent {

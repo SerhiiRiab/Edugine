@@ -2,27 +2,26 @@
 
 import { revalidatePath } from 'next/cache'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageStudentGroups, canUseSchoolCabinet } from '@/lib/auth/roles'
-import { assignedStudents, canTeachStudent } from '@/lib/tutor/access'
+import { canManageStudentGroups, canUseTutorCabinet, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { GroupMember } from '@/lib/student-groups/server'
 
-// Student groups (109), admin only for now (canManageStudentGroups). Writes
-// with the service role after checking the owner and the student.
+// School student groups (109): only coordinators and admins create them, add
+// students and name the tutor (canManageStudentGroups). Tutors never edit
+// groups. Writes with the service role after the checks.
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-async function me() {
+async function staff() {
   const profile = await getCurrentProfile()
   return profile && canManageStudentGroups(profile.role) ? profile : null
 }
 
-async function ownGroup(groupId: string, ownerId: string): Promise<boolean> {
+async function groupExists(groupId: string): Promise<boolean> {
   if (!UUID_RE.test(groupId)) return false
-  const { data } = await createAdminClient()
-    .from('student_groups').select('id').eq('id', groupId).eq('owner_id', ownerId).maybeSingle()
+  const { data } = await createAdminClient().from('student_groups').select('id').eq('id', groupId).maybeSingle()
   return !!data
 }
 
@@ -31,41 +30,61 @@ function cleanName(name: unknown): string | null {
   return n && n.length <= 80 ? n : null
 }
 
-export async function createStudentGroup(name: string): Promise<Result<{ id: string }>> {
-  const user = await me()
-  if (!user) return { ok: false, error: 'Not allowed.' }
+/** null = no tutor yet; otherwise someone who can teach (tutor / coordinator / admin). */
+async function validTutor(tutorId: string | null): Promise<boolean> {
+  if (tutorId === null) return true
+  if (!UUID_RE.test(tutorId)) return false
+  const { data } = await createAdminClient().from('profiles').select('role').eq('id', tutorId).maybeSingle()
+  return !!data && canUseTutorCabinet(toRole(data.role))
+}
+
+function done() {
+  revalidatePath('/school/groups')
+  revalidatePath('/tutor/students')
+}
+
+export async function createStudentGroup(name: string, tutorId: string | null): Promise<Result<{ id: string }>> {
+  const me = await staff()
+  if (!me) return { ok: false, error: 'Not allowed.' }
   const clean = cleanName(name)
   if (!clean) return { ok: false, error: 'Give the group a name (up to 80 characters).' }
+  if (!(await validTutor(tutorId))) return { ok: false, error: 'Pick a tutor from the list.' }
   const { data, error } = await createAdminClient()
-    .from('student_groups').insert({ owner_id: user.user.id, name: clean }).select('id').single()
+    .from('student_groups').insert({ name: clean, tutor_id: tutorId, created_by: me.user.id }).select('id').single()
   if (error || !data) return { ok: false, error: 'Could not create the group. Has migration 109 been applied?' }
-  revalidatePath('/tutor/students')
+  done()
   return { ok: true, id: data.id as string }
 }
 
 export async function renameStudentGroup(groupId: string, name: string): Promise<Result> {
-  const user = await me()
-  if (!user || !(await ownGroup(groupId, user.user.id))) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
   const clean = cleanName(name)
   if (!clean) return { ok: false, error: 'Give the group a name (up to 80 characters).' }
   const { error } = await createAdminClient().from('student_groups').update({ name: clean }).eq('id', groupId)
   if (error) return { ok: false, error: 'Could not rename the group.' }
-  revalidatePath('/tutor/students')
+  done()
+  return { ok: true }
+}
+
+export async function setGroupTutor(groupId: string, tutorId: string | null): Promise<Result> {
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
+  if (!(await validTutor(tutorId))) return { ok: false, error: 'Pick a tutor from the list.' }
+  const { error } = await createAdminClient().from('student_groups').update({ tutor_id: tutorId }).eq('id', groupId)
+  if (error) return { ok: false, error: 'Could not change the tutor.' }
+  done()
   return { ok: true }
 }
 
 export async function deleteStudentGroup(groupId: string): Promise<Result> {
-  const user = await me()
-  if (!user || !(await ownGroup(groupId, user.user.id))) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
   const { error } = await createAdminClient().from('student_groups').delete().eq('id', groupId)
   if (error) return { ok: false, error: 'Could not delete the group.' }
-  revalidatePath('/tutor/students')
+  done()
   return { ok: true }
 }
 
 export async function setGroupMember(groupId: string, studentId: string, member: boolean): Promise<Result> {
-  const user = await me()
-  if (!user || !(await ownGroup(groupId, user.user.id))) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
   if (!UUID_RE.test(studentId)) return { ok: false, error: 'Unknown student.' }
   const admin = createAdminClient()
   if (!member) {
@@ -73,41 +92,20 @@ export async function setGroupMember(groupId: string, studentId: string, member:
     if (error) return { ok: false, error: 'Could not remove the student.' }
   } else {
     const { data: p } = await admin.from('profiles').select('role').eq('id', studentId).maybeSingle()
-    if (p?.role !== 'student' || !(await canTeachStudent(user, studentId))) return { ok: false, error: 'Unknown student.' }
+    if (p?.role !== 'student') return { ok: false, error: 'Unknown student.' }
     const { error } = await admin
       .from('student_group_members')
       .upsert({ group_id: groupId, student_id: studentId }, { onConflict: 'group_id,student_id', ignoreDuplicates: true })
     if (error) return { ok: false, error: 'Could not add the student.' }
   }
-  revalidatePath('/tutor/students')
+  done()
   return { ok: true }
 }
 
-/**
- * Students to add to one of your groups (the Students page only — the live
- * lesson's waiting room never searches): school staff search every student,
- * a tutor only their own. Up to 20, by name or email.
- */
+/** Students to add to a group (coordinators / admins only): up to 20, by name or email. */
 export async function searchStudents(query: string): Promise<Result<{ students: GroupMember[] }>> {
-  const user = await getCurrentProfile()
-  if (!user || !canManageStudentGroups(user.role)) {
-    return { ok: false, error: 'Not allowed.' }
-  }
+  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
   const q = (typeof query === 'string' ? query : '').trim().slice(0, 60)
-  if (q.length < 2) return { ok: true, students: [] }
-
-  if (!canUseSchoolCabinet(user.role)) {
-    const lower = q.toLowerCase()
-    const mine = await assignedStudents(user.user.id)
-    return {
-      ok: true,
-      students: mine
-        .filter(s => (s.name ?? '').toLowerCase().includes(lower))
-        .slice(0, 20)
-        .map(s => ({ id: s.studentId, name: s.name ?? 'Student', email: null })),
-    }
-  }
-
   // PostgREST or() filter: keep only characters that can't break its syntax.
   const safe = q.replace(/[^\p{L}\p{N} @._+-]/gu, '')
   if (safe.length < 2) return { ok: true, students: [] }

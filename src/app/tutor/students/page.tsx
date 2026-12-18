@@ -1,22 +1,22 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { Users } from 'lucide-react'
 import { canManageStudentGroups, canUseSchoolCabinet } from '@/lib/auth/roles'
-import { loadMyGroups } from '@/lib/student-groups/server'
-import { StudentGroupsManager } from '@/components/tutor/student-groups-manager'
+import { loadTutorGroups } from '@/lib/student-groups/server'
 import { assignedStudents } from '@/lib/tutor/access'
 import { STATUS_LABELS_EN, isTrialStatus } from '@/lib/trial/types'
 
 export const dynamic = 'force-dynamic'
 
-// Stage 6: students a coordinator assigned to this tutor (trial_requests.tutor_id).
+// Stage 6: students a coordinator assigned to this tutor (trial_requests.tutor_id),
+// and the groups the school gave them (110, read only).
 export default async function TutorStudentsPage() {
   const me = await getCurrentProfile()
   if (!me) redirect('/login')
-  const showGroups = canManageStudentGroups(me.role)
   const [students, groups] = await Promise.all([
     assignedStudents(me.user.id),
-    showGroups ? loadMyGroups(me.user.id) : Promise.resolve([]),
+    loadTutorGroups(me.user.id),
   ])
 
   return (
@@ -47,7 +47,45 @@ export default async function TutorStudentsPage() {
           ))}
         </ul>
       )}
-      {showGroups && <StudentGroupsManager groups={groups} />}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-800">Your groups</h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Groups the school assigned to you. Invite a whole group from a live lesson&apos;s waiting room.
+            {canManageStudentGroups(me.role)
+              ? <> Groups are set up in <Link href="/school/groups" className="text-violet-600 hover:underline">School → Groups</Link>.</>
+              : <> A coordinator sets up groups and their students.</>}
+          </p>
+        </div>
+        {groups.length === 0 ? (
+          <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 p-6">No groups yet.</p>
+        ) : (
+          <ul className="space-y-3">
+            {groups.map(g => (
+              <li key={g.id} className="bg-white rounded-2xl border border-slate-200 p-5">
+                <p className="flex items-center gap-2 font-semibold text-slate-800">
+                  <Users className="w-4 h-4 text-violet-500" />
+                  {g.name}
+                  <span className="text-xs font-normal text-slate-400">
+                    {g.members.length} {g.members.length === 1 ? 'student' : 'students'}
+                  </span>
+                </p>
+                {g.members.length > 0 && (
+                  <ul className="flex flex-wrap gap-2 mt-3">
+                    {g.members.map(m => (
+                      <li key={m.id}>
+                        <Link href={`/tutor/students/${m.id}`} className="inline-block px-3 py-1 rounded-full bg-slate-100 hover:bg-violet-50 text-sm text-slate-700">
+                          {m.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

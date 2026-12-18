@@ -4,16 +4,19 @@ import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import {
-  createStudentGroup, deleteStudentGroup, renameStudentGroup, searchStudents, setGroupMember,
+  createStudentGroup, deleteStudentGroup, renameStudentGroup, searchStudents, setGroupMember, setGroupTutor,
 } from '@/lib/actions/student-groups'
 import type { GroupMember, StudentGroup } from '@/lib/student-groups/server'
 
-// Your groups of students (109): invite a whole group to a live lesson from
-// the waiting room. Members are found by search (school staff: any student;
-// a tutor: their own).
-export function StudentGroupsManager({ groups }: { groups: StudentGroup[] }) {
+type Tutor = { id: string; name: string }
+
+// School groups (109), coordinators and admins: create a group, name its
+// tutor, add students. The tutor sees the group and invites it to a live
+// lesson; tutors never edit groups.
+export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[]; tutors: Tutor[] }) {
   const router = useRouter()
   const [name, setName] = useState('')
+  const [tutorId, setTutorId] = useState('')
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
 
@@ -21,30 +24,25 @@ export function StudentGroupsManager({ groups }: { groups: StudentGroup[] }) {
     e.preventDefault()
     setError('')
     startTransition(async () => {
-      const res = await createStudentGroup(name)
+      const res = await createStudentGroup(name, tutorId || null)
       if (!res.ok) { setError(res.error); return }
       setName('')
+      setTutorId('')
       router.refresh()
     })
   }
 
   return (
     <section className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-800">Groups</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Your own lists of students. In a live lesson&apos;s waiting room you can invite a whole group in one click.
-        </p>
-      </div>
-
-      <form onSubmit={create} className="flex gap-2">
+      <form onSubmit={create} className="flex flex-wrap gap-2">
         <input
           value={name}
           onChange={e => setName(e.target.value)}
           placeholder="New group, e.g. B1 Tuesday evening"
           maxLength={80}
-          className="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-violet-400"
+          className="flex-1 min-w-56 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-violet-400"
         />
+        <TutorSelect tutors={tutors} value={tutorId} onChange={setTutorId} />
         <button
           type="submit"
           disabled={pending || !name.trim()}
@@ -60,14 +58,14 @@ export function StudentGroupsManager({ groups }: { groups: StudentGroup[] }) {
         <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 p-6">No groups yet.</p>
       ) : (
         <div className="space-y-3">
-          {groups.map(g => <GroupCard key={g.id} group={g} />)}
+          {groups.map(g => <GroupCard key={g.id} group={g} tutors={tutors} />)}
         </div>
       )}
     </section>
   )
 }
 
-function GroupCard({ group }: { group: StudentGroup }) {
+function GroupCard({ group, tutors }: { group: StudentGroup; tutors: Tutor[] }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(group.name)
@@ -127,11 +125,16 @@ function GroupCard({ group }: { group: StudentGroup }) {
                 {group.members.length} {group.members.length === 1 ? 'student' : 'students'}
               </span>
             </h3>
+            <TutorSelect
+              tutors={tutors}
+              value={group.tutorId ?? ''}
+              onChange={v => run('tutor', () => setGroupTutor(group.id, v || null))}
+            />
             <button onClick={() => setEditing(true)} className="p-1.5 text-slate-400 hover:text-violet-600" title="Rename">
               <Pencil className="w-4 h-4" />
             </button>
             <button
-              onClick={() => { if (window.confirm(`Delete the group "${group.name}"? The students stay; only the group goes.`)) run('delete', () => deleteStudentGroup(group.id)) }}
+              onClick={() => { if (window.confirm(`Delete the group "${group.name}"? The students stay; only the group goes, and its tutor no longer sees them as a group.`)) run('delete', () => deleteStudentGroup(group.id)) }}
               className="p-1.5 text-slate-400 hover:text-red-600"
               title="Delete group"
             >
@@ -192,5 +195,19 @@ function GroupCard({ group }: { group: StudentGroup }) {
       {query.trim().length >= 2 && results.length === 0 && <p className="text-xs text-slate-400 px-1">No students found.</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
+  )
+}
+
+function TutorSelect({ tutors, value, onChange }: { tutors: Tutor[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <select
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-violet-400 max-w-56"
+      aria-label="Tutor"
+    >
+      <option value="">No tutor yet</option>
+      {tutors.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+    </select>
   )
 }
