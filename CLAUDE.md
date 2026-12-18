@@ -384,6 +384,9 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   (never from the client), never changed.
 - RLS: host and lesson owner read; a student reads their own rows. Base for
   2b (tutor history) and 2c (student cabinet).
+- Retention (owner's choice, 108): a signed-in student's rows are kept for
+  good; guests' (`student_id` NULL) for 90 days — `purge_old_guest_results()`,
+  daily pg_cron job `purge-old-guest-results`.
 
 ## Live lesson for chosen students (107)
 - The host invites registered students from the live session's waiting
