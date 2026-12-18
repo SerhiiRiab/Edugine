@@ -363,6 +363,20 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   history rows with `prev_state`, `changed_by`, note → the report's «tutor
   disagrees».
 
+## Live lesson results (stage 2a, 106)
+- Live sessions are deleted on Finish (CASCADE takes `participant_progress`).
+  A BEFORE DELETE trigger on `sessions` first copies every participant's
+  per-activity result into `live_lesson_results` via
+  `save_live_lesson_results()` (also on cleanup/purge; self-paced tests
+  skipped): participant name, `student_id` (when a signed-in student
+  played), lesson / set / mechanic / title snapshot, `activity_index`,
+  score, correct / incorrect / total and the raw state (`answers`). No app
+  code writes it.
+- `session_participants.user_id` = `auth.uid()` at insert, set by a trigger
+  (never from the client), never changed.
+- RLS: host and lesson owner read; a student reads their own rows. Base for
+  2b (tutor history) and 2c (student cabinet).
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
