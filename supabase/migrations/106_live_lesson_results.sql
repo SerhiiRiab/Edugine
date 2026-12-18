@@ -2,8 +2,9 @@
 -- Edugine — Live lesson results (stage 2a)
 -- ============================================================
 -- A live session's per-student results (participant_progress) were deleted
--- with the session (CASCADE) the moment the host pressed Finish, or when the
--- cleanup swept an abandoned one. This keeps them:
+-- with the session (CASCADE) when the host pressed Finish, or when the
+-- cleanup swept an abandoned one (a host who just closed the window). This
+-- keeps them:
 --
 --   live_lesson_results — one row per participant per activity: who (the
 --   name from the session; the student account when one played signed in),
@@ -11,11 +12,14 @@
 --   activity stored (score, correct / incorrect / total, and the raw state =
 --   the answer details the mechanic keeps, e.g. Swipe Battle's swipes).
 --
--- Written by a BEFORE DELETE trigger on sessions, so every way a session
--- ends (Finish → endSession, the host's purge, cleanup_abandoned_sessions)
--- saves them first, in the same transaction, while participant_progress
--- still exists. App code doesn't change. Self-paced tests (student_id set)
--- are never deleted and keep item_responses (087), so they're skipped.
+-- Written AT ONCE, not on Finish: a trigger on participant_progress copies
+-- a row whenever an activity saves a participant's result (the mechanics
+-- save it when the student finishes the activity; host-awarded points too).
+-- So nothing depends on the host pressing Finish. A BEFORE DELETE trigger
+-- on sessions is a safety net (e.g. progress written before this migration
+-- ran) and refreshes everything once more before CASCADE removes it.
+-- App code doesn't change. Self-paced tests (student_id set) keep
+-- item_responses (087), so they're skipped.
 --
 -- session_id / participant_id are NOT foreign keys: the rows outlive them.
 --
@@ -104,9 +108,17 @@ CREATE POLICY "live_lesson_results_select_student" ON live_lesson_results
 
 REVOKE INSERT, UPDATE, DELETE ON live_lesson_results FROM anon, authenticated;
 
--- ── Save a session's results (also callable by hand for a live session) ─────
+-- ── Save a session's results ────────────────────────────────────────────────
+-- p_participant_id / p_activity_index NULL = all of them.
 
-CREATE OR REPLACE FUNCTION public.save_live_lesson_results(p_session_id UUID)
+-- 106 first had a one-argument version; drop it so re-runs keep one function.
+DROP FUNCTION IF EXISTS public.save_live_lesson_results(UUID);
+
+CREATE OR REPLACE FUNCTION public.save_live_lesson_results(
+  p_session_id     UUID,
+  p_participant_id UUID DEFAULT NULL,
+  p_activity_index INT  DEFAULT NULL
+)
 RETURNS INT
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -168,6 +180,8 @@ BEGIN
   LEFT JOIN content_sets cs
     ON cs.id = COALESCE(a.content_set_id, CASE WHEN s.lesson_id IS NULL THEN s.set_id END)
   WHERE pp.session_id = s.id
+    AND (p_participant_id IS NULL OR pp.participant_id = p_participant_id)
+    AND (p_activity_index IS NULL OR pp.activity_index = p_activity_index)
   ON CONFLICT (session_id, participant_id, activity_index) DO UPDATE SET
     participant_name = EXCLUDED.participant_name,
     student_id       = COALESCE(EXCLUDED.student_id, r.student_id),
@@ -184,8 +198,38 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.save_live_lesson_results(UUID) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.save_live_lesson_results(UUID) FROM anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.save_live_lesson_results(UUID, UUID, INT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.save_live_lesson_results(UUID, UUID, INT) FROM anon, authenticated;
+
+-- ── At once: every saved activity result ─────────────────────────────────────
+
+CREATE OR REPLACE FUNCTION public.participant_progress_save_result()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  -- Never block the student's own save: a failure here only loses the copy
+  -- (the delete trigger tries again at the end).
+  BEGIN
+    PERFORM public.save_live_lesson_results(NEW.session_id, NEW.participant_id, NEW.activity_index);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'save_live_lesson_results(%, %, %) failed: %',
+      NEW.session_id, NEW.participant_id, NEW.activity_index, SQLERRM;
+  END;
+  RETURN NULL;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.participant_progress_save_result() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS participant_progress_save_result ON participant_progress;
+CREATE TRIGGER participant_progress_save_result
+  AFTER INSERT OR UPDATE ON participant_progress
+  FOR EACH ROW EXECUTE FUNCTION public.participant_progress_save_result();
+
+-- ── Safety net: once more before a session is deleted ───────────────────────
 
 CREATE OR REPLACE FUNCTION public.sessions_save_results_before_delete()
 RETURNS trigger

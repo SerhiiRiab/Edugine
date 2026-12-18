@@ -364,11 +364,13 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   disagrees».
 
 ## Live lesson results (stage 2a, 106)
-- Live sessions are deleted on Finish (CASCADE takes `participant_progress`).
-  A BEFORE DELETE trigger on `sessions` first copies every participant's
-  per-activity result into `live_lesson_results` via
-  `save_live_lesson_results()` (also on cleanup/purge; self-paced tests
-  skipped): participant name, `student_id` (when a signed-in student
+- Saved **at once, not on Finish** (a host may just close the window): an
+  AFTER INSERT/UPDATE trigger on `participant_progress` (written when a
+  student finishes an activity) copies the row into `live_lesson_results`
+  via `save_live_lesson_results(session, participant, activity_index)`; a
+  BEFORE DELETE trigger on `sessions` refreshes all once more before CASCADE
+  (self-paced tests skipped; a failed copy never blocks the save or the
+  delete). A row has: participant name, `student_id` (when a signed-in student
   played), lesson / set / mechanic / title snapshot, `activity_index`,
   score, correct / incorrect / total and the raw state (`answers`). No app
   code writes it.
