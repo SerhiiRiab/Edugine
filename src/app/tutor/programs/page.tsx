@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { BookOpen, LayoutList, Plus } from 'lucide-react'
 import { ProgramsPageClient } from './programs-page-client'
 import { ProgramCardMenu } from './program-card-menu'
+import { SharedProgramsSection } from '@/components/tutor/shared-programs'
+import { loadSharedPrograms } from '@/lib/programs/shared'
 
 export default async function ProgramsPage() {
   const supabase = await createClient()
@@ -13,6 +15,8 @@ export default async function ProgramsPage() {
     .select('id, title, description, created_at, program_lessons(lesson_id)')
     .eq('tutor_id', user!.id)
     .order('created_at', { ascending: false })
+
+  const shared = await loadSharedPrograms(user!.id)
 
   const programs = (raw ?? []).map(p => ({
     id: p.id,
@@ -72,6 +76,8 @@ export default async function ProgramsPage() {
           ))}
         </div>
       )}
+
+      <SharedProgramsSection programs={shared} />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 'use server'
 
+import { isLessonSharedWith } from '@/lib/programs/shared'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
@@ -77,9 +78,11 @@ export async function createLessonSession(lessonId: string) {
     .select('id')
     .eq('id', lessonId)
     .eq('owner_id', user.id)
-    .single()
+    .maybeSingle()
 
-  if (!lesson) {
+  // Or a lesson of a school program shared with this tutor (114): they run
+  // it, the school keeps owning it.
+  if (!lesson && !(await isLessonSharedWith(user.id, lessonId))) {
     after(() => trackEvent(user.id, 'session_start_failed', { stage: 'create_lesson_session', reason: 'lesson_not_found', lesson_id: lessonId }))
     throw new Error('Lesson not found')
   }
