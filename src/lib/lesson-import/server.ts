@@ -8,6 +8,7 @@ import { trackEvent } from '@/lib/analytics/track'
 import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, type ImportError } from './core'
 import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
+import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
 
 export type ImportOutcome =
   | { status: 200; body: { ok: true; dry_run: true; lesson: ReturnType<typeof summarizePlan>; warnings: string[] } }
@@ -82,7 +83,7 @@ const notFound = { status: 404 as const, body: { ok: false as const, errors: [{ 
 export async function listLessons(owner: Owner) {
   const { data, error } = await createAdminClient()
     .from('lessons')
-    .select('id, title, level, visibility, self_serve, updated_at')
+    .select('id, title, level, visibility, self_serve, cover_image_url, updated_at')
     .eq('owner_id', owner.id)
     .order('updated_at', { ascending: false })
     .limit(500)
@@ -93,7 +94,7 @@ export async function listLessons(owner: Owner) {
       ok: true as const,
       lessons: (data ?? []).map(l => ({
         id: l.id, title: l.title, level: l.level, visibility: l.visibility,
-        student_test: !!l.self_serve, updated_at: l.updated_at,
+        student_test: !!l.self_serve, cover_image_url: l.cover_image_url ?? null, updated_at: l.updated_at,
       })),
     },
   }
@@ -126,14 +127,14 @@ interface ActivityRow {
   mechanic_id: string
   mode: string
   position: number
-  content_sets: { title: string; content_items: StoredItem[] } | null
+  content_sets: { title: string; scene_image_url: string | null; content_items: StoredItem[] } | null
 }
 
 /** A lesson in the import format, with activity ids, ready to edit and PUT back. */
 export async function exportLesson(owner: Owner, lessonId: string) {
   const { data: lesson } = await createAdminClient()
     .from('lessons')
-    .select('id, owner_id, title, description, language, level, map_codes, self_serve, lesson_activities(content_set_id, mechanic_id, mode, position, content_sets(title, content_items(data, position, item_code, cluster_code)))')
+    .select('id, owner_id, title, description, language, level, map_codes, self_serve, cover_image_url, lesson_activities(content_set_id, mechanic_id, mode, position, content_sets(title, scene_image_url, content_items(data, position, item_code, cluster_code)))')
     .eq('id', lessonId)
     .maybeSingle()
   if (!lesson || lesson.owner_id !== owner.id) return notFound
@@ -149,6 +150,8 @@ export async function exportLesson(owner: Owner, lessonId: string) {
       // The mode the editor shows: old rows can hold one the mechanic can't
       // run in (e.g. roleplay_quest stored as individual, always played shared).
       mode: (allowedModes(a.mechanic_id) as string[]).includes(a.mode) ? a.mode : allowedModes(a.mechanic_id)[0],
+      // Read-only (PUT ignores it): set in the editor, simulations only.
+      ...(SCENE_IMAGE_MECHANICS.has(a.mechanic_id) ? { scene_image_url: a.content_sets?.scene_image_url ?? null } : {}),
       ...(a.mechanic_id === 'lesson_board' ? {} : { items: items.map(exportItem) }),
     }
   })
@@ -163,6 +166,8 @@ export async function exportLesson(owner: Owner, lessonId: string) {
         description: lesson.description ?? '',
         language: lesson.language ?? 'en',
         level: lesson.level,
+        // Read-only (PUT ignores it): uploaded in the lesson editor.
+        cover_image_url: lesson.cover_image_url ?? null,
         ...(canManageMapCodes(owner.role) ? { map_codes: lesson.map_codes ?? [] } : {}),
         activities,
       },
@@ -250,6 +255,7 @@ type SetRow = {
   title: string
   description: string | null
   mechanic_id: string
+  scene_image_url: string | null
   content_items: StoredItem[]
   lesson_activities: { lesson_id: string; lessons: { title: string; visibility: string | null; self_serve: boolean | null } | null }[]
 }
@@ -257,7 +263,7 @@ type SetRow = {
 async function loadSet(setId: string) {
   const { data } = await createAdminClient()
     .from('content_sets')
-    .select('id, owner_id, title, description, mechanic_id, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
+    .select('id, owner_id, title, description, mechanic_id, scene_image_url, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
     .eq('id', setId)
     .maybeSingle()
   return data as unknown as SetRow | null
@@ -291,6 +297,8 @@ export async function exportSet(owner: Owner, setId: string) {
       activity: {
         mechanic: catalogIdOf(set.mechanic_id, items),
         title: set.title,
+        // Read-only (PUT ignores it): set in the editor, simulations only.
+        ...(SCENE_IMAGE_MECHANICS.has(set.mechanic_id) ? { scene_image_url: set.scene_image_url ?? null } : {}),
         ...(set.mechanic_id === 'lesson_board' ? {} : { description: set.description ?? '', items: items.map(exportItem) }),
       },
     },

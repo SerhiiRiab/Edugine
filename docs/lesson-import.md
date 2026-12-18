@@ -200,9 +200,14 @@ Admin key only. You can read and edit only the key owner's own lessons.
 
 | Request | Does |
 |---|---|
-| `GET /api/lessons` | lists your lessons: `id`, `title`, `level`, `visibility`, `student_test`, `updated_at` |
+| `GET /api/lessons` | lists your lessons: `id`, `title`, `level`, `visibility`, `student_test`, `cover_image_url`, `updated_at` |
 | `GET /api/lessons/<id>` | returns the lesson in the same JSON format, and each activity has its `"id"` |
 | `PUT /api/lessons/<id>` | replaces the lesson from that JSON; `dry_run` works as for import |
+
+Images are read-only here: the export has the lesson's `cover_image_url` and,
+for simulations (Hidden Role, Mission Briefing, Drama Event, Roleplay Quest),
+each activity's `scene_image_url` (`null` = no picture yet). They are uploaded
+in the editor; PUT ignores both, so sending the export back keeps the images.
 
 ```bash
 curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/lessons/<id> > lesson.json
@@ -252,7 +257,7 @@ only. The activity `"id"` is the one `GET /api/lessons/<id>` returns.
 
 | Request | Does |
 |---|---|
-| `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `description`, `items`) and `used_in`: every lesson that uses it |
+| `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `description`, `items`; simulations also `scene_image_url`) and `used_in`: every lesson that uses it |
 | `PUT /api/sets/<id>` | replaces its title, items and/or description **in place**; `dry_run` works as for import |
 
 ```bash
