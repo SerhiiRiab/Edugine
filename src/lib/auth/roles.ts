@@ -51,9 +51,13 @@ export function canManageStudentGroups(role: Role): boolean {
   return role === 'coordinator' || role === 'admin'
 }
 
-/** Inviting registered students to a live session (107): admin only for now. */
+/**
+ * Inviting registered students to a live session (107): every host
+ * (owner's choice, 2026-12-18) — but only their own students (trial
+ * requests naming them + groups the school gave them; `isOwnStudent`).
+ */
 export function canInviteStudentsToSession(role: Role): boolean {
-  return role === 'admin'
+  return role === 'tutor' || role === 'coordinator' || role === 'admin'
 }
 
 /** Competency-map codes on lessons (Map codes field, 094): admin only. */
