@@ -386,8 +386,10 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   2b (tutor history) and 2c (student cabinet).
 - **Lesson history (2b):** «Lesson history» in the tutor menu →
   `/tutor/history` (the live lessons you hosted: date, title, each student's
-  correct/total, guest vs student) and `/tutor/history/<session>` (students ×
-  activities table). Read with the user's client (RLS) + `host_id = me`
+  correct/total, guest vs student) and `/tutor/history/<session>`: first a
+  short summary (class % right, the hardest activity, who needs attention =
+  under 60%, max 3; `sessionSummary`), then the students × activities table
+  folded under «Show details» (owner's choice, 2026-12-18). Read with the user's client (RLS) + `host_id = me`
   (`lib/live-results/history.ts`); pure grouping `history-core.ts` (tested).
   A signed-in student's name links to their page only if they're your
   student (school staff: any) — `studentLinks`.

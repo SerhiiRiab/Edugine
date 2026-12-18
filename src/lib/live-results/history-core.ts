@@ -170,3 +170,43 @@ export function studentLessons(rows: ResultRow[]): StudentLesson[] {
   }
   return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
 }
+
+export interface SessionSummary {
+  /** Share right across the class, 0–100; null when nothing was counted. */
+  classPercent: number | null
+  /** The activity with the lowest share right (only counted ones). */
+  hardest: { index: number; title: string; percent: number } | null
+  /** Students under the threshold, weakest first (max 3). */
+  struggling: { id: string; name: string; percent: number }[]
+}
+
+/**
+ * The few lines a tutor reads after a lesson: how the class did, which
+ * activity was hardest, who needs attention (< threshold % right).
+ */
+export function sessionSummary(detail: SessionDetail, threshold = 60): SessionSummary {
+  const pct = (c: number, t: number) => Math.round((c / t) * 100)
+  let hardest: SessionSummary['hardest'] = null
+  for (const a of detail.activities) {
+    let c = 0, t = 0
+    for (const p of detail.participants) {
+      const cell = p.cells[a.index]
+      if (cell?.total) { c += cell.correct ?? 0; t += cell.total }
+    }
+    if (!t) continue
+    const percent = pct(c, t)
+    if (!hardest || percent < hardest.percent) hardest = { index: a.index, title: a.title, percent }
+  }
+  const counted = detail.participants.filter(p => p.total > 0)
+  const c = counted.reduce((n, p) => n + p.correct, 0)
+  const t = counted.reduce((n, p) => n + p.total, 0)
+  return {
+    classPercent: t ? pct(c, t) : null,
+    hardest: hardest && hardest.percent < 100 ? hardest : null,
+    struggling: counted
+      .map(p => ({ id: p.id, name: p.name, percent: pct(p.correct, p.total) }))
+      .filter(p => p.percent < threshold)
+      .sort((a, b) => a.percent - b.percent)
+      .slice(0, 3),
+  }
+}
