@@ -277,10 +277,13 @@ function InvalidCodePage({ code }: { code: string }) {
 
 async function studentJoin(sessionId: string): Promise<{ name: string; auto: boolean } | undefined> {
   const profile = await getCurrentProfile()
-  if (!profile || profile.role !== 'student' || !profile.fullName) return undefined
+  if (!profile || profile.role !== 'student') return undefined
+  // A student with no name still gets «Add to My Vocabulary»; they type a
+  // name to join, so no auto-join without one.
+  const name = (profile.fullName ?? '').trim().slice(0, 30)
   return {
-    name: profile.fullName.trim().slice(0, 30),
-    auto: await isInvitedToSession(sessionId, profile.user.id),
+    name,
+    auto: name !== '' && await isInvitedToSession(sessionId, profile.user.id),
   }
 }
 

@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { updateLessonVocabulary, updateLessonVocabularyAfter } from '@/lib/actions/lessons'
+import { ArrowDown, ArrowUp, BookOpen, ChevronDown, Plus, X } from 'lucide-react'
+import { updateLessonVocabulary } from '@/lib/actions/lessons'
 import { parseVocabularyLines, VOCAB_LIMITS, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 /** `uk` = the translation column; other languages ride along untouched. */
@@ -22,21 +22,37 @@ const blank = (r: Row) => !r.word.trim() && !r.meaning.trim() && !r.example.trim
  * English), Ukrainian translation, optional example; add, remove, reorder,
  * or paste lines «word | meaning | example». Saved on blur / each change;
  * a row is saved once it has both a word and a meaning.
+ *
+ * Rendered as a collapsed «Lesson words» card inside the editor's activity
+ * list, where the live lesson shows the words (115); the editor owns
+ * `after` and saves it (drag the card, or the select inside).
  */
 export function LessonVocabulary({
   lessonId,
   initial,
-  initialAfter = null,
+  onWordsSaved,
+  open,
+  onOpenChange,
+  after,
+  onAfterChange,
   activityTitles = [],
+  dragHandle,
   onSaving,
   onSaved,
   onError,
 }: {
   lessonId: string
   initial: VocabEntry[]
+  /** The saved words, so the editor can remount the card with them. */
+  onWordsSaved?: (entries: VocabEntry[]) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
   /** After which activity the live lesson shows the words (115); null = setting hidden. */
-  initialAfter?: number | null
+  after: number | null
+  onAfterChange: (value: number) => void
   activityTitles?: string[]
+  /** The drag grip when the card sits in the activity list. */
+  dragHandle?: ReactNode
   onSaving: () => void
   onSaved: () => void
   onError: () => void
@@ -44,18 +60,6 @@ export function LessonVocabulary({
   const [rows, setRows] = useState<Row[]>(() => initial.map(toRow))
   const [paste, setPaste] = useState('')
   const [pasteOpen, setPasteOpen] = useState(false)
-  const [after, setAfter] = useState<number | null>(initialAfter)
-
-  function changeAfter(value: number) {
-    setAfter(value)
-    onSaving()
-    updateLessonVocabularyAfter(lessonId, value)
-      .then(res => {
-        if (res.ok) onSaved()
-        else { onError(); toast.error('Could not save where the words appear') }
-      })
-      .catch(() => { onError(); toast.error('Could not save where the words appear') })
-  }
 
   function persist(next: Row[]) {
     const entries = next.filter(complete).map(r => ({
@@ -71,6 +75,7 @@ export function LessonVocabulary({
           return
         }
         res.warnings.forEach(w => toast.warning(w))
+        onWordsSaved?.(entries)
         onSaved()
       })
       .catch(() => {
@@ -114,22 +119,58 @@ export function LessonVocabulary({
 
   const input = 'w-full bg-transparent border-b border-slate-200 focus:border-violet-400 outline-none text-sm py-1 placeholder:text-slate-300'
 
+  const count = rows.filter(complete).length
+  const slots = Math.max(activityTitles.length - 1, 0)
+  const where = after === null ? null
+    : after > 0 && slots > 0 ? `Shown after activity ${Math.min(after, slots)}`
+    : 'Not in the lesson flow — Vocabulary button only'
+
   return (
-    <div className="mb-8 p-4 rounded-2xl border border-slate-100 bg-white space-y-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Lesson vocabulary</p>
-        <p className="text-xs text-slate-400 tabular-nums">{rows.filter(complete).length}/{VOCAB_LIMITS.words}</p>
+    <div className={`rounded-2xl border-2 bg-white transition-colors ${open ? 'border-violet-200 shadow-sm' : 'border-dashed border-violet-200 hover:border-violet-300'}`}>
+      <div className="flex items-center gap-3 p-4">
+        {dragHandle}
+        <span className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white flex items-center justify-center shrink-0">
+          <BookOpen className="w-3.5 h-3.5" />
+        </span>
+        <button
+          type="button"
+          onClick={() => onOpenChange(!open)}
+          aria-expanded={open}
+          className="flex-1 min-w-0 flex items-center gap-2.5 flex-wrap text-left"
+        >
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-violet-50 text-violet-700 border-violet-200 shrink-0">
+            Lesson words
+          </span>
+          <span className={`text-sm font-semibold ${count ? 'text-slate-700' : 'text-amber-600'}`}>
+            {count ? `${count} ${count === 1 ? 'word' : 'words'}` : 'No words yet'}
+          </span>
+          {where && <span className="text-xs text-slate-400">{where}</span>}
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenChange(!open)}
+          className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-violet-300 hover:bg-violet-50 text-slate-500 hover:text-violet-700 text-xs font-semibold shrink-0"
+        >
+          {open ? 'Hide' : 'Edit words'}
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
       </div>
-      <p className="text-xs text-slate-400">
-        The lesson&apos;s key words. Meaning = a short explanation in simple English; Ukrainian = the translation students see first.
-        In the live lesson they get their own step (below), and the Vocabulary button shows them any time.
-      </p>
+
+      {open && (
+      <div className="px-4 pb-4 space-y-3 border-t border-slate-100 pt-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-xs text-slate-400">
+          The lesson&apos;s key words. Meaning = a short explanation in simple English; Ukrainian = the translation students see first.
+          In the live lesson they get their own step — drag this card to move it — and the Vocabulary button shows them any time.
+        </p>
+        <p className="text-xs text-slate-400 tabular-nums shrink-0">{count}/{VOCAB_LIMITS.words}</p>
+      </div>
       {after !== null && (
         <label className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <span>Show the words to students</span>
           <select
-            value={after > activityTitles.length - 1 && after > 0 ? Math.max(activityTitles.length - 1, 0) : after}
-            onChange={e => changeAfter(Number(e.target.value))}
+            value={after > slots && after > 0 ? slots : after}
+            onChange={e => onAfterChange(Number(e.target.value))}
             className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 max-w-full"
           >
             {activityTitles.slice(0, -1).map((t, i) => (
@@ -226,6 +267,8 @@ export function LessonVocabulary({
             Add
           </button>
         </div>
+      )}
+      </div>
       )}
     </div>
   )

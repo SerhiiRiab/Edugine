@@ -3,7 +3,7 @@
 import { StudentTestPanel } from '@/components/tutor/student-test-panel'
 import { LessonMapCodes } from '@/components/tutor/lesson-map-codes'
 import { LessonVocabulary } from '@/components/tutor/lesson-vocabulary'
-import type { VocabEntry } from '@/lib/lesson-vocabulary'
+import { readWordsStepOrder, wordsStepSlot, WORDS_STEP_ID, type VocabEntry } from '@/lib/lesson-vocabulary'
 import type { MapCodeOption } from '@/lib/map/lesson-codes'
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react'
 import Link from 'next/link'
@@ -83,6 +83,7 @@ import {
   deleteActivity,
   reorderActivities,
   createLessonBoard,
+  updateLessonVocabularyAfter,
 } from '@/lib/actions/lessons'
 import { updateLessonCover } from '@/lib/actions/lesson-images'
 import { ImageUploadField } from './image-upload-field'
@@ -669,6 +670,29 @@ function SortableActivityCard({ activity, index, onEdit, onDelete }: ActivityCar
   )
 }
 
+/** The «Lesson words» card as a draggable row of the activity list (115). */
+function SortableWordsStep({ children }: { children: (handle: React.ReactNode) => React.ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: WORDS_STEP_ID })
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={isDragging ? 'opacity-60 relative z-50' : undefined}
+    >
+      {children(
+        <div
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing text-slate-200 hover:text-slate-400 transition-colors shrink-0 touch-none"
+          aria-label="Drag to move the lesson words"
+        >
+          <GripVertical className="w-4 h-4" />
+        </div>,
+      )}
+    </div>
+  )
+}
+
 // ── Main Editor ───────────────────────────────────────────────────────────────
 
 interface Props {
@@ -699,6 +723,10 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
   const [savingPub, setSavingPub] = useState(false)
   const [savedAsPublic, setSavedAsPublic] = useState(lesson.visibility === 'public')
   const [activities, setActivities] = useState(initialActivities)
+  const [wordsAfter, setWordsAfter] = useState<number | null>(vocabularyAfter)
+  // Kept here so the card keeps its words and open state when it moves.
+  const [words, setWords] = useState<VocabEntry[]>(vocabulary ?? [])
+  const [wordsOpen, setWordsOpen] = useState(false)
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [editingTitle, setEditingTitle] = useState(false)
@@ -884,9 +912,56 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
 
   // ── DnD reorder ────────────────────────────────────────────────────────────
 
+  function saveWordsAfter(value: number) {
+    setWordsAfter(value)
+    setSaveStatus('saving')
+    updateLessonVocabularyAfter(lesson.id, value)
+      .then(res => {
+        if (res.ok) markSaved()
+        else { setSaveStatus('error'); toast.error('Could not save where the words appear') }
+      })
+      .catch(() => { setSaveStatus('error'); toast.error('Could not save where the words appear') })
+  }
+
+  const wordsSlot = vocabulary ? wordsStepSlot(wordsAfter, activities.length) : null
+  const listIds: string[] = activities.map(a => a.id)
+  if (wordsSlot !== null) listIds.splice(wordsSlot, 0, WORDS_STEP_ID)
+
+  function wordsCard(handle?: React.ReactNode) {
+    return (
+      <LessonVocabulary
+        lessonId={lesson.id}
+        initial={words}
+        onWordsSaved={setWords}
+        open={wordsOpen}
+        onOpenChange={setWordsOpen}
+        after={wordsAfter}
+        onAfterChange={saveWordsAfter}
+        activityTitles={activities.map(a => a.content_set_title)}
+        dragHandle={handle}
+        onSaving={() => setSaveStatus('saving')}
+        onSaved={markSaved}
+        onError={() => setSaveStatus('error')}
+      />
+    )
+  }
+
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     if (!over || active.id === over.id) return
+
+    if (wordsSlot !== null) {
+      // The list holds the «Lesson words» card too: work out both orders.
+      const moved = arrayMove(listIds, listIds.indexOf(String(active.id)), listIds.indexOf(String(over.id)))
+      const { activityIds, after } = readWordsStepOrder(moved)
+      if (activityIds.some((id, i) => id !== activities[i].id)) {
+        const byId = new Map(activities.map(a => [a.id as string, a]))
+        setActivities(activityIds.map(id => byId.get(id)!))
+        reorderActivities(lesson.id, activityIds)
+      }
+      if (after !== null && after !== wordsSlot) saveWordsAfter(after)
+      return
+    }
 
     setActivities((prev) => {
       const oldIdx = prev.findIndex((a) => a.id === active.id)
@@ -1105,18 +1180,6 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
           </div>
         </div>
 
-        {vocabulary && (
-          <LessonVocabulary
-            lessonId={lesson.id}
-            initial={vocabulary}
-            initialAfter={vocabularyAfter}
-            activityTitles={activities.map(a => a.content_set_title)}
-            onSaving={() => setSaveStatus('saving')}
-            onSaved={markSaved}
-            onError={() => setSaveStatus('error')}
-          />
-        )}
-
         {mapCodes && (
           <LessonMapCodes
             lessonId={lesson.id}
@@ -1312,25 +1375,40 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
           />
         )}
 
-        {/* Activity list */}
+        {/* Lesson words not in the flow (0, or too few activities): above the list */}
+        {vocabulary && wordsSlot === null && (
+          <div className="mb-3">{wordsCard()}</div>
+        )}
+
+        {/* Activity list (with the Lesson words card where the live lesson shows them) */}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={activities.map((a) => a.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={listIds} strategy={verticalListSortingStrategy}>
             <div className="space-y-1" data-tour="activity-list">
-              {activities.map((activity, index) => (
-                <div key={activity.id}>
-                  <SortableActivityCard
-                    activity={activity}
-                    index={index}
-                    onEdit={handleActivityEditClick}
-                    onDelete={handleDeleteActivity}
-                  />
-                  {index < activities.length - 1 && (
-                    <div className="flex justify-center py-1 text-slate-300 select-none text-base">
-                      ↓
+              {listIds.map((id, pos) => {
+                const arrow = pos < listIds.length - 1 && (
+                  <div className="flex justify-center py-1 text-slate-300 select-none text-base">↓</div>
+                )
+                if (id === WORDS_STEP_ID) {
+                  return (
+                    <div key={id}>
+                      <SortableWordsStep>{handle => wordsCard(handle)}</SortableWordsStep>
+                      {arrow}
                     </div>
-                  )}
-                </div>
-              ))}
+                  )
+                }
+                const index = activities.findIndex(a => a.id === id)
+                return (
+                  <div key={id}>
+                    <SortableActivityCard
+                      activity={activities[index]}
+                      index={index}
+                      onEdit={handleActivityEditClick}
+                      onDelete={handleDeleteActivity}
+                    />
+                    {arrow}
+                  </div>
+                )
+              })}
             </div>
           </SortableContext>
         </DndContext>

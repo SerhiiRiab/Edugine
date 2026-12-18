@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseVocabularyLines, readVocabulary, readVocabularyAfter, highlightSegments, validateVocabulary, vocabDisplay } from './lesson-vocabulary'
+import { parseVocabularyLines, readVocabulary, readVocabularyAfter, highlightSegments, validateVocabulary, vocabDisplay, wordsStepSlot, readWordsStepOrder, WORDS_STEP_ID } from './lesson-vocabulary'
 
 describe('validateVocabulary', () => {
   it('empty list is fine', () => {
@@ -100,5 +100,22 @@ describe('highlightSegments', () => {
   it('keeps the rest of the sentence', () => {
     expect(highlightSegments('A white shirt is timeless.', 'timeless').map(s => s.text).join('')).toBe('A white shirt is timeless.')
     expect(highlightSegments('No match here.', 'zebra')).toEqual([{ text: 'No match here.', hit: false }])
+  })
+})
+
+describe('words step in the editor list', () => {
+  const W = WORDS_STEP_ID
+  it('places the card after N activities, clamped', () => {
+    expect(wordsStepSlot(1, 5)).toBe(1)
+    expect(wordsStepSlot(9, 5)).toBe(4)
+    expect(wordsStepSlot(0, 5)).toBeNull()
+    expect(wordsStepSlot(null, 5)).toBeNull()
+    expect(wordsStepSlot(1, 1)).toBeNull()
+  })
+  it('reads the order back after a drag', () => {
+    expect(readWordsStepOrder(['a', 'b', W, 'c'])).toEqual({ activityIds: ['a', 'b', 'c'], after: 2 })
+    expect(readWordsStepOrder([W, 'a', 'b'])).toEqual({ activityIds: ['a', 'b'], after: 1 })
+    expect(readWordsStepOrder(['a', 'b', 'c', W])).toEqual({ activityIds: ['a', 'b', 'c'], after: 2 })
+    expect(readWordsStepOrder(['a', 'b'])).toEqual({ activityIds: ['a', 'b'], after: null })
   })
 })
