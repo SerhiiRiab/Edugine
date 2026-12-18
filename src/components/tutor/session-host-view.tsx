@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import type { VocabEntry } from '@/lib/lesson-vocabulary'
@@ -359,6 +359,8 @@ interface Props {
   invitePanel?: ReactNode
   /** The lesson's words (111): «Vocabulary» shows them to everyone. */
   vocabulary?: VocabEntry[]
+  /** The words get their own step after activity N (1-based; 0 = off). 115. */
+  vocabularyAfter?: number
 }
 
 const MECHANIC_NAMES: Record<string, string> = {
@@ -401,7 +403,7 @@ function activityMechanicName(activity: Pick<LessonActivity, 'mechanic_id' | 'di
   )
 }
 
-export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] }: Props) {
+export function SessionHostView({ session, lesson, invitePanel, vocabulary = [], vocabularyAfter = 1 }: Props) {
   const isLesson = !!lesson && !!lesson.id
   const isMultiActivity = isLesson && (lesson?.activities.length ?? 0) > 1
 
@@ -429,6 +431,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
   // go out only in this broadcast, so students can't open them earlier.
   const [vocabShown, setVocabShown] = useState(false)
   const vocabShownRef = useRef(false)
+  // The words step (115): after activity `vocabularyAfter` the next «Next»
+  // first shows the lesson's words to everyone (warm-up → words → the rest).
+  // Once per lesson; skipped if the lesson was reopened further on.
+  const [wordsStep, setWordsStep] = useState(false)
+  const wordsStepDoneRef = useRef((lesson?.initialActivityIndex ?? 0) >= vocabularyAfter)
   // Floating Lesson Board: available throughout the whole session, independent
   // of whatever activity is current. Opening it freezes the active activity —
   // see handleOpenBoard/handleCloseBoard — and shows the same board to every
@@ -2092,6 +2099,20 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
     // several of which wire it directly to onClick — React then invokes it with the click event.
     // Guard against that here rather than relying on every call site to wrap it.
     const nextIndex = typeof targetIndex === 'number' ? targetIndex : currentActivityIndex + 1
+    // The words step (115): a plain «Next» after activity N shows the words
+    // first; the step's own button then calls us again with an index. A jump
+    // from the Activities list (explicit index) doesn't stop here.
+    if (
+      typeof targetIndex !== 'number' && !wordsStepDoneRef.current && vocabulary.length > 0 &&
+      vocabularyAfter > 0 && currentActivityIndex === vocabularyAfter - 1 &&
+      nextIndex < lesson.activities.length
+    ) {
+      wordsStepDoneRef.current = true
+      setWordsStep(true)
+      setVocabularyShown(true)
+      return
+    }
+    if (nextIndex > currentActivityIndex) wordsStepDoneRef.current ||= nextIndex >= vocabularyAfter
     setIsAdvancing(true)
     try {
       if (currentMechanicId === 'lesson_board') {
@@ -4256,8 +4277,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
                       {lesson.activities.map((activity, i) => {
                         const isCurrent = i === currentActivityIndex
                         return (
+                          <Fragment key={activity.id}>
                           <button
-                            key={activity.id}
                             onClick={() => handleActivityListSelect(i)}
                             className={`w-full text-left flex items-center gap-3 px-4 py-3 transition-colors ${
                               isCurrent ? 'bg-violet-50' : 'hover:bg-slate-50'
@@ -4285,6 +4306,19 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
                               </span>
                             )}
                           </button>
+                          {vocabulary.length > 0 && vocabularyAfter > 0 && i === vocabularyAfter - 1 && i < lesson.activities.length - 1 && (
+                            <button
+                              onClick={() => { setShowActivityList(false); setVocabularyShown(true) }}
+                              className="w-full text-left flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors"
+                              title="Show the lesson's words to everyone again"
+                            >
+                              <span className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center bg-violet-50 text-violet-500">
+                                <BookOpen className="w-3.5 h-3.5" />
+                              </span>
+                              <span className="flex-1 text-sm font-semibold text-violet-700">Lesson words ({vocabulary.length})</span>
+                            </button>
+                          )}
+                          </Fragment>
                         )
                       })}
                     </div>
@@ -4315,9 +4349,19 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
       {vocabShown && (
         <VocabularyOverlay
           entries={vocabulary}
-          title="Lesson vocabulary · students see this now"
+          title={wordsStep ? 'Lesson words · students see them now' : 'Lesson vocabulary · students see this now'}
           closeLabel="Hide for everyone"
-          onClose={() => setVocabularyShown(false)}
+          onClose={() => { setWordsStep(false); setVocabularyShown(false) }}
+          primaryAction={wordsStep && lesson && lesson.activities[currentActivityIndex + 1] ? {
+            label: 'Next activity →',
+            hint: `Up next: ${lesson.activities[currentActivityIndex + 1].content_set_title}`,
+            disabled: isAdvancing,
+            onClick: () => {
+              setWordsStep(false)
+              setVocabularyShown(false)
+              void handleNextActivity(currentActivityIndex + 1)
+            },
+          } : undefined}
         />
       )}
 
@@ -5412,7 +5456,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
               </p>
               {!isLastActivity && (
                 <p className="text-slate-400 mt-1 text-sm">
-                  Up next: <span className="font-semibold text-slate-700">
+                  Up next: {!wordsStepDoneRef.current && vocabulary.length > 0 && currentActivityIndex === vocabularyAfter - 1 && (
+                    <><span className="font-semibold text-violet-700">Lesson words</span>, then </>
+                  )}<span className="font-semibold text-slate-700">
                     {lesson.activities[currentActivityIndex + 1]?.content_set_title}
                   </span>
                 </p>

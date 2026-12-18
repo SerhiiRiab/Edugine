@@ -126,3 +126,14 @@ export function readVocabulary(value: unknown): VocabEntry[] {
     .filter(v => v.word && v.meaning)
     .map(v => entryOf(v.word, v.meaning, v.example, v.translations))
 }
+
+/** Where the live lesson shows the words as their own step (115): after
+ *  activity N (1-based), 0 = not automatically. Default 1 = after the warm-up. */
+export const VOCAB_AFTER_DEFAULT = 1
+export const VOCAB_AFTER_MAX = 100
+
+export function readVocabularyAfter(value: unknown): number {
+  if (value === null || value === undefined || value === '') return VOCAB_AFTER_DEFAULT
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isInteger(n) && n >= 0 && n <= VOCAB_AFTER_MAX ? n : VOCAB_AFTER_DEFAULT
+}

@@ -6,7 +6,7 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
-import { readVocabulary } from '@/lib/lesson-vocabulary'
+import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
 type RawActivity = {
@@ -76,6 +76,9 @@ export default async function LessonEditPage({
     // the section is hidden.
     supabase.from('lessons').select('vocabulary').eq('id', id).eq('owner_id', user!.id).maybeSingle(),
   ])
+  // Where the words appear in the live lesson (115); null before it → the
+  // setting is hidden.
+  const afterResult = await supabase.from('lessons').select('vocabulary_after').eq('id', id).eq('owner_id', user!.id).maybeSingle()
 
   // Deleted, or never belonged to this tutor — send them back to the list
   // instead of a bare 404, since they're still logged in.
@@ -139,6 +142,7 @@ export default async function LessonEditPage({
         }
         mapCodeOptions={mapCodeOptions}
         vocabulary={vocabResult.error || !vocabResult.data ? null : readVocabulary(vocabResult.data.vocabulary)}
+        vocabularyAfter={afterResult.error || !afterResult.data ? null : readVocabularyAfter((afterResult.data as { vocabulary_after?: unknown }).vocabulary_after)}
         canManageStudentTest={profile ? canManageStudentTests(profile.role) : false}
         initialActivities={activities}
         contentSets={contentSets}

@@ -16,7 +16,7 @@ import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { normalizeTags } from '@/lib/lesson-tags'
-import { readVocabulary, validateVocabulary, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { readVocabulary, readVocabularyAfter, validateVocabulary, VOCAB_AFTER_MAX, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -276,6 +276,11 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     const { data: vocabRow, error: vocabErr } = await admin.from('lessons').select('vocabulary').eq('id', id).maybeSingle()
     const words = vocabErr ? [] : readVocabulary(vocabRow?.vocabulary)
     if (words.length > 0) await admin.from('lessons').update({ vocabulary: words }).eq('id', newLesson.id)
+    // Where the words appear (115); skipped before that migration.
+    const { data: afterRow, error: afterErr } = await admin.from('lessons').select('vocabulary_after').eq('id', id).maybeSingle()
+    if (!afterErr && afterRow) {
+      await admin.from('lessons').update({ vocabulary_after: readVocabularyAfter(afterRow.vocabulary_after) }).eq('id', newLesson.id)
+    }
   }
 
   const acts = (original.lesson_activities ?? []) as Array<{
@@ -802,4 +807,22 @@ export async function updateLessonVocabulary(
     .select('id')
   if (error || !data?.length) return { ok: false, errors: ['Could not save the vocabulary.'] }
   return { ok: true, entries: v.entries, warnings: v.warnings }
+}
+
+/**
+ * Where the live lesson shows the words (115): after activity `after`
+ * (1-based), 0 = not automatically. Own lessons only.
+ */
+export async function updateLessonVocabularyAfter(id: string, after: number): Promise<{ ok: boolean }> {
+  if (!Number.isInteger(after) || after < 0 || after > VOCAB_AFTER_MAX) return { ok: false }
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false }
+  const { data, error } = await supabase
+    .from('lessons')
+    .update({ vocabulary_after: after })
+    .eq('id', id)
+    .eq('owner_id', user.id)
+    .select('id')
+  return { ok: !error && !!data?.length }
 }

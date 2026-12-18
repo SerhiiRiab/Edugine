@@ -295,8 +295,18 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   to late joiners); students can close / reopen it («📖 Слова уроку») until
   the host hides it. The player page never gets the words otherwise (owner's
   choice: students don't see them before the host shows them). Also listed on
-  the lesson page (`LessonPreviewBody`). Next: the student's own word
-  list (9a). No summary after ordinary lessons (plan changed 2026-12-18). `word_bank` / `word_cards` untouched.
+  the lesson page (`LessonPreviewBody`).
+- **The words step (115):** the words are part of the lesson flow, not only a
+  button (owner's choice, 2026-12-18: warm-up → lesson words → the rest).
+  `lessons.vocabulary_after` (smallint, default 1 = after the first
+  activity, the warm-up; 0 = not automatically), set in the editor under the
+  words («Show the words to students: after activity N»,
+  `updateLessonVocabularyAfter`; copied on duplication; not in the import
+  API yet). In `SessionHostView` a plain «Next» after that activity first
+  shows the words to everyone (same `vocabulary` broadcast) with «Next
+  activity →»; once per lesson; a jump from the Activities list skips it;
+  the list shows «Lesson words» there to show them again. Before 115 the
+  host page reads it as 1. The student's own word list: 9a. No summary after ordinary lessons (plan changed 2026-12-18). `word_bank` / `word_cards` untouched.
 
 ## My words — the student's own word list (stage 9a, 112)
 - The list **belongs to the student** (owner's decision, 2026-12-18): they

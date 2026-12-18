@@ -5,7 +5,7 @@ import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canInviteStudentsToSession, canUseSchoolCabinet } from '@/lib/auth/roles'
-import { readVocabulary } from '@/lib/lesson-vocabulary'
+import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { loadInviteOptions, loadSessionInvites } from '@/lib/session-invites/server'
 import { SessionInvitePanel } from '@/components/tutor/session-invite-panel'
 
@@ -69,6 +69,10 @@ export default async function HostPage({
     // before the migration, and only the host's page gets them.
     const { data: vocabRow } = await supabase.from('lessons').select('vocabulary').eq('id', session.lesson_id).maybeSingle()
     const vocabulary = readVocabulary(vocabRow?.vocabulary)
+    // After which activity the words get their own step (115; default 1 =
+    // after the warm-up, also before the migration).
+    const { data: afterRow } = await supabase.from('lessons').select('vocabulary_after').eq('id', session.lesson_id).maybeSingle()
+    const vocabularyAfter = readVocabularyAfter((afterRow as { vocabulary_after?: unknown } | null)?.vocabulary_after)
 
     const activities = ((lessonData.lesson_activities ?? []) as unknown as RawActivity[])
       .sort((a, b) => a.position - b.position)
@@ -139,6 +143,7 @@ export default async function HostPage({
         }}
         invitePanel={invitePanel}
         vocabulary={vocabulary}
+        vocabularyAfter={vocabularyAfter}
       />
     )
   }
