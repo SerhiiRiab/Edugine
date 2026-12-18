@@ -406,8 +406,11 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 ## Live lesson for chosen students (107)
 - The host invites registered students from the live session's waiting
   room («Invite students», `components/tutor/session-invite-panel.tsx`;
-  **admin only** for now: `canInviteStudentsToSession`, checked again in
-  `setSessionInvite` / `inviteGroupToSession`, `lib/actions/session-invites.ts`).
+  **every host** since 2026-12-18 (owner's choice; was admin only):
+  `canInviteStudentsToSession`, checked again in `setSessionInvite` /
+  `inviteGroupToSession`, `lib/actions/session-invites.ts`, which also check
+  the session is theirs and the student / group is theirs). A tutor with no
+  own students or groups doesn't see the panel at all; school staff always do.
   **Only the host's own students are listed and invitable** (owner's rule,
   2026-12-18; `isOwnStudent`): the groups they teach and their students =
   trial requests naming them + members of those groups — never every student, no search

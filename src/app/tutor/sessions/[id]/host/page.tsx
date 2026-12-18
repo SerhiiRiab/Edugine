@@ -4,7 +4,7 @@ import { SessionHostView } from '@/components/tutor/session-host-view'
 import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canInviteStudentsToSession } from '@/lib/auth/roles'
+import { canInviteStudentsToSession, canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadInviteOptions, loadSessionInvites } from '@/lib/session-invites/server'
 import { SessionInvitePanel } from '@/components/tutor/session-invite-panel'
 
@@ -213,5 +213,8 @@ async function buildInvitePanel(sessionId: string, status: string) {
   const me = await getCurrentProfile()
   if (!me || !canInviteStudentsToSession(me.role)) return null
   const [{ groups, students }, invited] = await Promise.all([loadInviteOptions(me), loadSessionInvites(sessionId)])
+  // A tutor with no students from the school (most self-signed-up tutors)
+  // doesn't get the panel at all; school staff always do.
+  if (!canUseSchoolCabinet(me.role) && groups.length === 0 && students.length === 0) return null
   return <SessionInvitePanel sessionId={sessionId} groups={groups} students={students} initialInvited={invited} />
 }

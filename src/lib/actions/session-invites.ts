@@ -5,7 +5,7 @@ import { canInviteStudentsToSession } from '@/lib/auth/roles'
 import { isOwnStudent } from '@/lib/session-invites/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-// Live lesson for chosen students (107). Admin only for now
+// Live lesson for chosen students (107). Any host
 // (canInviteStudentsToSession); the host of a running live session invites
 // their own students only (trial requests + own groups, 109). Writes with the service role after the checks.
 
