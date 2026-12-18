@@ -18,6 +18,7 @@ import {
   Newspaper,
   Building2,
   Users,
+  History,
 } from 'lucide-react'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: '/tutor/dashboard',     label: 'Dashboard',    icon: LayoutDashboard },
   { href: '/tutor/programs',      label: 'Programs',     icon: BookOpen },
   { href: '/tutor/lessons',       label: 'My Lessons',   icon: GraduationCap },
+  { href: '/tutor/history',       label: 'Lesson history', icon: History },
   { href: '/tutor/content-sets',  label: 'Activities',   icon: Library },
   { href: '/public-lessons',             label: 'Public Lessons', icon: Globe },
   { href: '/blog',                label: 'Blog',          icon: Newspaper },

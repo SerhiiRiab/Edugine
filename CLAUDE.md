@@ -384,6 +384,13 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   (never from the client), never changed.
 - RLS: host and lesson owner read; a student reads their own rows. Base for
   2b (tutor history) and 2c (student cabinet).
+- **Lesson history (2b):** «Lesson history» in the tutor menu →
+  `/tutor/history` (the live lessons you hosted: date, title, each student's
+  correct/total, guest vs student) and `/tutor/history/<session>` (students ×
+  activities table). Read with the user's client (RLS) + `host_id = me`
+  (`lib/live-results/history.ts`); pure grouping `history-core.ts` (tested).
+  A signed-in student's name links to their page only if they're your
+  student (school staff: any) — `studentLinks`.
 - Retention (owner's choice, 108): a signed-in student's rows are kept for
   good; guests' (`student_id` NULL) for 90 days — `purge_old_guest_results()`,
   daily pg_cron job `purge-old-guest-results`.
