@@ -4350,6 +4350,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         <VocabularyOverlay
           entries={vocabulary}
           title={wordsStep ? 'Lesson words · students see them now' : 'Lesson vocabulary · students see this now'}
+          chrome="en"
           closeLabel="Hide for everyone"
           onClose={() => { setWordsStep(false); setVocabularyShown(false) }}
           primaryAction={wordsStep && lesson && lesson.activities[currentActivityIndex + 1] ? {

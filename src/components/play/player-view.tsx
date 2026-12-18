@@ -2295,7 +2295,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       {vocab && phase !== 'nickname' && (vocabOpen ? (
         <VocabularyOverlay
           entries={vocab}
-          title="Слова уроку"
+          title="Lesson words"
           closeLabel="Закрити"
           onClose={() => setVocabOpen(false)}
           myWords={joinAs ? {
@@ -2319,7 +2319,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           onClick={() => setVocabOpen(true)}
           className="fixed bottom-4 right-4 z-[100] px-4 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-lg"
         >
-          📖 Слова уроку
+          📖 Lesson words
         </button>
       ))}
 

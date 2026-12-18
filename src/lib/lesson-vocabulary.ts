@@ -137,3 +137,37 @@ export function readVocabularyAfter(value: unknown): number {
   const n = typeof value === 'number' ? value : Number(value)
   return Number.isInteger(n) && n >= 0 && n <= VOCAB_AFTER_MAX ? n : VOCAB_AFTER_DEFAULT
 }
+
+/**
+ * The example split so the word itself can be highlighted. Tries the whole
+ * word / phrase first (case ignored; "(shrank)", "…", "+ -ing" dropped), then
+ * a word starting like its longest part (settle in → settling). No match =
+ * one plain segment.
+ */
+export function highlightSegments(example: string, word: string): { text: string; hit: boolean }[] {
+  const plain = [{ text: example, hit: false }]
+  if (!example || !word) return plain
+  const clean = word
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/\+.*$/, ' ')
+    .replace(/…|\.\.\.|\?/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!clean) return plain
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const tryRe = (re: RegExp) => {
+    const m = re.exec(example)
+    if (!m || !m[0]) return null
+    return [
+      { text: example.slice(0, m.index), hit: false },
+      { text: m[0], hit: true },
+      { text: example.slice(m.index + m[0].length), hit: false },
+    ].filter(s => s.text)
+  }
+  const whole = tryRe(new RegExp(`(?<![\\p{L}])${esc(clean)}(?![\\p{L}])`, 'iu'))
+  if (whole) return whole
+  const longest = clean.split(/[\s/]+/).filter(w => w.length >= 4).sort((a, b) => b.length - a.length)[0]
+  if (!longest) return plain
+  const stem = longest.length > 5 ? longest.slice(0, -2) : longest.slice(0, -1)
+  return tryRe(new RegExp(`(?<![\\p{L}])${esc(stem)}[\\p{L}'’-]*`, 'iu')) ?? plain
+}

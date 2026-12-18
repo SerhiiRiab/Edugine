@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseVocabularyLines, readVocabulary, readVocabularyAfter, validateVocabulary, vocabDisplay } from './lesson-vocabulary'
+import { parseVocabularyLines, readVocabulary, readVocabularyAfter, highlightSegments, validateVocabulary, vocabDisplay } from './lesson-vocabulary'
 
 describe('validateVocabulary', () => {
   it('empty list is fine', () => {
@@ -82,5 +82,23 @@ describe('readVocabularyAfter (115)', () => {
     expect(readVocabularyAfter(-1)).toBe(1)
     expect(readVocabularyAfter(1.5)).toBe(1)
     expect(readVocabularyAfter(101)).toBe(1)
+  })
+})
+
+describe('highlightSegments', () => {
+  const hit = (ex: string, w: string) => highlightSegments(ex, w).find(s => s.hit)?.text ?? null
+  it('finds the word or phrase, case ignored', () => {
+    expect(hit('Normally, my life is very predictable.', 'predictable')).toBe('predictable')
+    expect(hit('In winter I hardly ever see the sun.', 'hardly ever')).toBe('hardly ever')
+    expect(hit('How about watching a comedy tonight?', 'How about + -ing…?')).toBe('How about')
+    expect(hit('My new jeans shrank after the first wash.', 'shrink (shrank)')).toBe(null)
+  })
+  it('falls back to a word that starts like it', () => {
+    expect(hit('After a week, I’m slowly settling in.', 'settle in')).toBe('settling')
+    expect(hit('The plot centres on Angus.', 'centre on')).toBe('centres')
+  })
+  it('keeps the rest of the sentence', () => {
+    expect(highlightSegments('A white shirt is timeless.', 'timeless').map(s => s.text).join('')).toBe('A white shirt is timeless.')
+    expect(highlightSegments('No match here.', 'zebra')).toEqual([{ text: 'No match here.', hit: false }])
   })
 })
