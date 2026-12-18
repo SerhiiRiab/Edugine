@@ -9,7 +9,7 @@ import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, typ
 import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
 import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
-import { readVocabulary } from '@/lib/lesson-vocabulary'
+import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 
 export type ImportOutcome =
   | { status: 200; body: { ok: true; dry_run: true; lesson: ReturnType<typeof summarizePlan>; warnings: string[] } }
@@ -68,6 +68,7 @@ export async function importLesson(
     }
   }
   const lessonId = data as string
+  await saveVocabularyAfter(lessonId, result.plan.vocabulary_after)
   after(() => trackEvent(owner.id, 'lesson_created', { lesson_id: lessonId, source: 'import' }))
   return {
     status: 201,
@@ -142,6 +143,9 @@ export async function exportLesson(owner: Owner, lessonId: string) {
   // Read on its own so the export still works before migration 111.
   const { data: vocabRow, error: vocabErr } = await createAdminClient()
     .from('lessons').select('vocabulary').eq('id', lessonId).maybeSingle()
+  // Where the words appear (115); left out of the export before that migration.
+  const { data: afterRow, error: afterErr } = await createAdminClient()
+    .from('lessons').select('vocabulary_after').eq('id', lessonId).maybeSingle()
 
   const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
   const activities = acts.map(a => {
@@ -174,6 +178,7 @@ export async function exportLesson(owner: Owner, lessonId: string) {
         cover_image_url: lesson.cover_image_url ?? null,
         ...(canManageMapCodes(owner.role) ? { map_codes: lesson.map_codes ?? [] } : {}),
         ...(vocabErr ? {} : { vocabulary: readVocabulary(vocabRow?.vocabulary) }),
+        ...(afterErr || !afterRow ? {} : { vocabulary_after: readVocabularyAfter((afterRow as { vocabulary_after?: unknown }).vocabulary_after) }),
         activities,
       },
     },
@@ -244,6 +249,7 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
       body: { ok: false as const, errors: [{ message: 'The lesson could not be saved; nothing was changed. Try again.' }], warnings },
     }
   }
+  await saveVocabularyAfter(lessonId, result.plan.vocabulary_after)
   return {
     status: 200 as const,
     body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings },
@@ -358,4 +364,15 @@ export async function updateSetFromJson(owner: Owner, setId: string, body: unkno
     }
   }
   return { status: 200 as const, body: { ok: true as const, set_id: setId, activity: summary, warnings: result.warnings } }
+}
+
+/**
+ * `vocabulary_after` (115) isn't part of import_lesson / update_lesson: it is
+ * written right after them, the lesson already checked as the owner's. Not
+ * given = nothing written. A failure (e.g. before 115) is logged, not fatal.
+ */
+async function saveVocabularyAfter(lessonId: string, value: number | undefined) {
+  if (value === undefined) return
+  const { error } = await createAdminClient().from('lessons').update({ vocabulary_after: value }).eq('id', lessonId)
+  if (error) console.error('[lesson-import] vocabulary_after not saved:', error.code, error.message)
 }

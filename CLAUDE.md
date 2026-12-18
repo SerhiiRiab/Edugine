@@ -301,8 +301,9 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `lessons.vocabulary_after` (smallint, default 1 = after the first
   activity, the warm-up; 0 = not automatically), set in the editor under the
   words («Show the words to students: after activity N»,
-  `updateLessonVocabularyAfter`; copied on duplication; not in the import
-  API yet). In `SessionHostView` a plain «Next» after that activity first
+  `updateLessonVocabularyAfter`; copied on duplication; in the import /
+  `PUT /api/lessons/<id>` as `"vocabulary_after"` — left out = default 1 on
+  import, kept on edit; written right after the RPC, not inside it). In `SessionHostView` a plain «Next» after that activity first
   shows the words to everyone (same `vocabulary` broadcast) with «Next
   activity →»; once per lesson; a jump from the Activities list skips it;
   the list shows «Lesson words» there to show them again. Before 115 the

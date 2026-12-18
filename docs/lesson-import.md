@@ -62,6 +62,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
       "translations": { "uk": "вирушати" } },
     { "word": "souvenir", "meaning": "a small thing you buy to remember a trip", "translations": { "uk": "сувенір" } }
   ],
+  "vocabulary_after": 1,
   "activities": [
     {
       "mechanic": "content_block:reading",
@@ -105,6 +106,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `level` | `A1` `A2` `B1` `B2` `C1` `C2` or omitted |
 | `map_codes` | competency-map codes (`G11`, `G11.3`; `docs/lesson-codes.md`), up to 15. **Admin keys only.** An unknown code is an error. For anyone else the field is ignored with a warning. `{@G11.3}` inside lines is not supported yet. |
 | `vocabulary` | the lesson's key words (111), up to 40: `{ "word", "meaning", "example", "translations" }`. `word` (≤ 80) and `meaning` (≤ 200) are required: **meaning = a short explanation in simple English**, so it works for students of any language. `translations` = `{ "uk": "…" }` by language code (≤ 200 each, up to 10 languages; `uk` now, more when the site is localized) — students see the translation in their language first, else the meaning. `example` (≤ 300) is optional. Spaces are trimmed; a word repeated (case ignored) is a warning. Shown in the live lesson when the host presses «Vocabulary», and on the lesson page. A dry run reports the number of words. |
+| `vocabulary_after` | where the live lesson shows the words as their own step (115): after activity N (1-based, whole number 0–100). Default **1** = after the first activity, the warm-up; `0` = not automatically (only the host's «Vocabulary» button). A number not before any activity is a warning (the words then don't appear on their own). |
 
 ### Activity fields
 
@@ -243,6 +245,8 @@ What PUT does with the activity list:
 - `"map_codes"` left out keeps the lesson's codes; `[]` clears them.
 - `"vocabulary"` left out keeps the lesson's words; `[]` clears them. The
   export always includes it.
+- `"vocabulary_after"` left out keeps the lesson's setting. The export
+  includes it (once migration 115 ran).
 
 Every mechanic also takes `items`, the shape the export returns. `lines` work
 too for the mechanics that have a line format.

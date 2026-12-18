@@ -193,3 +193,29 @@ describe('vocabulary (111)', () => {
     expect(many.ok).toBe(false)
   })
 })
+
+describe('vocabulary_after (115)', () => {
+  const two = [
+    { mechanic: 'true_false', title: 'Warm-up', lines: 'The sky is blue | T' },
+    { mechanic: 'true_false', title: 'Main', lines: 'Grass is red | F' },
+  ]
+  it('absent → not in the plan; a whole number 0–100 is kept', () => {
+    const r1 = validateLessonImport(base(two), opts)
+    expect(r1.ok && r1.plan.vocabulary_after).toBe(undefined)
+    const r2 = validateLessonImport(base(two, { vocabulary_after: 0 }), opts)
+    expect(r2.ok && r2.plan.vocabulary_after).toBe(0)
+    const r3 = validateLessonImport(base(two, { vocabulary_after: 1 }), opts)
+    expect(r3.ok && r3.plan.vocabulary_after).toBe(1)
+    expect(r3.warnings).toEqual([])
+  })
+  it('rejects other values', () => {
+    for (const v of [-1, 1.5, 101, '1']) {
+      expect(validateLessonImport(base(two, { vocabulary_after: v }), opts).ok).toBe(false)
+    }
+  })
+  it('warns when it is not before any activity', () => {
+    const r = validateLessonImport(base(two, { vocabulary_after: 2 }), opts)
+    expect(r.ok).toBe(true)
+    expect(r.warnings).toHaveLength(1)
+  })
+})
