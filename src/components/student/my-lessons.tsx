@@ -1,0 +1,44 @@
+import { formatWhenUk } from '@/lib/live-results/history-core'
+import type { StudentLessonView } from '@/lib/live-results/student'
+
+// «Мої уроки»: the live lessons this student took part in (2c) — date, title,
+// correct of total, and each activity inside <details> (no client JS).
+
+function ratio(correct: number | null, total: number | null): string {
+  return total ? `${correct ?? 0} з ${total}` : ''
+}
+
+export function MyLessonsList({ lessons }: { lessons: StudentLessonView[] }) {
+  return (
+    <ul className="divide-y divide-slate-100">
+      {lessons.map((l) => (
+        <li key={l.sessionId}>
+          <details className="group py-3">
+            <summary className="flex items-center gap-3 cursor-pointer list-none">
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-slate-800 truncate">{l.title}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{formatWhenUk(l.at)}</p>
+              </div>
+              {l.total > 0 && (
+                <span className="shrink-0 text-sm font-semibold text-violet-700 bg-violet-50 rounded-lg px-2.5 py-1">
+                  {ratio(l.correct, l.total)}
+                </span>
+              )}
+              <span className="shrink-0 text-slate-400 text-xs group-open:rotate-90 transition-transform">▶</span>
+            </summary>
+            <ul className="mt-2 ml-1 space-y-1 text-sm">
+              {l.activities.map((a) => (
+                <li key={a.index} className="flex gap-3 text-slate-600">
+                  <span className="flex-1 min-w-0 truncate">{a.title || `Завдання ${a.index + 1}`}</span>
+                  <span className="shrink-0 tabular-nums text-slate-500">
+                    {ratio(a.correct, a.total) || 'пройдено'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))}
+    </ul>
+  )
+}

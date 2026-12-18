@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { correctLabel, groupSessions, sessionDetail, type ResultRow } from './history-core'
+import { correctLabel, groupSessions, sessionDetail, studentLessons, type ResultRow } from './history-core'
 
 const row = (p: Partial<ResultRow>): ResultRow => ({
   session_id: 's1', lesson_id: 'l1', activity_index: 0, activity_title: 'A', mechanic_id: 'true_false',
@@ -50,5 +50,22 @@ describe('correctLabel', () => {
     expect(correctLabel(7, 10)).toBe('7/10')
     expect(correctLabel(null, 10)).toBe('')
     expect(correctLabel(0, 0)).toBe('')
+  })
+})
+
+describe('studentLessons', () => {
+  it('one lesson per session, latest result per activity, newest first', () => {
+    const out = studentLessons([
+      row({ participant_id: 'p1', score: 100, correct: 1, total: 4, recorded_at: '2026-12-18T10:05:00Z' }),
+      row({ participant_id: 'p2', score: 300, correct: 3, total: 4, recorded_at: '2026-12-18T10:20:00Z' }),
+      row({ activity_index: 1, activity_title: 'B', score: 50, correct: 5, total: 6 }),
+      row({ session_id: 's2', session_started_at: '2026-12-19T08:00:00Z' }),
+    ])
+    expect(out.map(l => l.sessionId)).toEqual(['s2', 's1'])
+    expect(out[1].activities).toEqual([
+      { index: 0, title: 'A', score: 300, correct: 3, total: 4 },
+      { index: 1, title: 'B', score: 50, correct: 5, total: 6 },
+    ])
+    expect([out[1].correct, out[1].total]).toEqual([8, 10])
   })
 })
