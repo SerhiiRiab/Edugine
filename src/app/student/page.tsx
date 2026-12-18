@@ -10,6 +10,8 @@ import { loadOwnTrialRequest } from '@/lib/trial/server'
 import { SetPasswordCard } from '@/components/student/set-password'
 import { LiveLessons } from '@/components/student/live-lessons'
 import { loadLiveInvites } from '@/lib/session-invites/server'
+import { loadStudentLessons } from '@/lib/live-results/student'
+import { MyLessonsList } from '@/components/student/my-lessons'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -22,11 +24,12 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial, liveInvites] = await Promise.all([
+  const [tests, map, trial, liveInvites, lessons] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
     loadLiveInvites(profile.user.id),
+    loadStudentLessons(profile.user.id, 6),
   ])
 
   return (
@@ -128,6 +131,18 @@ export default async function StudentHomePage({ searchParams }: Props) {
             )}
           </section>
         ))
+      )}
+
+      {lessons.length > 0 && (
+        <section className="bg-white rounded-3xl border border-slate-200 px-6 pt-5 pb-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold text-slate-800">Мої уроки</h2>
+            {lessons.length > 5 && (
+              <Link href="/student/lessons" className="text-sm text-violet-600 hover:underline">Усі уроки</Link>
+            )}
+          </div>
+          <MyLessonsList lessons={lessons.slice(0, 5)} />
+        </section>
       )}
 
       {emailLinked && <SetPasswordCard hasPassword={profile.user.user_metadata?.has_password === true} />}

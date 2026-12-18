@@ -391,6 +391,12 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   (`lib/live-results/history.ts`); pure grouping `history-core.ts` (tested).
   A signed-in student's name links to their page only if they're your
   student (school staff: any) — `studentLinks`.
+- **Student cabinet (2c):** «Мої уроки» on `/student` (latest 5) and
+  `/student/lessons` (all): date, lesson title, correct of total, each
+  activity in `<details>`. Own rows via the student's client (RLS +
+  `student_id = me`, `lib/live-results/student.ts`); lesson titles with the
+  service role (tutors' lessons are private), only for those lesson ids;
+  joined twice → latest result per activity (`studentLessons`, tested).
 - Retention (owner's choice, 108): a signed-in student's rows are kept for
   good; guests' (`student_id` NULL) for 90 days — `purge_old_guest_results()`,
   daily pg_cron job `purge-old-guest-results`.

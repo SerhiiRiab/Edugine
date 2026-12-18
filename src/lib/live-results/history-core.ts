@@ -119,3 +119,54 @@ export function correctLabel(correct: number | null, total: number | null): stri
 export function formatWhen(iso: string): string {
   return new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Kyiv' })
 }
+
+/** Student date + time in Ukrainian, Kyiv time. */
+export function formatWhenUk(iso: string): string {
+  return new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+}
+
+export interface StudentLesson {
+  sessionId: string
+  at: string
+  lessonId: string | null
+  activities: { index: number; title: string; score: number; correct: number | null; total: number | null }[]
+  correct: number
+  total: number
+}
+
+/**
+ * A student's own rows → their lessons, newest first. If they joined one
+ * lesson twice (a reload, another device), each activity keeps the latest
+ * saved result.
+ */
+export function studentLessons(rows: ResultRow[]): StudentLesson[] {
+  const bySession = new Map<string, ResultRow[]>()
+  for (const r of rows) {
+    const list = bySession.get(r.session_id)
+    if (list) list.push(r)
+    else bySession.set(r.session_id, [r])
+  }
+  const out: StudentLesson[] = []
+  for (const [sessionId, list] of bySession) {
+    const latest = new Map<number, ResultRow>()
+    let at = list[0].session_started_at ?? list[0].recorded_at
+    for (const r of list) {
+      const t = r.session_started_at ?? r.recorded_at
+      if (t < at) at = t
+      const prev = latest.get(r.activity_index)
+      if (!prev || r.recorded_at > prev.recorded_at) latest.set(r.activity_index, r)
+    }
+    const activities = [...latest.values()]
+      .sort((a, b) => a.activity_index - b.activity_index)
+      .map(r => ({ index: r.activity_index, title: r.activity_title, score: r.score, correct: r.correct, total: r.total }))
+    out.push({
+      sessionId,
+      at,
+      lessonId: list.find(r => r.lesson_id)?.lesson_id ?? null,
+      activities,
+      correct: activities.reduce((n, a) => n + (a.correct ?? 0), 0),
+      total: activities.reduce((n, a) => n + (a.total ?? 0), 0),
+    })
+  }
+  return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+}
