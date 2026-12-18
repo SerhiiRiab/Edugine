@@ -62,11 +62,10 @@ export function VocabularyOverlay({
               </p>
               {!myWords && signInHint && (
                 <p className="text-xs text-violet-100/90 mt-1">
-                  Щоб додавати слова в My Vocabulary,{' '}
                   <a href="/start/login" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-2">
-                    увійдіть як учень
+                    Sign in as a student
                   </a>
-                  .
+                  {' '}to add words to My Vocabulary.
                 </p>
               )}
             </div>

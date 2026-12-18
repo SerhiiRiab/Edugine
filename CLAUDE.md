@@ -331,8 +331,8 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - In the live lesson's Lesson words window (word cards, the word highlighted
   in its example — `highlightSegments` in `lib/lesson-vocabulary.ts`) a
   signed-in student (`joinAs`; also one with no name — they then type one
-  to join) gets the save buttons. Guests get none, but a line «Щоб додавати
-  слова в My Vocabulary, увійдіть як учень» (`signInHint`). Cards are
+  to join) gets the save buttons. Guests get none, but a line «Sign in as a
+  student to add words to My Vocabulary» (`signInHint`, English). Cards are
   compact: word and translation on one line.
   `/student/words`: gradient header with totals and a «Вивчено» bar, tabs
   Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
