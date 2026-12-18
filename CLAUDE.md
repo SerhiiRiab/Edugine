@@ -5,6 +5,11 @@ Tailwind, Supabase DB/Auth/Realtime, Vercel). Currently being extended for a
 school pilot: a public **competency-map test** as a lead magnet.
 
 ## Working agreements
+- **What to do next comes from `docs/plan-improvements.md`** (the owner's
+  «План покращень Edugine», copied 2026-12-18; the live version is in
+  Claude Duet): take the next stage in its order, one at a time, on the
+  owner's word. Edugine is built for the englobal school (owner's decision,
+  2026-12-18), not for independent tutors.
 - Work in stages; after each stage: app still works, push a branch, open a PR,
   summarise in Ukrainian what changed and which migrations to apply.
 - **Never apply migrations to Supabase yourself.** The owner copies them into
