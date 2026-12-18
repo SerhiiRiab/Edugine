@@ -2,12 +2,12 @@
 
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canInviteStudentsToSession } from '@/lib/auth/roles'
-import { canTeachStudent } from '@/lib/tutor/access'
+import { isOwnStudent } from '@/lib/session-invites/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 // Live lesson for chosen students (107). Admin only for now
 // (canInviteStudentsToSession); the host of a running live session invites
-// students they may teach. Writes with the service role after the checks.
+// their own students only (trial requests + own groups, 109). Writes with the service role after the checks.
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -39,11 +39,36 @@ export async function setSessionInvite(sessionId: string, studentId: string, inv
   }
 
   const { data: student } = await admin.from('profiles').select('role').eq('id', studentId).maybeSingle()
-  if (student?.role !== 'student' || !(await canTeachStudent(me, studentId))) {
+  if (student?.role !== 'student' || !(await isOwnStudent(me.user.id, studentId))) {
     return { ok: false, error: 'Unknown student.' }
   }
   const { error } = await admin
     .from('session_invites')
     .upsert({ session_id: sessionId, student_id: studentId, invited_by: me.user.id }, { onConflict: 'session_id,student_id', ignoreDuplicates: true })
   return error ? { ok: false, error: 'Could not invite. Has migration 107 been applied?' } : { ok: true }
+}
+
+/** Invite every member of one of the host's own groups (109). */
+export async function inviteGroupToSession(sessionId: string, groupId: string): Promise<Result & { invited?: string[] }> {
+  const me = await getCurrentProfile()
+  if (!me || !canInviteStudentsToSession(me.role)) return { ok: false, error: 'Not allowed.' }
+  if (!UUID_RE.test(groupId)) return { ok: false, error: 'Unknown group.' }
+  if (!(await hostedLiveSession(sessionId, me.user.id))) return { ok: false, error: 'This session has ended.' }
+  const admin = createAdminClient()
+  const { data: group } = await admin
+    .from('student_groups')
+    .select('id, student_group_members(student_id, profiles(role))')
+    .eq('id', groupId)
+    .eq('owner_id', me.user.id)
+    .maybeSingle()
+  if (!group) return { ok: false, error: 'Unknown group.' }
+  type M = { student_id: string; profiles: { role: string } | null }
+  const ids = ((group.student_group_members ?? []) as unknown as M[])
+    .filter(m => m.profiles?.role === 'student')
+    .map(m => m.student_id)
+  if (!ids.length) return { ok: true, invited: [] }
+  const { error } = await admin
+    .from('session_invites')
+    .upsert(ids.map(id => ({ session_id: sessionId, student_id: id, invited_by: me.user.id })), { onConflict: 'session_id,student_id', ignoreDuplicates: true })
+  return error ? { ok: false, error: 'Could not invite the group.' } : { ok: true, invited: ids }
 }

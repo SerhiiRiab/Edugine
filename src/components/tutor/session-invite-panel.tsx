@@ -1,24 +1,28 @@
 'use client'
 
+import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
-import { Check, Loader2, Search, UserPlus } from 'lucide-react'
-import { setSessionInvite } from '@/lib/actions/session-invites'
-import type { InviteOption } from '@/lib/session-invites/server'
+import { Check, Loader2, Search, UserPlus, Users } from 'lucide-react'
+import { inviteGroupToSession, setSessionInvite } from '@/lib/actions/session-invites'
+import type { InviteGroup, InviteOption } from '@/lib/session-invites/server'
 
-// Waiting room: invite registered students to this live session (107).
-// They see it in their cabinet and join with one tap, under their own name.
+// Waiting room: invite your own groups / students to this live session
+// (107, 109). They see it in their cabinet and join with one tap, under
+// their own name. Only the host's own students are listed, never others.
 export function SessionInvitePanel({
   sessionId,
+  groups,
   students,
   initialInvited,
 }: {
   sessionId: string
+  groups: InviteGroup[]
   students: InviteOption[]
   initialInvited: string[]
 }) {
   const [invited, setInvited] = useState(() => new Set(initialInvited))
   const [query, setQuery] = useState('')
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [, startTransition] = useTransition()
 
@@ -27,17 +31,16 @@ export function SessionInvitePanel({
     const list = q
       ? students.filter(s => s.name.toLowerCase().includes(q) || (s.email ?? '').toLowerCase().includes(q))
       : students
-    // Invited first, then by name.
     return [...list].sort((a, b) => Number(invited.has(b.id)) - Number(invited.has(a.id)) || a.name.localeCompare(b.name))
   }, [students, query, invited])
 
   function toggle(id: string) {
     const next = !invited.has(id)
-    setBusyId(id)
+    setBusy(id)
     setError('')
     startTransition(async () => {
       const res = await setSessionInvite(sessionId, id, next)
-      setBusyId(null)
+      setBusy(null)
       if (!res.ok) { setError(res.error); return }
       setInvited(prev => {
         const s = new Set(prev)
@@ -45,6 +48,17 @@ export function SessionInvitePanel({
         else s.delete(id)
         return s
       })
+    })
+  }
+
+  function inviteGroup(groupId: string) {
+    setBusy(`g:${groupId}`)
+    setError('')
+    startTransition(async () => {
+      const res = await inviteGroupToSession(sessionId, groupId)
+      setBusy(null)
+      if (!res.ok) { setError(res.error); return }
+      setInvited(prev => new Set([...prev, ...(res.invited ?? [])]))
     })
   }
 
@@ -61,53 +75,89 @@ export function SessionInvitePanel({
       </div>
       <p className="text-xs text-slate-500 mb-4">
         They see this lesson in their student cabinet and join with one tap, under their own name — no code.
-        Their results are saved to their account.
       </p>
 
-      {students.length === 0 ? (
-        <p className="text-sm text-slate-400">No registered students yet.</p>
+      {groups.length === 0 && students.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          No students yet. Create a group on the{' '}
+          <Link href="/tutor/students" className="text-violet-600 hover:underline">Students</Link> page.
+        </p>
       ) : (
-        <>
-          {students.length > 6 && (
-            <div className="relative mb-3">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search by name or email"
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200
-                  focus:outline-none focus:border-violet-400"
-              />
+        <div className="space-y-4">
+          {groups.length > 0 && (
+            <ul className="space-y-1.5">
+              {groups.map(g => {
+                const all = g.memberIds.length > 0 && g.memberIds.every(id => invited.has(id))
+                return (
+                  <li key={g.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-violet-50 border border-violet-100">
+                    <Users className="w-4 h-4 text-violet-500 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-700 truncate">{g.name}</p>
+                      <p className="text-xs text-slate-400">
+                        {g.memberIds.length} {g.memberIds.length === 1 ? 'student' : 'students'}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => inviteGroup(g.id)}
+                      disabled={all || g.memberIds.length === 0 || busy === `g:${g.id}`}
+                      className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
+                        disabled:cursor-default ${all
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50'}`}
+                    >
+                      {busy === `g:${g.id}`
+                        ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        : all ? <><Check className="w-3.5 h-3.5" />All invited</> : 'Invite group'}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          {students.length > 0 && (
+            <div>
+              {students.length > 6 && (
+                <div className="relative mb-2">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder="Filter your students"
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-violet-400"
+                  />
+                </div>
+              )}
+              <ul className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                {shown.map(s => {
+                  const on = invited.has(s.id)
+                  return (
+                    <li key={s.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-slate-700 truncate">{s.name}</p>
+                        {s.email && <p className="text-xs text-slate-400 truncate">{s.email}</p>}
+                      </div>
+                      <button
+                        onClick={() => toggle(s.id)}
+                        disabled={busy === s.id}
+                        className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
+                          disabled:opacity-50 ${on
+                            ? 'bg-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600'
+                            : 'bg-violet-600 text-white hover:bg-violet-700'}`}
+                        title={on ? 'Cancel the invite' : undefined}
+                      >
+                        {busy === s.id
+                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          : on ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite'}
+                      </button>
+                    </li>
+                  )
+                })}
+                {shown.length === 0 && <li className="text-sm text-slate-400 px-1">No one matches.</li>}
+              </ul>
             </div>
           )}
-          <ul className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-            {shown.map(s => {
-              const on = invited.has(s.id)
-              return (
-                <li key={s.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-700 truncate">{s.name}</p>
-                    {s.email && <p className="text-xs text-slate-400 truncate">{s.email}</p>}
-                  </div>
-                  <button
-                    onClick={() => toggle(s.id)}
-                    disabled={busyId === s.id}
-                    className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
-                      disabled:opacity-50 ${on
-                        ? 'bg-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600'
-                        : 'bg-violet-600 text-white hover:bg-violet-700'}`}
-                    title={on ? 'Cancel the invite' : undefined}
-                  >
-                    {busyId === s.id
-                      ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      : on ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite'}
-                  </button>
-                </li>
-              )
-            })}
-            {shown.length === 0 && <li className="text-sm text-slate-400 px-1">No one matches.</li>}
-          </ul>
-        </>
+        </div>
       )}
       {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
     </div>

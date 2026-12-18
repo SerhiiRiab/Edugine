@@ -44,6 +44,11 @@ export function canManageApiKeys(role: Role): boolean {
   return role === 'admin'
 }
 
+/** Student groups on /tutor/students (109): admin only for now, like invites. */
+export function canManageStudentGroups(role: Role): boolean {
+  return role === 'admin'
+}
+
 /** Inviting registered students to a live session (107): admin only for now. */
 export function canInviteStudentsToSession(role: Role): boolean {
   return role === 'admin'

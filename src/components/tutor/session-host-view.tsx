@@ -4558,12 +4558,9 @@ export function SessionHostView({ session, lesson, invitePanel }: Props) {
                       Students joined
                     </span>
                     <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
-                      {participants.length}/4
+                      {participants.length}
                     </span>
                   </div>
-                  {participants.length >= 4 && (
-                    <span className="text-xs text-amber-600 font-semibold">Session full</span>
-                  )}
                 </div>
 
                 {participants.length === 0 ? (

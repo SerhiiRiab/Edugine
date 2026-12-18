@@ -1,7 +1,7 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { canUseSchoolCabinet, type Role } from '@/lib/auth/roles'
 import { assignedStudents } from '@/lib/tutor/access'
+import { loadMyGroups, studentNames } from '@/lib/student-groups/server'
 
 // Live lesson for chosen students (107). Reads with the service role; every
 // caller checks who is asking first.
@@ -12,26 +12,38 @@ export interface InviteOption {
   email: string | null
 }
 
-/** Students this person may invite: school staff any student, a tutor theirs. */
-export async function loadInviteOptions(me: { role: Role; user: { id: string } }): Promise<InviteOption[]> {
-  if (!canUseSchoolCabinet(me.role)) {
-    const mine = await assignedStudents(me.user.id)
-    return mine
-      .map(s => ({ id: s.studentId, name: s.name ?? 'Student', email: null }))
-      .sort((a, b) => a.name.localeCompare(b.name))
+export interface InviteGroup {
+  id: string
+  name: string
+  memberIds: string[]
+}
+
+/**
+ * What the host may invite: only their own groups (109) and their own
+ * students — trial requests that name them plus their groups' members.
+ * Never every student in the school (owner's rule, 2026-12-18).
+ */
+export async function loadInviteOptions(me: { user: { id: string } }): Promise<{ groups: InviteGroup[]; students: InviteOption[] }> {
+  const [groups, assigned] = await Promise.all([loadMyGroups(me.user.id), assignedStudents(me.user.id)])
+  const byId = new Map<string, InviteOption>()
+  for (const g of groups) for (const m of g.members) byId.set(m.id, m)
+  const missing = assigned.filter(a => !byId.has(a.studentId)).map(a => a.studentId)
+  for (const [id, p] of await studentNames(missing)) byId.set(id, p)
+  return {
+    groups: groups.map(g => ({ id: g.id, name: g.name, memberIds: g.members.map(m => m.id) })),
+    students: [...byId.values()].sort((a, b) => a.name.localeCompare(b.name)),
   }
-  const { data } = await createAdminClient()
-    .from('profiles')
-    .select('id, full_name, email')
-    .eq('role', 'student')
-    .not('full_name', 'is', null)
-    .order('full_name', { ascending: true })
-    .limit(1000)
-  return (data ?? []).map(p => ({
-    id: p.id,
-    name: (p.full_name as string | null) ?? 'Student',
-    email: (p.email as string | null) ?? null,
-  }))
+}
+
+/** Whether the student is one of this host's own (trial request or own group). */
+export async function isOwnStudent(hostId: string, studentId: string): Promise<boolean> {
+  const admin = createAdminClient()
+  const [{ data: trial }, { data: member }] = await Promise.all([
+    admin.from('trial_requests').select('id').eq('tutor_id', hostId).eq('student_id', studentId).limit(1),
+    admin.from('student_group_members').select('group_id, student_groups!inner(owner_id)')
+      .eq('student_id', studentId).eq('student_groups.owner_id', hostId).limit(1),
+  ])
+  return (trial?.length ?? 0) > 0 || (member?.length ?? 0) > 0
 }
 
 /** Student ids invited to a session. [] before 107. */
