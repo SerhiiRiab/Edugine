@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { loadSessionDetail, studentLinks } from '@/lib/live-results/history'
-import { correctLabel, formatWhen } from '@/lib/live-results/history-core'
+import { correctLabel, formatWhen, sessionSummary } from '@/lib/live-results/history-core'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +11,8 @@ export const metadata = { title: 'Lesson results' }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-// 2b: one live lesson — students × activities (106).
+// 2b: one live lesson — a short summary, then students × activities
+// folded under «Show details» (106).
 export default async function LessonResultsPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const me = await getCurrentProfile()
   if (!me) redirect('/login')
@@ -20,6 +21,7 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
   const data = await loadSessionDetail(me.user.id, sessionId)
   if (!data) notFound()
   const { summary, detail, title } = data
+  const sum = sessionSummary(detail)
   const links = await studentLinks(me, detail.participants.map(p => p.studentId).filter((x): x is string => !!x))
 
   return (
@@ -31,12 +33,39 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
         <p className="text-sm text-slate-400">{formatWhen(summary.at)}</p>
         <h1 className="text-2xl font-bold text-slate-800">{title}</h1>
         <p className="text-sm text-slate-500 mt-1">
-          {detail.participants.length} {detail.participants.length === 1 ? 'student' : 'students'}.
-          Each cell: correct / total (where the activity counts them) and points.
-          Activities without a score (discussions, simulations) aren&apos;t listed.
+          {detail.participants.length} {detail.participants.length === 1 ? 'student' : 'students'}
         </p>
       </div>
 
+      <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2 text-sm text-slate-700">
+        {sum.classPercent === null ? (
+          <p>No activity in this lesson counts right and wrong answers (discussions, simulations).</p>
+        ) : (
+          <>
+            <p><span className="text-slate-500">Class:</span> <b>{sum.classPercent}%</b> right</p>
+            {sum.hardest && (
+              <p><span className="text-slate-500">Hardest:</span> <b>{sum.hardest.title || `Activity #${sum.hardest.index + 1}`}</b> ({sum.hardest.percent}% right)</p>
+            )}
+            <p>
+              <span className="text-slate-500">Need attention:</span>{' '}
+              {sum.struggling.length === 0
+                ? 'nobody — everyone got 60% or more'
+                : sum.struggling.map((s, i) => (
+                    <span key={s.id}>{i > 0 && ', '}<b>{s.name}</b> ({s.percent}%)</span>
+                  ))}
+            </p>
+          </>
+        )}
+      </section>
+
+      <details className="group">
+        <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 text-sm font-medium text-violet-700 hover:underline">
+          <span className="text-xs group-open:rotate-90 transition-transform">▶</span> Show details
+        </summary>
+        <p className="text-xs text-slate-500 mt-2 mb-2">
+          Each cell: correct / total (where the activity counts them) and points.
+          Activities without a score (discussions, simulations) aren&apos;t listed.
+        </p>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -87,6 +116,7 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
           </tbody>
         </table>
       </div>
+      </details>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { correctLabel, groupSessions, sessionDetail, studentLessons, type ResultRow } from './history-core'
+import { correctLabel, groupSessions, sessionDetail, sessionSummary, studentLessons, type ResultRow } from './history-core'
 
 const row = (p: Partial<ResultRow>): ResultRow => ({
   session_id: 's1', lesson_id: 'l1', activity_index: 0, activity_title: 'A', mechanic_id: 'true_false',
@@ -67,5 +67,23 @@ describe('studentLessons', () => {
       { index: 1, title: 'B', score: 50, correct: 5, total: 6 },
     ])
     expect([out[1].correct, out[1].total]).toEqual([8, 10])
+  })
+})
+
+describe('sessionSummary', () => {
+  it('class share, hardest activity, students under 60%', () => {
+    const s = sessionSummary(sessionDetail([
+      row({ participant_id: 'p1', participant_name: 'Olia', correct: 4, total: 4 }),
+      row({ participant_id: 'p1', participant_name: 'Olia', activity_index: 1, activity_title: 'B', correct: 3, total: 6 }),
+      row({ participant_id: 'p2', participant_name: 'Max', correct: 2, total: 4 }),
+      row({ participant_id: 'p2', participant_name: 'Max', activity_index: 1, activity_title: 'B', correct: 1, total: 6 }),
+      row({ participant_id: 'p3', participant_name: 'Talk', activity_index: 2, activity_title: 'Debate' }),
+    ]))
+    expect(s.classPercent).toBe(50)
+    expect(s.hardest).toEqual({ index: 1, title: 'B', percent: 33 })
+    expect(s.struggling).toEqual([{ id: 'p2', name: 'Max', percent: 30 }])
+  })
+  it('nothing counted → empty summary', () => {
+    expect(sessionSummary(sessionDetail([row({})]))).toEqual({ classPercent: null, hardest: null, struggling: [] })
   })
 })
