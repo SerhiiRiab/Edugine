@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
+import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
+import type { VocabEntry } from '@/lib/lesson-vocabulary'
 import dynamic from 'next/dynamic'
 import { useMutation, useStorage, useUpdateMyPresence } from '@liveblocks/react/suspense'
 import type { Json } from '@liveblocks/client'
@@ -12,7 +14,7 @@ import {
   PlayCircle, StopCircle, RotateCcw, Users,
   ChevronRight, Trophy, PartyPopper, CheckCircle2,
   ListOrdered, ChevronDown, X, AlertTriangle,
-  Eye, EyeOff,
+  Eye, EyeOff, BookOpen,
 } from 'lucide-react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
@@ -355,6 +357,8 @@ interface Props {
   lesson?: LessonInfo
   /** Waiting room: "Invite students" (107), rendered when the host may invite. */
   invitePanel?: ReactNode
+  /** The lesson's words (111): «Vocabulary» shows them to everyone. */
+  vocabulary?: VocabEntry[]
 }
 
 const MECHANIC_NAMES: Record<string, string> = {
@@ -397,7 +401,7 @@ function activityMechanicName(activity: Pick<LessonActivity, 'mechanic_id' | 'di
   )
 }
 
-export function SessionHostView({ session, lesson, invitePanel }: Props) {
+export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] }: Props) {
   const isLesson = !!lesson && !!lesson.id
   const isMultiActivity = isLesson && (lesson?.activities.length ?? 0) > 1
 
@@ -421,6 +425,10 @@ export function SessionHostView({ session, lesson, invitePanel }: Props) {
   const [showActivityList, setShowActivityList] = useState(false)
   const [pendingJumpIndex, setPendingJumpIndex] = useState<number | null>(null)
   const [showStudentView, setShowStudentView] = useState(false)
+  // «Vocabulary» (111): shown to everyone until the host hides it. The words
+  // go out only in this broadcast, so students can't open them earlier.
+  const [vocabShown, setVocabShown] = useState(false)
+  const vocabShownRef = useRef(false)
   // Floating Lesson Board: available throughout the whole session, independent
   // of whatever activity is current. Opening it freezes the active activity —
   // see handleOpenBoard/handleCloseBoard — and shows the same board to every
@@ -516,6 +524,12 @@ export function SessionHostView({ session, lesson, invitePanel }: Props) {
   const [isEnding, endTransition] = useTransition()
 
   const channelRef = useRef<RealtimeChannel | null>(null)
+
+  function setVocabularyShown(show: boolean) {
+    vocabShownRef.current = show
+    setVocabShown(show)
+    channelRef.current?.send({ type: 'broadcast', event: 'vocabulary', payload: { entries: show ? vocabulary : null } })
+  }
   const elapsedRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const mirrorTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const [mirrorExitDir, setMirrorExitDir] = useState<'left' | 'right'>('right')
@@ -964,6 +978,11 @@ export function SessionHostView({ session, lesson, invitePanel }: Props) {
       .on('presence', { event: 'join' }, ({ newPresences }) => {
         const players = (newPresences as unknown as Array<{ role: string; nickname?: string; participantId?: string }>)
           .filter(p => p.role === 'player')
+
+        // A late joiner gets the words that are up on everyone's screen.
+        if (players.length > 0 && vocabShownRef.current) {
+          channelRef.current?.send({ type: 'broadcast', event: 'vocabulary', payload: { entries: vocabulary } })
+        }
 
         for (const p of players) {
           if (!p.participantId) continue
@@ -4173,6 +4192,22 @@ export function SessionHostView({ session, lesson, invitePanel }: Props) {
             </button>
           )}
 
+          {vocabulary.length > 0 && phase !== 'finished' && (
+            <button
+              onClick={() => setVocabularyShown(!vocabShown)}
+              title="Show the lesson's words on every student's screen"
+              className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg
+                border transition-colors shrink-0 ${
+                  vocabShown
+                    ? 'border-violet-300 bg-violet-50 text-violet-700'
+                    : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
+                }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              {vocabShown ? 'Hide vocabulary' : 'Vocabulary'}
+            </button>
+          )}
+
           {phase === 'active' && !lessonBetween && (
             <button
               onClick={handleOpenBoard}
@@ -4272,6 +4307,15 @@ export function SessionHostView({ session, lesson, invitePanel }: Props) {
           )}
         </div>
       </div>
+
+      {vocabShown && (
+        <VocabularyOverlay
+          entries={vocabulary}
+          title="Lesson vocabulary · students see this now"
+          closeLabel="Hide for everyone"
+          onClose={() => setVocabularyShown(false)}
+        />
+      )}
 
       {/* ── Student view preview ────────────────────────────────────────────── */}
       {showStudentView && phase === 'active' && !lessonBetween && (

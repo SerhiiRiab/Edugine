@@ -19,7 +19,9 @@ import {
   Eye,
   Compass,
   ArrowRight,
+  BookOpen,
 } from 'lucide-react'
+import { readVocabulary, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 import { mechanicMeta } from '@/lib/mechanics/mechanic-meta'
 
 
@@ -162,6 +164,8 @@ interface LessonPreviewLesson {
   owner_id: string
   tags?: string[]
   cover_image_url?: string | null
+  /** lessons.vocabulary (111), raw jsonb. */
+  vocabulary?: unknown
 }
 
 export function LessonPreviewBody({
@@ -262,6 +266,8 @@ export function LessonPreviewBody({
 
           <HowThisLessonWorks />
 
+          <LessonVocabularyList entries={readVocabulary(lesson.vocabulary)} />
+
           {!isOwner && activities.length > 0 && (
             <p className="text-xs text-slate-400 text-center mb-3">
               Answers are hidden in this preview. Add the lesson to your account to see them.
@@ -351,5 +357,30 @@ export function LessonPreviewBody({
         </div>
       </main>
     </div>
+  )
+}
+
+/** The lesson's key words (111): word, English meaning, Ukrainian, example. */
+function LessonVocabularyList({ entries }: { entries: VocabEntry[] }) {
+  if (entries.length === 0) return null
+  return (
+    <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-4">
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <BookOpen className="w-4 h-4 text-violet-500" />
+        Vocabulary <span className="text-slate-400 font-normal">({entries.length})</span>
+      </h2>
+      <ul className="mt-3 divide-y divide-slate-100">
+        {entries.map((e, i) => (
+          <li key={i} className="py-2 grid sm:grid-cols-[minmax(7rem,11rem)_1fr] gap-x-4 text-sm">
+            <span className="font-semibold text-violet-700 break-words">{e.word}</span>
+            <span className="text-slate-600">
+              {e.meaning}
+              {e.translations?.[VOCAB_UI_LANG] && <span className="text-slate-400"> · {e.translations[VOCAB_UI_LANG]}</span>}
+              {e.example && <span className="block italic text-slate-400">{e.example}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

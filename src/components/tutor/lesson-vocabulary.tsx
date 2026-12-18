@@ -4,18 +4,22 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { updateLessonVocabulary } from '@/lib/actions/lessons'
-import { parseVocabularyLines, VOCAB_LIMITS, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { parseVocabularyLines, VOCAB_LIMITS, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
-type Row = { key: number; word: string; meaning: string; example: string }
+/** `uk` = the translation column; other languages ride along untouched. */
+type Row = { key: number; word: string; meaning: string; example: string; uk: string; other: Record<string, string> }
 
 let nextKey = 1
-const toRow = (e: VocabEntry): Row => ({ key: nextKey++, word: e.word, meaning: e.meaning, example: e.example ?? '' })
+const toRow = (e: VocabEntry): Row => {
+  const { [VOCAB_UI_LANG]: uk = '', ...other } = e.translations ?? {}
+  return { key: nextKey++, word: e.word, meaning: e.meaning, example: e.example ?? '', uk, other }
+}
 const complete = (r: Row) => r.word.trim() !== '' && r.meaning.trim() !== ''
-const blank = (r: Row) => !r.word.trim() && !r.meaning.trim() && !r.example.trim()
+const blank = (r: Row) => !r.word.trim() && !r.meaning.trim() && !r.example.trim() && !r.uk.trim()
 
 /**
- * «Lesson vocabulary» in the lesson editor (111): word, meaning (an
- * explanation or a translation), optional example; add, remove, reorder,
+ * «Lesson vocabulary» in the lesson editor (111): word, meaning (simple
+ * English), Ukrainian translation, optional example; add, remove, reorder,
  * or paste lines «word | meaning | example». Saved on blur / each change;
  * a row is saved once it has both a word and a meaning.
  */
@@ -37,7 +41,10 @@ export function LessonVocabulary({
   const [pasteOpen, setPasteOpen] = useState(false)
 
   function persist(next: Row[]) {
-    const entries = next.filter(complete).map(r => ({ word: r.word, meaning: r.meaning, example: r.example }))
+    const entries = next.filter(complete).map(r => ({
+      word: r.word, meaning: r.meaning, example: r.example,
+      translations: { ...r.other, [VOCAB_UI_LANG]: r.uk },
+    }))
     onSaving()
     updateLessonVocabulary(lessonId, entries)
       .then((res) => {
@@ -60,7 +67,7 @@ export function LessonVocabulary({
     if (save) persist(next)
   }
 
-  function edit(key: number, field: 'word' | 'meaning' | 'example', value: string) {
+  function edit(key: number, field: 'word' | 'meaning' | 'example' | 'uk', value: string) {
     setRows(rs => rs.map(r => (r.key === key ? { ...r, [field]: value } : r)))
   }
 
@@ -74,7 +81,7 @@ export function LessonVocabulary({
 
   function add() {
     if (rows.length >= VOCAB_LIMITS.words) { toast.error(`Up to ${VOCAB_LIMITS.words} words`); return }
-    change([...rows, { key: nextKey++, word: '', meaning: '', example: '' }], false)
+    change([...rows, { key: nextKey++, word: '', meaning: '', example: '', uk: '', other: {} }], false)
   }
 
   function addPasted() {
@@ -97,14 +104,15 @@ export function LessonVocabulary({
         <p className="text-xs text-slate-400 tabular-nums">{rows.filter(complete).length}/{VOCAB_LIMITS.words}</p>
       </div>
       <p className="text-xs text-slate-400">
-        The lesson&apos;s key words. Meaning = an explanation or a translation. Students will see them in the lesson summary.
+        The lesson&apos;s key words. Meaning = a short explanation in simple English; Ukrainian = the translation students see first.
+        Shown in the live lesson with the Vocabulary button, and later in the lesson summary.
       </p>
 
       {rows.length > 0 && (
         <ul className="space-y-2">
           {rows.map((r, i) => (
             <li key={r.key} className="flex items-start gap-2">
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_1.8fr] gap-x-3 gap-y-1">
+              <div className="flex-1 grid grid-cols-1 sm:grid-cols-[1fr_1.3fr_1.2fr_1.6fr] gap-x-3 gap-y-1">
                 <input
                   value={r.word}
                   maxLength={VOCAB_LIMITS.word}
@@ -124,6 +132,15 @@ export function LessonVocabulary({
                   className={`${input} text-slate-700`}
                 />
                 <input
+                  value={r.uk}
+                  maxLength={VOCAB_LIMITS.meaning}
+                  onChange={e => edit(r.key, 'uk', e.target.value)}
+                  onBlur={() => persist(rows)}
+                  placeholder="Ukrainian"
+                  aria-label={`Ukrainian ${i + 1}`}
+                  className={`${input} text-slate-700`}
+                />
+                <input
                   value={r.example}
                   maxLength={VOCAB_LIMITS.example}
                   onChange={e => edit(r.key, 'example', e.target.value)}
@@ -133,7 +150,7 @@ export function LessonVocabulary({
                   className={`${input} text-slate-500 italic`}
                 />
                 {!complete(r) && !blank(r) && (
-                  <p className="sm:col-span-3 text-xs text-amber-600">Needs a word and a meaning to be saved.</p>
+                  <p className="sm:col-span-4 text-xs text-amber-600">Needs a word and a meaning to be saved.</p>
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-0.5 pt-1 text-slate-400">
@@ -167,10 +184,10 @@ export function LessonVocabulary({
             value={paste}
             onChange={e => setPaste(e.target.value)}
             rows={4}
-            placeholder={'commute | щоденна поїздка на роботу | My commute takes an hour.\nrun late | запізнюватися'}
+            placeholder={'commute | the trip to work every day | My commute takes an hour. | поїздка на роботу\nrun late | to be late | | запізнюватися'}
             className="w-full rounded-xl border border-slate-200 focus:border-violet-400 outline-none p-3 text-sm font-mono placeholder:text-slate-300"
           />
-          <p className="text-xs text-slate-400">One word per line: word | meaning | example (the example is optional). Added after the words above.</p>
+          <p className="text-xs text-slate-400">One word per line: word | meaning | example | Ukrainian (example and Ukrainian are optional). Added after the words above.</p>
           <button type="button" onClick={addPasted} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold">
             Add
           </button>
