@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
-import { isRole } from '@/lib/auth/roles'
+import { isRole, canManageSchoolTutors } from '@/lib/auth/roles'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
 
 /**
  * Change someone's role. The rules (admin → anyone; coordinator → anyone but
@@ -22,5 +23,24 @@ export async function setUserRole(targetId: string, role: string): Promise<{ err
   }
   revalidatePath('/school')
   revalidatePath('/admin')
+  return {}
+}
+
+/**
+ * Mark a tutor as one of the englobal school's own (113) — admin only
+ * (canManageSchoolTutors, checked here and again by set_school_tutor()).
+ */
+export async function setSchoolTutor(targetId: string, value: boolean): Promise<{ error?: string }> {
+  const me = await getCurrentProfile()
+  if (!me || !canManageSchoolTutors(me.role)) return { error: 'Only an admin can change this' }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('set_school_tutor', { target_id: targetId, value: value === true })
+  if (error) {
+    if (error.code === '42501') return { error: 'You are not allowed to make this change' }
+    if (error.code === '22023') return { error: 'A student cannot be an Englobal tutor' }
+    return { error: error.message }
+  }
+  revalidatePath('/school')
+  revalidatePath('/school/groups')
   return {}
 }

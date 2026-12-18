@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageStudentGroups, canUseTutorCabinet, toRole } from '@/lib/auth/roles'
+import { canManageStudentGroups } from '@/lib/auth/roles'
+import { isSchoolStaffId } from '@/lib/tutor/access'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { GroupMember } from '@/lib/student-groups/server'
 
@@ -30,12 +31,13 @@ function cleanName(name: unknown): string | null {
   return n && n.length <= 80 ? n : null
 }
 
-/** null = no tutor yet; otherwise someone who can teach (tutor / coordinator / admin). */
-async function validTutor(tutorId: string | null): Promise<boolean> {
+/** null = no tutor yet; otherwise one of the school's own staff (113) —
+ *  or the group's current tutor, who may stay. */
+async function validTutor(tutorId: string | null, current: string | null = null): Promise<boolean> {
   if (tutorId === null) return true
   if (!UUID_RE.test(tutorId)) return false
-  const { data } = await createAdminClient().from('profiles').select('role').eq('id', tutorId).maybeSingle()
-  return !!data && canUseTutorCabinet(toRole(data.role))
+  if (tutorId === current) return true
+  return isSchoolStaffId(tutorId)
 }
 
 function done() {
@@ -48,7 +50,7 @@ export async function createStudentGroup(name: string, tutorId: string | null): 
   if (!me) return { ok: false, error: 'Not allowed.' }
   const clean = cleanName(name)
   if (!clean) return { ok: false, error: 'Give the group a name (up to 80 characters).' }
-  if (!(await validTutor(tutorId))) return { ok: false, error: 'Pick a tutor from the list.' }
+  if (!(await validTutor(tutorId))) return { ok: false, error: 'Pick an Englobal tutor from the list.' }
   const { data, error } = await createAdminClient()
     .from('student_groups').insert({ name: clean, tutor_id: tutorId, created_by: me.user.id }).select('id').single()
   if (error || !data) return { ok: false, error: 'Could not create the group. Has migration 109 been applied?' }
@@ -68,7 +70,8 @@ export async function renameStudentGroup(groupId: string, name: string): Promise
 
 export async function setGroupTutor(groupId: string, tutorId: string | null): Promise<Result> {
   if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
-  if (!(await validTutor(tutorId))) return { ok: false, error: 'Pick a tutor from the list.' }
+  const { data: cur } = await createAdminClient().from('student_groups').select('tutor_id').eq('id', groupId).maybeSingle()
+  if (!(await validTutor(tutorId, (cur?.tutor_id as string | null) ?? null))) return { ok: false, error: 'Pick an Englobal tutor from the list.' }
   const { error } = await createAdminClient().from('student_groups').update({ tutor_id: tutorId }).eq('id', groupId)
   if (error) return { ok: false, error: 'Could not change the tutor.' }
   done()

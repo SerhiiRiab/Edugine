@@ -60,6 +60,21 @@ export function canInviteStudentsToSession(role: Role): boolean {
   return role === 'tutor' || role === 'coordinator' || role === 'admin'
 }
 
+/** Marking a tutor as one of the englobal school's own (113): admin only. */
+export function canManageSchoolTutors(role: Role): boolean {
+  return role === 'admin'
+}
+
+/**
+ * The school's own staff (113): coordinators and admins always; a tutor only
+ * when an admin marked them (profiles.school_tutor). Only these can be picked
+ * as the tutor of a trial request or a group.
+ */
+export function isSchoolStaff(role: Role, schoolTutor: boolean | null | undefined): boolean {
+  if (role === 'coordinator' || role === 'admin') return true
+  return role === 'tutor' && schoolTutor === true
+}
+
 /** Competency-map codes on lessons (Map codes field, 094): admin only. */
 export function canManageMapCodes(role: Role): boolean {
   return role === 'admin'

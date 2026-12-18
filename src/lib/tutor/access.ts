@@ -1,5 +1,5 @@
 import 'server-only'
-import { canUseSchoolCabinet, type Role } from '@/lib/auth/roles'
+import { canUseSchoolCabinet, isSchoolStaff, toRole, type Role } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isInTutorGroup } from '@/lib/student-groups/server'
 
@@ -50,13 +50,39 @@ export async function assignedStudents(tutorId: string): Promise<AssignedStudent
   }))
 }
 
-/** Tutors, coordinators and admins, for the coordinator's "Tutor" picker. */
-export async function staffList(): Promise<{ id: string; name: string }[]> {
+export interface StaffOption {
+  id: string
+  name: string
+  /** false only for a kept current assignment of someone outside the school. */
+  school: boolean
+}
+
+/**
+ * The coordinator's "Tutor" picker (trial requests, groups): only the school's
+ * own staff (113: coordinators, admins and tutors an admin marked
+ * «Englobal»). `keep` = tutors already assigned somewhere on the page; they
+ * stay listed (school: false) so an old assignment isn't lost on save.
+ */
+export async function staffList(keep: (string | null | undefined)[] = []): Promise<StaffOption[]> {
   const { data } = await createAdminClient()
     .from('profiles')
-    .select('id, full_name, email, role')
+    .select('id, full_name, email, role, school_tutor')
     .in('role', ['tutor', 'coordinator', 'admin'])
     .order('full_name', { ascending: true })
-    .limit(500)
-  return (data ?? []).map(p => ({ id: p.id, name: (p.full_name as string | null) || (p.email as string | null) || p.id }))
+    .limit(1000)
+  const keepIds = new Set(keep.filter((id): id is string => !!id))
+  const out: StaffOption[] = []
+  for (const p of data ?? []) {
+    const school = isSchoolStaff(toRole(p.role), p.school_tutor as boolean | null)
+    if (!school && !keepIds.has(p.id as string)) continue
+    const name = (p.full_name as string | null) || (p.email as string | null) || (p.id as string)
+    out.push({ id: p.id as string, name: school ? name : `${name} (not Englobal)`, school })
+  }
+  return out
+}
+
+/** May this person be named as a trial request's or group's tutor? (113) */
+export async function isSchoolStaffId(id: string): Promise<boolean> {
+  const { data } = await createAdminClient().from('profiles').select('role, school_tutor').eq('id', id).maybeSingle()
+  return !!data && isSchoolStaff(toRole(data.role), data.school_tutor as boolean | null)
 }

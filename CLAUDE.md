@@ -140,6 +140,25 @@ import text, a self-test, items for the bank — not only to the platform code.
   `/test`, self-test player chrome); staff-facing UI (tutor, school cabinet,
   role names) in English.
 
+## Englobal tutors (113)
+- Anyone can sign up as a tutor, so an **admin** marks the school's own
+  tutors: `profiles.school_tutor` (only via `set_school_tutor()`, admin only;
+  a trigger keeps the old value for end-user roles). Checkbox «Englobal» in
+  the Users table on `/school` (admins only; others see a badge), filters
+  «Englobal tutors» / «Other tutors». **Tutors not marked are listed for
+  admins only** — coordinators don't see them in Users (owner's rule,
+  2026-12-18). `canManageSchoolTutors`,
+  `isSchoolStaff(role, school_tutor)` = coordinator / admin always, a tutor
+  only when marked.
+- The tutor pickers of trial requests and groups list only school staff
+  (`staffList(keep)` in `lib/tutor/access.ts`; a tutor already assigned there
+  stays listed as «(not Englobal)», so an old assignment isn't lost);
+  `updateTrialRequest` / `createStudentGroup` / `setGroupTutor` check it again
+  (`isSchoolStaffId`). Other tutors keep the ordinary tutor product.
+- Next (owner, 2026-12-18): coordinators / admins share programs with
+  Englobal tutors — read-only, shown in their «My programs» / «My lessons»,
+  they can run live lessons from them.
+
 ## Student self-registration (stage 1)
 `/start` (or `/test/<slug>`): name + email + consent →
 `supabase.auth.signInAnonymously()` (trigger makes a `student` profile) →
