@@ -150,7 +150,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
       {wordCount && (
         <section className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
-            <h2 className="text-lg font-semibold text-slate-800">Мій словник</h2>
+            <h2 className="text-lg font-semibold text-slate-800">My Vocabulary</h2>
             <p className="text-slate-500 text-sm mt-1">
               {wordCount.total === 0
                 ? 'Зберігайте слова з уроків і додавайте свої.'

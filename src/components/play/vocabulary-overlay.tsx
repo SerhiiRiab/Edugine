@@ -1,13 +1,14 @@
 'use client'
 
 import { BookOpen, Check, Plus, X } from 'lucide-react'
-import { vocabDisplay, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { highlightSegments, vocabDisplay, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 /**
  * The lesson's words (111) over the live lesson: the host shows them to
- * everyone with «Vocabulary»; students get them only from that broadcast
- * (never in the page), so they can't look them up before the host decides.
- * Large type, so it also works shared on a Zoom screen.
+ * everyone with «Vocabulary» or the words step (115); students get them only
+ * from that broadcast (never in the page), so they can't look them up before
+ * the host decides. Word cards in large type, so it also works shared on a
+ * Zoom screen.
  */
 export function VocabularyOverlay({
   entries,
@@ -15,6 +16,7 @@ export function VocabularyOverlay({
   closeLabel,
   onClose,
   lang = VOCAB_UI_LANG,
+  chrome = 'uk',
   myWords,
   primaryAction,
 }: {
@@ -22,77 +24,113 @@ export function VocabularyOverlay({
   title: string
   closeLabel: string
   onClose: () => void
+  /** Which translation the cards show first. */
   lang?: string
-  /** A signed-in student: «＋ У мій словник» per word and «Додати всі» (112). */
+  /** Language of the window's own small text: students 'uk', the host 'en'. */
+  chrome?: 'uk' | 'en'
+  /** A signed-in student: «＋ Add to My Vocabulary» per word and «Add all» (112). */
   myWords?: { saved: Set<string>; busy: boolean; onAdd: (entries: VocabEntry[]) => void }
-  /** The host's words step (115): «Next: <activity> →» next to close. */
+  /** The host's words step (115): «Next activity →» next to close. */
   primaryAction?: { label: string; hint?: string; onClick: () => void; disabled?: boolean }
 }) {
   const notSaved = myWords ? entries.filter(e => !myWords.saved.has(e.word.toLowerCase())) : []
+  const savedCount = myWords ? entries.length - notSaved.length : 0
   return (
-    <div className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="w-full max-w-3xl max-h-[90vh] bg-white text-slate-800 rounded-3xl shadow-2xl flex flex-col">
-        <div className="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-slate-100 shrink-0">
-          <BookOpen className="w-5 h-5 text-violet-600" />
-          <h2 className="text-lg font-bold flex-1 min-w-[12rem]">{title}</h2>
-          {myWords && notSaved.length > 1 && (
-            <button
-              type="button"
-              disabled={myWords.busy}
-              onClick={() => myWords.onAdd(notSaved)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
-            >
-              <Plus className="w-4 h-4" /> <span className="sm:hidden">Додати всі</span><span className="hidden sm:inline">Додати всі в мій словник</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600"
-          >
-            <X className="w-4 h-4" /> {closeLabel}
-          </button>
-          {primaryAction && (
-            <button
-              type="button"
-              disabled={primaryAction.disabled}
-              onClick={primaryAction.onClick}
-              title={primaryAction.hint}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
-            >
-              {primaryAction.label}
-            </button>
-          )}
+    <div
+      className="fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div className="w-full max-w-5xl max-h-[92vh] rounded-[28px] shadow-2xl shadow-violet-950/40 flex flex-col overflow-hidden bg-slate-50 ring-1 ring-white/10">
+        {/* Header */}
+        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white">
+          <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-40 rounded-full bg-fuchsia-300/20 blur-3xl" />
+          <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-5 sm:px-7 py-5">
+            <span className="w-11 h-11 rounded-2xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </span>
+            <div className="flex-1 min-w-[12rem]">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">{title}</h2>
+              <p className="text-sm text-violet-100/90 mt-0.5">
+                {entries.length} {wordsLabel(entries.length, chrome)}
+                {myWords && savedCount > 0 && <> · у My Vocabulary: {savedCount}</>}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {myWords && notSaved.length > 1 && (
+                <button
+                  type="button"
+                  disabled={myWords.busy}
+                  onClick={() => myWords.onAdd(notSaved)}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl bg-white text-violet-700 hover:bg-violet-50 shadow-sm disabled:opacity-60"
+                >
+                  <Plus className="w-4 h-4" /> <span className="sm:hidden">Add all</span><span className="hidden sm:inline">Add all to My Vocabulary</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl bg-white/10 ring-1 ring-white/30 hover:bg-white/20"
+              >
+                <X className="w-4 h-4" /> {closeLabel}
+              </button>
+              {primaryAction && (
+                <button
+                  type="button"
+                  disabled={primaryAction.disabled}
+                  onClick={primaryAction.onClick}
+                  title={primaryAction.hint}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-xl bg-white text-violet-700 hover:bg-violet-50 shadow-sm disabled:opacity-60"
+                >
+                  {primaryAction.label}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-        <ul className="overflow-y-auto px-6 py-2 divide-y divide-slate-100">
+
+        {/* Word cards */}
+        <ul className="overflow-y-auto p-4 sm:p-6 grid gap-3 sm:gap-4 md:grid-cols-2">
           {entries.map((e, i) => {
             const d = vocabDisplay(e, lang)
+            const saved = myWords?.saved.has(e.word.toLowerCase()) ?? false
             return (
-              <li key={i} className={`py-3 grid gap-x-6 gap-y-0.5 ${myWords ? 'grid-cols-[1fr_auto] sm:grid-cols-[minmax(8rem,14rem)_1fr_auto]' : 'sm:grid-cols-[minmax(8rem,14rem)_1fr]'}`}>
-                <p className="text-xl font-bold text-violet-700 break-words">{e.word}</p>
-                <div className="min-w-0">
-                  <p className="text-lg text-slate-800">{d.main}</p>
-                  {d.note && <p className="text-sm text-slate-500">{d.note}</p>}
-                  {e.example && <p className="text-sm italic text-slate-500 mt-1">{e.example}</p>}
-                </div>
-                {myWords && (
-                  <div className="row-start-1 col-start-2 sm:col-start-3 self-start">
-                    {myWords.saved.has(e.word.toLowerCase()) ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 px-2 py-1.5">
-                        <Check className="w-3.5 h-3.5" /> У словнику
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={myWords.busy}
-                        onClick={() => myWords.onAdd([e])}
-                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-violet-200 text-violet-700 hover:bg-violet-50 disabled:opacity-50"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> У мій словник
-                      </button>
+              <li
+                key={i}
+                className={`relative bg-white rounded-2xl p-4 sm:p-5 ring-1 transition-shadow hover:shadow-md ${
+                  saved ? 'ring-emerald-200' : 'ring-slate-200/80'
+                }`}
+              >
+                <span aria-hidden className={`absolute left-0 top-5 bottom-5 w-1 rounded-r-full ${saved ? 'bg-emerald-400' : 'bg-gradient-to-b from-violet-500 to-fuchsia-500'}`} />
+                <div className="flex items-start gap-3">
+                  <span className="mt-1.5 text-[11px] font-bold tabular-nums text-slate-300 w-5 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-2xl font-extrabold tracking-tight text-slate-900 break-words leading-tight">{e.word}</p>
+                    <p className="mt-1.5 text-lg font-semibold text-violet-700 leading-snug">{d.main}</p>
+                    {d.note && <p className="text-sm text-slate-500 leading-snug">{d.note}</p>}
+                    {e.example && <Example text={e.example} word={e.word} />}
+                    {myWords && (
+                      <div className="mt-3">
+                        {saved ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-full">
+                            <Check className="w-3.5 h-3.5" /> In My Vocabulary
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={myWords.busy}
+                            onClick={() => myWords.onAdd([e])}
+                            className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 hover:bg-violet-100 ring-1 ring-violet-200 disabled:opacity-50"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Add to My Vocabulary
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
+                </div>
               </li>
             )
           })}
@@ -100,4 +138,23 @@ export function VocabularyOverlay({
       </div>
     </div>
   )
+}
+
+/** The example with the word itself highlighted (shared with My Vocabulary). */
+export function Example({ text, word, className = '' }: { text: string; word: string; className?: string }) {
+  return (
+    <p className={`mt-3 text-[15px] text-slate-600 leading-relaxed bg-slate-50 rounded-xl px-3 py-2 border-l-2 border-violet-200 ${className}`}>
+      {highlightSegments(text, word).map((s, k) => s.hit
+        ? <mark key={k} className="bg-violet-100 text-violet-800 font-semibold rounded px-0.5">{s.text}</mark>
+        : <span key={k}>{s.text}</span>)}
+    </p>
+  )
+}
+
+function wordsLabel(n: number, chrome: 'uk' | 'en'): string {
+  if (chrome === 'en') return n === 1 ? 'word' : 'words'
+  const m10 = n % 10, m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return 'слово'
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'слова'
+  return 'слів'
 }

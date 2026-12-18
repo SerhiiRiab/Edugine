@@ -318,9 +318,16 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `addLessonWords` from a lesson's vocabulary, skips words already there;
   `addOwnWord` = word + translation (stored as `translations.uk`) + example;
   `setWordKnown`, `deleteMyWord`, `myWordsAmong`; max 2000 words).
-- In the live lesson's «Слова уроку» window a signed-in student (`joinAs`)
-  gets «＋ У мій словник» per word and «Додати всі»; saved ones show
-  «✓ У словнику». Guests get no buttons.
+- **Names in English** (owner's choice, 2026-12-18), like My English Map:
+  the window is **Lesson words**, the list is **My Vocabulary** (headings,
+  the `/student` card, tab title, the floating «📖 Lesson words» button, and
+  the save buttons «＋ Add to My Vocabulary» / «✓ In My Vocabulary» /
+  «Add all to My Vocabulary»); other sentences stay Ukrainian.
+- In the live lesson's Lesson words window (word cards, the word highlighted
+  in its example — `highlightSegments` in `lib/lesson-vocabulary.ts`) a
+  signed-in student (`joinAs`) gets the save buttons. Guests get none.
+  `/student/words`: gradient header with totals and a «Вивчено» bar, tabs
+  Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
 - `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),
   card on `/student`. Loader `lib/my-words.ts`. Next (plan 9a/9b): «Додати в
   мій словник» on the lesson summary (4a), export for Anki / Quizlet,
