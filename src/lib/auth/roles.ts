@@ -75,6 +75,12 @@ export function isSchoolStaff(role: Role, schoolTutor: boolean | null | undefine
   return role === 'tutor' && schoolTutor === true
 }
 
+/** Sharing school programs with Englobal tutors, read-only (114):
+ *  coordinators and admins (owner's choice, 2026-12-18). */
+export function canShareSchoolPrograms(role: Role): boolean {
+  return role === 'coordinator' || role === 'admin'
+}
+
 /** Competency-map codes on lessons (Map codes field, 094): admin only. */
 export function canManageMapCodes(role: Role): boolean {
   return role === 'admin'

@@ -5,10 +5,13 @@ import { LessonsList } from '@/components/tutor/lessons-list'
 import { ImportLessonButton } from '@/components/tutor/import-lesson-button'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageApiKeys } from '@/lib/auth/roles'
+import { loadSharedLessons } from '@/lib/programs/shared'
+import { SharedLessonsSection } from '@/components/tutor/shared-programs'
 
 export default async function LessonsPage() {
   const [{ items, hasMore }, me] = await Promise.all([fetchLessons({ limit: 20 }), getCurrentProfile()])
   const canImport = !!me && canManageApiKeys(me.role)
+  const shared = me ? await loadSharedLessons(me.user.id) : []
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto">
@@ -32,6 +35,8 @@ export default async function LessonsPage() {
       </div>
 
       <LessonsList initialItems={items} initialHasMore={hasMore} />
+
+      <SharedLessonsSection lessons={shared} />
     </div>
   )
 }

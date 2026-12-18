@@ -155,9 +155,22 @@ import text, a self-test, items for the bank — not only to the platform code.
   stays listed as «(not Englobal)», so an old assignment isn't lost);
   `updateTrialRequest` / `createStudentGroup` / `setGroupTutor` check it again
   (`isSchoolStaffId`). Other tutors keep the ordinary tutor product.
-- Next (owner, 2026-12-18): coordinators / admins share programs with
-  Englobal tutors — read-only, shown in their «My programs» / «My lessons»,
-  they can run live lessons from them.
+- **School programs shared with Englobal tutors (114), read-only.**
+  Coordinators and admins (`canShareSchoolPrograms`) share a school program
+  (owned by a coordinator / admin) with chosen Englobal tutors on
+  `/school/programs` (`components/school/program-shares-manager.tsx`,
+  `lib/actions/program-shares.ts`; rows in `program_shares`, service-role
+  writes; a tutor reads only own rows). The tutor sees it under «Shared by
+  the school» on `/tutor/programs` (read-only view on `/tutor/programs/<id>`:
+  lessons, Preview, Launch) and its lessons under «From school programs» on
+  `/tutor/lessons` (`components/tutor/shared-programs.tsx`, loaders
+  `lib/programs/shared.ts`). `createLessonSession` lets them launch a shared
+  lesson (`isLessonSharedWith`); the session is theirs, the lesson stays the
+  school's. The DB adds only SELECT policies (`my_shared_program_ids` /
+  `_lesson_ids` / `_set_ids`, SECURITY DEFINER) on programs, program_lessons,
+  program_modules, lessons, lesson_activities, content_sets, content_items —
+  writes stay owner-only. A share counts only while the tutor is still the
+  school's: unmarking them in Users hides everything at once.
 
 ## Student self-registration (stage 1)
 `/start` (or `/test/<slug>`): name + email + consent →
