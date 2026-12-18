@@ -24,11 +24,18 @@ function simulate(answer: (item: MapItem) => Outcome, settings = DEFAULT_SETTING
 
 describe('seed data', () => {
   it('loads the whole map', () => {
-    expect(map.clusters).toHaveLength(26)
-    expect(map.nodes).toHaveLength(126)
-    expect(map.nodeEdges).toHaveLength(99)
+    expect(map.clusters).toHaveLength(29)
+    expect(map.nodes).toHaveLength(141)
+    expect(map.nodeEdges).toHaveLength(108)
     expect(map.items).toHaveLength(60)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
+  })
+
+  it('116: the A2 clusters without items stay out of the adaptive test', () => {
+    for (const code of ['G15', 'G16', 'F6']) {
+      expect(map.clusters.find(c => c.code === code)?.block).toBeNull()
+      expect(map.items.some(i => i.cluster_code === code)).toBe(false)
+    }
   })
 })
 
@@ -55,7 +62,7 @@ describe('fictional students', () => {
     expect(r.asked).toContain('A18')
     expect(r.asked).toContain('B7')
     const states = computeClusterStates(map, r.responses)
-    for (const c of map.clusters.filter(k => k.check_method === 'test')) expect(states[c.code].state).toBe('knows')
+    for (const c of map.clusters.filter(k => k.check_method === 'test' && k.block)) expect(states[c.code].state).toBe('knows')
     expect(states.G4.provisional).toBe(false) // confirmed by two items
     expect(states.G1.provisional).toBe(true) // one production item only
     for (const c of map.clusters.filter(k => k.check_method === 'speaking')) expect(states[c.code].state).toBe('fog')

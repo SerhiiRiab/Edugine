@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { MapData, MapItem } from './engine'
 
+/** The latest migration carrying the generated seed (089, regenerated in 116). */
+const SEED_MIGRATION = '116_map_a2_nodes.sql'
+
 export function loadMap(): MapData {
-  const sql = readFileSync(join(__dirname, '../../../supabase/migrations/089_competency_map.sql'), 'utf8')
+  const sql = readFileSync(join(__dirname, '../../../supabase/migrations/' + SEED_MIGRATION), 'utf8')
   const section = (table: string) => {
     const start = sql.indexOf(`INSERT INTO ${table} `)
     return sql.slice(start, sql.indexOf('ON CONFLICT', start))

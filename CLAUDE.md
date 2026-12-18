@@ -348,6 +348,15 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   thresholds). Seeds are **generated**: `node scripts/gen-karta-seed.mjs`
   (from `docs/karta/` nodes.csv, node_edges.csv, bank.md; fails on
   inconsistencies). Change the docs, regenerate, ship as a new migration.
+  The latest seed migration is **116** (`116_map_a2_nodes.sql`, 29 clusters,
+  141 nodes): 15 A2 nodes the lessons train (G1.7, G10.8–10, L2.6–8) and
+  three new clusters **G15** (articles, some / any), **G16** (prepositions),
+  **F6** (keeping a conversation going; also in the tutor lesson form).
+  G15 / G16 have no test items yet, so `block` is NULL — they stay out of
+  the adaptive test and its gates until items are added. Engine tests read
+  the seed from `SEED_MIGRATION` in `lib/map/test-seed.ts` — point it at the
+  newest seed migration. Inner star-map rings widened (Основа 160, B1 285)
+  for the extra A2 clusters.
 - Per student: `student_cluster_states`, `student_node_states`,
   `student_map_history` (prev_state + source test/lesson/tutor). Read: the
   student and coordinators/admins; written only by server code (service role).
