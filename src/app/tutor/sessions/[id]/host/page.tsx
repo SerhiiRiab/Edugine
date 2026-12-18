@@ -212,6 +212,6 @@ async function buildInvitePanel(sessionId: string, status: string) {
   if (status === 'finished') return null
   const me = await getCurrentProfile()
   if (!me || !canInviteStudentsToSession(me.role)) return null
-  const [students, invited] = await Promise.all([loadInviteOptions(me), loadSessionInvites(sessionId)])
-  return <SessionInvitePanel sessionId={sessionId} students={students} initialInvited={invited} />
+  const [{ groups, students }, invited] = await Promise.all([loadInviteOptions(me), loadSessionInvites(sessionId)])
+  return <SessionInvitePanel sessionId={sessionId} groups={groups} students={students} initialInvited={invited} />
 }

@@ -392,14 +392,23 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - The host invites registered students from the live session's waiting
   room («Invite students», `components/tutor/session-invite-panel.tsx`;
   **admin only** for now: `canInviteStudentsToSession`, checked again in
-  `setSessionInvite`, `lib/actions/session-invites.ts`; students = any for
-  school staff, a tutor's own via `canTeachStudent`). Rows in
+  `setSessionInvite` / `inviteGroupToSession`, `lib/actions/session-invites.ts`).
+  **Only the host's own students are listed and invitable** (owner's rule,
+  2026-12-18; `isOwnStudent`): their groups and students = trial requests
+  naming them + members of their groups — never every student, no search
+  there, for admins too. Rows in
   `session_invites` (session + student, CASCADE with the session; service
   role writes; RLS: the student and the host read).
 - The student sees «Урок іде зараз → Приєднатися» on `/student`
   (`components/student/live-lessons.tsx`, re-reads every 15 s) → `/play/<code>`:
   a signed-in student's name is filled in; an invited one joins at once
   (`PlayerView` `joinAs`), so results link to the account (106).
+- **Groups (109):** `student_groups` + `student_group_members`, a host's own
+  named lists, managed on `/tutor/students` (`student-groups-manager.tsx`,
+  `lib/actions/student-groups.ts`; admin only for now:
+  `canManageStudentGroups`). Adding a member searches students there
+  (`searchStudents`: school staff any student, a tutor their own) — the
+  only place a student becomes "yours" besides a trial request.
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
