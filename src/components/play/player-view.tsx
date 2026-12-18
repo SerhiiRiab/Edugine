@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { toast } from 'sonner'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import type { VocabEntry } from '@/lib/lesson-vocabulary'
+import { addLessonWords, myWordsAmong } from '@/lib/actions/my-words'
 import { useMutation, useOthers, useSelf, useStorage } from '@liveblocks/react/suspense'
 import type { Json } from '@liveblocks/client'
 import { BookOpen, Target, Rocket, BookText, Star, Trophy, PartyPopper, Dumbbell, User, XCircle, X } from 'lucide-react'
@@ -238,6 +240,9 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   // The student may close the window and reopen it until the host hides it.
   const [vocab, setVocab] = useState<VocabEntry[] | null>(null)
   const [vocabOpen, setVocabOpen] = useState(false)
+  // «Мій словник» (112): a signed-in student (joinAs) can save the words.
+  const [savedWords, setSavedWords] = useState<Set<string>>(new Set())
+  const [savingWords, setSavingWords] = useState(false)
   const [nickname, setNickname] = useState(joinAs?.name ?? '')
   const [nicknameError, setNicknameError] = useState('')
   const [isJoining, setIsJoining] = useState(false)
@@ -968,6 +973,9 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
         const list = Array.isArray(p.entries) && p.entries.length > 0 ? p.entries : null
         setVocab(list)
         setVocabOpen(!!list)
+        if (list && joinAs) {
+          myWordsAmong(list.map(e => e.word)).then(have => setSavedWords(new Set(have))).catch(() => {})
+        }
       })
       .on('broadcast', { event: 'content_block_state_update' }, ({ payload }) => {
         const p = payload as { state: ContentBlockState }
@@ -2285,7 +2293,26 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
 
       {/* ── Lesson words, while the host shows them (111) ──────────────────── */}
       {vocab && phase !== 'nickname' && (vocabOpen ? (
-        <VocabularyOverlay entries={vocab} title="Слова уроку" closeLabel="Закрити" onClose={() => setVocabOpen(false)} />
+        <VocabularyOverlay
+          entries={vocab}
+          title="Слова уроку"
+          closeLabel="Закрити"
+          onClose={() => setVocabOpen(false)}
+          myWords={joinAs ? {
+            saved: savedWords,
+            busy: savingWords,
+            onAdd: (entries) => {
+              setSavingWords(true)
+              addLessonWords(entries, lesson?.id ?? null)
+                .then(res => {
+                  if (res.ok) setSavedWords(prev => new Set([...prev, ...res.saved]))
+                  else toast.error(res.error)
+                })
+                .catch(() => toast.error('Не вдалося зберегти. Спробуйте ще раз.'))
+                .finally(() => setSavingWords(false))
+            },
+          } : undefined}
+        />
       ) : (
         <button
           type="button"

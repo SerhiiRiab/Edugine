@@ -12,6 +12,7 @@ import { LiveLessons } from '@/components/student/live-lessons'
 import { loadLiveInvites } from '@/lib/session-invites/server'
 import { loadStudentLessons } from '@/lib/live-results/student'
 import { MyLessonsList } from '@/components/student/my-lessons'
+import { countMyWords } from '@/lib/my-words'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -24,12 +25,13 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial, liveInvites, lessons] = await Promise.all([
+  const [tests, map, trial, liveInvites, lessons, wordCount] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
     loadLiveInvites(profile.user.id),
     loadStudentLessons(profile.user.id, 6),
+    countMyWords(profile.user.id),
   ])
 
   return (
@@ -142,6 +144,22 @@ export default async function StudentHomePage({ searchParams }: Props) {
             )}
           </div>
           <MyLessonsList lessons={lessons.slice(0, 5)} />
+        </section>
+      )}
+
+      {wordCount && (
+        <section className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex-1">
+            <h2 className="text-lg font-semibold text-slate-800">Мій словник</h2>
+            <p className="text-slate-500 text-sm mt-1">
+              {wordCount.total === 0
+                ? 'Зберігайте слова з уроків і додавайте свої.'
+                : `Слів: ${wordCount.total} · знаю: ${wordCount.known}`}
+            </p>
+          </div>
+          <Link href="/student/words" className="shrink-0 text-center py-3 px-6 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors">
+            Відкрити словник
+          </Link>
         </section>
       )}
 
