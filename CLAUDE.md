@@ -396,7 +396,9 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   **Only the host's own students are listed and invitable** (owner's rule,
   2026-12-18; `isOwnStudent`): the groups they teach and their students =
   trial requests naming them + members of those groups — never every student, no search
-  there, for admins too. Rows in
+  there, for admins too. The panel lists the groups first (a column, one row
+  each with just «Invite group» — no member list, owner's choice), then,
+  with no heading, only the students in none of those groups. Rows in
   `session_invites` (session + student, CASCADE with the session; service
   role writes; RLS: the student and the host read).
 - The student sees «Урок іде зараз → Приєднатися» on `/student`

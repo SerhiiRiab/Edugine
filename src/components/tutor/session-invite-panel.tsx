@@ -6,9 +6,10 @@ import { Check, Loader2, Search, UserPlus, Users } from 'lucide-react'
 import { inviteGroupToSession, setSessionInvite } from '@/lib/actions/session-invites'
 import type { InviteGroup, InviteOption } from '@/lib/session-invites/server'
 
-// Waiting room: invite your own groups / students to this live session
-// (107, 109). They see it in their cabinet and join with one tap, under
-// their own name. Only the host's own students are listed, never others.
+// Waiting room: invite your groups / students to this live session (107,
+// 110). Groups come first, one row each with «Invite group»; below them only
+// the students who are in none of your groups. Only the host's own students
+// are listed, never others.
 export function SessionInvitePanel({
   sessionId,
   groups,
@@ -26,13 +27,18 @@ export function SessionInvitePanel({
   const [error, setError] = useState('')
   const [, startTransition] = useTransition()
 
+  const ungrouped = useMemo(() => {
+    const inGroup = new Set(groups.flatMap(g => g.memberIds))
+    return students.filter(s => !inGroup.has(s.id))
+  }, [groups, students])
+
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list = q
-      ? students.filter(s => s.name.toLowerCase().includes(q) || (s.email ?? '').toLowerCase().includes(q))
-      : students
+      ? ungrouped.filter(s => s.name.toLowerCase().includes(q) || (s.email ?? '').toLowerCase().includes(q))
+      : ungrouped
     return [...list].sort((a, b) => Number(invited.has(b.id)) - Number(invited.has(a.id)) || a.name.localeCompare(b.name))
-  }, [students, query, invited])
+  }, [ungrouped, query, invited])
 
   function toggle(id: string) {
     const next = !invited.has(id)
@@ -62,6 +68,10 @@ export function SessionInvitePanel({
     })
   }
 
+  const row = (s: InviteOption) => (
+    <StudentRow key={s.id} student={s} on={invited.has(s.id)} busy={busy === s.id} onToggle={() => toggle(s.id)} />
+  )
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
       <div className="flex items-center gap-2 mb-1">
@@ -79,8 +89,8 @@ export function SessionInvitePanel({
 
       {groups.length === 0 && students.length === 0 ? (
         <p className="text-sm text-slate-500">
-          No students yet. Create a group on the{' '}
-          <Link href="/tutor/students" className="text-violet-600 hover:underline">Students</Link> page.
+          No students yet. Groups and students are assigned to you by the school
+          (see your <Link href="/tutor/students" className="text-violet-600 hover:underline">Students</Link> page).
         </p>
       ) : (
         <div className="space-y-4">
@@ -107,7 +117,7 @@ export function SessionInvitePanel({
                     >
                       {busy === `g:${g.id}`
                         ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        : all ? <><Check className="w-3.5 h-3.5" />All invited</> : 'Invite group'}
+                        : all ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite group'}
                     </button>
                   </li>
                 )
@@ -115,9 +125,9 @@ export function SessionInvitePanel({
             </ul>
           )}
 
-          {students.length > 0 && (
+          {ungrouped.length > 0 && (
             <div>
-              {students.length > 6 && (
+              {ungrouped.length > 6 && (
                 <div className="relative mb-2">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -129,30 +139,7 @@ export function SessionInvitePanel({
                 </div>
               )}
               <ul className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-                {shown.map(s => {
-                  const on = invited.has(s.id)
-                  return (
-                    <li key={s.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-700 truncate">{s.name}</p>
-                        {s.email && <p className="text-xs text-slate-400 truncate">{s.email}</p>}
-                      </div>
-                      <button
-                        onClick={() => toggle(s.id)}
-                        disabled={busy === s.id}
-                        className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
-                          disabled:opacity-50 ${on
-                            ? 'bg-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600'
-                            : 'bg-violet-600 text-white hover:bg-violet-700'}`}
-                        title={on ? 'Cancel the invite' : undefined}
-                      >
-                        {busy === s.id
-                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          : on ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite'}
-                      </button>
-                    </li>
-                  )
-                })}
+                {shown.map(row)}
                 {shown.length === 0 && <li className="text-sm text-slate-400 px-1">No one matches.</li>}
               </ul>
             </div>
@@ -161,5 +148,27 @@ export function SessionInvitePanel({
       )}
       {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
     </div>
+  )
+}
+
+function StudentRow({ student, on, busy, onToggle }: { student: InviteOption; on: boolean; busy: boolean; onToggle: () => void }) {
+  return (
+    <li className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white border border-slate-100">
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-slate-700 truncate">{student.name}</p>
+        {student.email && <p className="text-xs text-slate-400 truncate">{student.email}</p>}
+      </div>
+      <button
+        onClick={onToggle}
+        disabled={busy}
+        className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
+          disabled:opacity-50 ${on
+            ? 'bg-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600'
+            : 'bg-violet-600 text-white hover:bg-violet-700'}`}
+        title={on ? 'Cancel the invite' : undefined}
+      >
+        {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : on ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite'}
+      </button>
+    </li>
   )
 }
