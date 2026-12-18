@@ -1,8 +1,8 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-// Student groups (109): a tutor's own named lists of students. Service-role
-// reads; callers check who is asking first.
+// School student groups (109): coordinators / admins manage them; a group's
+// tutor (tutor_id) sees it. Service-role reads; callers check who is asking.
 
 export interface GroupMember {
   id: string
@@ -13,30 +13,65 @@ export interface GroupMember {
 export interface StudentGroup {
   id: string
   name: string
+  tutorId: string | null
   members: GroupMember[]
 }
 
-/** The owner's groups with their members, by name. [] before 109. */
-export async function loadMyGroups(ownerId: string): Promise<StudentGroup[]> {
-  const admin = createAdminClient()
-  const { data, error } = await admin
-    .from('student_groups')
-    .select('id, name, student_group_members(student_id)')
-    .eq('owner_id', ownerId)
-    .order('name', { ascending: true })
-  if (error || !data?.length) return []
-  type Row = { id: string; name: string; student_group_members: { student_id: string }[] }
-  const rows = data as unknown as Row[]
+type Row = { id: string; name: string; tutor_id: string | null; student_group_members: { student_id: string }[] }
+
+async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
   const ids = [...new Set(rows.flatMap(g => g.student_group_members.map(m => m.student_id)))]
   const people = await studentNames(ids)
   return rows.map(g => ({
     id: g.id,
     name: g.name,
+    tutorId: g.tutor_id,
     members: g.student_group_members
       .map(m => people.get(m.student_id))
       .filter((p): p is GroupMember => !!p)
       .sort((a, b) => a.name.localeCompare(b.name)),
   }))
+}
+
+/** Every group, for /school/groups. [] before 109. */
+export async function loadAllGroups(): Promise<StudentGroup[]> {
+  const { data, error } = await createAdminClient()
+    .from('student_groups')
+    .select('id, name, tutor_id, student_group_members(student_id)')
+    .order('name', { ascending: true })
+  if (error || !data?.length) return []
+  return withMembers(data as unknown as Row[])
+}
+
+/** The groups this tutor teaches. [] before 109. */
+export async function loadTutorGroups(tutorId: string): Promise<StudentGroup[]> {
+  const { data, error } = await createAdminClient()
+    .from('student_groups')
+    .select('id, name, tutor_id, student_group_members(student_id)')
+    .eq('tutor_id', tutorId)
+    .order('name', { ascending: true })
+  if (error || !data?.length) return []
+  return withMembers(data as unknown as Row[])
+}
+
+/** Whether this tutor teaches a group the student is in. */
+export async function isInTutorGroup(tutorId: string, studentId: string): Promise<boolean> {
+  const { data, error } = await createAdminClient()
+    .from('student_group_members')
+    .select('group_id, student_groups!inner(tutor_id)')
+    .eq('student_id', studentId)
+    .eq('student_groups.tutor_id', tutorId)
+    .limit(1)
+  return !error && (data?.length ?? 0) > 0
+}
+
+/** Whether this tutor teaches any group (the Students link in the tutor menu). */
+export async function hasTutorGroups(tutorId: string): Promise<boolean> {
+  const { count, error } = await createAdminClient()
+    .from('student_groups')
+    .select('id', { count: 'exact', head: true })
+    .eq('tutor_id', tutorId)
+  return !error && (count ?? 0) > 0
 }
 
 /** id → name / email for these students (service role: emails are hidden). */

@@ -48,7 +48,7 @@ export async function setSessionInvite(sessionId: string, studentId: string, inv
   return error ? { ok: false, error: 'Could not invite. Has migration 107 been applied?' } : { ok: true }
 }
 
-/** Invite every member of one of the host's own groups (109). */
+/** Invite every member of a group the host teaches (110). */
 export async function inviteGroupToSession(sessionId: string, groupId: string): Promise<Result & { invited?: string[] }> {
   const me = await getCurrentProfile()
   if (!me || !canInviteStudentsToSession(me.role)) return { ok: false, error: 'Not allowed.' }
@@ -59,7 +59,7 @@ export async function inviteGroupToSession(sessionId: string, groupId: string): 
     .from('student_groups')
     .select('id, student_group_members(student_id, profiles(role))')
     .eq('id', groupId)
-    .eq('owner_id', me.user.id)
+    .eq('tutor_id', me.user.id)
     .maybeSingle()
   if (!group) return { ok: false, error: 'Unknown group.' }
   type M = { student_id: string; profiles: { role: string } | null }
