@@ -10,6 +10,12 @@ school pilot: a public **competency-map test** as a lead magnet.
 - **Never apply migrations to Supabase yourself.** The owner copies them into
   the Supabase SQL Editor by hand. Always paste the full SQL of every new
   migration in the chat too, ready to copy.
+- **Migrations to run go in run order, top to bottom** (owner's rule,
+  2026-12-18): the owner runs them as they read. One block per migration,
+  only its final version; list every pending one in the order to run, with
+  what to merge after each. If a migration was revised after being pasted,
+  paste the whole new version and say plainly that the old one must not be
+  run.
 - Don't push new commits to a PR the owner may already be merging without
   saying so; prefer a new PR for follow-ups.
 - **Every lesson carries competency-map codes** (owner's rule): new lessons
