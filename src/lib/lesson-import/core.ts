@@ -7,7 +7,7 @@ import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/util
 import { takeItemTag } from '@/lib/item-tags'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
-import { validateVocabulary, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { validateVocabulary, VOCAB_AFTER_MAX, type VocabEntry } from '@/lib/lesson-vocabulary'
 import { allowedModes, defaultMode, type ActivityMode } from '@/lib/mechanics/activity-mode-capabilities'
 export { allowedModes, defaultMode }
 import {
@@ -79,6 +79,10 @@ export interface ImportPlan {
   map_codes?: string[]
   /** Lesson vocabulary (111). Absent = not given: an edit keeps the lesson's words. */
   vocabulary?: VocabEntry[]
+  /** After which activity the live lesson shows the words (115; 0 = not
+   *  automatically). Absent = not given: an import gets the default 1, an
+   *  edit keeps the lesson's value. Saved outside import_lesson/update_lesson. */
+  vocabulary_after?: number
   activities: PlanActivity[]
 }
 
@@ -144,6 +148,17 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
     if (!v.errors.length) vocabulary = v.entries
   }
 
+  // Where the words appear in the live lesson (115); null / absent = not given.
+  let vocabularyAfter: number | undefined
+  if (input.vocabulary_after !== undefined && input.vocabulary_after !== null) {
+    const n = input.vocabulary_after
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > VOCAB_AFTER_MAX) {
+      errors.push({ message: `"vocabulary_after" must be a whole number from 0 to ${VOCAB_AFTER_MAX} (0 = not automatically).` })
+    } else {
+      vocabularyAfter = n
+    }
+  }
+
   // ── Activities ──
   const rawActs = input.activities
   const activities: PlanActivity[] = []
@@ -176,6 +191,10 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
     })
   }
 
+  if (vocabularyAfter !== undefined && vocabularyAfter > 0 && activities.length > 0 && vocabularyAfter >= activities.length) {
+    warnings.push(`"vocabulary_after": ${vocabularyAfter} is not before any activity, so the words won't appear on their own (the Vocabulary button still works).`)
+  }
+
   if (errors.length) return { ok: false, errors, warnings }
   return {
     ok: true,
@@ -183,6 +202,7 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
       title, description, language, level,
       ...(mapCodes ? { map_codes: mapCodes } : {}),
       ...(vocabulary ? { vocabulary } : {}),
+      ...(vocabularyAfter !== undefined ? { vocabulary_after: vocabularyAfter } : {}),
       activities,
     },
     warnings,
@@ -471,6 +491,8 @@ export function summarizePlan(plan: ImportPlan) {
     map_codes: plan.map_codes ?? null,
     /** Number of words; null = not given (an edit keeps them). */
     vocabulary: plan.vocabulary ? plan.vocabulary.length : null,
+    /** null = not given (import: 1; edit: kept). */
+    vocabulary_after: plan.vocabulary_after ?? null,
     activities: plan.activities.map(a => ({
       ...(a.set_id ? { id: a.set_id } : {}),
       title: a.title, mechanic: a.mechanic_id, mode: a.mode, items: a.items.length,
