@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseVocabularyLines, readVocabulary, validateVocabulary, vocabDisplay } from './lesson-vocabulary'
+import { parseVocabularyLines, readVocabulary, readVocabularyAfter, validateVocabulary, vocabDisplay } from './lesson-vocabulary'
 
 describe('validateVocabulary', () => {
   it('empty list is fine', () => {
@@ -67,5 +67,20 @@ describe('translations', () => {
   })
   it('readVocabulary keeps valid translations', () => {
     expect(readVocabulary([{ word: 'a', meaning: 'b', translations: { uk: 'в' } }])).toEqual([{ word: 'a', meaning: 'b', translations: { uk: 'в' } }])
+  })
+})
+
+describe('readVocabularyAfter (115)', () => {
+  it('keeps valid positions, 0 = off', () => {
+    expect(readVocabularyAfter(1)).toBe(1)
+    expect(readVocabularyAfter(3)).toBe(3)
+    expect(readVocabularyAfter(0)).toBe(0)
+  })
+  it('falls back to after the warm-up', () => {
+    expect(readVocabularyAfter(undefined)).toBe(1)
+    expect(readVocabularyAfter(null)).toBe(1)
+    expect(readVocabularyAfter(-1)).toBe(1)
+    expect(readVocabularyAfter(1.5)).toBe(1)
+    expect(readVocabularyAfter(101)).toBe(1)
   })
 })

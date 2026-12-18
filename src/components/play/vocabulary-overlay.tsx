@@ -16,6 +16,7 @@ export function VocabularyOverlay({
   onClose,
   lang = VOCAB_UI_LANG,
   myWords,
+  primaryAction,
 }: {
   entries: VocabEntry[]
   title: string
@@ -24,14 +25,16 @@ export function VocabularyOverlay({
   lang?: string
   /** A signed-in student: «＋ У мій словник» per word and «Додати всі» (112). */
   myWords?: { saved: Set<string>; busy: boolean; onAdd: (entries: VocabEntry[]) => void }
+  /** The host's words step (115): «Next: <activity> →» next to close. */
+  primaryAction?: { label: string; hint?: string; onClick: () => void; disabled?: boolean }
 }) {
   const notSaved = myWords ? entries.filter(e => !myWords.saved.has(e.word.toLowerCase())) : []
   return (
     <div className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="w-full max-w-3xl max-h-[90vh] bg-white text-slate-800 rounded-3xl shadow-2xl flex flex-col">
-        <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-slate-100 shrink-0">
           <BookOpen className="w-5 h-5 text-violet-600" />
-          <h2 className="text-lg font-bold flex-1">{title}</h2>
+          <h2 className="text-lg font-bold flex-1 min-w-[12rem]">{title}</h2>
           {myWords && notSaved.length > 1 && (
             <button
               type="button"
@@ -49,6 +52,17 @@ export function VocabularyOverlay({
           >
             <X className="w-4 h-4" /> {closeLabel}
           </button>
+          {primaryAction && (
+            <button
+              type="button"
+              disabled={primaryAction.disabled}
+              onClick={primaryAction.onClick}
+              title={primaryAction.hint}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
+            >
+              {primaryAction.label}
+            </button>
+          )}
         </div>
         <ul className="overflow-y-auto px-6 py-2 divide-y divide-slate-100">
           {entries.map((e, i) => {

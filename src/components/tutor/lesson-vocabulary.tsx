@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { updateLessonVocabulary } from '@/lib/actions/lessons'
+import { updateLessonVocabulary, updateLessonVocabularyAfter } from '@/lib/actions/lessons'
 import { parseVocabularyLines, VOCAB_LIMITS, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 /** `uk` = the translation column; other languages ride along untouched. */
@@ -26,12 +26,17 @@ const blank = (r: Row) => !r.word.trim() && !r.meaning.trim() && !r.example.trim
 export function LessonVocabulary({
   lessonId,
   initial,
+  initialAfter = null,
+  activityTitles = [],
   onSaving,
   onSaved,
   onError,
 }: {
   lessonId: string
   initial: VocabEntry[]
+  /** After which activity the live lesson shows the words (115); null = setting hidden. */
+  initialAfter?: number | null
+  activityTitles?: string[]
   onSaving: () => void
   onSaved: () => void
   onError: () => void
@@ -39,6 +44,18 @@ export function LessonVocabulary({
   const [rows, setRows] = useState<Row[]>(() => initial.map(toRow))
   const [paste, setPaste] = useState('')
   const [pasteOpen, setPasteOpen] = useState(false)
+  const [after, setAfter] = useState<number | null>(initialAfter)
+
+  function changeAfter(value: number) {
+    setAfter(value)
+    onSaving()
+    updateLessonVocabularyAfter(lessonId, value)
+      .then(res => {
+        if (res.ok) onSaved()
+        else { onError(); toast.error('Could not save where the words appear') }
+      })
+      .catch(() => { onError(); toast.error('Could not save where the words appear') })
+  }
 
   function persist(next: Row[]) {
     const entries = next.filter(complete).map(r => ({
@@ -105,8 +122,25 @@ export function LessonVocabulary({
       </div>
       <p className="text-xs text-slate-400">
         The lesson&apos;s key words. Meaning = a short explanation in simple English; Ukrainian = the translation students see first.
-        Shown in the live lesson with the Vocabulary button, and later in the lesson summary.
+        In the live lesson they get their own step (below), and the Vocabulary button shows them any time.
       </p>
+      {after !== null && (
+        <label className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+          <span>Show the words to students</span>
+          <select
+            value={after > activityTitles.length - 1 && after > 0 ? Math.max(activityTitles.length - 1, 0) : after}
+            onChange={e => changeAfter(Number(e.target.value))}
+            className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 max-w-full"
+          >
+            {activityTitles.slice(0, -1).map((t, i) => (
+              <option key={i} value={i + 1}>
+                after activity {i + 1}{i === 0 ? ' (warm-up)' : ''}{t ? ` — ${t.length > 50 ? `${t.slice(0, 50)}…` : t}` : ''}
+              </option>
+            ))}
+            <option value={0}>not automatically (Vocabulary button only)</option>
+          </select>
+        </label>
+      )}
 
       {rows.length > 0 && (
         <ul className="space-y-2">

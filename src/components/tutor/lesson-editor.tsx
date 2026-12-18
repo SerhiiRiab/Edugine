@@ -679,12 +679,14 @@ interface Props {
   canManageStudentTest?: boolean
   /** `lessons.vocabulary` (111); null = column not there yet → section hidden. */
   vocabulary?: VocabEntry[] | null
+  /** `lessons.vocabulary_after` (115); null = column not there yet → setting hidden. */
+  vocabularyAfter?: number | null
   /** `lessons.map_codes` (094); null = column or map not available → field hidden. */
   mapCodes?: string[] | null
   mapCodeOptions?: MapCodeOption[]
 }
 
-export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [], vocabulary = null }: Props) {
+export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [], vocabulary = null, vocabularyAfter = null }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(lesson.title)
   const [description, setDescription] = useState(lesson.description ?? '')
@@ -1107,6 +1109,8 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
           <LessonVocabulary
             lessonId={lesson.id}
             initial={vocabulary}
+            initialAfter={vocabularyAfter}
+            activityTitles={activities.map(a => a.content_set_title)}
             onSaving={() => setSaveStatus('saving')}
             onSaved={markSaved}
             onError={() => setSaveStatus('error')}
