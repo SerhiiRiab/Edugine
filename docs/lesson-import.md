@@ -58,8 +58,9 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
   "level": "B1",
   "map_codes": ["G3", "G3.2"],
   "vocabulary": [
-    { "word": "set off", "meaning": "to start a journey", "example": "We set off at six in the morning." },
-    { "word": "souvenir", "meaning": "сувенір" }
+    { "word": "set off", "meaning": "to start a journey", "example": "We set off at six in the morning.",
+      "translations": { "uk": "вирушати" } },
+    { "word": "souvenir", "meaning": "a small thing you buy to remember a trip", "translations": { "uk": "сувенір" } }
   ],
   "activities": [
     {
@@ -103,7 +104,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `language` | `en` (default), `uk`, … |
 | `level` | `A1` `A2` `B1` `B2` `C1` `C2` or omitted |
 | `map_codes` | competency-map codes (`G11`, `G11.3`; `docs/lesson-codes.md`), up to 15. **Admin keys only.** An unknown code is an error. For anyone else the field is ignored with a warning. `{@G11.3}` inside lines is not supported yet. |
-| `vocabulary` | the lesson's key words (111), up to 40: `{ "word", "meaning", "example" }`. `word` (≤ 80) and `meaning` (≤ 200, an explanation or a translation) are required; `example` (≤ 300) is optional. Spaces are trimmed; a word repeated (case ignored) is a warning. Not shown to students yet (the lesson summary will show it). A dry run reports the number of words. |
+| `vocabulary` | the lesson's key words (111), up to 40: `{ "word", "meaning", "example", "translations" }`. `word` (≤ 80) and `meaning` (≤ 200) are required: **meaning = a short explanation in simple English**, so it works for students of any language. `translations` = `{ "uk": "…" }` by language code (≤ 200 each, up to 10 languages; `uk` now, more when the site is localized) — students see the translation in their language first, else the meaning. `example` (≤ 300) is optional. Spaces are trimmed; a word repeated (case ignored) is a warning. Shown in the live lesson when the host presses «Vocabulary», and on the lesson page. A dry run reports the number of words. |
 
 ### Activity fields
 

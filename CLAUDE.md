@@ -241,19 +241,30 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   content itself is your guess (e.g. reconstructed or newly written items).
 
 ## Lesson vocabulary (stage 4·0, 111)
-- `lessons.vocabulary` jsonb `[{ word, meaning, example? }]` (meaning = an
-  explanation or a translation), max 40 (DB check), word ≤ 80 / meaning ≤ 200
-  / example ≤ 300; a repeated word is a warning. Pure rules
-  `lib/lesson-vocabulary.ts` (tested): `validateVocabulary`,
-  `parseVocabularyLines` («word | meaning | example»), `readVocabulary`.
+- `lessons.vocabulary` jsonb `[{ word, meaning, example?, translations? }]`,
+  max 40 (DB check), word ≤ 80 / meaning ≤ 200 / example ≤ 300; a repeated
+  word is a warning. **meaning = a short explanation in simple English**;
+  **translations = `{ "uk": "…" }` by language code** (owner's wish,
+  2026-12-18: Ukrainian now, lessons must be localizable later — add `pl`,
+  `de`… without a migration). Students see the translation in their language
+  first (`vocabDisplay`, `VOCAB_UI_LANG = 'uk'`), else the meaning. Pure
+  rules `lib/lesson-vocabulary.ts` (tested): `validateVocabulary`,
+  `parseVocabularyLines` («word | meaning | example | Ukrainian»),
+  `readVocabulary`.
 - Any author sets it: «Lesson vocabulary» in the lesson editor
   (`components/tutor/lesson-vocabulary.tsx` → `updateLessonVocabulary`, own
-  lessons), the lesson import / `PUT /api/lessons/<id>` (`"vocabulary"`;
-  left out = kept, `[]` = cleared; export and dry run include it).
-  `import_lesson` / `update_lesson` redefined in 111. Copied on duplication.
-  Not hidden (unlike map codes): the lesson summary for students (4a) and
-  homework / a student's word list will build on it. Not shown to students
-  yet. `word_bank` / `word_cards` mechanics are separate and untouched.
+  lessons; columns word / meaning / Ukrainian / example), the lesson import /
+  `PUT /api/lessons/<id>` (`"vocabulary"`; left out = kept, `[]` = cleared;
+  export and dry run include it). `import_lesson` / `update_lesson`
+  redefined in 111. Copied on duplication.
+- **Shown:** in the live lesson the host's «Vocabulary» button (top bar,
+  waiting room too) opens `components/play/vocabulary-overlay.tsx` for the
+  host and broadcasts `vocabulary` with the words to every student (resent
+  to late joiners); students can close / reopen it («📖 Слова уроку») until
+  the host hides it. The player page never gets the words otherwise (owner's
+  choice: students don't see them before the host shows them). Also listed on
+  the lesson page (`LessonPreviewBody`). Next: the lesson summary (4a) and
+  the student's own word list (9a). `word_bank` / `word_cards` untouched.
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,

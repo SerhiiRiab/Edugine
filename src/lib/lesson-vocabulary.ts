@@ -1,15 +1,60 @@
 // Lesson vocabulary (111): the lesson's key words, `lessons.vocabulary`
-// = [{ word, meaning, example? }]. Pure: used by the lesson import / API,
+// = [{ word, meaning, example?, translations? }] — meaning in simple English,
+// translations by language code (uk now; other languages when the site is
+// localized). Pure: used by the lesson import / API,
 // the editor's server action and the editor itself. Not shown to students yet
 // (the lesson summary, 4a, will use it).
 
-export const VOCAB_LIMITS = { words: 40, word: 80, meaning: 200, example: 300 } as const
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
+
+export const VOCAB_LIMITS = { words: 40, word: 80, meaning: 200, example: 300, languages: 10 } as const
+
+/** The school's language: the editor's translation column, shown to students first. */
+export const VOCAB_UI_LANG = 'uk'
+
+const LANG_RE = /^[a-z]{2}(-[A-Z]{2})?$/
 
 export interface VocabEntry {
   word: string
-  /** An explanation or a translation. */
+  /** A short explanation in simple English — readable whatever the student's language. */
   meaning: string
   example?: string
+  /** Translations by language code: { "uk": "…" }; more languages later (localization). */
+  translations?: Record<string, string>
+}
+
+/**
+ * What a student sees for a word in their language: the translation when
+ * there is one, with the English explanation under it; else the explanation.
+ */
+export function vocabDisplay(e: VocabEntry, lang: string = VOCAB_UI_LANG): { main: string; note: string | null } {
+  const t = e.translations?.[lang]
+  return t ? { main: t, note: e.meaning !== t ? e.meaning : null } : { main: e.meaning, note: null }
+}
+
+/** { lang: text } → trimmed, empties dropped; null = invalid (message in `err`). */
+function cleanTranslations(v: unknown, err: (m: string) => void): Record<string, string> | null {
+  if (v === undefined || v === null) return {}
+  if (!isObj(v)) { err('"translations" must be an object like { "uk": "…" }.'); return null }
+  const out: Record<string, string> = {}
+  for (const [lang, text] of Object.entries(v)) {
+    if (!LANG_RE.test(lang)) { err(`"translations": "${lang}" is not a language code like "uk".`); return null }
+    if (text !== null && typeof text !== 'string') { err(`"translations.${lang}" must be text.`); return null }
+    const t = clean(text)
+    if (t.length > VOCAB_LIMITS.meaning) { err(`"translations.${lang}" must be ${VOCAB_LIMITS.meaning} characters or less.`); return null }
+    if (t) out[lang] = t
+  }
+  if (Object.keys(out).length > VOCAB_LIMITS.languages) { err(`At most ${VOCAB_LIMITS.languages} translations per word.`); return null }
+  return out
+}
+
+function entryOf(word: string, meaning: string, example: string, translations: Record<string, string>): VocabEntry {
+  return {
+    word, meaning,
+    ...(example ? { example } : {}),
+    ...(Object.keys(translations).length ? { translations } : {}),
+  }
 }
 
 export interface VocabResult {
@@ -18,8 +63,6 @@ export interface VocabResult {
   warnings: string[]
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
-const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 
 /**
  * Validate a vocabulary list (JSON). Every problem is reported, numbered from
@@ -50,24 +93,25 @@ export function validateVocabulary(input: unknown): VocabResult {
     if (!meaning) errors.push(`${at}${word ? ` (${word})` : ''}: "meaning" is required.`)
     else if (meaning.length > VOCAB_LIMITS.meaning) errors.push(`${at}: "meaning" must be ${VOCAB_LIMITS.meaning} characters or less.`)
     if (example.length > VOCAB_LIMITS.example) errors.push(`${at}: "example" must be ${VOCAB_LIMITS.example} characters or less.`)
-    if (errors.length > before) return
+    const translations = cleanTranslations(raw.translations, m => errors.push(`${at}: ${m}`))
+    if (errors.length > before || !translations) return
     const key = word.toLowerCase()
     if (seen.has(key)) warnings.push(`${at}: "${word}" is already in the list.`)
     seen.add(key)
-    entries.push(example ? { word, meaning, example } : { word, meaning })
+    entries.push(entryOf(word, meaning, example, translations))
   })
   return { entries: errors.length ? [] : entries, errors, warnings }
 }
 
-/** Pasted lines «word | meaning | example» (example optional) → entries + per-line errors. */
+/** Pasted lines «word | meaning | example | Ukrainian» (the last two optional) → entries + per-line errors. */
 export function parseVocabularyLines(text: string): VocabResult {
   const rows: unknown[] = []
   const errors: string[] = []
   text.split(/\r?\n/).forEach((line, i) => {
     if (!line.trim()) return
-    const [word, meaning, ...rest] = line.split('|')
-    if (meaning === undefined) { errors.push(`Line ${i + 1}: use «word | meaning | example».`); return }
-    rows.push({ word, meaning, example: rest.join('|') })
+    const [word, meaning, example, uk] = line.split('|')
+    if (meaning === undefined) { errors.push(`Line ${i + 1}: use «word | meaning | example | Ukrainian».`); return }
+    rows.push({ word, meaning, example: example ?? '', translations: { [VOCAB_UI_LANG]: uk ?? '' } })
   })
   if (errors.length) return { entries: [], errors, warnings: [] }
   return validateVocabulary(rows)
@@ -78,7 +122,7 @@ export function readVocabulary(value: unknown): VocabEntry[] {
   if (!Array.isArray(value)) return []
   return value
     .filter(isObj)
-    .map(v => ({ word: clean(v.word), meaning: clean(v.meaning), example: clean(v.example) }))
+    .map(v => ({ word: clean(v.word), meaning: clean(v.meaning), example: clean(v.example), translations: cleanTranslations(v.translations, () => {}) ?? {} }))
     .filter(v => v.word && v.meaning)
-    .map(v => (v.example ? v : { word: v.word, meaning: v.meaning }))
+    .map(v => entryOf(v.word, v.meaning, v.example, v.translations))
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseVocabularyLines, readVocabulary, validateVocabulary } from './lesson-vocabulary'
+import { parseVocabularyLines, readVocabulary, validateVocabulary, vocabDisplay } from './lesson-vocabulary'
 
 describe('validateVocabulary', () => {
   it('empty list is fine', () => {
@@ -37,7 +37,11 @@ describe('parseVocabularyLines', () => {
       .toEqual([{ word: 'commute', meaning: 'щоденна поїздка', example: 'My commute is long.' }, { word: 'run late', meaning: 'запізнюватися' }])
   })
   it('a line without | is an error', () => {
-    expect(parseVocabularyLines('ok | fine\njust a word').errors).toEqual(['Line 2: use «word | meaning | example».'])
+    expect(parseVocabularyLines('ok | fine\njust a word').errors).toEqual(['Line 2: use «word | meaning | example | Ukrainian».'])
+  })
+  it('4th column = the Ukrainian translation', () => {
+    expect(parseVocabularyLines('commute | the trip to work | | поїздка на роботу').entries)
+      .toEqual([{ word: 'commute', meaning: 'the trip to work', translations: { uk: 'поїздка на роботу' } }])
   })
 })
 
@@ -45,5 +49,23 @@ describe('readVocabulary', () => {
   it('drops malformed stored entries', () => {
     expect(readVocabulary([{ word: 'a', meaning: 'b' }, { word: 'x' }, 'z', null])).toEqual([{ word: 'a', meaning: 'b' }])
     expect(readVocabulary(null)).toEqual([])
+  })
+})
+
+describe('translations', () => {
+  it('kept by language code, empties dropped, bad codes refused', () => {
+    expect(validateVocabulary([{ word: 'delay', meaning: 'being late', translations: { uk: ' затримка ', pl: '' } }]).entries)
+      .toEqual([{ word: 'delay', meaning: 'being late', translations: { uk: 'затримка' } }])
+    expect(validateVocabulary([{ word: 'a', meaning: 'b', translations: { Ukrainian: 'x' } }]).errors)
+      .toEqual(['Word 1: "translations": "Ukrainian" is not a language code like "uk".'])
+    expect(validateVocabulary([{ word: 'a', meaning: 'b', translations: 'x' }]).errors).toHaveLength(1)
+  })
+  it('vocabDisplay: translation first, English under it; else English', () => {
+    expect(vocabDisplay({ word: 'delay', meaning: 'being late', translations: { uk: 'затримка' } })).toEqual({ main: 'затримка', note: 'being late' })
+    expect(vocabDisplay({ word: 'delay', meaning: 'being late' })).toEqual({ main: 'being late', note: null })
+    expect(vocabDisplay({ word: 'delay', meaning: 'being late', translations: { uk: 'затримка' } }, 'pl')).toEqual({ main: 'being late', note: null })
+  })
+  it('readVocabulary keeps valid translations', () => {
+    expect(readVocabulary([{ word: 'a', meaning: 'b', translations: { uk: 'в' } }])).toEqual([{ word: 'a', meaning: 'b', translations: { uk: 'в' } }])
   })
 })

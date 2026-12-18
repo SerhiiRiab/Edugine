@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
+import type { VocabEntry } from '@/lib/lesson-vocabulary'
 import { useMutation, useOthers, useSelf, useStorage } from '@liveblocks/react/suspense'
 import type { Json } from '@liveblocks/client'
 import { BookOpen, Target, Rocket, BookText, Star, Trophy, PartyPopper, Dumbbell, User, XCircle, X } from 'lucide-react'
@@ -232,6 +234,10 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   // Floating Lesson Board — toggled only by the tutor's board_opened/board_closed
   // broadcast (see session-host-view.tsx); students have no control over it.
   const [boardOpen, setBoardOpen] = useState(false)
+  // Lesson words (111): only while the host shows them («Vocabulary»).
+  // The student may close the window and reopen it until the host hides it.
+  const [vocab, setVocab] = useState<VocabEntry[] | null>(null)
+  const [vocabOpen, setVocabOpen] = useState(false)
   const [nickname, setNickname] = useState(joinAs?.name ?? '')
   const [nicknameError, setNicknameError] = useState('')
   const [isJoining, setIsJoining] = useState(false)
@@ -956,6 +962,12 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       .on('broadcast', { event: 'debate_roulette_state_update' }, ({ payload }) => {
         const p = payload as { state: DebateRouletteState }
         if (p.state) setDebateRouletteState(p.state)
+      })
+      .on('broadcast', { event: 'vocabulary' }, ({ payload }) => {
+        const p = payload as { entries: VocabEntry[] | null }
+        const list = Array.isArray(p.entries) && p.entries.length > 0 ? p.entries : null
+        setVocab(list)
+        setVocabOpen(!!list)
       })
       .on('broadcast', { event: 'content_block_state_update' }, ({ payload }) => {
         const p = payload as { state: ContentBlockState }
@@ -2270,6 +2282,19 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           </div>
         </div>
       )}
+
+      {/* ── Lesson words, while the host shows them (111) ──────────────────── */}
+      {vocab && phase !== 'nickname' && (vocabOpen ? (
+        <VocabularyOverlay entries={vocab} title="Слова уроку" closeLabel="Закрити" onClose={() => setVocabOpen(false)} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setVocabOpen(true)}
+          className="fixed bottom-4 right-4 z-[100] px-4 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-lg"
+        >
+          📖 Слова уроку
+        </button>
+      ))}
 
       {/* ── Floating Lesson Board overlay ───────────────────────────────────── */}
       {/* Shown only via the tutor's board_opened broadcast — students have no

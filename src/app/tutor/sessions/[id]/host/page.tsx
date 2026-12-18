@@ -5,6 +5,7 @@ import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canInviteStudentsToSession, canUseSchoolCabinet } from '@/lib/auth/roles'
+import { readVocabulary } from '@/lib/lesson-vocabulary'
 import { loadInviteOptions, loadSessionInvites } from '@/lib/session-invites/server'
 import { SessionInvitePanel } from '@/components/tutor/session-invite-panel'
 
@@ -63,6 +64,11 @@ export default async function HostPage({
       .single()
 
     if (!lessonData) redirect('/tutor/dashboard')
+
+    // The lesson's words (111) for «Vocabulary». On its own: an empty list
+    // before the migration, and only the host's page gets them.
+    const { data: vocabRow } = await supabase.from('lessons').select('vocabulary').eq('id', session.lesson_id).maybeSingle()
+    const vocabulary = readVocabulary(vocabRow?.vocabulary)
 
     const activities = ((lessonData.lesson_activities ?? []) as unknown as RawActivity[])
       .sort((a, b) => a.position - b.position)
@@ -132,6 +138,7 @@ export default async function HostPage({
           initialActivityIndex: session.current_activity_index ?? 0,
         }}
         invitePanel={invitePanel}
+        vocabulary={vocabulary}
       />
     )
   }
