@@ -263,8 +263,8 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   to late joiners); students can close / reopen it («📖 Слова уроку») until
   the host hides it. The player page never gets the words otherwise (owner's
   choice: students don't see them before the host shows them). Also listed on
-  the lesson page (`LessonPreviewBody`). Next: the lesson summary (4a) and
-  the student's own word list (9a). `word_bank` / `word_cards` untouched.
+  the lesson page (`LessonPreviewBody`). Next: the student's own word
+  list (9a). No summary after ordinary lessons (plan changed 2026-12-18). `word_bank` / `word_cards` untouched.
 
 ## My words — the student's own word list (stage 9a, 112)
 - The list **belongs to the student** (owner's decision, 2026-12-18): they
