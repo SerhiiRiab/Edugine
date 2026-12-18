@@ -37,9 +37,9 @@ export function VocabularyOverlay({
               type="button"
               disabled={myWords.busy}
               onClick={() => myWords.onAdd(notSaved)}
-              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
             >
-              <Plus className="w-4 h-4" /> Додати всі в мій словник
+              <Plus className="w-4 h-4" /> <span className="sm:hidden">Додати всі</span><span className="hidden sm:inline">Додати всі в мій словник</span>
             </button>
           )}
           <button

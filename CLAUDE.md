@@ -266,6 +266,24 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   the lesson page (`LessonPreviewBody`). Next: the lesson summary (4a) and
   the student's own word list (9a). `word_bank` / `word_cards` untouched.
 
+## My words — the student's own word list (stage 9a, 112)
+- The list **belongs to the student** (owner's decision, 2026-12-18): they
+  add, mark «Знаю», delete; tutors don't edit it (9c: tutors may only suggest).
+- `student_words` (word, meaning, example, translations jsonb like 111,
+  known, lesson_id SET NULL; one row per word per student, case ignored —
+  unique index on `lower(word)`). RLS: the student reads / writes own rows
+  only; anon nothing. Writes via `lib/actions/my-words.ts` (students only:
+  `addLessonWords` from a lesson's vocabulary, skips words already there;
+  `addOwnWord` = word + translation (stored as `translations.uk`) + example;
+  `setWordKnown`, `deleteMyWord`, `myWordsAmong`; max 2000 words).
+- In the live lesson's «Слова уроку» window a signed-in student (`joinAs`)
+  gets «＋ У мій словник» per word and «Додати всі»; saved ones show
+  «✓ У словнику». Guests get no buttons.
+- `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),
+  card on `/student`. Loader `lib/my-words.ts`. Next (plan 9a/9b): «Додати в
+  мій словник» on the lesson summary (4a), export for Anki / Quizlet,
+  spaced repetition.
+
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,
   `map_nodes`, `map_node_edges`, `map_items` (the 60-item bank: item_code →
