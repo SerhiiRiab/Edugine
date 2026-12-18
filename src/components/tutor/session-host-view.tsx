@@ -4152,7 +4152,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
     <div className="min-h-screen bg-slate-50">
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}
       <div className="bg-white border-b border-slate-200 px-6 py-3 sticky top-14 md:top-0 z-10">
-        <div className="max-w-6xl mx-auto flex items-center gap-4">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             href={isLesson ? `/tutor/lessons/${lesson.id}/edit` : `/tutor/content-sets/${session.setId}/edit`}
             className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-700
@@ -4162,10 +4162,12 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
             {isLesson ? 'Back to lesson' : 'Back to activity'}
           </Link>
           <div className="w-px h-5 bg-slate-200 shrink-0" />
-          <div className="flex-1 min-w-0">
+          {/* min width: when the buttons don't fit they wrap to a second row
+              instead of squeezing the title into one word per line */}
+          <div className="flex-1 min-w-[14rem]">
             <h1 className="font-bold text-slate-800 truncate">{session.setTitle}</h1>
             {isMultiActivity && (
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5 truncate">
                 Activity {currentActivityIndex + 1} of {lesson.activities.length}
                 {lesson.activities[currentActivityIndex] && (
                   <span className="ml-1 text-slate-300">·</span>
@@ -4177,6 +4179,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
             )}
           </div>
 
+          <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
           {phase === 'active' && !lessonBetween && (
             <button
               onClick={() => setShowStudentView(v => !v)}
@@ -4305,6 +4308,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [] 
               {(isLesson ? isAdvancing : isEnding) ? 'Ending...' : isLesson ? 'End lesson' : 'End game'}
             </button>
           )}
+          </div>
         </div>
       </div>
 
@@ -5875,7 +5879,7 @@ function StatusBadge({ phase }: { phase: SessionStatus }) {
   }
   const { label, cls } = map[phase]
   return (
-    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${cls}`}>
+    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${cls}`}>
       {label}
     </span>
   )
