@@ -45,15 +45,12 @@ export function MyWordsManager({ words }: { words: MyWord[] }) {
       <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white p-6 sm:p-8 shadow-lg shadow-violet-900/20">
         <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-white/10 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-44 rounded-full bg-fuchsia-300/25 blur-3xl" />
-        <div className="relative flex flex-wrap items-start gap-4">
+        <div className="relative flex flex-wrap items-center gap-4">
           <span className="w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center shrink-0">
             <BookOpen className="w-6 h-6" />
           </span>
           <div className="flex-1 min-w-[12rem]">
             <h1 className="text-3xl font-extrabold tracking-tight">My Vocabulary</h1>
-            <p className="text-violet-100/90 text-sm mt-1 max-w-md">
-              Ваші слова: з уроків і ті, що ви додали самі. Позначайте «Знаю», коли слово вже ваше.
-            </p>
           </div>
         </div>
         <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
