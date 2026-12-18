@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
-import { Check, ChevronDown, Loader2, Search, UserPlus, Users } from 'lucide-react'
+import { Check, Loader2, Search, UserPlus, Users } from 'lucide-react'
 import { inviteGroupToSession, setSessionInvite } from '@/lib/actions/session-invites'
 import type { InviteGroup, InviteOption } from '@/lib/session-invites/server'
 
 // Waiting room: invite your groups / students to this live session (107,
-// 110). Groups come first (one click for the whole group; open one to invite
-// a single member); below, only the students who are in none of your groups.
-// Only the host's own students are listed, never others.
+// 110). Groups come first, one row each with «Invite group»; below them only
+// the students who are in none of your groups. Only the host's own students
+// are listed, never others.
 export function SessionInvitePanel({
   sessionId,
   groups,
@@ -22,13 +22,11 @@ export function SessionInvitePanel({
   initialInvited: string[]
 }) {
   const [invited, setInvited] = useState(() => new Set(initialInvited))
-  const [open, setOpen] = useState<Set<string>>(() => new Set())
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [, startTransition] = useTransition()
 
-  const byId = useMemo(() => new Map(students.map(s => [s.id, s])), [students])
   const ungrouped = useMemo(() => {
     const inGroup = new Set(groups.flatMap(g => g.memberIds))
     return students.filter(s => !inGroup.has(s.id))
@@ -70,15 +68,6 @@ export function SessionInvitePanel({
     })
   }
 
-  function flip(groupId: string) {
-    setOpen(prev => {
-      const s = new Set(prev)
-      if (s.has(groupId)) s.delete(groupId)
-      else s.add(groupId)
-      return s
-    })
-  }
-
   const row = (s: InviteOption) => (
     <StudentRow key={s.id} student={s} on={invited.has(s.id)} busy={busy === s.id} onToggle={() => toggle(s.id)} />
   )
@@ -108,49 +97,28 @@ export function SessionInvitePanel({
           {groups.length > 0 && (
             <ul className="space-y-1.5">
               {groups.map(g => {
-                const done = g.memberIds.filter(id => invited.has(id)).length
-                const all = g.memberIds.length > 0 && done === g.memberIds.length
-                const isOpen = open.has(g.id)
+                const all = g.memberIds.length > 0 && g.memberIds.every(id => invited.has(id))
                 return (
-                  <li key={g.id} className="rounded-xl bg-violet-50 border border-violet-100">
-                    <div className="flex items-center gap-3 px-3 py-2">
-                      <button
-                        onClick={() => flip(g.id)}
-                        disabled={g.memberIds.length === 0}
-                        className="flex-1 min-w-0 flex items-center gap-3 text-left disabled:cursor-default"
-                        aria-expanded={isOpen}
-                        title={g.memberIds.length ? (isOpen ? 'Hide students' : 'Show students') : undefined}
-                      >
-                        <Users className="w-4 h-4 text-violet-500 shrink-0" />
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-medium text-slate-700 truncate">{g.name}</span>
-                          <span className="block text-xs text-slate-400">
-                            {g.memberIds.length} {g.memberIds.length === 1 ? 'student' : 'students'}
-                            {done > 0 && !all && <> · {done} invited</>}
-                          </span>
-                        </span>
-                        {g.memberIds.length > 0 && (
-                          <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => inviteGroup(g.id)}
-                        disabled={all || g.memberIds.length === 0 || busy === `g:${g.id}`}
-                        className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
-                          disabled:cursor-default ${all
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50'}`}
-                      >
-                        {busy === `g:${g.id}`
-                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          : all ? <><Check className="w-3.5 h-3.5" />All invited</> : 'Invite group'}
-                      </button>
+                  <li key={g.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-violet-50 border border-violet-100">
+                    <Users className="w-4 h-4 text-violet-500 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-700 truncate">{g.name}</p>
+                      <p className="text-xs text-slate-400">
+                        {g.memberIds.length} {g.memberIds.length === 1 ? 'student' : 'students'}
+                      </p>
                     </div>
-                    {isOpen && (
-                      <ul className="space-y-1.5 px-2 pb-2">
-                        {g.memberIds.map(id => byId.get(id)).filter((s): s is InviteOption => !!s).map(row)}
-                      </ul>
-                    )}
+                    <button
+                      onClick={() => inviteGroup(g.id)}
+                      disabled={all || g.memberIds.length === 0 || busy === `g:${g.id}`}
+                      className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
+                        disabled:cursor-default ${all
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50'}`}
+                    >
+                      {busy === `g:${g.id}`
+                        ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        : all ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite group'}
+                    </button>
                   </li>
                 )
               })}
@@ -159,9 +127,6 @@ export function SessionInvitePanel({
 
           {ungrouped.length > 0 && (
             <div>
-              {groups.length > 0 && (
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Not in a group</p>
-              )}
               {ungrouped.length > 6 && (
                 <div className="relative mb-2">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
