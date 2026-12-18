@@ -145,7 +145,9 @@ import text, a self-test, items for the bank — not only to the platform code.
   tutors: `profiles.school_tutor` (only via `set_school_tutor()`, admin only;
   a trigger keeps the old value for end-user roles). Checkbox «Englobal» in
   the Users table on `/school` (admins only; others see a badge), filters
-  «Englobal tutors» / «Other tutors». `canManageSchoolTutors`,
+  «Englobal tutors» / «Other tutors». **Tutors not marked are listed for
+  admins only** — coordinators don't see them in Users (owner's rule,
+  2026-12-18). `canManageSchoolTutors`,
   `isSchoolStaff(role, school_tutor)` = coordinator / admin always, a tutor
   only when marked.
 - The tutor pickers of trial requests and groups list only school staff

@@ -69,7 +69,8 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
     { key: 'all', label: 'All' },
     ...ROLES.map((r) => ({ key: r as typeof filter, label: ROLE_LABELS[r] })),
     { key: 'englobal', label: 'Englobal tutors' },
-    { key: 'outside', label: 'Other tutors' },
+    // Only admins see tutors from outside the school at all.
+    ...(canMarkSchoolTutors ? [{ key: 'outside' as const, label: 'Other tutors' }] : []),
   ]
 
   return (

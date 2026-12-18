@@ -22,20 +22,25 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     .order('created_at', { ascending: false })
     .limit(1000)
 
-  const rows: SchoolUserRow[] = (data ?? []).map((p) => {
-    const role = toRole(p.role)
-    return {
-      id: p.id as string,
-      email: (p.email as string | null) ?? null,
-      fullName: (p.full_name as string | null) ?? null,
-      role,
-      goals: cleanGoals(p.goals),
-      goalNote: (p.goal_note as string | null) ?? null,
-      createdAt: p.created_at as string,
-      schoolTutor: (p.school_tutor as boolean | null) === true,
-      assignable: assignableRoles(me.role, me.user.id, { id: p.id as string, role }) as Role[],
-    }
-  })
+  // Tutors from outside the school (not marked Englobal, 113) are listed
+  // for admins only (owner's rule, 2026-12-18).
+  const seesOutsideTutors = canManageSchoolTutors(me.role)
+  const rows: SchoolUserRow[] = (data ?? [])
+    .filter((p) => seesOutsideTutors || toRole(p.role) !== 'tutor' || (p.school_tutor as boolean | null) === true)
+    .map((p) => {
+      const role = toRole(p.role)
+      return {
+        id: p.id as string,
+        email: (p.email as string | null) ?? null,
+        fullName: (p.full_name as string | null) ?? null,
+        role,
+        goals: cleanGoals(p.goals),
+        goalNote: (p.goal_note as string | null) ?? null,
+        createdAt: p.created_at as string,
+        schoolTutor: (p.school_tutor as boolean | null) === true,
+        assignable: assignableRoles(me.role, me.user.id, { id: p.id as string, role }) as Role[],
+      }
+    })
 
   // Self-serve tests (087): public link + how many students started / finished.
   const admin = createAdminClient()
