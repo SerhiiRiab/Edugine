@@ -9,6 +9,7 @@ import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, typ
 import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
 import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
+import { readVocabulary } from '@/lib/lesson-vocabulary'
 
 export type ImportOutcome =
   | { status: 200; body: { ok: true; dry_run: true; lesson: ReturnType<typeof summarizePlan>; warnings: string[] } }
@@ -138,6 +139,9 @@ export async function exportLesson(owner: Owner, lessonId: string) {
     .eq('id', lessonId)
     .maybeSingle()
   if (!lesson || lesson.owner_id !== owner.id) return notFound
+  // Read on its own so the export still works before migration 111.
+  const { data: vocabRow, error: vocabErr } = await createAdminClient()
+    .from('lessons').select('vocabulary').eq('id', lessonId).maybeSingle()
 
   const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
   const activities = acts.map(a => {
@@ -169,6 +173,7 @@ export async function exportLesson(owner: Owner, lessonId: string) {
         // Read-only (PUT ignores it): uploaded in the lesson editor.
         cover_image_url: lesson.cover_image_url ?? null,
         ...(canManageMapCodes(owner.role) ? { map_codes: lesson.map_codes ?? [] } : {}),
+        ...(vocabErr ? {} : { vocabulary: readVocabulary(vocabRow?.vocabulary) }),
         activities,
       },
     },

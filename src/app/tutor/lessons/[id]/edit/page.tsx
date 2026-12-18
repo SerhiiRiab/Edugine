@@ -6,6 +6,7 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
+import { readVocabulary } from '@/lib/lesson-vocabulary'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 
 type RawActivity = {
@@ -29,7 +30,7 @@ export default async function LessonEditPage({
   const profile = await getCurrentProfile()
   const mapAdmin = !!profile && canManageMapCodes(profile.role)
 
-  const [lessonResult, rawSetsResult, linkedProgramsResult, allProgramsResult, mapCodesResult, mapCodeOptions] = await Promise.all([
+  const [lessonResult, rawSetsResult, linkedProgramsResult, allProgramsResult, mapCodesResult, mapCodeOptions, vocabResult] = await Promise.all([
     supabase
       .from('lessons')
       .select(`
@@ -70,6 +71,10 @@ export default async function LessonEditPage({
       : Promise.resolve({ data: null, error: null }),
 
     loadMapCodeOptions(supabase),
+
+    // Vocabulary (111), on its own too: before 111 the column is missing and
+    // the section is hidden.
+    supabase.from('lessons').select('vocabulary').eq('id', id).eq('owner_id', user!.id).maybeSingle(),
   ])
 
   // Deleted, or never belonged to this tutor — send them back to the list
@@ -133,6 +138,7 @@ export default async function LessonEditPage({
             : ((mapCodesResult.data?.map_codes ?? []) as string[])
         }
         mapCodeOptions={mapCodeOptions}
+        vocabulary={vocabResult.error || !vocabResult.data ? null : readVocabulary(vocabResult.data.vocabulary)}
         canManageStudentTest={profile ? canManageStudentTests(profile.role) : false}
         initialActivities={activities}
         contentSets={contentSets}

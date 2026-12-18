@@ -240,6 +240,21 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   public lesson page, then report what changed. Ask first only when the
   content itself is your guess (e.g. reconstructed or newly written items).
 
+## Lesson vocabulary (stage 4·0, 111)
+- `lessons.vocabulary` jsonb `[{ word, meaning, example? }]` (meaning = an
+  explanation or a translation), max 40 (DB check), word ≤ 80 / meaning ≤ 200
+  / example ≤ 300; a repeated word is a warning. Pure rules
+  `lib/lesson-vocabulary.ts` (tested): `validateVocabulary`,
+  `parseVocabularyLines` («word | meaning | example»), `readVocabulary`.
+- Any author sets it: «Lesson vocabulary» in the lesson editor
+  (`components/tutor/lesson-vocabulary.tsx` → `updateLessonVocabulary`, own
+  lessons), the lesson import / `PUT /api/lessons/<id>` (`"vocabulary"`;
+  left out = kept, `[]` = cleared; export and dry run include it).
+  `import_lesson` / `update_lesson` redefined in 111. Copied on duplication.
+  Not hidden (unlike map codes): the lesson summary for students (4a) and
+  homework / a student's word list will build on it. Not shown to students
+  yet. `word_bank` / `word_cards` mechanics are separate and untouched.
+
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,
   `map_nodes`, `map_node_edges`, `map_items` (the 60-item bank: item_code →
