@@ -12,6 +12,7 @@ import { SelfTestPlayer, AdaptiveTestPlayer } from '@/components/play/self-test-
 import { adaptiveStep, loadAdaptiveLesson } from '@/lib/self-test/adaptive'
 import { toSelfTestActivity, type SelfTestActivity } from '@/lib/self-test/safe-items'
 import { matchToken } from '@/lib/self-test/match-token'
+import { isInvitedToSession } from '@/lib/session-invites/server'
 
 interface Props {
   params: Promise<{ code: string }>
@@ -62,6 +63,10 @@ export default async function PlayPage({ params }: Props) {
       </main>
     )
   }
+
+  // A signed-in student joins under their own name; one invited to this
+  // session (107) joins at once, no name to type.
+  const joinAs = await studentJoin(session.id)
 
   // ── Lesson mode ─────────────────────────────────────────────────────────────
   if (session.lesson_id) {
@@ -136,6 +141,7 @@ export default async function PlayPage({ params }: Props) {
 
     return (
       <PlayerView
+        joinAs={joinAs}
         session={{
           id: session.id,
           code: session.code,
@@ -229,6 +235,7 @@ export default async function PlayPage({ params }: Props) {
 
   return (
     <PlayerView
+      joinAs={joinAs}
       session={{
         id: session.id,
         code: session.code,
@@ -266,6 +273,15 @@ function InvalidCodePage({ code }: { code: string }) {
       </div>
     </main>
   )
+}
+
+async function studentJoin(sessionId: string): Promise<{ name: string; auto: boolean } | undefined> {
+  const profile = await getCurrentProfile()
+  if (!profile || profile.role !== 'student' || !profile.fullName) return undefined
+  return {
+    name: profile.fullName.trim().slice(0, 30),
+    auto: await isInvitedToSession(sessionId, profile.user.id),
+  }
 }
 
 // ── Self-paced test ───────────────────────────────────────────────────────────

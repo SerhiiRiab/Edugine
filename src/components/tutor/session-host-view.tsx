@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useMutation, useStorage, useUpdateMyPresence } from '@liveblocks/react/suspense'
@@ -353,6 +353,8 @@ interface Props {
     setId: string
   }
   lesson?: LessonInfo
+  /** Waiting room: "Invite students" (107), rendered when the host may invite. */
+  invitePanel?: ReactNode
 }
 
 const MECHANIC_NAMES: Record<string, string> = {
@@ -395,7 +397,7 @@ function activityMechanicName(activity: Pick<LessonActivity, 'mechanic_id' | 'di
   )
 }
 
-export function SessionHostView({ session, lesson }: Props) {
+export function SessionHostView({ session, lesson, invitePanel }: Props) {
   const isLesson = !!lesson && !!lesson.id
   const isMultiActivity = isLesson && (lesson?.activities.length ?? 0) > 1
 
@@ -4629,6 +4631,8 @@ export function SessionHostView({ session, lesson }: Props) {
                   }
                 </button>
               </div>
+
+              {invitePanel}
 
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">

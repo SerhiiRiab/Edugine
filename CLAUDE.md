@@ -363,6 +363,19 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   history rows with `prev_state`, `changed_by`, note → the report's «tutor
   disagrees».
 
+## Live lesson for chosen students (107)
+- The host invites registered students from the live session's waiting
+  room («Invite students», `components/tutor/session-invite-panel.tsx`;
+  **admin only** for now: `canInviteStudentsToSession`, checked again in
+  `setSessionInvite`, `lib/actions/session-invites.ts`; students = any for
+  school staff, a tutor's own via `canTeachStudent`). Rows in
+  `session_invites` (session + student, CASCADE with the session; service
+  role writes; RLS: the student and the host read).
+- The student sees «Урок іде зараз → Приєднатися» on `/student`
+  (`components/student/live-lessons.tsx`, re-reads every 15 s) → `/play/<code>`:
+  a signed-in student's name is filled in; an invited one joins at once
+  (`PlayerView` `joinAs`), so results link to the account (106).
+
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
