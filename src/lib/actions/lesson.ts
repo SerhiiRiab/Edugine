@@ -8,7 +8,7 @@ import type { MapEdge, MapState } from '@/lib/map/engine'
 import { SPEAKING_CLUSTERS, SPEAKING_MARKS, suggestLessonChanges, type SpeakingMark } from '@/lib/map/lesson'
 
 // Stage 6: a tutor records a (trial) lesson on the student's map.
-//  - speaking F1–F5 marks → those clusters (source 'lesson')
+//  - speaking F1–F6 marks → those clusters (source 'lesson')
 //  - the changes the marks imply for the test clusters (lesson.ts), the ones
 //    the tutor kept ticked → source 'lesson'
 //  - manual corrections of any cluster → source 'tutor'

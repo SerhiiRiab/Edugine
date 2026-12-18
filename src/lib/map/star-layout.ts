@@ -56,8 +56,8 @@ export const CENTRE = 500
 
 /** Ring by the average level of a cluster's skills. */
 export const RINGS = [
-  { r: 105, label: 'Основа', upTo: 0.8 },
-  { r: 250, label: 'B1', upTo: 1.15 },
+  { r: 160, label: 'Основа', upTo: 0.8 },
+  { r: 285, label: 'B1', upTo: 1.15 },
   { r: 380, label: 'Верхній B1', upTo: 1.45 },
   { r: 500, label: 'B2', upTo: Infinity },
 ] as const

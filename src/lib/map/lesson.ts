@@ -1,5 +1,5 @@
 // Stage 6: what a trial lesson changes on the map (docs/karta/spec.md
-// «Урок (етап 6)»). The tutor marks speaking F1–F5 as ✅ knows / ⚠️ border /
+// «Урок (етап 6)»). The tutor marks speaking F1–F6 as ✅ knows / ⚠️ border /
 // ❌ fog. Speaking outweighs the test for the clusters a speaking skill is
 // built on (its prerequisites on the cluster graph):
 //   test «knows», speaking ⚠️ or ❌        → «passive»
@@ -9,7 +9,7 @@
 import type { MapEdge, MapState } from './engine'
 
 export type SpeakingMark = 'knows' | 'border' | 'fog'
-export const SPEAKING_CLUSTERS = ['F1', 'F2', 'F3', 'F4', 'F5'] as const
+export const SPEAKING_CLUSTERS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const
 export const SPEAKING_MARKS: SpeakingMark[] = ['knows', 'border', 'fog']
 
 export interface SuggestedChange {
