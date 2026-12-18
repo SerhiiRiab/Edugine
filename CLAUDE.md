@@ -285,7 +285,7 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `readVocabulary`.
 - Any author sets it: «Lesson vocabulary» in the lesson editor
   (`components/tutor/lesson-vocabulary.tsx` → `updateLessonVocabulary`, own
-  lessons; columns word / meaning / Ukrainian / example), the lesson import /
+  lessons; columns word / meaning / translation / example; the UI says «translation», not «Ukrainian» — owner, 2026-12-18), the lesson import /
   `PUT /api/lessons/<id>` (`"vocabulary"`; left out = kept, `[]` = cleared;
   export and dry run include it). `import_lesson` / `update_lesson`
   redefined in 111. Copied on duplication.
@@ -299,9 +299,13 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 - **The words step (115):** the words are part of the lesson flow, not only a
   button (owner's choice, 2026-12-18: warm-up → lesson words → the rest).
   `lessons.vocabulary_after` (smallint, default 1 = after the first
-  activity, the warm-up; 0 = not automatically), set in the editor under the
-  words («Show the words to students: after activity N»,
-  `updateLessonVocabularyAfter`; copied on duplication; in the import /
+  activity, the warm-up; 0 = not automatically). In the editor the words are
+  a collapsed «Lesson words» card **inside the activity list, where the live
+  lesson shows them** (owner's choice, 2026-12-18): drag it to move it
+  (`wordsStepSlot` / `readWordsStepOrder` in `lib/lesson-vocabulary.ts`,
+  tested; one keyed list so it keeps its state), «Edit words» opens the
+  table and the select («after activity N» / not automatically → the card
+  sits above the list) (`updateLessonVocabularyAfter`; copied on duplication; in the import /
   `PUT /api/lessons/<id>` as `"vocabulary_after"` — left out = default 1 on
   import, kept on edit; written right after the RPC, not inside it). In `SessionHostView` a plain «Next» after that activity first
   shows the words to everyone (same `vocabulary` broadcast) with «Next
@@ -326,7 +330,10 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   «Add all to My Vocabulary»); other sentences stay Ukrainian.
 - In the live lesson's Lesson words window (word cards, the word highlighted
   in its example — `highlightSegments` in `lib/lesson-vocabulary.ts`) a
-  signed-in student (`joinAs`) gets the save buttons. Guests get none.
+  signed-in student (`joinAs`; also one with no name — they then type one
+  to join) gets the save buttons. Guests get none, but a line «Sign in as a
+  student to add words to My Vocabulary» (`signInHint`, English). Cards are
+  compact: word and translation on one line.
   `/student/words`: gradient header with totals and a «Вивчено» bar, tabs
   Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
 - `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),

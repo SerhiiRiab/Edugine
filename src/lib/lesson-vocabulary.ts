@@ -127,6 +127,30 @@ export function readVocabulary(value: unknown): VocabEntry[] {
     .map(v => entryOf(v.word, v.meaning, v.example, v.translations))
 }
 
+/** Id of the «Lesson words» card in the editor's activity list. */
+export const WORDS_STEP_ID = '__lesson_words__'
+
+/**
+ * Where the «Lesson words» card sits in the editor's activity list: after
+ * `after` activities (1 … count − 1), or null when it isn't in the flow
+ * (0 = Vocabulary button only, null = setting unavailable, < 2 activities).
+ */
+export function wordsStepSlot(after: number | null, count: number): number | null {
+  if (after === null || after < 1 || count < 2) return null
+  return Math.min(after, count - 1)
+}
+
+/**
+ * After a drag in the editor: the new activity order and the new
+ * `vocabulary_after` (the card can't be first or last — it stays in the flow).
+ */
+export function readWordsStepOrder(order: string[]): { activityIds: string[]; after: number | null } {
+  const activityIds = order.filter(id => id !== WORDS_STEP_ID)
+  const at = order.indexOf(WORDS_STEP_ID)
+  if (at < 0 || activityIds.length < 2) return { activityIds, after: null }
+  return { activityIds, after: Math.min(Math.max(at, 1), activityIds.length - 1) }
+}
+
 /** Where the live lesson shows the words as their own step (115): after
  *  activity N (1-based), 0 = not automatically. Default 1 = after the warm-up. */
 export const VOCAB_AFTER_DEFAULT = 1

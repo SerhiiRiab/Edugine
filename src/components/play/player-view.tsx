@@ -2312,6 +2312,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
                 .finally(() => setSavingWords(false))
             },
           } : undefined}
+          signInHint={!joinAs}
         />
       ) : (
         <button
