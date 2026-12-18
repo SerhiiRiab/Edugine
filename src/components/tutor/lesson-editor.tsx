@@ -2,6 +2,8 @@
 
 import { StudentTestPanel } from '@/components/tutor/student-test-panel'
 import { LessonMapCodes } from '@/components/tutor/lesson-map-codes'
+import { LessonVocabulary } from '@/components/tutor/lesson-vocabulary'
+import type { VocabEntry } from '@/lib/lesson-vocabulary'
 import type { MapCodeOption } from '@/lib/map/lesson-codes'
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react'
 import Link from 'next/link'
@@ -675,12 +677,14 @@ interface Props {
   contentSets: ContentSetOption[]
   /** Coordinator/admin: show the Student test panel. */
   canManageStudentTest?: boolean
+  /** `lessons.vocabulary` (111); null = column not there yet → section hidden. */
+  vocabulary?: VocabEntry[] | null
   /** `lessons.map_codes` (094); null = column or map not available → field hidden. */
   mapCodes?: string[] | null
   mapCodeOptions?: MapCodeOption[]
 }
 
-export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [] }: Props) {
+export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [], vocabulary = null }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(lesson.title)
   const [description, setDescription] = useState(lesson.description ?? '')
@@ -1098,6 +1102,16 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
             />
           </div>
         </div>
+
+        {vocabulary && (
+          <LessonVocabulary
+            lessonId={lesson.id}
+            initial={vocabulary}
+            onSaving={() => setSaveStatus('saving')}
+            onSaved={markSaved}
+            onError={() => setSaveStatus('error')}
+          />
+        )}
 
         {mapCodes && (
           <LessonMapCodes

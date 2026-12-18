@@ -57,6 +57,10 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
   "language": "en",
   "level": "B1",
   "map_codes": ["G3", "G3.2"],
+  "vocabulary": [
+    { "word": "set off", "meaning": "to start a journey", "example": "We set off at six in the morning." },
+    { "word": "souvenir", "meaning": "сувенір" }
+  ],
   "activities": [
     {
       "mechanic": "content_block:reading",
@@ -99,6 +103,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `language` | `en` (default), `uk`, … |
 | `level` | `A1` `A2` `B1` `B2` `C1` `C2` or omitted |
 | `map_codes` | competency-map codes (`G11`, `G11.3`; `docs/lesson-codes.md`), up to 15. **Admin keys only.** An unknown code is an error. For anyone else the field is ignored with a warning. `{@G11.3}` inside lines is not supported yet. |
+| `vocabulary` | the lesson's key words (111), up to 40: `{ "word", "meaning", "example" }`. `word` (≤ 80) and `meaning` (≤ 200, an explanation or a translation) are required; `example` (≤ 300) is optional. Spaces are trimmed; a word repeated (case ignored) is a warning. Not shown to students yet (the lesson summary will show it). A dry run reports the number of words. |
 
 ### Activity fields
 
@@ -235,6 +240,8 @@ What PUT does with the activity list:
   video with no link, a reading with no text, an empty sorting category or
   sequence step.
 - `"map_codes"` left out keeps the lesson's codes; `[]` clears them.
+- `"vocabulary"` left out keeps the lesson's words; `[]` clears them. The
+  export always includes it.
 
 Every mechanic also takes `items`, the shape the export returns. `lines` work
 too for the mechanics that have a line format.

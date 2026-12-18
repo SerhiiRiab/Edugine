@@ -7,6 +7,7 @@ import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/util
 import { takeItemTag } from '@/lib/item-tags'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
+import { validateVocabulary, type VocabEntry } from '@/lib/lesson-vocabulary'
 import { allowedModes, defaultMode, type ActivityMode } from '@/lib/mechanics/activity-mode-capabilities'
 export { allowedModes, defaultMode }
 import {
@@ -76,6 +77,8 @@ export interface ImportPlan {
   level: string | null
   /** Absent = not given (or not allowed): an edit keeps the lesson's codes. */
   map_codes?: string[]
+  /** Lesson vocabulary (111). Absent = not given: an edit keeps the lesson's words. */
+  vocabulary?: VocabEntry[]
   activities: PlanActivity[]
 }
 
@@ -132,6 +135,15 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
     }
   }
 
+  // Lesson vocabulary (111): any author may set it; null / absent = not given.
+  let vocabulary: VocabEntry[] | undefined
+  if (input.vocabulary !== undefined && input.vocabulary !== null) {
+    const v = validateVocabulary(input.vocabulary)
+    for (const e of v.errors) errors.push({ message: `Vocabulary: ${e}` })
+    for (const w of v.warnings) warnings.push(`Vocabulary: ${w}`)
+    if (!v.errors.length) vocabulary = v.entries
+  }
+
   // ── Activities ──
   const rawActs = input.activities
   const activities: PlanActivity[] = []
@@ -167,7 +179,12 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
   if (errors.length) return { ok: false, errors, warnings }
   return {
     ok: true,
-    plan: { title, description, language, level, ...(mapCodes ? { map_codes: mapCodes } : {}), activities },
+    plan: {
+      title, description, language, level,
+      ...(mapCodes ? { map_codes: mapCodes } : {}),
+      ...(vocabulary ? { vocabulary } : {}),
+      activities,
+    },
     warnings,
   }
 }
@@ -452,6 +469,8 @@ export function summarizePlan(plan: ImportPlan) {
     title: plan.title,
     level: plan.level,
     map_codes: plan.map_codes ?? null,
+    /** Number of words; null = not given (an edit keeps them). */
+    vocabulary: plan.vocabulary ? plan.vocabulary.length : null,
     activities: plan.activities.map(a => ({
       ...(a.set_id ? { id: a.set_id } : {}),
       title: a.title, mechanic: a.mechanic_id, mode: a.mode, items: a.items.length,

@@ -174,3 +174,22 @@ describe('validateSetEdit', () => {
     expect(validateSetEdit({ title: 'New name' }, o).ok).toBe(true)
   })
 })
+
+describe('vocabulary (111)', () => {
+  const act = [{ mechanic: 'true_false', title: 'TF', lines: 'The sky is blue | T' }]
+  it('absent → not in the plan (an edit keeps the words); [] → cleared', () => {
+    const r1 = validateLessonImport(base(act), opts)
+    expect(r1.ok && r1.plan.vocabulary).toBe(undefined)
+    const r2 = validateLessonImport(base(act, { vocabulary: [] }), opts)
+    expect(r2.ok && r2.plan.vocabulary).toEqual([])
+  })
+  it('any author may set it; errors and warnings are prefixed', () => {
+    const ok = validateLessonImport(base(act, { vocabulary: [{ word: 'delay', meaning: 'затримка' }, { word: 'Delay', meaning: 'x' }] }), opts)
+    expect(ok.ok && ok.plan.vocabulary).toHaveLength(2)
+    expect(ok.warnings).toEqual(['Vocabulary: Word 2: "Delay" is already in the list.'])
+    const bad = validateLessonImport(base(act, { vocabulary: [{ word: 'commute' }] }), opts)
+    expect(!bad.ok && bad.errors).toEqual([{ message: 'Vocabulary: Word 1 (commute): "meaning" is required.' }])
+    const many = validateLessonImport(base(act, { vocabulary: Array.from({ length: 41 }, (_, i) => ({ word: `w${i}`, meaning: 'm' })) }), opts)
+    expect(many.ok).toBe(false)
+  })
+})

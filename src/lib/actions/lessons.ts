@@ -16,6 +16,7 @@ import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { normalizeTags } from '@/lib/lesson-tags'
+import { readVocabulary, validateVocabulary, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -266,6 +267,15 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     if (codes.length > 0) {
       await admin.from('lessons').update({ map_codes: codes }).eq('id', newLesson.id)
     }
+  }
+
+  // Vocabulary (111) travels with the copy. Read separately (service role,
+  // same lesson the checks above allowed) so duplication works before 111.
+  {
+    const admin = createAdminClient()
+    const { data: vocabRow, error: vocabErr } = await admin.from('lessons').select('vocabulary').eq('id', id).maybeSingle()
+    const words = vocabErr ? [] : readVocabulary(vocabRow?.vocabulary)
+    if (words.length > 0) await admin.from('lessons').update({ vocabulary: words }).eq('id', newLesson.id)
   }
 
   const acts = (original.lesson_activities ?? []) as Array<{
@@ -769,4 +779,27 @@ export async function setLessonStudentTest(
   revalidatePath('/student')
   revalidatePath('/school')
   return {}
+}
+
+/**
+ * The lesson's vocabulary (111), from the lesson editor. Any author, own
+ * lessons only (the owner check is in the query; RLS too).
+ */
+export async function updateLessonVocabulary(
+  id: string,
+  input: unknown,
+): Promise<{ ok: true; entries: VocabEntry[]; warnings: string[] } | { ok: false; errors: string[] }> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false, errors: ['Not signed in.'] }
+  const v = validateVocabulary(input)
+  if (v.errors.length) return { ok: false, errors: v.errors }
+  const { data, error } = await supabase
+    .from('lessons')
+    .update({ vocabulary: v.entries })
+    .eq('id', id)
+    .eq('owner_id', user.id)
+    .select('id')
+  if (error || !data?.length) return { ok: false, errors: ['Could not save the vocabulary.'] }
+  return { ok: true, entries: v.entries, warnings: v.warnings }
 }
