@@ -10,6 +10,7 @@ import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/conte
 import { hashApiKey } from './keys'
 import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
+import { validateTestAppend, type TestActivity } from './test-append'
 
 export type ImportOutcome =
   | { status: 200; body: { ok: true; dry_run: true; lesson: ReturnType<typeof summarizePlan>; warnings: string[] } }
@@ -375,4 +376,79 @@ async function saveVocabularyAfter(lessonId: string, value: number | undefined) 
   if (value === undefined) return
   const { error } = await createAdminClient().from('lessons').update({ vocabulary_after: value }).eq('id', lessonId)
   if (error) console.error('[lesson-import] vocabulary_after not saved:', error.code, error.message)
+}
+
+// ── Append to a student test (120) ───────────────────────────────────────────
+
+/**
+ * Add lines to existing activities and / or new activities at the end of a
+ * student test (self_serve), e.g. My English Map. Append only — nothing in
+ * the test changes, so students in the middle of it and their maps are
+ * safe. Validation: validateTestAppend (test-append.ts); write:
+ * append_student_test() in one transaction.
+ */
+export async function appendToStudentTest(owner: Owner, lessonId: string, body: unknown, dryRun: boolean) {
+  if (!canManageApiKeys(owner.role)) {
+    return { status: 403 as const, body: { ok: false as const, errors: [{ message: 'Admins only.' }] } }
+  }
+  const admin = createAdminClient()
+  const { data: lesson } = await admin
+    .from('lessons')
+    .select('id, owner_id, self_serve, lesson_activities(content_set_id, mechanic_id, position, content_sets(title, content_items(data, position, item_code, cluster_code)))')
+    .eq('id', lessonId)
+    .maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return notFound
+  if (!lesson.self_serve) {
+    return {
+      status: 409 as const,
+      body: { ok: false as const, errors: [{ message: 'This lesson is not a student test; edit it with PUT /api/lessons/<id>.' }] },
+    }
+  }
+  const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
+  const setIds = acts.map(a => a.content_set_id)
+  const [{ data: elsewhere }, { data: mapItems }] = await Promise.all([
+    setIds.length
+      ? admin.from('lesson_activities').select('content_set_id').in('content_set_id', setIds).neq('lesson_id', lessonId)
+      : Promise.resolve({ data: [] as { content_set_id: string }[] }),
+    admin.from('map_items').select('item_code'),
+  ])
+  const shared = new Set((elsewhere ?? []).map(r => r.content_set_id))
+  const activities: TestActivity[] = acts.map(a => {
+    const stored = a.content_sets?.content_items ?? []
+    return {
+      id: a.content_set_id,
+      mechanic: catalogIdOf(a.mechanic_id, exportItemsOf(a.mechanic_id, stored)),
+      title: a.content_sets?.title ?? '',
+      itemCodes: [...new Set(stored.map(i => i.item_code).filter((c): c is string => !!c))],
+      shared: shared.has(a.content_set_id),
+    }
+  })
+
+  const result = validateTestAppend(body, {
+    mechanics: MECHANICS, canSetMapCodes: false, knownMapCodes: [], activities,
+    knownItemCodes: (mapItems ?? []).map(r => r.item_code as string),
+  })
+  if (!result.ok) return { status: 400 as const, body: { ok: false as const, errors: result.errors, warnings: result.warnings } }
+
+  const summary = {
+    appended: result.plan.append.map(a => ({ id: a.set_id, title: a.title, items: a.items.length, item_codes: a.items.map(i => i.item_code).filter(Boolean) })),
+    new_activities: result.plan.activities.map(a => ({ title: a.title, mechanic: a.mechanic_id, mode: a.mode, items: a.items.length, item_codes: a.items.map(i => i.item_code).filter(Boolean) })),
+  }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, test: summary, warnings: result.warnings } }
+
+  const { error } = await admin.rpc('append_student_test', {
+    p_owner: owner.id, p_lesson: lessonId,
+    p: {
+      append: result.plan.append.map(a => ({ set_id: a.set_id, items: a.items })),
+      activities: result.plan.activities.map(a => ({ title: a.title, mechanic_id: a.mechanic_id, mode: a.mode, items: a.items })),
+    },
+  })
+  if (error) {
+    console.error('[lesson-import] append_student_test failed:', error.code, error.message)
+    return {
+      status: 500 as const,
+      body: { ok: false as const, errors: [{ message: 'Nothing was added (the test is unchanged). Has migration 120 been run? Try again.' }], warnings: result.warnings },
+    }
+  }
+  return { status: 200 as const, body: { ok: true as const, lesson_id: lessonId, test: summary, warnings: result.warnings } }
 }
