@@ -198,8 +198,22 @@ so Supabase sends «Magic Link» with the code, never «Confirm signup» — tha
 template stays link-only for tutor sign-ups). `registerStudent` refuses an email that belongs to another profile.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
-**Student path (plan stage 1, 2026-12-19):** the landing page has a «Я
-учень →» card under the hero (signed-out visitors only) → `/start` → goals
+**Landing page (2026-12-19, owner: «двері порівну»):** `src/app/page.tsx`
+— hero with two equal doors «Я учень» (→ `/start`, «Уже маю акаунт» →
+`/start/login`) and «I'm a teacher» (→ `/signup`, «Sign in» → `/login`);
+signed in → «До мого кабінету» (`/go`). Then «Для учнів» (Ukrainian: test →
+map → trial), «Чому цікаво» (interactive / adaptive / simulations / more
+speaking + four public simulation lessons, `SIMULATIONS`: covers from the
+lesson-images bucket, labels checked against their real mechanics), «For
+teachers» (English), closing doors. Screenshots in
+`public/landing/` (`map.webp`, `next-steps.webp`, `live-lesson.webp`) are
+rendered from the real components with demo data — re-render them when
+those screens change. Photo slots `LANDING_PHOTOS`
+(`components/marketing/landing-photo.tsx`): a slot without a photo renders
+nothing; prompts in `docs/content/landing-photo-prompts.md`.
+
+**Student path (plan stage 1, 2026-12-19):** the landing page's «Я учень»
+door (signed-out visitors only) → `/start` → goals
 → **straight into the map test** (`loadMainTestSlug` /
 `startNextPath` in `lib/student/main-test.ts`: the first self-serve lesson
 with a slug, the same order as on `/student`; none → `/student` as before;
