@@ -352,6 +352,16 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `profiles.host_tips_hidden` (117) is no longer used. Before 117 reads fall
   back to the default, writes fail softly.
 
+## Lesson Board loading and pictures (2026-12-19)
+- The host's board is full width, 72vh; while the board state or the room
+  loads a centred spinner (`BoardLoading`) shows instead of a blank area;
+  the Excalidraw canvas is preloaded (`preloadLessonBoardCanvas`) as soon as
+  the lesson has a lesson_board activity.
+- Inserted pictures (`useLessonBoardWriteSync`): downscaled only above
+  400 KB and 2048 px; photos (JPEG) stay JPEG 0.85, PNG / WebP / GIF are
+  re-encoded as WebP 0.9 (PNG fallback), so transparency survives (JPEG
+  turned it black). Already-inserted pictures keep their old quality.
+
 ## My words — the student's own word list (stage 9a, 112)
 - The list **belongs to the student** (owner's decision, 2026-12-18): they
   add, mark «Знаю», delete; tutors don't edit it (9c: tutors may only suggest).

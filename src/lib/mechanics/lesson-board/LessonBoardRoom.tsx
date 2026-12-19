@@ -71,8 +71,9 @@ export function LessonBoardRoom({ sessionId, activityIndex, participantId, initi
         }}
       >
         <ClientSideSuspense fallback={
-          <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">
-            Loading canvas…
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-50 text-slate-400 text-sm">
+            <span className="w-7 h-7 rounded-full border-[3px] border-slate-200 border-t-violet-500 animate-spin" />
+            Connecting to the board…
           </div>
         }>
           {children}
