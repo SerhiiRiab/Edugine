@@ -16,6 +16,9 @@ describe('star map layout', () => {
     expect(ringOf(['B1', 'B1', 'B1'])).toBe(1)
     expect(ringOf(['B1', 'B1+', 'B1+'])).toBe(2)
     expect(ringOf(['B1+', 'B2', 'B2'])).toBe(3)
+    expect(ringOf(['A1', 'A1', 'A2'])).toBe(0)
+    expect(ringOf(['B2', 'C1', 'C1'])).toBe(4)
+    expect(ringOf(['C1', 'C2', 'C2'])).toBe(5)
   })
 
   it('places harder clusters further out, whatever the student knows', () => {
@@ -32,6 +35,13 @@ describe('star map layout', () => {
   })
 
   it('B1+ belongs to B1 in the level filter', () => {
-    expect(['A2', 'B1', 'B1+', 'B2', 'C1'].map(levelBand)).toEqual(['A2', 'B1', 'B1', 'B2', null])
+    expect(['A1', 'A2', 'B1', 'B1+', 'B2', 'C1', 'C2', 'X'].map(levelBand)).toEqual(['A1', 'A2', 'B1', 'B1', 'B2', 'C1', 'C2', null])
+  })
+  it('sizes the full view from the outermost ring in use', () => {
+    const c = (code: string, level: string) => ({ code, state: 'fog' as const, nodes: [{ code: code + '.1', level }] })
+    expect(starLayout([c('G1', 'A2'), c('G8', 'B2')], []).outer).toBe(500)
+    const wide = starLayout([c('G1', 'A2'), c('G8', 'B2'), c('G20', 'C1'), c('G21', 'C2')], [])
+    expect(wide.outer).toBe(740)
+    expect(wide.rings.map(r => r.label)).toContain('C2')
   })
 })
