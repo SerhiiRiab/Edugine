@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  ArrowRight, CalendarCheck, ClipboardCheck, GraduationCap, Map as MapIcon, Sparkles,
+  ArrowRight, CalendarCheck, ClipboardCheck, GraduationCap, Map as MapIcon,
   MousePointerClick, SlidersHorizontal, Drama, Mic, TrendingUp, Shuffle, EyeOff, Route,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
@@ -36,7 +36,11 @@ export default async function Home() {
         <section className="relative max-w-6xl mx-auto px-6 pt-10 pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
           <div>
             <p className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-white/85 text-sm font-medium mb-6">
-              <Sparkles className="w-4 h-4" />Індивідуальні уроки англійської
+              <span aria-hidden className="relative flex w-2.5 h-2.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-rose-500" />
+              </span>
+              Живі уроки англійської з викладачем
             </p>
             <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.05]">
               Англійська за картою знань
@@ -170,7 +174,7 @@ export default async function Home() {
         {/* Ordinary lessons vs lessons by the map */}
         <div className="mt-20 rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm">
           <div className="grid grid-cols-2 text-sm font-bold">
-            <div className="px-5 py-4 bg-slate-50 text-slate-500">Звичайні індивідуальні уроки</div>
+            <div className="px-5 py-4 bg-slate-50 text-slate-500">Звичайні уроки</div>
             <div className="px-5 py-4 bg-violet-600 text-white">Уроки за картою знань</div>
           </div>
           {([
