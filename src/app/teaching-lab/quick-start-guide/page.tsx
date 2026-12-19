@@ -8,20 +8,20 @@ export const metadata: Metadata = {
   title: 'Quick Start Guide — Teaching Lab | Edugine',
   description:
     'Everything you need to know to teach on Edugine, in one page — starting a lesson, building your own, running a session, and tips for the best flow.',
-  alternates: { canonical: 'https://edugine.app/teaching-lab/quick-start-guide' },
+  alternates: { canonical: 'https://www.edugine.app/teaching-lab/quick-start-guide' },
   openGraph: {
     type: 'article',
-    url: 'https://edugine.app/teaching-lab/quick-start-guide',
+    url: 'https://www.edugine.app/teaching-lab/quick-start-guide',
     siteName: 'Edugine',
     title: 'Quick Start Guide — Teaching Lab | Edugine',
     description: 'Everything you need to know, in one page.',
-    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Quick Start Guide — Edugine' }],
+    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Quick Start Guide — Edugine' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Quick Start Guide — Teaching Lab | Edugine',
     description: 'Everything you need to know, in one page.',
-    images: ['https://edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-image.jpg'],
   },
 }
 

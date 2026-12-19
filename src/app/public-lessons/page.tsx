@@ -8,22 +8,22 @@ export const metadata: Metadata = {
   title: 'Public Lessons & Programs — Free Interactive English Lessons | Edugine',
   description:
     'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-  alternates: { canonical: 'https://edugine.app/public-lessons' },
+  alternates: { canonical: 'https://www.edugine.app/public-lessons' },
   openGraph: {
     type: 'website',
-    url: 'https://edugine.app/public-lessons',
+    url: 'https://www.edugine.app/public-lessons',
     siteName: 'Edugine',
     title: 'Public Lessons & Programs — Free Interactive English Lessons | Edugine',
     description:
       'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine Public Lessons' }],
+    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine Public Lessons' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Public Lessons & Programs — Free Interactive English Lessons | Edugine',
     description:
       'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-    images: ['https://edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-image.jpg'],
   },
 }
 

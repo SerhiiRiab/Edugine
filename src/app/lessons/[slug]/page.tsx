@@ -46,7 +46,7 @@ async function fetchLessonExistence(slugOrId: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug: slugOrId } = await params
   const lesson = await fetchLesson(slugOrId)
-  const url = `https://edugine.app/lessons/${slugOrId}`
+  const url = `https://www.edugine.app/lessons/${slugOrId}`
 
   if (lesson) {
     const title = `${lesson.title} — Edugine`
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // rendered page's own metadata consistent with that.
     const ogImage = isLessonImageUrl(lesson.cover_image_url)
       ? { url: lesson.cover_image_url, alt: title }
-      : { url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: title }
+      : { url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: title }
     const noindex = lesson.visibility !== 'public'
     return {
       title,
@@ -140,10 +140,10 @@ export default async function PublicLessonPage({ params }: Props) {
     '@type': 'LearningResource',
     name: lesson.title,
     description: lesson.description ?? 'A lesson on Edugine — live interactive English lessons.',
-    url: `https://edugine.app/lessons/${slugOrId}`,
+    url: `https://www.edugine.app/lessons/${slugOrId}`,
     ...(lesson.level ? { educationalLevel: lesson.level } : {}),
     learningResourceType: 'Interactive lesson',
-    provider: { '@type': 'Organization', name: 'Edugine', url: 'https://edugine.app' },
+    provider: { '@type': 'Organization', name: 'Edugine', url: 'https://www.edugine.app' },
     ...(creatorProfile?.full_name ? { author: { '@type': 'Person', name: creatorProfile.full_name } } : {}),
   }
 

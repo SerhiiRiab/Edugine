@@ -8,20 +8,20 @@ export const metadata: Metadata = {
   title: 'Your First Lesson — Teaching Lab | Edugine',
   description:
     'From zero to your first live session in 5 minutes. A step-by-step guide to running your first interactive lesson with a student on Edugine.',
-  alternates: { canonical: 'https://edugine.app/teaching-lab/your-first-lesson' },
+  alternates: { canonical: 'https://www.edugine.app/teaching-lab/your-first-lesson' },
   openGraph: {
     type: 'article',
-    url: 'https://edugine.app/teaching-lab/your-first-lesson',
+    url: 'https://www.edugine.app/teaching-lab/your-first-lesson',
     siteName: 'Edugine',
     title: 'Your First Lesson — Teaching Lab | Edugine',
     description: 'From zero to your first live session in 5 minutes.',
-    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Your First Lesson — Edugine' }],
+    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Your First Lesson — Edugine' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Your First Lesson — Teaching Lab | Edugine',
     description: 'From zero to your first live session in 5 minutes.',
-    images: ['https://edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-image.jpg'],
   },
 }
 

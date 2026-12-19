@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { TEACHING_LAB_MECHANICS } from '@/lib/teaching-lab/mechanics-data'
 
-const BASE = 'https://edugine.app'
+const BASE = 'https://www.edugine.app'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let lessons: Array<{ slug: string; updated_at: string }> | null = null

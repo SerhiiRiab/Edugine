@@ -23,10 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = post.metaTitle || `${post.title} | Edugine Blog`
   const description = post.metaDescription || post.excerpt || undefined
-  const url = `https://edugine.app/blog/${post.slug}`
+  const url = `https://www.edugine.app/blog/${post.slug}`
   const imageUrl = post.coverImage
     ? urlForImage(post.coverImage).width(1200).height(630).fit('crop').url()
-    : 'https://edugine.app/og-image.jpg'
+    : 'https://www.edugine.app/og-image.jpg'
 
   return {
     title,

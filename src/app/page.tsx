@@ -14,14 +14,14 @@ import { SCHOOL_NAME } from '@/lib/copy/positioning'
 // What a shared link shows (Telegram, Viber, Facebook…): Ukrainian, for students.
 const TITLE = `${SCHOOL_NAME} — англійська за картою знань`
 const DESCRIPTION = 'Живі уроки англійської з викладачем і карта ваших знань: що вже вмієте, що знаєте лише пасивно і що тримає вас на місці. Тест → карта → безкоштовний пробний урок.'
-const OG_IMAGE = { url: 'https://edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: TITLE }
+const OG_IMAGE = { url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: TITLE }
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: 'https://edugine.app' },
+  alternates: { canonical: 'https://www.edugine.app' },
   openGraph: {
-    type: 'website', url: 'https://edugine.app', siteName: SCHOOL_NAME, locale: 'uk_UA',
+    type: 'website', url: 'https://www.edugine.app', siteName: SCHOOL_NAME, locale: 'uk_UA',
     title: TITLE, description: DESCRIPTION, images: [OG_IMAGE],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },

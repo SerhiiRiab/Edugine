@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://edugine.app'),
+  metadataBase: new URL('https://www.edugine.app'),
   title: 'Edugine — Live Interactive English Lessons',
   description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
   keywords: 'live English lessons, interactive lessons, English knowledge map, adaptive English test, speaking activities, small group lessons',
@@ -24,17 +24,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: 'https://edugine.app',
+    url: 'https://www.edugine.app',
     siteName: 'Edugine',
     title: 'Edugine — Live Interactive English Lessons',
     description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
-    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine' }],
+    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Edugine — Live Interactive English Lessons',
     description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
-    images: ['https://edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-image.jpg'],
   },
 };
 
@@ -42,8 +42,8 @@ const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Edugine',
-  url: 'https://edugine.app',
-  logo: 'https://edugine.app/edugine-network.svg',
+  url: 'https://www.edugine.app',
+  logo: 'https://www.edugine.app/edugine-network.svg',
   description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
 }
 
@@ -51,7 +51,7 @@ const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Edugine',
-  url: 'https://edugine.app',
+  url: 'https://www.edugine.app',
 }
 
 export default function RootLayout({
