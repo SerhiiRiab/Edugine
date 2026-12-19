@@ -8,6 +8,8 @@ import { getRecentContactMessages } from '@/lib/actions/contact'
 import { ApiKeysSection, type ApiKeyRow } from './api-keys'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageApiKeys } from '@/lib/auth/roles'
+import { HostTipsSettings } from './host-tips-settings'
+import { loadHostTipPrefs } from '@/lib/actions/host-tips'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -26,6 +28,7 @@ export default async function SettingsPage() {
   const plan = (profile?.plan as 'free' | 'pro') ?? 'free'
   const proExpiresAt = profile?.pro_expires_at ?? null
   const recentMessages = await getRecentContactMessages()
+  const hostTips = await loadHostTipPrefs()
 
   // Personal API keys (095): admins only. Missing table → no section.
   const me = await getCurrentProfile()
@@ -76,6 +79,8 @@ export default async function SettingsPage() {
         initialBio={profile?.bio ?? ''}
         initialWebsite={profile?.website ?? ''}
       />
+
+      <HostTipsSettings initial={hostTips} />
 
       {apiKeys && <ApiKeysSection keys={apiKeys} />}
 
