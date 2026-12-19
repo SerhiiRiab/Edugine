@@ -601,6 +601,12 @@ the trial card (`#trial`) while there is no request.
   are drawn only when a cluster sits there, and the full view grows from
   `layout.outer` (500 → the old -60 / -50 / 1120). A1 skills sit in «Основа».
   So adding C1 / C2 / A1 nodes to `nodes.csv` needs no screen change.
+  **Opens zoomed in** (owner, 2026-12-19: the whole sky was too small to
+  read): `homeRadius(level, outer, compact)` in `star-layout.ts` (tested) —
+  the student's level and the next one in view (A2 → upper-B1 ring, B1 →
+  B2, B2 → C1; no level → all); a phone-wide map (< 640 px, set after
+  mount) one ring closer. Picking a level in the filter and closing a panel
+  fly back to that view; «⤢ Уся карта» shows everything.
   **Level filter** «Усі · A2 · B1 · B2» (opens on the nearest level not closed;
   «Усі» if none) is cumulative: a level lights itself
   and everything below (B1+ = «верхня частина B1» inside B1; labelled «рівні

@@ -8,7 +8,7 @@ import { addLearningWish } from '@/lib/actions/wishes'
 import { startTopicCheck } from '@/lib/actions/self-test'
 import { canOfferTopicCheck } from '@/lib/map/topic-check'
 import { useRouter } from 'next/navigation'
-import { LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
+import { homeRadius, LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
 // The student's map as a star chart (ported from the prototype): clusters are
@@ -106,7 +106,10 @@ export function StarMap({ map, lessons, wishes, checks }: {
   const sheetLevel: LevelBand = level ?? nearest ?? 'B1'
   const [full, setFull] = useState(false)
   const [focus, setFocus] = useState<ShownState | null>(null)
-  const [view, setView] = useState(FULL_VIEW)
+  // Opens closer in, on the student's level (homeRadius); «⤢ Уся карта» shows everything.
+  const compact = useRef(false)
+  const homeOf = (l: LevelBand | null) => fullView(homeRadius(l, layout.outer, compact.current))
+  const [view, setView] = useState(() => homeOf(level))
   const svgRef = useRef<SVGSVGElement>(null)
   const viewRef = useRef(view)
   viewRef.current = view
@@ -153,8 +156,16 @@ export function StarMap({ map, lessons, wishes, checks }: {
   }
   function close() {
     setSel(null)
-    zoomTo(FULL_VIEW.x, FULL_VIEW.y, FULL_VIEW.w)
+    const h = homeOf(level)
+    zoomTo(h.x, h.y, h.w)
   }
+
+  // A phone-wide map opens one ring closer (set after mount: the server
+  // renders the desktop view, so hydration matches).
+  useEffect(() => {
+    if ((svgRef.current?.clientWidth ?? 1000) < 640) { compact.current = true; setView(homeOf(level)) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Wheel zoom needs a non-passive listener to stop the page scrolling.
   useEffect(() => {
@@ -280,7 +291,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
         <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
           <div role="group" aria-label="Рівень" className="flex rounded-xl border border-[#27346a] bg-[#0b1438e6] p-0.5 text-sm">
             {([null, ...bands] as const).map(l => (
-              <button key={l ?? 'all'} type="button" aria-pressed={sheet ? sheetLevel === l : level === l} onClick={() => { setLevel(l); if (!l) setSheet(false) }}
+              <button key={l ?? 'all'} type="button" aria-pressed={sheet ? sheetLevel === l : level === l} onClick={() => { setLevel(l); if (!l) setSheet(false); if (!sel) { const h = homeOf(l); zoomTo(h.x, h.y, h.w) } }}
                 className={`px-3 py-1.5 rounded-lg min-h-9 ${(sheet ? sheetLevel === l : level === l) ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
                 {l ?? 'Усі'}
               </button>

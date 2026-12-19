@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { learningOrder, levelBand, ringOf, starLayout, territoryOf } from './star-layout'
+import { homeRadius, learningOrder, levelBand, ringOf, starLayout, territoryOf } from './star-layout'
 
 describe('star map layout', () => {
   it('puts prerequisites first inside a constellation', () => {
@@ -43,5 +43,24 @@ describe('star map layout', () => {
     const wide = starLayout([c('G1', 'A2'), c('G8', 'B2'), c('G20', 'C1'), c('G21', 'C2')], [])
     expect(wide.outer).toBe(740)
     expect(wide.rings.map(r => r.label)).toContain('C2')
+  })
+})
+
+describe('homeRadius: how far out the map opens', () => {
+  it('keeps the student level and the next one in view, never past the outer ring', () => {
+    expect(homeRadius('A2', 740)).toBe(380)
+    expect(homeRadius('B1', 740)).toBe(500)
+    expect(homeRadius('B2', 740)).toBe(620)
+    expect(homeRadius('C1', 740)).toBe(740)
+    expect(homeRadius(null, 740)).toBe(740)
+    expect(homeRadius('B2', 500)).toBe(500)
+  })
+})
+
+describe('homeRadius on a phone-wide map', () => {
+  it('stops at the student level', () => {
+    expect(homeRadius('A2', 740, true)).toBe(285)
+    expect(homeRadius('B1', 740, true)).toBe(380)
+    expect(homeRadius(null, 740, true)).toBe(740)
   })
 })
