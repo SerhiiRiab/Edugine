@@ -6,13 +6,13 @@ const map = loadMap()
 const setD = map.items.filter(i => i.item_code.startsWith('D'))
 
 describe('topic check (125)', () => {
-  it('is offered for fog, border and «схоже, знаєте», not for firm knows / passive / fading', () => {
+  it('is offered for every state but firm knows (passive / fading too: production items can move them)', () => {
     expect(canOfferTopicCheck('fog', false)).toBe(true)
     expect(canOfferTopicCheck('border', false)).toBe(true)
     expect(canOfferTopicCheck('knows', true)).toBe(true)
     expect(canOfferTopicCheck('knows', false)).toBe(false)
-    expect(canOfferTopicCheck('passive', false)).toBe(false)
-    expect(canOfferTopicCheck('fading', false)).toBe(false)
+    expect(canOfferTopicCheck('passive', false)).toBe(true)
+    expect(canOfferTopicCheck('fading', false)).toBe(true)
   })
 
   it('queues the topic\'s set D items, production first, without ones answered before', () => {

@@ -8,7 +8,7 @@ export const TOPIC_CHECK_MAX = 5
 
 /** Map states (as the star map shows them) where the button is offered. */
 export function canOfferTopicCheck(state: string, provisional: boolean): boolean {
-  return state === 'fog' || state === 'border' || (state === 'knows' && provisional)
+  return state !== 'knows' || provisional
 }
 
 /**

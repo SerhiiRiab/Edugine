@@ -658,6 +658,7 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
       </div>
       <div className="text-sm text-[#a0abcc]">Знаєте {pct}%</div>
       {checkLeft > 0 && c.checkMethod === 'test' && canOfferTopicCheck(c.state, c.provisional) && <CheckButton c={c} left={checkLeft} />}
+      {c.checkMethod === 'speaking' && <TutorChecks c={c} wishes={wishes} />}
       {/* Right under «Перевірити» (owner, 2026-12-19): after a check shows a gap, the next move is here, not below the lessons. */}
       {wishes && <WishButton c={c} wishes={wishes} saved={!!wished} onSaved={() => onWished?.()} />}
 
@@ -693,7 +694,7 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
       <h3 className="text-xs text-[#a0abcc] mt-5 mb-1.5">Що далі тут</h3>
       <p className="text-sm text-[#a0abcc]">
         {isStep ? `Це ваш наступний крок: навчитися ${c.skill}.`
-          : c.state === 'fog' ? (c.checkMethod === 'speaking' ? 'Говоріння тест не бачить. Подивимося разом на пробному уроці.' : 'Цю ділянку тест ще не бачив. Відкриємо на уроках.')
+          : c.state === 'fog' ? (c.checkMethod === 'speaking' ? 'Почнемо з розмови з викладачем: вона покаже, з чого тут починати.' : 'Цю ділянку тест ще не бачив. Відкриємо на уроках.')
           : c.state === 'knows' ? (c.provisional ? 'Схоже, знаєте: перевіримо ще одним завданням або на уроці.' : 'Тут усе гаразд. Повернемось сюди для повторення.')
           : 'Тут поки треба закріпити те, на що ця тема спирається.'}
       </p>
@@ -774,6 +775,23 @@ function skillsWord(n: number) {
  *  (no tutor yet): saves a learning wish for this topic (121) or, in the
  *  lesson sheet, for this lesson (122). */
 /** «Перевірити» (125): a few tasks on this topic only, then back to the map. */
+/** Speaking / writing topics: no «Перевірити» (a written task can't show
+ *  them), so say who checks them instead (owner, 2026-12-19). */
+function TutorChecks({ c, wishes }: { c: MapClusterView; wishes?: MapWishes }) {
+  const writing = c.code.startsWith('W')
+  const where = !wishes || wishes.mode === 'plan' ? 'на уроці' : 'на пробному уроці'
+  return (
+    <div className="mt-4 rounded-xl border border-[#3a4a8a] bg-[#16245a] p-3">
+      <div className="text-sm font-semibold">{writing ? 'Письмо перевіряє викладач' : 'Це вміння перевіряє викладач у розмові'}</div>
+      <p className="text-xs text-[#a0abcc] mt-1">
+        {writing
+          ? `Тест цього не бачить. Викладач подивиться ваші тексти ${where} і оновить карту.`
+          : `Письмове завдання не покаже, як ви говорите. Послухаємо ${where} і оновимо карту.`}
+      </p>
+    </div>
+  )
+}
+
 function CheckButton({ c, left }: { c: MapClusterView; left: number }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
