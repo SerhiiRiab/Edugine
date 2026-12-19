@@ -507,7 +507,8 @@ the trial card (`#trial`) while there is no request.
   thresholds). Seeds are **generated**: `node scripts/gen-karta-seed.mjs`
   (from `docs/karta/` nodes.csv, node_edges.csv, bank.md; fails on
   inconsistencies). Change the docs, regenerate, ship as a new migration.
-  The latest seed migration is **124** (`124_map_set_d.sql`): **set D**,
+  **124** (`124_map_set_d.sql`, map_items rows only; 119 stays the full
+  seed, `ITEM_MIGRATIONS` in `test-seed.ts` adds them): **set D**,
   86 items D1–D86 (`bank.md`, section «My English Map: перевірка теми»; 4 per
   test topic A2–B1+, G15 / G16 5; wave 2 — R1, B2, C1 — later) for the star
   map's «Перевірити» button (a 3–5 item mini-test on one topic; button and
@@ -515,7 +516,7 @@ the trial card (`#trial`) while there is no request.
   перевірка теми»** (`6fb37f29-…`, imported 2026-12-19, private; an admin
   turns on Student test when the button is built), so the main test (which
   asks only its own lesson's items) is unchanged; engine tests simulate the
-  main test without set D. Before that, **119** (`119_map_test_c1.sql`): the test's
+  main test without set D. The latest full seed migration is **119** (`119_map_test_c1.sql`): the test's
   **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
   `map_clusters.block` allows it), 13 items of set **C** (C1–C13 in
   `bank.md`), gate `upper_gate_min_ratio` = 0.6 after the upper block
@@ -539,7 +540,7 @@ the trial card (`#trial`) while there is no request.
   G15 / G16 have no test items yet, so `block` is NULL — they stay out of
   the adaptive test and its gates until items are added. Engine tests read
   the seed from `SEED_MIGRATION` in `lib/map/test-seed.ts` — point it at the
-  newest seed migration. Inner star-map rings widened (Основа 160, B1 285)
+  newest full seed migration (items-only ones go in `ITEM_MIGRATIONS`). Inner star-map rings widened (Основа 160, B1 285)
   for the extra A2 clusters.
 - Per student: `student_cluster_states`, `student_node_states`,
   `student_map_history` (prev_state + source test/lesson/tutor). Read: the
