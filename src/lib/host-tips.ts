@@ -30,13 +30,13 @@ const contentBlock: HostTip = {
   title: 'Reading / Video',
   students: 'Everyone sees the same text or video; discussion questions and True / False cards come up when you start them.',
   you: 'The material, then the questions one by one and who has clicked "Got it".',
-  next: 'Give them time to read or watch, then "Start Discussion" or "Start Comprehension Check" ("Reveal Answer" after each card). Then "Finish".',
+  next: 'Give them time to read or watch, then "Start Discussion" or "Start Comprehension Check" ("Reveal Answer" after each card). Then "Next activity →".',
   buttons: [
     ['Start Discussion', 'shows the discussion questions to everyone, one by one'],
     ['End Discussion', 'closes the questions'],
     ['Start Comprehension Check', 'starts the True / False cards'],
     ['Reveal Answer', 'shows the answer to the current card'],
-    ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
   ],
 }
 
@@ -261,7 +261,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Skip turn', 'skips a student who isn\'t ready'],
       ['Next prompt', 'a new question'],
       ['Finish Talk Time', 'ends the activity'],
-      ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
   'story_builder:shared': {
@@ -272,7 +272,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
     buttons: [
       ['Skip turn', 'passes the turn if the writer is stuck'],
       ['Finish story', 'ends the writing; then read the story together'],
-      ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
   'speed_debate:shared': {
@@ -284,7 +284,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Start Debate', 'shows the statement and positions'],
       ['Start', 'starts the timer (Pause / Resume, Reset)'],
       ['Finish debate', 'ends the activity'],
-      ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
   'debate_roulette:shared': {
@@ -304,13 +304,13 @@ export const HOST_TIPS: Record<string, HostTip> = {
     title: 'Speaking Challenge',
     students: 'A word appears; the student whose turn it is uses it in a sentence before the time runs out.',
     you: 'The word, the turn order and the timer.',
-    next: '"Start Challenge"; "Got it!" when they used it well, "Next Word" to skip, "Next Student" to pass. "Finish" when all have had turns.',
+    next: '"Start Challenge"; "Got it!" when they used it well, "Next Word" to skip, "Next Student" to pass. "Next activity →" when all have had turns.',
     buttons: [
       ['Start Challenge', 'shows the first word and starts the clock'],
       ['Got it!', 'the student used the word well: next word'],
       ['Next Word', 'skips to another word'],
       ['Next Student', 'passes the turn'],
-      ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
   'taboo:shared': {
@@ -348,7 +348,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Start Roleplay', 'starts once the roles are taken'],
       ['Pause', 'stops the timer for a moment'],
       ['Finish roleplay', 'ends it; then discuss the goals'],
-      ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
   'hidden_role:shared': {
@@ -426,9 +426,9 @@ export const HOST_TIPS: Record<string, HostTip> = {
     title: 'Lesson Board',
     students: 'A shared whiteboard: they see everything you draw and can draw too.',
     you: 'The same board with the drawing tools.',
-    next: 'Explain on the board; press "Finish" when you are done to move on.',
+    next: 'Explain on the board, then "Next activity →".',
     buttons: [
-      ['Finish', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
 }
