@@ -5,7 +5,10 @@ import {
 } from './engine'
 import { loadMap } from './test-seed'
 
-const map = loadMap()
+const full = loadMap()
+// The main test asks only the items of its own lesson (sets A–C); set D (124)
+// lives in the «Topic Check» lesson, so simulations leave it out.
+const map = { ...full, items: full.items.filter(i => !i.item_code.startsWith('D')) }
 const itemOf = (code: string) => map.items.find(i => i.item_code === code)!
 
 /** Run the adaptive test with a fictional student; returns the answers. */
@@ -31,6 +34,7 @@ describe('seed data', () => {
     expect(map.nodes).toHaveLength(200)
     expect(map.nodeEdges).toHaveLength(143)
     expect(map.items).toHaveLength(73)
+    expect(full.items).toHaveLength(159)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
   })
 
@@ -54,10 +58,21 @@ describe('seed data', () => {
     }
   })
 
-  it('116: the A2 clusters without items stay out of the adaptive test', () => {
+  it('116: the A2 clusters without main-test items stay out of the adaptive test', () => {
     for (const code of ['G15', 'G16', 'F6']) {
       expect(map.clusters.find(c => c.code === code)?.block).toBeNull()
       expect(map.items.some(i => i.cluster_code === code)).toBe(false)
+    }
+  })
+
+  it('124: set D has a production and a recognition item in every topic it covers', () => {
+    const d = full.items.filter(i => i.item_code.startsWith('D'))
+    expect(d).toHaveLength(86)
+    for (const code of new Set(d.map(i => i.cluster_code))) {
+      const items = d.filter(i => i.cluster_code === code)
+      expect(items.length, code).toBeGreaterThanOrEqual(4)
+      expect(items.some(i => i.kind === 'production'), code).toBe(true)
+      expect(items.some(i => i.kind === 'recognition'), code).toBe(true)
     }
   })
 })

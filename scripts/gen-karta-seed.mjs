@@ -2,7 +2,8 @@
 //   node scripts/gen-karta-seed.mjs > /tmp/seed.sql
 // Sources: nodes.csv, node_edges.csv, bank.md (item kinds) and the cluster
 // table below (copied from spec.md «Кластери» + blocks from adaptive.md).
-// Item codes: A…, B… (sets A and B), C… (set C, the C1 block, 119).
+// Item codes: A…, B… (sets A and B), C… (set C, the C1 block, 119),
+// D… (set D, the «Перевірити» mini-test, 124).
 // Fails loudly if the files disagree (unknown cluster, item without a node…).
 
 import { readFileSync } from 'node:fs'
@@ -119,7 +120,7 @@ for (const line of bank) {
   else if (line.startsWith('## ')) inBank = false
   if (!inBank) continue
   if (/^#{3}\s/.test(line) || /\((П|В)\)[^`]*:\s*$/.test(line)) kind = line.includes('(П)') ? 'production' : line.includes('(В)') ? 'recognition' : null
-  const m = line.match(/\{([ABC]\d+)\s+([A-Z]\d+)\}\s*$/)
+  const m = line.match(/\{([ABCD]\d+)\s+([A-Z]\d+)\}\s*$/)
   if (!m) continue
   const [, code, cluster] = m
   if (items.some(i => i.code === code)) continue // A30: two statements, one item

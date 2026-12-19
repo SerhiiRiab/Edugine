@@ -1,123 +1,123 @@
 code,cluster_code,type,level,can_do,evidence
-G1.1,G1,grammar,A2,"Говорити про звички, розклади й факти (Present Simple, -s у 3-й особі)",
+G1.1,G1,grammar,A2,"Говорити про звички, розклади й факти (Present Simple, -s у 3-й особі)",D15
 G1.2,G1,grammar,A2,"Описувати, що відбувається зараз (Present Continuous)",A1
 G1.3,G1,grammar,B1,Розрізняти постійне і тимчасове: usually проти these days,B2
 G1.4,G1,grammar,B1,"Не ставити дієслова стану в Continuous: know, like, smell",B1
-G1.5,G1,grammar,B1,Будувати питання й заперечення в теперішніх часах,
-G1.6,G1,grammar,B1+,"Розрізняти два значення think, have, see: I think проти I'm thinking",
-G1.7,G1,grammar,A2,"Ставити слова частоти на своє місце: I usually get up early, He is always late",
-G2.1,G2,grammar,A2,Розповідати про завершені події в минулому (Past Simple),
-G2.2,G2,grammar,A2,Знати минулі форми й дієприкметники частих неправильних дієслів,
-G2.3,G2,grammar,A2,Питати й заперечувати в Past Simple через did,B4
+G1.5,G1,grammar,B1,Будувати питання й заперечення в теперішніх часах,D16
+G1.6,G1,grammar,B1+,"Розрізняти два значення think, have, see: I think проти I'm thinking",D17
+G1.7,G1,grammar,A2,"Ставити слова частоти на своє місце: I usually get up early, He is always late",D18
+G2.1,G2,grammar,A2,Розповідати про завершені події в минулому (Past Simple),D20
+G2.2,G2,grammar,A2,Знати минулі форми й дієприкметники частих неправильних дієслів,D19
+G2.3,G2,grammar,A2,Питати й заперечувати в Past Simple через did,B4;D21
 G2.4,G2,grammar,B1,"Поєднувати тло і подію: was doing, коли щось сталося",A4
-G2.5,G2,grammar,B1,Говорити про минулі звички: used to,B3
+G2.5,G2,grammar,B1,Говорити про минулі звички: used to,B3;D22
 G3.1,G3,grammar,B1,"Розповідати про життєвий досвід: ever, never",A7;B6
 G3.2,G3,grammar,B1,"Говорити про результат, важливий зараз: I've lost my keys",
-G3.3,G3,grammar,B1,"Говорити, як довго щось триває досі: for, since",B5
-G3.4,G3,grammar,B1,"Обирати Past Simple, коли час події названо",A8
-G3.5,G3,grammar,B1,"Вживати just, already, yet",
-G4.1,G4,grammar,B1+,Утворювати Present Perfect Continuous для тривалої дії до тепер,
-G4.2,G4,grammar,B1+,Пояснювати видимий слід нещодавньої дії: You look tired. Have you been…?,A18
-G4.3,G4,grammar,B1+,"Обирати Simple для «скільки зроблено», Continuous для «як довго»",A19
-G4.4,G4,grammar,B2,"Лишати дієслова стану в Simple: have known, а не have been knowing",B7
-G5.1,G5,grammar,B1,"Показувати, що одна подія сталася раніше за іншу (Past Perfect)",A22
+G3.3,G3,grammar,B1,"Говорити, як довго щось триває досі: for, since",B5;D25
+G3.4,G3,grammar,B1,"Обирати Past Simple, коли час події названо",A8;D26
+G3.5,G3,grammar,B1,"Вживати just, already, yet",D23;D24
+G4.1,G4,grammar,B1+,Утворювати Present Perfect Continuous для тривалої дії до тепер,D27
+G4.2,G4,grammar,B1+,Пояснювати видимий слід нещодавньої дії: You look tired. Have you been…?,A18;D30
+G4.3,G4,grammar,B1+,"Обирати Simple для «скільки зроблено», Continuous для «як довго»",A19;D28
+G4.4,G4,grammar,B2,"Лишати дієслова стану в Simple: have known, а не have been knowing",B7;D29
+G5.1,G5,grammar,B1,"Показувати, що одна подія сталася раніше за іншу (Past Perfect)",A22;D33
 G5.2,G5,grammar,B1+,Пояснювати причину в минулому через Past Perfect,B8
-G5.3,G5,grammar,B1+,Говорити про досвід до моменту в минулому: had never done before,A23
-G5.4,G5,grammar,B2,"Поєднувати by the time, before, after з Past Perfect",
-G5.5,G5,grammar,B2,Описувати тривалу дію до моменту в минулому: had been waiting,
-G6.1,G6,grammar,A2,Говорити про плани й наміри: going to,
+G5.3,G5,grammar,B1+,Говорити про досвід до моменту в минулому: had never done before,A23;D34
+G5.4,G5,grammar,B2,"Поєднувати by the time, before, after з Past Perfect",D31
+G5.5,G5,grammar,B2,Описувати тривалу дію до моменту в минулому: had been waiting,D32
+G6.1,G6,grammar,A2,Говорити про плани й наміри: going to,D35
 G6.2,G6,grammar,B1,"Вирішувати в момент мовлення, обіцяти, пропонувати: will",B9
 G6.3,G6,grammar,B1,"Прогнозувати за тим, що видно зараз: It's going to rain",A5
 G6.4,G6,grammar,B1,Говорити про домовленості з календаря: I'm seeing the dentist at 4,B10
-G6.5,G6,grammar,B1,Висловлювати прогноз-думку: I think it will…,
-G6.6,G6,grammar,B1+,"Ставити теперішній час після when, as soon as про майбутнє",
-G7.1,G7,grammar,B1,"Говорити про реальну умову в майбутньому: if + Present, will",B11
+G6.5,G6,grammar,B1,Висловлювати прогноз-думку: I think it will…,D38
+G6.6,G6,grammar,B1+,"Ставити теперішній час після when, as soon as про майбутнє",D36;D37
+G7.1,G7,grammar,B1,"Говорити про реальну умову в майбутньому: if + Present, will",B11;D42
 G7.2,G7,grammar,B1,"Говорити про уявну умову тепер: if + Past, would",A13
 G7.3,G7,grammar,B1,Обирати між реальною та уявною умовою за змістом,A14
 G7.4,G7,grammar,B1,Радити через If I were you,B12
-G7.5,G7,grammar,B1+,"Вживати unless, as long as, in case",
-G7.6,G7,grammar,A2,"Говорити про загальні закономірності: if you heat ice, it melts",
+G7.5,G7,grammar,B1+,"Вживати unless, as long as, in case",D39;D40
+G7.6,G7,grammar,A2,"Говорити про загальні закономірності: if you heat ice, it melts",D41
 G8.1,G8,grammar,B2,"Говорити про уявне минуле: if + had done, would have done",A26
 G8.2,G8,grammar,B2,Поєднувати минулу умову з теперішнім наслідком (змішані умовні),A27
 G8.3,G8,grammar,B1+,Шкодувати про теперішнє: I wish + Past,
 G8.4,G8,grammar,B2,Шкодувати про минуле: I wish + had done,B13
 G8.5,G8,grammar,B2,"Висловлювати жаль і критику через should have, could have",
-G9.1,G9,grammar,B1,"Вживати пасив у теперішньому: is made, is spoken",B15
-G9.2,G9,grammar,B1,Вживати пасив у минулому: was built,A15
+G9.1,G9,grammar,B1,"Вживати пасив у теперішньому: is made, is spoken",B15;D45
+G9.2,G9,grammar,B1,Вживати пасив у минулому: was built,A15;D46
 G9.3,G9,grammar,B1+,Вживати пасив у Present Perfect: has been stolen,B14
 G9.4,G9,grammar,B1+,"Вживати пасив з модальними й майбутнім: will be sent, can be done",A16
 G9.5,G9,grammar,B1+,"Додавати by + виконавець лише тоді, коли це важливо",
-G9.6,G9,grammar,B2,Говорити про послугу: have something done,
+G9.6,G9,grammar,B2,Говорити про послугу: have something done,D43;D44
 G10.1,G10,grammar,B1,"Говорити про обов'язок: must, have to",
 G10.2,G10,grammar,B1,Розрізняти «не треба» і «не можна»: don't have to проти mustn't,A20
-G10.3,G10,grammar,B1,"Радити: should, ought to",
+G10.3,G10,grammar,B1,"Радити: should, ought to",D49
 G10.4,G10,grammar,B1,"Говорити про можливість зараз: might, may, could",B16
-G10.5,G10,grammar,B1+,"Робити впевнений висновок про тепер: must be, can't be",
+G10.5,G10,grammar,B1+,"Робити впевнений висновок про тепер: must be, can't be",D47;D48
 G10.6,G10,grammar,B2,"Робити висновок про минуле: must have done, can't have done",A21
-G10.7,G10,grammar,B1,"Просити й питати дозволу: can, could, would you mind",
+G10.7,G10,grammar,B1,"Просити й питати дозволу: can, could, would you mind",D50
 G10.8,G10,grammar,A2,"Пропонувати й замовляти ввічливо: Would you like…? I'd like…",
 G10.9,G10,grammar,A2,"Пропонувати щось зробити разом: Let's…, Why don't we…? Shall we…?",
 G10.10,G10,grammar,A2,"Говорити про вміння: can, can't",
 G11.1,G11,grammar,B1,Переказувати твердження зі зсувом часу назад: She said she was…,B17
-G11.2,G11,grammar,B1,"Розрізняти say і tell: told me, said that",B18
+G11.2,G11,grammar,B1,"Розрізняти say і tell: told me, said that",B18;D54
 G11.3,G11,grammar,B1+,Переказувати питання з прямим порядком слів: asked where I lived,A25
-G11.4,G11,grammar,B1+,"Переказувати прохання й накази: asked me to, told me not to",
+G11.4,G11,grammar,B1+,"Переказувати прохання й накази: asked me to, told me not to",D51;D52
 G11.5,G11,grammar,B2,"Не зсувати час, коли сказане досі правда",
-G11.6,G11,grammar,B2,"Переказувати через suggest, offer, refuse, explain",
-G12.1,G12,grammar,B1,"Пояснювати, про кого чи що мова: who, which, that",
+G11.6,G11,grammar,B2,"Переказувати через suggest, offer, refuse, explain",D53
+G12.1,G12,grammar,B1,"Пояснювати, про кого чи що мова: who, which, that",D11
 G12.2,G12,grammar,B1,Вживати whose,A10
 G12.3,G12,grammar,B1+,"Пропускати займенник, коли він додаток: the book I told you about",B19
-G12.4,G12,grammar,B2,"Додавати інформацію через кому без that: My brother, who lives…",B20
-G12.5,G12,grammar,B2,"Вживати where, when у відносних підрядних",
-G12.6,G12,grammar,B2,Ставити прийменник у кінець: the person I spoke to,
-G13.1,G13,grammar,B1,"Ставити -ing після enjoy, mind, finish, avoid",A11
+G12.4,G12,grammar,B2,"Додавати інформацію через кому без that: My brother, who lives…",B20;D14
+G12.5,G12,grammar,B2,"Вживати where, when у відносних підрядних",D12
+G12.6,G12,grammar,B2,Ставити прийменник у кінець: the person I spoke to,D13
+G13.1,G13,grammar,B1,"Ставити -ing після enjoy, mind, finish, avoid",A11;D58
 G13.2,G13,grammar,B1,"Ставити to + дієслово після want, decide, plan, hope",B21
 G13.3,G13,grammar,B1+,"Розрізняти stop, remember, try з -ing і з to",B22
-G13.4,G13,grammar,B1,"Ставити -ing після прийменника: interested in doing, before leaving",
-G13.5,G13,grammar,B1,Пояснювати мету через to: I went out to buy bread,
-G13.6,G13,grammar,B2,Вживати make і let без to: She made me wait,
+G13.4,G13,grammar,B1,"Ставити -ing після прийменника: interested in doing, before leaving",D55
+G13.5,G13,grammar,B1,Пояснювати мету через to: I went out to buy bread,D56
+G13.6,G13,grammar,B2,Вживати make і let без to: She made me wait,D57
 G14.1,G14,grammar,A2,"Порівнювати: cheaper, more expensive",B23
-G14.2,G14,grammar,A2,"Називати найкраще з групи: the cheapest, the most expensive",
-G14.3,G14,grammar,B1,"Говорити про надмір і достатність: too, enough",A2
+G14.2,G14,grammar,A2,"Називати найкраще з групи: the cheapest, the most expensive",D59
+G14.3,G14,grammar,B1,"Говорити про надмір і достатність: too, enough",A2;D62
 G14.4,G14,grammar,B1,"Говорити про кількість: much, many, a few, a little",B24
-G14.5,G14,grammar,B1,"Порівнювати через as … as, not as … as",
-G14.6,G14,grammar,B1+,"Підсилювати порівняння: much better, a bit cheaper",
-G15.1,G15,grammar,A2,"Вживати артиклі a, an, the",
-G15.2,G15,grammar,A2,"Розрізняти злічувані й незлічувані іменники: some, any",
-G15.3,G15,grammar,A2,"Називати упаковки й міри: a bottle of, a kilo of; неправильна множина: children, people",
-G16.1,G16,grammar,A2,"Описувати, де що стоїть: next to, opposite, between",
-G16.2,G16,grammar,A2,"Називати дати й час: in July, on Monday, at 7 o'clock, the first of May",
-G16.3,G16,grammar,A2,"Ставити прийменник після прикметника: good at, afraid of, interested in",
-L1.1,L1,vocabulary,B1,"Говорити про пошук роботи: apply, CV, interview, vacancy",A9
-L1.2,L1,vocabulary,B1,"Говорити про ріст і умови: promotion, salary, contract",B25
-L1.3,L1,vocabulary,B1,"Описувати робочий день: meeting, deadline, report, schedule",
-L1.4,L1,vocabulary,B1+,"Описувати свою роль: be responsible for, deal with, in charge of",
+G14.5,G14,grammar,B1,"Порівнювати через as … as, not as … as",D60
+G14.6,G14,grammar,B1+,"Підсилювати порівняння: much better, a bit cheaper",D61
+G15.1,G15,grammar,A2,"Вживати артиклі a, an, the",D1;D2
+G15.2,G15,grammar,A2,"Розрізняти злічувані й незлічувані іменники: some, any",D3;D4
+G15.3,G15,grammar,A2,"Називати упаковки й міри: a bottle of, a kilo of; неправильна множина: children, people",D5
+G16.1,G16,grammar,A2,"Описувати, де що стоїть: next to, opposite, between",D6;D7
+G16.2,G16,grammar,A2,"Називати дати й час: in July, on Monday, at 7 o'clock, the first of May",D8;D9
+G16.3,G16,grammar,A2,"Ставити прийменник після прикметника: good at, afraid of, interested in",D10
+L1.1,L1,vocabulary,B1,"Говорити про пошук роботи: apply, CV, interview, vacancy",A9;D66
+L1.2,L1,vocabulary,B1,"Говорити про ріст і умови: promotion, salary, contract",B25;D65
+L1.3,L1,vocabulary,B1,"Описувати робочий день: meeting, deadline, report, schedule",D63
+L1.4,L1,vocabulary,B1+,"Описувати свою роль: be responsible for, deal with, in charge of",D64
 L2.1,L2,vocabulary,A2,"Говорити про подорожі й транспорт: flight, delay, cancelled, boarding",A3
 L2.2,L2,vocabulary,A2,"Розмовляти в кафе й ресторані: bill, tip, order",B26
-L2.3,L2,vocabulary,B1,"Говорити про житло й ремонт: rent, landlord, leak, fix",
-L2.4,L2,vocabulary,B1,"Купувати й повертати товар: refund, receipt, exchange",
-L2.5,L2,vocabulary,B1,"Домовлятися з лікарем і в аптеці: appointment, prescription",
+L2.3,L2,vocabulary,B1,"Говорити про житло й ремонт: rent, landlord, leak, fix",D67
+L2.4,L2,vocabulary,B1,"Купувати й повертати товар: refund, receipt, exchange",D68
+L2.5,L2,vocabulary,B1,"Домовлятися з лікарем і в аптеці: appointment, prescription",D69
 L2.6,L2,vocabulary,A2,"Орієнтуватися в місті: turn left, go past, on the corner, post office",
-L2.7,L2,vocabulary,A2,"Поселятися в готелі: reservation, check in, double room, key",
+L2.7,L2,vocabulary,A2,"Поселятися в готелі: reservation, check in, double room, key",D70
 L2.8,L2,vocabulary,A2,"Говорити про їжу й готування: ingredients, boil, slice, a recipe",
-L3.1,L3,vocabulary,B1,"Вживати make: a mistake, a decision, money",A6
+L3.1,L3,vocabulary,B1,"Вживати make: a mistake, a decision, money",A6;D74
 L3.2,L3,vocabulary,B1,"Вживати do: a favour, the shopping, homework",B27
-L3.3,L3,vocabulary,B1,"Вживати take: a break, a photo, a taxi",
-L3.4,L3,vocabulary,B1,"Вживати have: a meeting, a shower, a good time",
-L3.5,L3,vocabulary,B1+,"Підбирати прикметник до іменника: heavy traffic, strong coffee",
+L3.3,L3,vocabulary,B1,"Вживати take: a break, a photo, a taxi",D71
+L3.4,L3,vocabulary,B1,"Вживати have: a meeting, a shower, a good time",D72
+L3.5,L3,vocabulary,B1+,"Підбирати прикметник до іменника: heavy traffic, strong coffee",D73
 L4.1,L4,vocabulary,B1,"Вживати фразові дієслова дому й одягу: take off, put on, turn off",A12
-L4.2,L4,vocabulary,B1,"Вживати фразові дієслова справ: run out of, sort out, pick up",B28
-L4.3,L4,vocabulary,B1,"Вживати фразові дієслова стосунків: get on with, look after",
-L4.4,L4,vocabulary,B1+,"Ставити займенник посередині: take it off, а не take off it",
-L5.1,L5,vocabulary,B1,"Розрізняти прикметники на -ing і -ed: boring, bored",A17
+L4.2,L4,vocabulary,B1,"Вживати фразові дієслова справ: run out of, sort out, pick up",B28;D78
+L4.3,L4,vocabulary,B1,"Вживати фразові дієслова стосунків: get on with, look after",D75;D77
+L4.4,L4,vocabulary,B1+,"Ставити займенник посередині: take it off, а не take off it",D76
+L5.1,L5,vocabulary,B1,"Розрізняти прикметники на -ing і -ed: boring, bored",A17;D82
 L5.2,L5,vocabulary,B1,"Утворювати прикметники з -ful, -less, -able",B29
-L5.3,L5,vocabulary,B1,"Утворювати іменники з -ment, -tion, -ness, -er",
-L5.4,L5,vocabulary,B1+,"Утворювати протилежне через un-, in-, im-, dis-",
+L5.3,L5,vocabulary,B1,"Утворювати іменники з -ment, -tion, -ness, -er",D79
+L5.4,L5,vocabulary,B1+,"Утворювати протилежне через un-, in-, im-, dis-",D80;D81
 L6.1,L6,vocabulary,B1,"Протиставляти через although, even though",A24
-L6.2,L6,vocabulary,B1+,"Протиставляти через despite, in spite of + іменник або -ing",
-L6.3,L6,vocabulary,B1,"Протиставляти між реченнями: however, on the other hand",
+L6.2,L6,vocabulary,B1+,"Протиставляти через despite, in spite of + іменник або -ing",D83;D84
+L6.3,L6,vocabulary,B1,"Протиставляти між реченнями: however, on the other hand",D85
 L6.4,L6,vocabulary,B1+,"Пояснювати мету: so that, in order to",B30
-L6.5,L6,vocabulary,B1,"Пов'язувати причину й наслідок: because, so, as a result",
+L6.5,L6,vocabulary,B1,"Пов'язувати причину й наслідок: because, so, as a result",D86
 R1.1,R1,skill,B1,Розуміти головну думку короткого тексту,A28
 R1.2,R1,skill,B1,"Знаходити конкретну деталь: цифру, ім'я, дату",A29
 R1.3,R1,skill,B1,Розуміти значення фрази з контексту,A30
