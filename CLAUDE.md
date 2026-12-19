@@ -551,7 +551,7 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅
 · 2.5 test player v2 (no feedback, skips, Student test switch) ✅ · 2.6 more
 exercise types (088: `sentence_builder`, `find_the_mistake`; since 090 also live
-for all tutors: `<Mechanic>PlayerPanel` + the shared `FillTheGapHostPanel`,
+for all tutors: `<Mechanic>PlayerPanel` + the shared `FillTheGapHostPanel` (Sentence Builder / Find the Mistake; Fill the Gap itself has `FillTheGapIndividualHostPanel`: the student's fills live via `ftg_individual_answer`, 350 ms debounce, options at once, + `ftgFills` / `ftgResults` in `question_answer` → «Student sees», correct answers, a flash after Check, a breakdown when done; not restored after a host reload),
 plumbing in `lib/mechanics/individual-quiz.tsx`; T/F and Speed Match in tests; evidence kind В/П per
 mechanic in `grading.ts` `EVIDENCE_KIND`; item bank in `docs/karta/bank.md`) ✅
 · 3 map

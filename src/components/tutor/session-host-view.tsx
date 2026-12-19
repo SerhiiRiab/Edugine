@@ -45,7 +45,7 @@ import { TrueFalseHostPanel, TrueFalseVoteHostPanel } from '@/lib/mechanics/true
 import { TrueFalseVotePlayerPanel } from '@/lib/mechanics/true-false/PlayerComponent'
 import { MultipleChoiceHostPanel, MultipleChoiceVoteHostPanel } from '@/lib/mechanics/multiple-choice/HostComponent'
 import { MultipleChoiceVotePlayerPanel } from '@/lib/mechanics/multiple-choice/PlayerComponent'
-import { FillTheGapHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
+import { FillTheGapHostPanel, FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
 import type { WordBankSharedState } from '@/lib/mechanics/word-bank/types'
 import { WordBankIndividualHostPanel, WordBankSharedHostPanel } from '@/lib/mechanics/word-bank/HostComponent'
 import { WordBankSharedPlayerPanel } from '@/lib/mechanics/word-bank/PlayerComponent'
@@ -343,6 +343,8 @@ interface ParticipantGameState {
   ctmAnswerText?: string        // correct_the_mistake individual: live/checked text for that sentence
   ctmChecked?: boolean          // correct_the_mistake individual: has the student checked this sentence yet
   ctmCorrect?: boolean          // correct_the_mistake individual: result once checked
+  ftgAnswers?: Record<number, { fills: (string | null)[]; results: boolean[] }>  // fill_the_gap individual: checked fills + results per questionIndex
+  ftgLive?: { questionIndex: number; fills: (string | null)[] }  // fill_the_gap individual: what they're filling in now
 }
 
 interface Props {
@@ -1126,6 +1128,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           wbFills?: (string | null)[]; wbResults?: boolean[]
           sortingCorrectCount?: number; sortingTotal?: number
           sequenceCorrectCount?: number; sequenceTotal?: number
+          ftgFills?: (string | null)[]; ftgResults?: boolean[]
         }
         if (!p.participantId) return
         setParticipants(prev => prev.map(x => {
@@ -1142,6 +1145,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             ...(p.wbResults !== undefined && { wbResults: p.wbResults }),
             ...(p.sortingCorrectCount !== undefined && { sortingCorrectCount: p.sortingCorrectCount, sortingTotal: p.sortingTotal }),
             ...(p.sequenceCorrectCount !== undefined && { sequenceCorrectCount: p.sequenceCorrectCount, sequenceTotal: p.sequenceTotal }),
+            ...(p.ftgResults !== undefined && (p.activityIndex === undefined || p.activityIndex === currentActivityIndexRef.current) && {
+              ftgAnswers: { ...x.ftgAnswers, [p.questionIndex]: { fills: p.ftgFills ?? [], results: p.ftgResults } },
+            }),
           }
         }))
       })
@@ -1157,6 +1163,15 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           x.id === p.participantId
             ? { ...x, ctmAnswerIndex: p.sentenceIndex, ctmAnswerText: p.text, ctmChecked: p.checked, ctmCorrect: p.correct }
             : x
+        ))
+      })
+      // ── Fill the Gap individual: what the student is filling in right now ───
+      .on('broadcast', { event: 'ftg_individual_answer' }, ({ payload }) => {
+        const p = payload as { participantId: string; activityIndex?: number; questionIndex: number; fills: (string | null)[] }
+        if (!p.participantId || !Array.isArray(p.fills)) return
+        if (p.activityIndex !== undefined && p.activityIndex !== currentActivityIndexRef.current) return
+        setParticipants(prev => prev.map(x =>
+          x.id === p.participantId ? { ...x, ftgLive: { questionIndex: p.questionIndex, fills: p.fills } } : x
         ))
       })
       // ── Activity / game complete (per-participant) ──────────────────────────
@@ -2008,6 +2023,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           recentSwipes: [],
           gameResult: null,
           ctmAnswers: undefined,
+          ftgAnswers: undefined,
+          ftgLive: undefined,
         })))
         setMirrorCardIndex(0)
         setMirrorFlash(null)
@@ -2365,6 +2382,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         gameResult: null,
         answers: {},
         ctmAnswers: undefined,
+        ftgAnswers: undefined,
+        ftgLive: undefined,
       })))
       setMirrorCardIndex(0)
       setMirrorFlash(null)
@@ -4916,8 +4935,27 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               />
             )}
 
-            {/* ── FILL THE GAP (and the same self-paced quizzes) ───────── */}
-            {(currentMechanicId === 'fill_the_gap' || currentMechanicId === 'sentence_builder' || currentMechanicId === 'find_the_mistake') && (
+            {/* ── FILL THE GAP — what each student fills in, live ──────── */}
+            {currentMechanicId === 'fill_the_gap' && (
+              <FillTheGapIndividualHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({
+                  id: i.id,
+                  sentence: i.sentence ?? '',
+                  blanks: (i.blanks ?? []).map(b => ({ answer: b.answer ?? '', options: b.options })),
+                }))}
+                totalItems={currentActivityItems.length}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
+            {/* ── SENTENCE BUILDER / FIND THE MISTAKE (self-paced quizzes) ─ */}
+            {(currentMechanicId === 'sentence_builder' || currentMechanicId === 'find_the_mistake') && (
               <FillTheGapHostPanel
                 participants={participants}
                 totalItems={currentActivityItems.length}

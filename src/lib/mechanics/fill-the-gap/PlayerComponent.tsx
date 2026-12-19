@@ -63,6 +63,7 @@ export function FillTheGapPlayerPanel({
   const activityIndexRef = useRef(activityIndex)
   const participantIdRef = useRef(participantId)
   const onCompleteRef = useRef(onComplete)
+  const liveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => { activityIndexRef.current = activityIndex }, [activityIndex])
   useEffect(() => { participantIdRef.current = participantId }, [participantId])
@@ -77,6 +78,35 @@ export function FillTheGapPlayerPanel({
     setSubmitted(false)
     setResults([])
   }, [currentIndex, items])
+
+  useEffect(() => () => { if (liveTimerRef.current) clearTimeout(liveTimerRef.current) }, [])
+
+  // The host sees what the student is filling in: typed text after a 350 ms
+  // pause, a picked option at once (`ftg_individual_answer`).
+  function sendLive(questionIndex: number, fills: (string | null)[]) {
+    channelRef.current?.send({
+      type: 'broadcast',
+      event: 'ftg_individual_answer',
+      payload: {
+        participantId: participantIdRef.current,
+        activityIndex: activityIndexRef.current,
+        questionIndex,
+        fills,
+      },
+    })
+  }
+
+  function handleAnswer(blankIndex: number, value: string) {
+    if (submitted) return
+    const next = [...answers]
+    next[blankIndex] = value
+    setAnswers(next)
+    const questionIndex = currentIndex
+    if (liveTimerRef.current) clearTimeout(liveTimerRef.current)
+    const isOption = (items[questionIndex]?.blanks[blankIndex]?.options?.length ?? 0) > 0
+    if (isOption) sendLive(questionIndex, next)
+    else liveTimerRef.current = setTimeout(() => sendLive(questionIndex, next), 350)
+  }
 
   const finishGameRef = useRef<() => void>(() => {})
 
@@ -150,6 +180,7 @@ export function FillTheGapPlayerPanel({
     if (allCorrect) setCorrectSentences(prev => prev + 1)
     setResults(blankResults)
     setSubmitted(true)
+    if (liveTimerRef.current) { clearTimeout(liveTimerRef.current); liveTimerRef.current = null }
 
     const stored = (() => {
       try { return JSON.parse(localStorage.getItem(`participant_${sessionId}`) ?? '{}') } catch { return {} }
@@ -164,6 +195,8 @@ export function FillTheGapPlayerPanel({
         correct: allCorrect,
         score: newScore,
         activityIndex: activityIndexRef.current,
+        ftgFills: answers,
+        ftgResults: blankResults,
       },
     })
 
@@ -262,7 +295,7 @@ export function FillTheGapPlayerPanel({
                   answers={answers}
                   submitted={submitted}
                   results={results}
-                  onAnswer={(i, v) => setAnswers(prev => { const n = [...prev]; n[i] = v; return n })}
+                  onAnswer={handleAnswer}
                 />
               </div>
 
