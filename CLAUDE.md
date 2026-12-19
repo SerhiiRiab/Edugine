@@ -607,6 +607,18 @@ the trial card (`#trial`) while there is no request.
   shared with Map coverage: staff owners, no tests, no copies); the browser
   gets cards only, never codes; a card links to `/lessons/<slug>` only for a
   public / unlisted lesson. Also on the staff student pages.
+  **Learning wishes (121):** under them the student (only on `/student/map`)
+  gets one button per topic: **«Додати в план навчання»** when they have a
+  tutor (a trial request naming one, or a group with a tutor —
+  `wishModeFor`), else **«Розібрати на пробному уроці»** (also puts «Хочу
+  розібрати: <тема>» into the trial form's note via a `trial-prefill`
+  window event, `prefillNote`, tested). Rows in `learning_wishes` (student,
+  cluster, source plan / trial, status new → planned → done / dismissed; one
+  open per topic; RLS: the student reads own; writes via
+  `lib/actions/wishes.ts` with the service role). Staff see them in
+  «Student's wishes» on `/tutor/students/<id>` and `/school/students/<id>`
+  (`components/tutor/student-wishes.tsx`, status select; `canTeachStudent`)
+  and in the trial requests table («Wants to work on»).
   The old list is under «Показати всі теми списком». Sizes: on `/student/map`
   the map breaks out of the narrow student layout (negative margins, not a
   transform — a transform would break the fixed full-screen mode); its height

@@ -7,6 +7,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { canTeachStudent } from '@/lib/tutor/access'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { loadRecommendedLessons } from '@/lib/map/recommend-server'
+import { loadStudentWishes } from '@/lib/wishes/server'
+import { StudentWishes } from '@/components/tutor/student-wishes'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
@@ -35,7 +37,7 @@ export default async function TutorStudentPage({ params }: Props) {
       .select('contact_method, contact, preferred_times, note, scheduled_at, status')
       .eq('student_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ])
-  const lessons = map ? await loadRecommendedLessons(map) : {}
+  const [lessons, wishes] = await Promise.all([map ? loadRecommendedLessons(map) : Promise.resolve({}), loadStudentWishes(id)])
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
@@ -62,6 +64,7 @@ export default async function TutorStudentPage({ params }: Props) {
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
+          <StudentWishes wishes={wishes} />
           <LessonWorkspace studentId={id} />
         </div>
         <div className="space-y-4">

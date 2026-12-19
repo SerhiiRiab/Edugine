@@ -6,6 +6,8 @@ import { canUseSchoolCabinet, cleanGoals, GOAL_LABELS_EN, toRole } from '@/lib/a
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { loadRecommendedLessons } from '@/lib/map/recommend-server'
+import { loadStudentWishes } from '@/lib/wishes/server'
+import { StudentWishes } from '@/components/tutor/student-wishes'
 import { typedAnswerText } from '@/lib/map/report-core'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
@@ -54,7 +56,7 @@ export default async function SchoolStudentPage({ params }: Props) {
       .order('answered_at', { ascending: true })
       .limit(1000),
   ])
-  const lessons = map ? await loadRecommendedLessons(map) : {}
+  const [lessons, wishes] = await Promise.all([map ? loadRecommendedLessons(map) : Promise.resolve({}), loadStudentWishes(id)])
 
   return (
     <div className="space-y-8">
@@ -91,6 +93,7 @@ export default async function SchoolStudentPage({ params }: Props) {
         </>
       )}
 
+      <StudentWishes wishes={wishes} />
       <LessonWorkspace studentId={id} />
 
       <section className="space-y-2">
