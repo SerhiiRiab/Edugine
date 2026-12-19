@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://edugine.app'),
-  title: 'Edugine — Interactive Lessons for Online Tutors',
-  description: 'Create interactive multiplayer lessons for small groups. Activity library, lesson builder and live sessions for ESL tutors and educators.',
-  keywords: 'interactive lessons, collaborative learning, online tutoring tools, speaking activities, lesson builder, small group learning',
+  title: 'Edugine — Live Interactive English Lessons',
+  description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
+  keywords: 'live English lessons, interactive lessons, English knowledge map, adaptive English test, speaking activities, small group lessons',
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
@@ -26,15 +26,15 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://edugine.app',
     siteName: 'Edugine',
-    title: 'Edugine — Interactive Lessons for Online Tutors',
-    description: 'Create interactive multiplayer lessons for small groups. Activity library, lesson builder and live sessions for ESL tutors.',
-    images: [{ url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: 'Edugine' }],
+    title: 'Edugine — Live Interactive English Lessons',
+    description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
+    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Edugine — Interactive Lessons for Online Tutors',
-    description: 'Create interactive multiplayer lessons for small groups. Activity library, lesson builder and live sessions for ESL tutors.',
-    images: ['https://edugine.app/og-image.png'],
+    title: 'Edugine — Live Interactive English Lessons',
+    description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
+    images: ['https://edugine.app/og-image.jpg'],
   },
 };
 
@@ -43,8 +43,8 @@ const organizationJsonLd = {
   '@type': 'Organization',
   name: 'Edugine',
   url: 'https://edugine.app',
-  logo: 'https://edugine.app/og-image.png',
-  description: 'Create interactive multiplayer lessons for small groups. Activity library, lesson builder and live sessions for ESL tutors and educators.',
+  logo: 'https://edugine.app/edugine-network.svg',
+  description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
 }
 
 const websiteJsonLd = {

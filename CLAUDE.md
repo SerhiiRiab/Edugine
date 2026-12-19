@@ -1,8 +1,12 @@
 # Edugine — notes for Claude sessions
 
-Interactive lesson engine for tutors (Next.js 15 App Router + TypeScript,
-Tailwind, Supabase DB/Auth/Realtime, Vercel). Currently being extended for a
-school pilot: a public **competency-map test** as a lead magnet.
+Live interactive English lessons + a knowledge map for every student
+(Next.js 15 App Router + TypeScript, Tailwind, Supabase DB/Auth/Realtime,
+Vercel), built for the englobal school. Positioning (owner, 2026-12-19):
+students — «Англійська за картою знань» (`/`, Ukrainian); teachers — live
+interactive lessons (`/teachers`, English). The owner's product description:
+`docs/content/product-description.md`. Public **competency-map test** as
+the entry point for students.
 
 ## Working agreements
 - **What to do next comes from `docs/plan-improvements.md`** (the owner's
@@ -78,7 +82,8 @@ import text, a self-test, items for the bank — not only to the platform code.
   API.
 
 ## Public pages (landing, public lessons, lesson pages, blog, Teaching Lab)
-- One header everywhere: `components/marketing/site-header.tsx` (`SiteHeader`);
+- One header everywhere: `components/marketing/site-header.tsx` (`SiteHeader`:
+  logo `EdugineMark`, «For teachers», Public Lessons, Blog, Teaching Lab);
   one sign-up label: `SIGNUP_CTA` («Sign up free», `lib/copy/positioning.ts`).
 - Lesson pages (`/lessons/<slug>`, share links) hide answers from everyone
   but the owner (`hideAnswers` in `components/lessons/mechanic-preview`,
@@ -220,6 +225,20 @@ real components with demo data — re-render them when those screens change.
 Photo slots `LANDING_PHOTOS` (`components/marketing/landing-photo.tsx`): a
 slot without a photo renders nothing; prompts in
 `docs/content/landing-photo-prompts.md`.
+**Link previews (2026-12-19):** `/` shares in Ukrainian («Edugine —
+англійська за картою знань», `public/og-student.jpg`, locale uk_UA);
+`/teachers` and every other page use `public/og-image.jpg` (English,
+teachers). Both rendered by `scripts/og/make-og.cjs` with the network
+mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,
+the top-right one yellow; the old gradient «E» is no longer used there). Site-wide default title/description
+in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
+online tutors».
+The same mark is the logo everywhere (owner, 2026-12-19): `EdugineMark`
+(`components/brand/edugine-mark.tsx`, `tone` light / dark) in `SiteHeader`,
+the student / school / tutor headers, `/start`, `/start/login`, `/play`,
+`/test/<slug>`, auth pages, 404, the tutor welcome screen; favicon and
+`apple-touch-icon.png` too. The old graduation cap and gradient «E» are
+gone as logos (`edugine-mark.svg` / `edugine-lockup-dark.svg` unused).
 
 **Student path (plan stage 1, 2026-12-19):** the landing page's student
 door (signed-out visitors only) → `/start` → goals

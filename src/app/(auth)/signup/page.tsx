@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { readFirstTouchFromDocument } from '@/lib/analytics/first-touch'
 import { trackSignup } from '@/lib/actions/analytics'
 import { Eye, EyeOff, Mail } from 'lucide-react'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 function passwordStrength(pwd: string): number {
   let score = 0
@@ -78,8 +79,8 @@ export default function SignupPage() {
       <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-            <p className="text-violet-200 mt-1 text-sm">Interactive lessons for online tutors</p>
+            <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-white tracking-tight"><EdugineMark className="w-11 h-11" />Edugine</h1>
+            <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
           </div>
           <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
             <div className="w-14 h-14 rounded-2xl bg-violet-100 flex items-center justify-center mx-auto mb-4">
@@ -110,8 +111,8 @@ export default function SignupPage() {
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Interactive lessons for online tutors</p>
+          <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-white tracking-tight"><EdugineMark className="w-11 h-11" />Edugine</h1>
+          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}

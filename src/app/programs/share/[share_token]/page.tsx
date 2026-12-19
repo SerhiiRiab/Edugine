@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!program) return { title: 'Program not found — Edugine', robots: { index: false, follow: false } }
 
   const title = `${program.title} — Edugine`
-  const description = program.description ?? 'A learning program on Edugine — interactive lessons for online tutors.'
+  const description = program.description ?? 'A learning program on Edugine — live interactive English lessons.'
   const indexable = program.visibility === 'public'
 
   return {
@@ -55,13 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       title,
       description,
-      images: [{ url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: title }],
+      images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://edugine.app/og-image.png'],
+      images: ['https://edugine.app/og-image.jpg'],
     },
   }
 }

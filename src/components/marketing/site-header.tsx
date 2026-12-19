@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { GraduationCap } from 'lucide-react'
 import { JoinLessonLink } from './join-lesson-link'
 import { SIGNUP_CTA } from '@/lib/copy/positioning'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export type SiteSection = 'teachers' | 'public-lessons' | 'blog' | 'teaching-lab'
 
@@ -49,7 +49,7 @@ export function SiteHeader({
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          <GraduationCap className={`hidden min-[400px]:block w-5 h-5 ${dark ? 'text-white' : 'text-violet-600'}`} />
+          <EdugineMark tone={dark ? 'light' : 'dark'} className="hidden min-[400px]:block w-7 h-7" />
           <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>Edugine</span>
         </Link>
 

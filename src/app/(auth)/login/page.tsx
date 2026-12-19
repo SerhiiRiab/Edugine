@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { readFirstTouchFromDocument } from '@/lib/analytics/first-touch'
 import { Eye, EyeOff } from 'lucide-react'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -93,8 +94,8 @@ export default function LoginPage() {
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Interactive lessons for online tutors</p>
+          <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-white tracking-tight"><EdugineMark className="w-11 h-11" />Edugine</h1>
+          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}

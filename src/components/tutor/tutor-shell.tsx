@@ -23,6 +23,7 @@ import {
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
 import { OnboardingTour } from '@/components/onboarding/onboarding-tour'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 const NAV_ITEMS = [
   { href: '/tutor/dashboard',     label: 'Dashboard',    icon: LayoutDashboard },
@@ -78,7 +79,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
     <>
       {/* Logo */}
       <div className="px-6 py-5 border-b border-violet-800/60 flex items-center justify-between">
-        <img src="/edugine-lockup-dark.svg" alt="Edugine" className="h-8" />
+        <span className="inline-flex items-center gap-2.5 text-white"><EdugineMark className="w-8 h-8" /><span className="text-xl font-extrabold tracking-tight">Edugine</span></span>
         {/* Close button — mobile only */}
         <button
           onClick={closeMobile}
@@ -188,7 +189,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
           >
             <Menu className="w-5 h-5" />
           </button>
-          <img src="/edugine-lockup-dark.svg" alt="Edugine" className="h-6" />
+          <span className="inline-flex items-center gap-2 text-white"><EdugineMark className="w-6 h-6" /><span className="font-extrabold tracking-tight">Edugine</span></span>
         </div>
 
         <main>

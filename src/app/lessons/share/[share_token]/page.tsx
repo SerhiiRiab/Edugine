@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${lesson.title} — Edugine`,
-    description: lesson.description ?? 'A lesson shared on Edugine — interactive lessons for online tutors.',
+    description: lesson.description ?? 'A lesson shared on Edugine — live interactive English lessons.',
     // Share links are for whoever holds the link, not search results.
     robots: { index: false, follow: false },
   }

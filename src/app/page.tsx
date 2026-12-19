@@ -10,8 +10,20 @@ import { SiteHeader } from '@/components/marketing/site-header'
 import { LandingPhoto, hasLandingPhoto } from '@/components/marketing/landing-photo'
 import { Door, SimulationGrid } from '@/components/marketing/landing-parts'
 
+// What a shared link shows (Telegram, Viber, Facebook…): Ukrainian, for students.
+const TITLE = 'Edugine — англійська за картою знань'
+const DESCRIPTION = 'Живі уроки англійської з викладачем і карта ваших знань: що вже вмієте, що знаєте лише пасивно і що тримає вас на місці. Тест → карта → безкоштовний пробний урок.'
+const OG_IMAGE = { url: 'https://edugine.app/og-student.jpg', width: 1200, height: 630, alt: 'Edugine — англійська за картою знань' }
+
 export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   alternates: { canonical: 'https://edugine.app' },
+  openGraph: {
+    type: 'website', url: 'https://edugine.app', siteName: 'Edugine', locale: 'uk_UA',
+    title: TITLE, description: DESCRIPTION, images: [OG_IMAGE],
+  },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },
 }
 
 // The student landing (Ukrainian; owner, 2026-12-19: separate landings —

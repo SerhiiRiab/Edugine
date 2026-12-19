@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { GraduationCap } from 'lucide-react'
 import { JoinLessonForm } from '@/components/play/join-lesson-form'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export const metadata: Metadata = {
   title: 'Join a lesson — Edugine',
@@ -17,7 +17,7 @@ export default function JoinLessonPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <GraduationCap className="w-7 h-7 text-white" />
+            <EdugineMark className="w-9 h-9" />
             <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
           </Link>
         </div>
