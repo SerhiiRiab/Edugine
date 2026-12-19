@@ -50,7 +50,7 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 5 | Clothes Vocabulary in English: How Much Is Your Outfit Really Worth? | Countable / uncountable / plural-only nouns, a pair of | G14.4 L2.4 (іменники — чекає коду) | L7 | ✅ |
+| 5 | Clothes Vocabulary in English: How Much Is Your Outfit Really Worth? | Countable / uncountable / plural-only nouns, a pair of | G14.4 L2.4 (plural-only nouns — чекає коду) | L7 | ✅ |
 | 6 | Fast Fashion vs Sustainable Fashion: Is Cheap Really Cheaper? | Comparatives & superlatives + much / far / a bit | G14.1 G14.2 G14.6 F3.3 | L8 | ✅ |
 | 7 | Shopping for Clothes in English: Does It Really Suit Me? | (not) as…as, fit / suit / match | G14.5 L2.4 F3.1 | L9 | ✅ |
 | 8 | How to Write a Complaint Email in English: Get Your Money Back | Past simple passive, formal register | G9.2 L2.4 F4.1 F4.2 | L10 | ✅ |
@@ -78,7 +78,7 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 18 | Starting Over: How to Handle Big Changes | get + adjective / past participle; go/do/get/take collocations | чекає коду (L3 — частково) | L31 | ⬜ |
+| 18 | Starting Over: How to Handle Big Changes | get + adjective / past participle; go/do/get/take collocations | L3.1 L3.2 L3.3 L3.4 (get + adj / pp — чекає коду) | L31 | ⬜ |
 | 19 | Challenge or Blessing? People Who Changed Everything | Present perfect vs past simple | G3.1 G3.3 G3.4 | L32 | ⬜ |
 | 20 | Adopt or Not? Is a Pet Right for You? | First conditional | G7.1 | L34 | ⬜ |
 | 21 | Work From Anywhere: The Remote Work Debate | Linking: so that, unless, as long as, as a result | L6.4 L6.5 G7.5 | L35 (без Covid) | ⬜ |
@@ -87,8 +87,8 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 22 | Millennials at Work: The Training Video Nobody Asked For | Subject vs object questions | G1.5 (частково) | L13 (YouTube Sz0o9clVQu8) | ⬜ |
-| 23 | Too Old for This Job? Ageism at Work | used to / be used to / get used to | G2.5 (be/get used to — чекає коду) | L14 | ⬜ |
+| 22 | Millennials at Work: The Training Video Nobody Asked For | Subject vs object questions | G1.5 G2.3 (питання до підмета — чекає коду) | L13 (YouTube Sz0o9clVQu8) | ⬜ |
+| 23 | Too Old for This Job? Ageism at Work | used to / be used to / get used to | G2.5 G13.4 | L14 | ⬜ |
 | 24 | Living Paycheck to Paycheck: Gen Z and Money | Present perfect continuous | G4.1 G4.3 | L15 | ⬜ |
 | 25 | Gen Z vs Millennials: Who Has It Harder? | whereas, while, on the other hand, both…and | L6.1 L6.3 | L16 | ⬜ |
 
@@ -96,8 +96,8 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 26 | Small Talk at a Conference: Beyond the Weather | Question tags | чекає коду | L17 | ⬜ |
-| 27 | Could You Tell Me…? Asking Politely Without Sounding Rude | Indirect questions | чекає коду | нове | ⬜ |
+| 26 | Small Talk at a Conference: Beyond the Weather | Question tags | F6.1 F6.2 (question tags — чекає коду) | L17 | ⬜ |
+| 27 | Could You Tell Me…? Asking Politely Without Sounding Rude | Indirect questions | G11.3 F4.2 (непрямі питання — частково через G11.3) | нове | ⬜ |
 | 28 | Office Gossip: Guess What She Told Me! | Reported speech (statements) | G11.1 G11.2 | нове | ⬜ |
 | 29 | You Won't Believe What Happened: Telling a Great Story | Past perfect + storytelling phrases | G5.1 F1.1 F1.3 | L33 | ⬜ |
 | 30 | **Checkpoint 2: Midway Quest 2** | Ревізія модулів 4–7 | — | L18, L24, L36 | ⬜ |
@@ -109,15 +109,15 @@
 | 31 | Helicopter or Free-Range? Parenting Styles Today | make / let / allow + object | G13.6 | L25 (YouTube ZJmT3cjqdFQ) | ⬜ |
 | 32 | Great Expectations: Who Sets the Rules? | must vs have to, mustn't vs don't have to | G10.1 G10.2 | L26 | ⬜ |
 | 33 | Screen Time for Kids: Is There a Right Answer? | Possibility: might / may / probably | G10.4 | L27 | ⬜ |
-| 34 | Young Changemakers: You're Never Too Young | can / could / be able to / manage to | чекає коду | L28 | ⬜ |
+| 34 | Young Changemakers: You're Never Too Young | can / could / be able to / manage to | G10.10 (be able to / manage to — чекає коду) | L28 | ⬜ |
 
 ### Module 9: Emotions
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 35 | Name That Feeling: Your Emotional Vocabulary | Emotion adjectives + prepositions | F1.3 (adj + prep — чекає коду) | L37 | ⬜ |
-| 36 | Say It Without Exploding: Expressing Emotions Calmly | What-clauses: What I need is… | чекає коду | L39 | ⬜ |
-| 37 | Why Do We React Like That? | blame sb for, apologise for, lose one's temper | чекає коду | L40 | ⬜ |
+| 35 | Name That Feeling: Your Emotional Vocabulary | Emotion adjectives + prepositions | F1.3 L5.1 (adj + prep — чекає коду) | L37 | ⬜ |
+| 36 | Say It Without Exploding: Expressing Emotions Calmly | What-clauses: What I need is… | G17.1 F4.1 (G17.1 — вузол C1, тут базова форма) | L39 | ⬜ |
+| 37 | Why Do We React Like That? | blame sb for, apologise for, lose one's temper | G13.4 L4.3 | L40 | ⬜ |
 | 38 | React or Respond? Keeping Calm Under Pressure | Imperatives, try + -ing for strategies | G13.3 | L41 | ⬜ |
 
 ### Module 10: Choices & Regrets
@@ -149,7 +149,7 @@
 
 ## Відкриті питання
 
-1. **Вміння, яких немає на карті** (уроки з позначкою «чекає коду»): gradable / extreme adjectives (2); countable / uncountable / plural-only (5); get + adj / pp (18); question tags (26); indirect questions (27); be / get used to (23); ability modals (34); adjective + preposition (35); what-clauses (36); verb + preposition (37). Якщо їх додадуть на карту — дописати коди.
+1. **Вміння, яких немає на карті** (19.12 коди дописано, де карта вже має близький вузол; решта «чекає коду»): gradable / extreme adjectives (2); plural-only nouns (5); get + adj / pp (18); питання до підмета (22); question tags (26); непрямі питання (27, поки G11.3); be able to / manage to (34); adjective + preposition (35); what-clauses на рівні B1 (36, поки G17.1 з C1). be / get used to (23) і verb + preposition (37) закрито через G13.4. Якщо ці вміння додадуть на карту — дописати коди.
 2. **Коди вправ `{@…}`** — чекають підтримки платформи; до того — у нотатках для автора.
 3. **Can-do для модулів і запис «до/після»** (урок 1 ↔ Final Quest) — запропоновано для позиціонування флагмана, не затверджено.
 4. **Обкладинки уроків 1–7** — перегенерувати у v7.
