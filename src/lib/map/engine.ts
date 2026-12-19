@@ -4,7 +4,7 @@
 // and what the map shows, and it is unit-tested (engine.test.ts).
 
 export type MapState = 'knows' | 'passive' | 'border' | 'fog' | 'fading'
-export type Block = 'base' | 'middle' | 'upper'
+export type Block = 'base' | 'middle' | 'upper' | 'advanced'
 export type ItemKind = 'production' | 'recognition'
 /** One item's result: true / false / null = skipped («Не знаю»). */
 export type Outcome = boolean | null
@@ -29,12 +29,15 @@ export interface AdaptiveSettings {
   middleGateMinRatio: number
   /** Upper block: a second production item for a provisional «knows». */
   confirmUpperProvisional: boolean
+  /** After the upper block: no C1 block if the share of knows clusters is lower. */
+  upperGateMinRatio: number
 }
 
 export const DEFAULT_SETTINGS: AdaptiveSettings = {
   baseGateMinKnown: 2,
   middleGateMinRatio: 0.5,
   confirmUpperProvisional: true,
+  upperGateMinRatio: 0.6,
 }
 
 export interface ClusterResult {
@@ -62,6 +65,8 @@ export function combineOutcomes(outcomes: Outcome[]): Outcome {
   if (outcomes.length === 0 || outcomes.every(o => o === null)) return null
   return outcomes.every(o => o === true)
 }
+
+// Reading clusters (R1, R2): one text, every question in order (nextInCluster).
 
 // Spec exception: in G11 a mistake only in A25 (reported question) is
 // «межа», never «туман», whatever the prerequisites.
@@ -213,9 +218,22 @@ export function computeNodeStates(data: MapData, responses: Responses): Record<s
 
 export type NextStep =
   | { done: false; itemCode: string; clusterCode: string; block: Block; part: number }
-  | { done: true; reason: 'complete' | 'base_gate' | 'middle_gate' }
+  | { done: true; reason: 'complete' | 'base_gate' | 'middle_gate' | 'upper_gate' }
 
-const BLOCKS: Block[] = ['base', 'middle', 'upper']
+const BLOCKS: Block[] = ['base', 'middle', 'upper', 'advanced']
+
+function testClusters(data: MapData, block: Block): MapCluster[] {
+  return data.clusters
+    .filter(c => c.block === block && c.check_method === 'test')
+    .sort((a, b) => a.position - b.position)
+}
+
+/** Blocks this bank can ask anything from (a block whose clusters have no
+ *  items yet — the C1 block before its items are in the lesson — is left
+ *  out, so the student sees «Частина N з 3», not «з 4»). */
+export function blocksWithItems(data: MapData): Block[] {
+  return BLOCKS.filter(b => testClusters(data, b).some(c => activeItems(data, c.code).length > 0))
+}
 
 /** Both items of a cluster asked and none right: its dependants are skipped. */
 function failedBoth(data: MapData, cluster: string, responses: Responses): boolean {
@@ -236,7 +254,7 @@ function nextInCluster(data: MapData, cluster: string, block: Block, responses: 
   const items = activeItems(data, cluster)
   const unanswered = (xs: MapItem[]) => xs.find(i => !responses.has(i.item_code))
   // Reading: one text, every question in order.
-  if (cluster === 'R1') return unanswered(items)?.item_code ?? null
+  if (cluster.startsWith('R')) return unanswered(items)?.item_code ?? null
 
   const prods = items.filter(i => i.kind === 'production')
   const recs = items.filter(i => i.kind === 'recognition')
@@ -258,22 +276,23 @@ function nextInCluster(data: MapData, cluster: string, block: Block, responses: 
 
 /** What the server asks next, given every answer of this session so far. */
 export function nextItem(data: MapData, responses: Responses, settings: AdaptiveSettings = DEFAULT_SETTINGS): NextStep {
-  const inBlock = (b: Block) => data.clusters
-    .filter(c => c.block === b && c.check_method === 'test')
-    .sort((a, b2) => a.position - b2.position)
+  const inBlock = (b: Block) => testClusters(data, b)
+  const ratioKnown = (b: Block) => {
+    const states = computeClusterStates(data, responses)
+    const cs = inBlock(b)
+    return cs.length === 0 ? 1 : cs.filter(c => states[c.code].state === 'knows').length / cs.length
+  }
+  const blocks = blocksWithItems(data)
 
-  for (const [bi, block] of BLOCKS.entries()) {
+  for (const [bi, block] of blocks.entries()) {
     if (block === 'middle') {
       const states = computeClusterStates(data, responses)
       const ok = inBlock('base').filter(c => ['knows', 'passive'].includes(states[c.code].state)).length
       if (ok < settings.baseGateMinKnown) return { done: true, reason: 'base_gate' }
     }
-    if (block === 'upper') {
-      const states = computeClusterStates(data, responses)
-      const middle = inBlock('middle')
-      const known = middle.filter(c => states[c.code].state === 'knows').length
-      if (middle.length > 0 && known / middle.length < settings.middleGateMinRatio) return { done: true, reason: 'middle_gate' }
-    }
+    if (block === 'upper' && ratioKnown('middle') < settings.middleGateMinRatio) return { done: true, reason: 'middle_gate' }
+    // C1 only for those who know most of the upper block (B2).
+    if (block === 'advanced' && ratioKnown('upper') < settings.upperGateMinRatio) return { done: true, reason: 'upper_gate' }
     for (const c of inBlock(block)) {
       if (blocked(data, c.code, responses)) continue
       const code = nextInCluster(data, c.code, block, responses, settings)
@@ -290,6 +309,7 @@ export function settingsFromRows(rows: Array<{ key: string; value: unknown }>): 
     if (r.key === 'base_gate_min_known' && typeof r.value === 'number') s.baseGateMinKnown = r.value
     if (r.key === 'middle_gate_min_ratio' && typeof r.value === 'number') s.middleGateMinRatio = r.value
     if (r.key === 'confirm_upper_provisional' && typeof r.value === 'boolean') s.confirmUpperProvisional = r.value
+    if (r.key === 'upper_gate_min_ratio' && typeof r.value === 'number') s.upperGateMinRatio = r.value
   }
   return s
 }

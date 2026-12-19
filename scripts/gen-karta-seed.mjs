@@ -2,6 +2,7 @@
 //   node scripts/gen-karta-seed.mjs > /tmp/seed.sql
 // Sources: nodes.csv, node_edges.csv, bank.md (item kinds) and the cluster
 // table below (copied from spec.md «Кластери» + blocks from adaptive.md).
+// Item codes: A…, B… (sets A and B), C… (set C, the C1 block, 119).
 // Fails loudly if the files disagree (unknown cluster, item without a node…).
 
 import { readFileSync } from 'node:fs'
@@ -30,11 +31,11 @@ const CLUSTERS = [
   ['G15', 'Іменники: артиклі, злічувані, some / any', 'A2', '', '', 'test', null],
   ['G16', 'Прийменники місця й часу', 'A2', '', '', 'test', null],
   // C1–C2 (2026-12-19, owner: «зроби карту вмінь»): drafted by Claude, a C1–C2
-  // methodologist reviews (docs/karta/plan-levels-c1-c2.md). No test items yet → block NULL:
-  // out of the adaptive test, «Не перевірено» until a lesson or the tutor sets them.
-  ['G17', 'Емфаза: інверсія, cleft', 'C1', '', 'G12', 'test', null],
-  ['G18', 'Безособовий пасив і обережні твердження', 'C1', 'G9', 'G11', 'test', null],
-  ['G19', 'Модальні в минулому і складні умовні', 'C1', 'G8,G10', '', 'test', null],
+  // methodologist reviews (docs/karta/plan-levels-c1-c2.md). 119: the C1 clusters the test can
+  // check (items C1–C13 in bank.md) form the 4th block 'advanced'; C2 stays block NULL.
+  ['G17', 'Емфаза: інверсія, cleft', 'C1', '', 'G12', 'test', 'advanced'],
+  ['G18', 'Безособовий пасив і обережні твердження', 'C1', 'G9', 'G11', 'test', 'advanced'],
+  ['G19', 'Модальні в минулому і складні умовні', 'C1', 'G8,G10', '', 'test', 'advanced'],
   ['G20', 'Стилістична граматика: subjunctive, еліпсис, інверсія', 'C2', 'G17', 'G19', 'test', null],
   ['L1', "Робота і кар'єра", 'B1', '', '', 'test', 'middle'],
   ['L2', 'Побут, подорожі, послуги', 'A2–B1', '', '', 'test', 'base'],
@@ -42,8 +43,8 @@ const CLUSTERS = [
   ['L4', 'Фразові дієслова побуту', 'B1', '', '', 'test', 'middle'],
   ['L5', 'Словотвір', 'B1–B2', '', '', 'test', 'upper'],
   ['L6', "Зв'язки: although, despite, however, so that", 'B1–B2', '', '', 'test', 'middle'],
-  ['L7', 'Регістр і колокації', 'C1', '', 'L3,L5', 'test', null],
-  ['L8', 'Професійна лексика: фінанси, стратегія, управління', 'C1', '', 'L1', 'test', null],
+  ['L7', 'Регістр і колокації', 'C1', '', 'L3,L5', 'test', 'advanced'],
+  ['L8', 'Професійна лексика: фінанси, стратегія, управління', 'C1', '', 'L1', 'test', 'advanced'],
   ['L9', 'Ідіоматика і відтінки значень', 'C2', 'L7', '', 'test', null],
   ['F1', 'Розповісти про досвід і події', 'B1', '', 'G2,G3', 'speaking', null],
   ['F2', 'Думка, згода, заперечення', 'B1', '', '', 'speaking', null],
@@ -57,7 +58,7 @@ const CLUSTERS = [
   ['F10', 'Мовлення C2: риторика і гнучкий регістр', 'C2', 'F8', 'F9', 'speaking', null],
   ['W1', 'Ділове письмо: листи, звіти, пропозиції', 'C1', '', 'L7', 'speaking', null],
   ['R1', 'Читання: суть, деталь, висновок', 'B1', '', '', 'test', 'middle'],
-  ['R2', 'Читання C1: підтекст, тон, аргументація', 'C1', 'R1', '', 'test', null],
+  ['R2', 'Читання C1: підтекст, тон, аргументація', 'C1', 'R1', '', 'test', 'advanced'],
   ['R3', 'Читання C2: складні й художні тексти', 'C2', 'R2', '', 'test', null],
 ]
 
@@ -118,7 +119,7 @@ for (const line of bank) {
   else if (line.startsWith('## ')) inBank = false
   if (!inBank) continue
   if (/^#{3}\s/.test(line) || /\((П|В)\)[^`]*:\s*$/.test(line)) kind = line.includes('(П)') ? 'production' : line.includes('(В)') ? 'recognition' : null
-  const m = line.match(/\{([AB]\d+)\s+([A-Z]\d+)\}\s*$/)
+  const m = line.match(/\{([ABC]\d+)\s+([A-Z]\d+)\}\s*$/)
   if (!m) continue
   const [, code, cluster] = m
   if (items.some(i => i.code === code)) continue // A30: two statements, one item

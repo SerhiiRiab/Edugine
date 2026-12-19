@@ -472,7 +472,13 @@ the trial card (`#trial`) while there is no request.
   thresholds). Seeds are **generated**: `node scripts/gen-karta-seed.mjs`
   (from `docs/karta/` nodes.csv, node_edges.csv, bank.md; fails on
   inconsistencies). Change the docs, regenerate, ship as a new migration.
-  The latest seed migration is **118** (`118_map_c1_c2.sql`, 43 clusters,
+  The latest seed migration is **119** (`119_map_test_c1.sql`): the test's
+  **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
+  `map_clusters.block` allows it), 13 items of set **C** (C1–C13 in
+  `bank.md`), gate `upper_gate_min_ratio` = 0.6 after the upper block
+  (`nextItem` reason `upper_gate`). The engine asks only items present in the
+  bank lesson, and `blocksWithItems` counts the parts («Частина N з 3» until
+  the set C lines are in «Карта: банк», then «з 4»). Before that, **118** (43 clusters,
   200 nodes): **C1 and C2** (2026-12-19, owner: «зроби карту вмінь»; Claude's
   draft, a C1–C2 methodologist reviews) — C1: G17 emphasis (inversion,
   cleft), G18 impersonal passive + hedging, G19 past modals + advanced
@@ -559,6 +565,13 @@ the trial card (`#trial`) while there is no request.
   «knows», unchecked skills up to the highest known skill's level are shown
   «Схоже, знаєте» (`MapNodeView.guess`, state 'knows'); harder ones stay fog.
   Stored states, the report and next steps don't change.
+  **Guess from the level** (`guessFromLevel`, 2026-12-19, owner: basics like
+  articles stayed grey for strong students): a topic the test doesn't check
+  (all its skills fog, `check_method` test — G15, G16, C1/C2 topics) shows a
+  skill «Схоже, знаєте» when the student has ≥ 6 checked skills above its
+  level and ≥ 70% of them known; if all its skills are guessed, the topic
+  reads knows + provisional with `levelGuess` («висновок за вашим рівнем»).
+  Speaking topics are left alone. View only, like the topic guess.
   `loadStudentMap` also returns `clusterEdges`, `nodeEdges` and node `level`.
   The old list is under «Показати всі теми списком». Sizes: on `/student/map`
   the map breaks out of the narrow student layout (negative margins, not a

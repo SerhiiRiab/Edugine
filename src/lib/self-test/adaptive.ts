@@ -1,6 +1,6 @@
 import 'server-only'
 import type { createAdminClient } from '@/lib/supabase/admin'
-import { nextItem, type MapData } from '@/lib/map/engine'
+import { blocksWithItems, nextItem, type MapData } from '@/lib/map/engine'
 import { loadMapData, loadSettings, sessionResponses } from '@/lib/map/server'
 import { SELF_TEST_CONTENT_MECHANICS } from './grading'
 import { matchToken } from './match-token'
@@ -94,6 +94,6 @@ export async function adaptiveStep(admin: Admin, sessionId: string, lesson: Adap
     activity: toSelfTestActivity(act.mechanic_id, shown, itemId => matchToken(sessionId, itemId)),
     context,
     part: next.part,
-    parts: 3,
+    parts: blocksWithItems(lesson.map).length,
   }
 }

@@ -99,7 +99,7 @@ function ClusterRow({ c }: { c: MapClusterView }) {
       <div className="px-4 pb-4 pt-1 space-y-3">
         <p className="text-sm text-slate-600">
           Уміння: {c.skill}.
-          {c.provisional && ' Висновок за одним завданням, уточнимо на уроці.'}
+          {c.levelGuess ? ' Тест цю тему не перевіряє: висновок за вашим рівнем, уточнимо на уроці.' : c.provisional && ' Висновок за одним завданням, уточнимо на уроці.'}
         </p>
         {c.nodes.length > 0 && (
           <ul className="space-y-1.5">
