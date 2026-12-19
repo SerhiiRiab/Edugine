@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CalendarCheck, CheckCircle2 } from 'lucide-react'
 import { requestTrialLesson } from '@/lib/actions/trial'
@@ -8,6 +8,7 @@ import {
   CONTACT_LABELS, CONTACT_METHODS, TIME_LABELS, TRIAL_TIMES,
   type ContactMethod, type OwnTrialRequest, type TrialTime,
 } from '@/lib/trial/types'
+import { prefillNote } from '@/lib/wishes/types'
 
 const PLACEHOLDERS: Record<ContactMethod, string> = {
   telegram: '@нік або номер',
@@ -58,6 +59,19 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // «Розібрати на пробному уроці» on a map topic (121): the topic goes into
+  // the note and the form opens.
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const topic = String((e as CustomEvent).detail ?? '').trim()
+      if (!topic) return
+      setOpen(true)
+      setNote(n => prefillNote(n, topic))
+    }
+    window.addEventListener('trial-prefill', onPrefill)
+    return () => window.removeEventListener('trial-prefill', onPrefill)
+  }, [])
 
   if (request) {
     return (

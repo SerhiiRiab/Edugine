@@ -72,6 +72,14 @@ function Row({ r, clusterNames, staff }: { r: TrialRequestRow; clusterNames: Rec
             </ol>
           </div>
         )}
+        {r.wishes.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Wants to work on (from the map)</p>
+            <ul className="text-slate-700">
+              {r.wishes.map(c => <li key={c}><span className="text-slate-400">{c}</span> {clusterNames[c] ?? ''}</li>)}
+            </ul>
+          </div>
+        )}
         {r.note && (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Student note</p>

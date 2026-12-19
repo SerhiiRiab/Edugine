@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
 import type { LessonCard } from '@/lib/map/recommend'
+import type { WishMode } from '@/lib/wishes/types'
+import { addLearningWish } from '@/lib/actions/wishes'
 import { LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
@@ -72,13 +74,18 @@ const STARS = (() => {
   }))
 })()
 
-export function StarMap({ map, lessons }: { map: StudentMap; lessons?: Record<string, LessonCard[]> }) {
+/** Student only: the «Додати в план навчання» / «Розібрати на пробному уроці»
+ *  button in a topic's panel (121). Staff views pass nothing. */
+export type MapWishes = { mode: WishMode; codes: string[]; hasTrialRequest: boolean }
+
+export function StarMap({ map, lessons, wishes }: { map: StudentMap; lessons?: Record<string, LessonCard[]>; wishes?: MapWishes }) {
   const layout = useMemo(() => starLayout(map.clusters, map.nodeEdges), [map])
   const FULL_VIEW = useMemo(() => fullView(layout.outer), [layout])
   const starScale = layout.outer / 500
   const byCode = useMemo(() => new Map(map.clusters.map(c => [c.code, c])), [map])
   const pos = useMemo(() => new Map(layout.clusters.map(c => [c.code, c])), [layout])
   const [sel, setSel] = useState<string | null>(null)
+  const [wishCodes, setWishCodes] = useState<string[]>(() => wishes?.codes ?? [])
   // Opens on the nearest level not closed yet (B1 lights A2 + B1); «Усі» shows all.
   const [level, setLevel] = useState<LevelBand | null>(() => levelSummary(map.clusters.flatMap(c => c.nodes)).nearest)
   // «Мій рівень»: the level's skills written out over the sky (LevelView).
@@ -309,7 +316,7 @@ export function StarMap({ map, lessons }: { map: StudentMap; lessons?: Record<st
       </div>
 
       <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
-        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
+        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} wishes={wishes} wished={wishCodes.includes(selView.code)} onWished={() => setWishCodes(w => [...w, selView.code])} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
       </aside>
 
       <style>{`
@@ -600,7 +607,10 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
 
 const LEVEL_NOTE: Record<string, string> = { 'B1+': 'верхня частина B1' }
 
-function ClusterPanel({ c, isStep, level, focus, onBack, lessons }: { c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void; lessons?: LessonCard[] }) {
+function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished, onWished }: {
+  c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void
+  lessons?: LessonCard[]; wishes?: MapWishes; wished?: boolean; onWished?: () => void
+}) {
   const [open, setOpen] = useState<string | null>(null)
   const known = c.nodes.filter(n => n.state === 'knows').length
   const pct = c.nodes.length ? Math.round((100 * known) / c.nodes.length) : 0
@@ -645,6 +655,7 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons }: { c: MapClus
       </ul>
 
       {lessons && lessons.length > 0 && <RecommendedLessons lessons={lessons} />}
+      {wishes && <WishButton key={c.code} c={c} wishes={wishes} saved={!!wished} onSaved={() => onWished?.()} />}
 
       <h3 className="text-xs text-[#a0abcc] mt-5 mb-1.5">Що далі тут</h3>
       <p className="text-sm text-[#a0abcc]">
@@ -698,4 +709,44 @@ function skillsWord(n: number) {
   const d = n % 10, h = n % 100
   if (d >= 1 && d <= 4 && !(h >= 11 && h <= 14)) return 'вміння'
   return 'вмінь'
+}
+
+/** «Додати в план навчання» (has a tutor) / «Розібрати на пробному уроці»
+ *  (no tutor yet): saves a learning wish for this topic (121). */
+function WishButton({ c, wishes, saved, onSaved }: { c: MapClusterView; wishes: MapWishes; saved: boolean; onSaved: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const plan = wishes.mode === 'plan'
+
+  async function save() {
+    setBusy(true)
+    setError('')
+    const res = await addLearningWish(c.code)
+    setBusy(false)
+    if (res.error) { setError(res.error); return }
+    onSaved()
+    // The trial form below the map (no request yet) gets the topic in its note.
+    if (!plan && !wishes.hasTrialRequest) window.dispatchEvent(new CustomEvent('trial-prefill', { detail: c.name }))
+  }
+
+  if (saved) {
+    return (
+      <div className="mt-4 rounded-xl border border-[#2f7d62] bg-[#0f2f2a] px-3 py-2.5 text-sm text-[#bdf5dc]">
+        {plan
+          ? '✓ У плані навчання: викладач побачить цю тему.'
+          : wishes.hasTrialRequest
+            ? '✓ Розберемо цю тему на пробному уроці.'
+            : <>✓ Записали тему. <a href="#trial" className="underline">Залиште заявку на пробний урок ↓</a></>}
+      </div>
+    )
+  }
+  return (
+    <div className="mt-4">
+      <button type="button" onClick={save} disabled={busy}
+        className="w-full rounded-xl bg-[#57e4ff] hover:bg-[#8aeeff] disabled:opacity-60 text-[#0a1238] font-semibold text-sm px-4 py-2.5">
+        {busy ? 'Зберігаємо…' : plan ? 'Додати в план навчання' : 'Розібрати на пробному уроці'}
+      </button>
+      {error && <p className="text-xs text-[#ff9aa8] mt-1.5">{error}</p>}
+    </div>
+  )
 }

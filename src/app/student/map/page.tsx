@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
 import { loadStudentMap } from '@/lib/map/student-map'
 import { loadRecommendedLessons } from '@/lib/map/recommend-server'
+import { loadOpenWishCodes, wishModeFor } from '@/lib/wishes/server'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
 import { TrialRequestCard } from '@/components/student/trial-request'
@@ -17,7 +18,9 @@ export default async function StudentMapPage() {
 
   const [map, trial] = await Promise.all([loadStudentMap(profile.user.id, profile.goals), loadOwnTrialRequest(profile.user.id)])
   if (!map) redirect('/student')
-  const lessons = await loadRecommendedLessons(map)
+  const [lessons, wishCodes, wishMode] = await Promise.all([
+    loadRecommendedLessons(map), loadOpenWishCodes(profile.user.id), wishModeFor(profile.user.id),
+  ])
   const studentId = profile.user.id
   after(() => trackEvent(studentId, 'map_viewed'))
 
@@ -47,7 +50,7 @@ export default async function StudentMapPage() {
 
       {/* The student pages are narrow (max-w-3xl): the map takes more room. */}
       <div className="mx-[calc(50%_-_min(36rem,50vw_-_1.5rem))]">
-        <StarMap map={map} lessons={lessons} />
+        <StarMap map={map} lessons={lessons} wishes={{ mode: wishMode, codes: wishCodes, hasTrialRequest: !!trial }} />
       </div>
 
       <section className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">

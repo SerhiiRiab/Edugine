@@ -1,5 +1,6 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { OPEN_WISH_STATUSES } from '@/lib/wishes/types'
 import { cleanTimes, OPEN_STATUSES, type ContactMethod, type OwnTrialRequest, type TrialStatus, type TrialTime } from './types'
 
 /** The student's open request (new / contacted / scheduled), if any.
@@ -39,6 +40,8 @@ export interface TrialRequestRow {
   staffNote: string | null
   handledBy: string | null
   tutorId: string | null
+  /** Open learning wishes (121): topics the student asked to work on. */
+  wishes: string[]
   createdAt: string
 }
 
@@ -56,6 +59,12 @@ export async function loadTrialRequests(): Promise<TrialRequestRow[] | null> {
     ? await admin.from('profiles').select('id, full_name, email, goals').in('id', ids)
     : { data: [] as { id: string; full_name: string | null; email: string | null; goals: string[] | null }[] }
   const who = new Map((people ?? []).map(p => [p.id, p]))
+  const studentIds = [...new Set((data ?? []).map(r => r.student_id as string))]
+  const { data: wishRows } = studentIds.length
+    ? await admin.from('learning_wishes').select('student_id, cluster_code').in('student_id', studentIds).in('status', OPEN_WISH_STATUSES)
+    : { data: [] as { student_id: string; cluster_code: string }[] }
+  const wishes = new Map<string, string[]>()
+  for (const w of wishRows ?? []) wishes.set(w.student_id, [...(wishes.get(w.student_id) ?? []), w.cluster_code])
   const rank = (s: string) => (OPEN_STATUSES as string[]).includes(s) ? 0 : 1
   return (data ?? [])
     .map(r => ({
@@ -74,6 +83,7 @@ export async function loadTrialRequests(): Promise<TrialRequestRow[] | null> {
       staffNote: r.staff_note,
       handledBy: r.handled_by ? (who.get(r.handled_by)?.full_name ?? who.get(r.handled_by)?.email ?? null) : null,
       tutorId: (r as { tutor_id?: string | null }).tutor_id ?? null,
+      wishes: wishes.get(r.student_id) ?? [],
       createdAt: r.created_at,
     }))
     .sort((a, b) => rank(a.status) - rank(b.status))
