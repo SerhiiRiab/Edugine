@@ -35,7 +35,9 @@ export function FindTheMistakePlayerPanel(props: IndividualQuizPanelProps<FindTh
             <motion.div key={`${activityIndex}-${quiz.currentIndex}`}
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }} className="space-y-4">
-              <p className="text-sm text-slate-400">Tap the word with the mistake.</p>
+              <p className="text-sm text-slate-400">
+                Tap the word with the mistake. If the mistake is two words (e.g. <i>am taking</i>), tap either one.
+              </p>
 
               <div className="bg-slate-800 rounded-3xl border border-slate-700 px-5 py-5 flex flex-wrap gap-2">
                 {words.map((w, i) => {

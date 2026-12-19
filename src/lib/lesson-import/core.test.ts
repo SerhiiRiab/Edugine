@@ -19,6 +19,23 @@ describe('validateLessonImport', () => {
     }
   })
 
+  it('refuses a Find the Mistake item with no word to tap (a missing word)', () => {
+    const lines = validateLessonImport(base([{ mechanic: 'find_the_mistake', title: 'F', lines: [
+      'Usually I am taking the bus. | Usually I take the bus.',
+      'She going to school. | She is going to school.',
+    ] }]), opts)
+    expect(lines.ok).toBe(false)
+    if (!lines.ok) expect(lines.errors).toEqual([expect.objectContaining({ activity: 1, line: 2, message: expect.stringContaining('no word to tap') })])
+    const items = validateLessonImport(base([{ mechanic: 'find_the_mistake', title: 'F', items: [
+      { incorrect: 'I have went home.', correct: 'I have gone home.' },
+      { incorrect: 'He is late.', correct: 'He is late.' },
+    ] }]), opts)
+    expect(items.ok).toBe(false)
+    if (!items.ok) expect(items.errors).toEqual([expect.objectContaining({ item: 2 })])
+    // Correct the Mistake takes a missing word as it is.
+    expect(validateLessonImport(base([{ mechanic: 'correct_the_mistake', title: 'C', lines: 'She going. | She is going.' }]), opts).ok).toBe(true)
+  })
+
   it('builds a plan with items, tags, modes and defaults', () => {
     const r = validateLessonImport(base([
       { mechanic: 'fill_the_gap', title: 'Gaps', lines: ['I **am/\'m** from Kyiv. {A7 G3}', '', 'She ___ home. | went'] },
