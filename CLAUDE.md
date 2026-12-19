@@ -83,6 +83,11 @@ import text, a self-test, items for the bank — not only to the platform code.
   (`visual-style-guide.md`) and the new mechanics (`new-mechanics.md`).
   Read them before writing a lesson or an image prompt; update the program's
   status table when a lesson is added.
+- **A lesson for every map node** (owner, 2026-12-19, plan К5): the list of
+  nodes no lesson covers yet and the order to close them is
+  `docs/content/lessons-for-nodes.md` (136 / 200 covered on 2026-12-19).
+  Pick new lessons from it; mark a node ✅ once a lesson with its code is
+  saved, and recount over the API.
 - **Existing lessons:** when you touch or review one, propose its map codes
   too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
