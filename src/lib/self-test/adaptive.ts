@@ -2,6 +2,7 @@ import 'server-only'
 import type { createAdminClient } from '@/lib/supabase/admin'
 import { blocksWithItems, nextItem, type MapData } from '@/lib/map/engine'
 import { loadMapData, loadSettings, sessionResponses } from '@/lib/map/server'
+import { nextTopicItem, topicCheckQueue } from '@/lib/map/topic-check'
 import { SELF_TEST_CONTENT_MECHANICS } from './grading'
 import { matchToken } from './match-token'
 import { toSelfTestActivity, type SelfTestActivity, type SelfTestText } from './safe-items'
@@ -59,11 +60,25 @@ export async function loadAdaptiveLesson(admin: Admin, lessonId: string): Promis
 
 /** What the student sees next in this session. */
 export async function adaptiveStep(admin: Admin, sessionId: string, lesson: AdaptiveLesson): Promise<AdaptiveStep> {
-  const [responses, settings] = await Promise.all([
+  const [responses, settings, { data: session }] = await Promise.all([
     sessionResponses(admin, sessionId, lesson.map),
     loadSettings(admin),
+    admin.from('sessions').select('student_id, focus_cluster').eq('id', sessionId).maybeSingle(),
   ])
-  const next = nextItem(lesson.map, responses, settings)
+  // «Перевірити» (125): one topic, items the student never answered elsewhere.
+  const focus = (session?.focus_cluster as string | null | undefined) ?? null
+  let next: ReturnType<typeof nextItem> | ReturnType<typeof nextTopicItem>
+  let parts = 0
+  if (focus) {
+    const { data: before } = await admin.from('item_responses').select('item_code')
+      .eq('student_id', session!.student_id as string).neq('session_id', sessionId).not('item_code', 'is', null).limit(5000)
+    const queue = topicCheckQueue(lesson.map.items, focus, new Set((before ?? []).map(r => r.item_code as string)))
+    next = nextTopicItem(queue, responses)
+    parts = queue.length
+  } else {
+    next = nextItem(lesson.map, responses, settings)
+    parts = blocksWithItems(lesson.map).length
+  }
   if (next.done) return { kind: 'done' }
 
   const actIndex = lesson.activities.findIndex(a => (a.content_sets?.content_items ?? []).some(i => i.item_code === next.itemCode))
@@ -94,6 +109,6 @@ export async function adaptiveStep(admin: Admin, sessionId: string, lesson: Adap
     activity: toSelfTestActivity(act.mechanic_id, shown, itemId => matchToken(sessionId, itemId)),
     context,
     part: next.part,
-    parts: blocksWithItems(lesson.map).length,
+    parts,
   }
 }

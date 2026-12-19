@@ -325,15 +325,19 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
   // time, picked on the server from the answers so far.
   const adaptive = await loadAdaptiveLesson(admin, session.lesson_id)
   if (adaptive) {
-    const [{ data: lessonRow }, { count }, firstStep] = await Promise.all([
+    const [{ data: lessonRow }, { count }, firstStep, { data: topic }] = await Promise.all([
       admin.from('lessons').select('title').eq('id', session.lesson_id).single(),
       admin.from('item_responses').select('id', { count: 'exact', head: true }).eq('session_id', session.id),
       adaptiveStep(admin, session.id, adaptive),
+      // «Перевірити» (125): the topic's name; read on its own so /play works before 125.
+      admin.from('sessions').select('focus_cluster, map_clusters(name)').eq('id', session.id).maybeSingle(),
     ])
+    const topicName = (topic as { map_clusters?: { name?: string } | null } | null)?.map_clusters?.name ?? null
     return (
       <AdaptiveTestPlayer
         sessionId={session.id}
-        title={(lessonRow?.title as string | undefined) ?? ''}
+        title={topicName ? `Перевірка теми: ${topicName}` : (lessonRow?.title as string | undefined) ?? ''}
+        topicCheck={!!topicName}
         intro={(count ?? 0) === 0 ? adaptive.intro : null}
         firstStep={firstStep}
       />

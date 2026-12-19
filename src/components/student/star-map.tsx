@@ -5,6 +5,9 @@ import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-
 import type { LessonCard } from '@/lib/map/recommend'
 import type { WishMode } from '@/lib/wishes/types'
 import { addLearningWish } from '@/lib/actions/wishes'
+import { startTopicCheck } from '@/lib/actions/self-test'
+import { canOfferTopicCheck } from '@/lib/map/topic-check'
+import { useRouter } from 'next/navigation'
 import { LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
@@ -78,7 +81,11 @@ const STARS = (() => {
  *  button in a topic's panel (121). Staff views pass nothing. */
 export type MapWishes = { mode: WishMode; codes: string[]; lessonIds: string[]; hasTrialRequest: boolean }
 
-export function StarMap({ map, lessons, wishes }: { map: StudentMap; lessons?: Record<string, LessonCard[]>; wishes?: MapWishes }) {
+export function StarMap({ map, lessons, wishes, checks }: {
+  map: StudentMap; lessons?: Record<string, LessonCard[]>; wishes?: MapWishes
+  /** «Перевірити» (125, the student's own map only): set D items left per topic. */
+  checks?: Record<string, number>
+}) {
   const layout = useMemo(() => starLayout(map.clusters, map.nodeEdges), [map])
   const FULL_VIEW = useMemo(() => fullView(layout.outer), [layout])
   const starScale = layout.outer / 500
@@ -317,7 +324,7 @@ export function StarMap({ map, lessons, wishes }: { map: StudentMap; lessons?: R
       </div>
 
       <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
-        {selView ? <ClusterPanel key={selView.code} c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} wishes={wishes}
+        {selView ? <ClusterPanel key={selView.code} c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} wishes={wishes} checkLeft={checks?.[selView.code] ?? 0}
           wished={wishCodes.includes(selView.code)} onWished={() => setWishCodes(w => [...w, selView.code])}
           wishedLessons={wishLessons} onWishedLesson={id => setWishLessons(w => [...w, id])} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
       </aside>
@@ -610,8 +617,9 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
 
 const LEVEL_NOTE: Record<string, string> = { 'B1+': 'верхня частина B1' }
 
-function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished, onWished, wishedLessons, onWishedLesson }: {
+function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished, onWished, wishedLessons, onWishedLesson, checkLeft = 0 }: {
   c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void
+  checkLeft?: number
   lessons?: LessonCard[]; wishes?: MapWishes; wished?: boolean; onWished?: () => void
   wishedLessons?: string[]; onWishedLesson?: (id: string) => void
 }) {
@@ -638,6 +646,7 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
         <i className="block h-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#10b981,#34d399)' }} />
       </div>
       <div className="text-sm text-[#a0abcc]">Знаєте {pct}%</div>
+      {checkLeft > 0 && c.checkMethod === 'test' && canOfferTopicCheck(c.state, c.provisional) && <CheckButton c={c} left={checkLeft} />}
 
       <ul className="mt-4 space-y-2">
         {c.nodes.map((n: MapNodeView) => {
@@ -752,6 +761,35 @@ function skillsWord(n: number) {
 /** «Додати в план навчання» (has a tutor) / «Розібрати на пробному уроці»
  *  (no tutor yet): saves a learning wish for this topic (121) or, in the
  *  lesson sheet, for this lesson (122). */
+/** «Перевірити» (125): a few tasks on this topic only, then back to the map. */
+function CheckButton({ c, left }: { c: MapClusterView; left: number }) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const n = Math.min(left, 5)
+  async function go() {
+    setBusy(true)
+    setError('')
+    const res = await startTopicCheck(c.code)
+    if (res.status === 'ok') { router.push(`/play/${res.code}`); return }
+    setBusy(false)
+    setError(res.status === 'nothing_left' ? 'Нових завдань з цієї теми поки немає.' : 'Не вдалося почати. Спробуйте ще раз.')
+  }
+  return (
+    <div className="mt-4 rounded-xl border border-[#3a4a8a] bg-[#16245a] p-3">
+      <div className="text-sm font-semibold">Перевірити цю тему</div>
+      <p className="text-xs text-[#a0abcc] mt-1">
+        {n} {n === 1 ? 'коротке завдання' : n < 5 ? 'короткі завдання' : 'коротких завдань'} лише з цієї теми, 2–3 хвилини. Карта оновиться одразу.
+      </p>
+      <button type="button" onClick={go} disabled={busy}
+        className="mt-2.5 w-full rounded-xl bg-[#ffd166] hover:bg-[#ffe09a] disabled:opacity-60 text-[#0a1238] font-semibold text-sm px-4 py-2.5">
+        {busy ? 'Готуємо завдання…' : 'Перевірити'}
+      </button>
+      {error && <p className="text-xs text-[#ff9aa8] mt-1.5">{error}</p>}
+    </div>
+  )
+}
+
 function WishButton({ c, lesson, wishes, saved, onSaved }: {
   c: MapClusterView; lesson?: LessonCard; wishes: MapWishes; saved: boolean; onSaved: () => void
 }) {

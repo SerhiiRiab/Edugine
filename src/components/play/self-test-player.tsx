@@ -230,9 +230,11 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
 // The student sees one step at a time and «Частина N з M» (3, or 4 with the C1 block) instead of a count:
 // how many items there will be depends on the answers.
 
-export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
+export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep, topicCheck = false }: {
   sessionId: string
   title: string
+  /** «Перевірити» (125): one topic, «Завдання N з M», back to the map. */
+  topicCheck?: boolean
   /** The intro text, shown before the first item of a fresh test. */
   intro: SelfTestText[] | null
   firstStep: AdaptiveStep
@@ -307,7 +309,7 @@ export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
       <header className="px-4 pt-3 pb-2 border-b border-slate-800 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <span className="font-semibold truncate">{title}</span>
-          {!showIntro && step.kind === 'step' && <span className="text-xs text-slate-400 shrink-0">Частина {part} з {parts}</span>}
+          {!showIntro && step.kind === 'step' && <span className="text-xs text-slate-400 shrink-0">{topicCheck ? 'Завдання' : 'Частина'} {part} з {parts}</span>}
         </div>
         <div className="flex gap-1">
           {Array.from({ length: parts }, (_, i) => (
@@ -337,9 +339,13 @@ export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center space-y-5 w-full max-w-sm">
               <CheckCircle2 className="w-12 h-12 text-emerald-400 inline" />
-              <h2 className="text-2xl font-bold">Тест пройдено</h2>
-              <p className="text-slate-400 text-sm">Натисніть «Завершити тест», щоб зберегти результат і скласти карту.</p>
-              <PrimaryButton onClick={finish} busy={busy}>Завершити тест</PrimaryButton>
+              <h2 className="text-2xl font-bold">{topicCheck ? 'Тему перевірено' : 'Тест пройдено'}</h2>
+              <p className="text-slate-400 text-sm">
+                {topicCheck
+                  ? 'Натисніть «Повернутися до карти» — тема оновиться з урахуванням усіх ваших відповідей.'
+                  : 'Натисніть «Завершити тест», щоб зберегти результат і скласти карту.'}
+              </p>
+              <PrimaryButton onClick={finish} busy={busy}>{topicCheck ? 'Повернутися до карти' : 'Завершити тест'}</PrimaryButton>
             </div>
           </div>
         ) : activity?.kind === 'items' && item ? (
