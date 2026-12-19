@@ -665,8 +665,9 @@ the trial card (`#trial`) while there is no request.
   this topic only and its answered skills (unanswered skills keep their
   state). The lesson id is `map_settings.topic_check_lesson`. No funnel
   events for these sessions.
-  **Learning wishes (121):** under them the student (only on `/student/map`)
-  gets one button per topic: **«Додати в план навчання»** when they have a
+  **Learning wishes (121):** right under the progress bar and «Перевірити»
+  (owner, 2026-12-19: not below the lessons) the student (only on
+  `/student/map`) gets one button per topic: **«Додати в план навчання»** when they have a
   tutor (a trial request naming one, or a group with a tutor —
   `wishModeFor`), else **«Розібрати на пробному уроці»** (also puts «Хочу
   розібрати: <тема>» into the trial form's note via a `trial-prefill`
