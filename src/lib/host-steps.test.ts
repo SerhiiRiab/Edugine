@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { MECHANICS } from '@/lib/mechanics/registry'
-import { HOST_STEPS, hostStepFor, hostStepKey } from './host-steps'
+import { HOST_STEPS, hostGuideFor, hostStepFor, hostStepKey } from './host-steps'
+import { HOST_TIPS, LESSON_WORDS_TIP_KEY } from './host-tips'
 
 describe('HOST_STEPS', () => {
   it('covers real mechanics only, each step with what happens and what moves on', () => {
@@ -62,5 +63,30 @@ describe('hostStepFor', () => {
     expect(hostStepFor('fill_the_gap', { phase: 'playing' })).toBeNull()
     expect(hostStepFor('jigsaw_reading', null)).toBeNull()
     expect(hostStepFor(null, { phase: 'read' })).toBeNull()
+  })
+})
+
+describe('hostGuideFor', () => {
+  it('uses the steps of a step-by-step activity', () => {
+    expect(hostGuideFor('jigsaw_reading', 'shared', { phase: 'read' })).toMatchObject({ title: 'Reading', index: 2, total: 4 })
+  })
+  it('shows «Done» once a step-by-step activity is finished', () => {
+    expect(hostGuideFor('talk_time', 'shared', { status: 'finished' })).toMatchObject({ title: 'Done', index: 2, total: 2 })
+  })
+  it('falls back to the tip before the state arrives and for every other activity', () => {
+    expect(hostGuideFor('talk_time', 'shared', null)).toMatchObject({ title: HOST_TIPS['talk_time:shared'].title, total: 1 })
+    expect(hostGuideFor('sorting', 'shared', undefined)).toMatchObject({
+      title: HOST_TIPS['sorting:shared'].title, now: HOST_TIPS['sorting:shared'].students,
+      next: HOST_TIPS['sorting:shared'].next, index: 1, total: 1,
+    })
+    expect(hostGuideFor('true_false', 'vote', null)?.title).toBe(HOST_TIPS['true_false:vote'].title)
+    expect(hostGuideFor(null, null, null)).toBeNull()
+  })
+  it('has a guide for every activity and mode', () => {
+    for (const key of Object.keys(HOST_TIPS)) {
+      if (key === LESSON_WORDS_TIP_KEY) continue
+      const [m, mode] = key.split(':')
+      expect(hostGuideFor(m, mode, null), key).not.toBeNull()
+    }
   })
 })

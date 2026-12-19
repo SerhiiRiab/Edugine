@@ -3,8 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { MECHANICS } from '@/lib/mechanics/registry'
 import {
-  HOST_TIPS, LESSON_WORDS_TIP_KEY, MAX_HIDDEN_HOST_TIPS,
-  cleanHiddenTips, hostTipKey, hostTipKeysFor, shouldShowTip,
+  HOST_TIPS, LESSON_WORDS_TIP_KEY, hostTipKey, hostTipKeysFor,
 } from './host-tips'
 
 describe('HOST_TIPS', () => {
@@ -65,33 +64,5 @@ describe('hostTipKey', () => {
     expect(hostTipKey('roleplay_quest', 'individual')).toBe('roleplay_quest:shared')
     expect(hostTipKey('fill_the_gap', null)).toBe('fill_the_gap:individual')
     expect(hostTipKey('sorting', 'shared')).toBe('sorting:shared')
-  })
-})
-
-describe('shouldShowTip', () => {
-  const on = { off: false, hidden: [] as string[] }
-  it('shows a known tip by default', () => {
-    expect(shouldShowTip('sorting:shared', on)).toBe(true)
-    expect(shouldShowTip(LESSON_WORDS_TIP_KEY, on)).toBe(true)
-  })
-  it('never for no key or an unknown one', () => {
-    expect(shouldShowTip(null, on)).toBe(false)
-    expect(shouldShowTip('nope:individual', on)).toBe(false)
-  })
-  it('not when tips are off, the tip is hidden or dismissed', () => {
-    expect(shouldShowTip('sorting:shared', { off: true, hidden: [] })).toBe(false)
-    expect(shouldShowTip('sorting:shared', { off: false, hidden: ['sorting:shared'] })).toBe(false)
-    expect(shouldShowTip('sorting:shared', on, new Set(['sorting:shared']))).toBe(false)
-    expect(shouldShowTip('sorting:individual', { off: false, hidden: ['sorting:shared'] })).toBe(true)
-  })
-})
-
-describe('cleanHiddenTips', () => {
-  it('keeps known keys once, at most 100', () => {
-    expect(cleanHiddenTips(['sorting:shared', 'x', 'sorting:shared', 5, LESSON_WORDS_TIP_KEY]))
-      .toEqual(['sorting:shared', LESSON_WORDS_TIP_KEY])
-    expect(cleanHiddenTips(null)).toEqual([])
-    const all = Object.keys(HOST_TIPS)
-    expect(cleanHiddenTips([...all, ...all]).length).toBe(Math.min(all.length, MAX_HIDDEN_HOST_TIPS))
   })
 })

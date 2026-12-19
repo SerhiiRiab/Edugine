@@ -443,38 +443,7 @@ export function hostTipKeysFor(mechanicId: string): string[] {
   return allowedModes(mechanicId).map(m => `${mechanicId}:${m}`)
 }
 
-export function isHostTipKey(key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(HOST_TIPS, key)
-}
-
-export const MAX_HIDDEN_HOST_TIPS = 100
-
 export interface HostTipPrefs {
-  /** All tips off («Show tips when an activity starts» unticked). */
+  /** «Show what to do in live lessons» unticked: no guide above the panel. */
   off: boolean
-  /** Tips hidden for good with «Don't show again». */
-  hidden: string[]
-}
-
-/** Whether the card should come up on its own when this step starts. */
-export function shouldShowTip(
-  key: string | null | undefined,
-  prefs: { off: boolean; hidden: readonly string[] },  // HostTipPrefs
-  dismissed: ReadonlySet<string> = new Set(),
-): boolean {
-  if (!key || !isHostTipKey(key)) return false
-  if (prefs.off) return false
-  if (prefs.hidden.includes(key)) return false
-  return !dismissed.has(key)
-}
-
-/** Clean a hidden-keys list: known keys only, no repeats, at most 100. */
-export function cleanHiddenTips(keys: unknown): string[] {
-  if (!Array.isArray(keys)) return []
-  const out: string[] = []
-  for (const k of keys) {
-    if (typeof k === 'string' && isHostTipKey(k) && !out.includes(k)) out.push(k)
-    if (out.length >= MAX_HIDDEN_HOST_TIPS) break
-  }
-  return out
 }

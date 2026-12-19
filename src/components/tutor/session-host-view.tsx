@@ -5,9 +5,8 @@ import Link from 'next/link'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import { HostTipCard } from '@/components/tutor/host-tip-card'
 import { HostStepGuide } from '@/components/tutor/host-step-guide'
-import { hostStepFor } from '@/lib/host-steps'
-import { HOST_TIPS, LESSON_WORDS_TIP_KEY, hostTipKey, shouldShowTip, type HostTipPrefs } from '@/lib/host-tips'
-import { hideHostTip } from '@/lib/actions/host-tips'
+import { guideFromTip, hostGuideFor } from '@/lib/host-steps'
+import { HOST_TIPS, LESSON_WORDS_TIP_KEY, hostTipKey, type HostTipPrefs } from '@/lib/host-tips'
 import type { VocabEntry } from '@/lib/lesson-vocabulary'
 import dynamic from 'next/dynamic'
 import { useMutation, useStorage, useUpdateMyPresence } from '@liveblocks/react/suspense'
@@ -620,38 +619,21 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   const currentMechanicId = lesson?.activities[currentActivityIndex]?.mechanic_id
   const currentActivityMode = lesson?.activities[currentActivityIndex]?.mode
 
-  // Live lesson tips (lib/host-tips.ts, 117): the card comes up when an
-  // activity (or the words step) starts; «Got it» closes it until the next
-  // one, «Don't show again» hides that tip for good, «Tip» reopens it.
-  const [tipPrefs, setTipPrefs] = useState<HostTipPrefs>(hostTips ?? { off: false, hidden: [] })
+  // «Now» guide above every host panel (lib/host-steps.ts): what is happening
+  // and what to press next — off with «Show what to do in live lessons». The
+  // full tip (students see / you see / buttons, lib/host-tips.ts) opens only
+  // from the «Tip» button in the top bar.
+  const tipPrefs: HostTipPrefs = hostTips ?? { off: false }
   const [tipOpen, setTipOpen] = useState(false)
-  const [tipBusy, setTipBusy] = useState(false)
   const tipKey = wordsStep
     ? LESSON_WORDS_TIP_KEY
     : phase === 'active' && !lessonBetween && currentMechanicId
       ? hostTipKey(currentMechanicId, currentActivityMode)
       : null
   const tip = tipKey ? HOST_TIPS[tipKey] : undefined
-  const tipPrefsRef = useRef(tipPrefs)
-  tipPrefsRef.current = tipPrefs
-  useEffect(() => {
-    setTipOpen(shouldShowTip(tipKey, tipPrefsRef.current))
-  }, [tipKey, currentActivityIndex])
-  async function hideTipForGood() {
-    if (!tipKey) return
-    setTipOpen(false)
-    setTipPrefs(p => ({ ...p, hidden: p.hidden.includes(tipKey) ? p.hidden : [...p.hidden, tipKey] }))
-    setTipBusy(true)
-    try {
-      const r = await hideHostTip(tipKey)
-      if (r.ok) setTipPrefs(r.prefs)
-      else toast.error('Could not save — the tip may show again next time')
-    } finally {
-      setTipBusy(false)
-    }
-  }
+  useEffect(() => { setTipOpen(false) }, [tipKey, currentActivityIndex])
   const hostStep = phase === 'active' && !lessonBetween
-    ? hostStepFor(currentMechanicId, ({
+    ? hostGuideFor(currentMechanicId, currentActivityMode, ({
         jigsaw_reading: jigsawReadingState,
         predict_verify: predictVerifyState,
         hidden_role: hiddenRoleState,
@@ -664,8 +646,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       } as Record<string, unknown>)[currentMechanicId ?? ''])
     : null
   const tipCard = tip && tipOpen
-    ? <HostTipCard tip={tip} busy={tipBusy} onGotIt={() => setTipOpen(false)} onHide={() => void hideTipForGood()} />
+    ? <HostTipCard tip={tip} onClose={() => setTipOpen(false)} />
     : null
+  const wordsGuide = wordsStep && !tipPrefs.off ? guideFromTip(LESSON_WORDS_TIP_KEY) : null
 
   // Floating Lesson Board room: joins the *same* Liveblocks room as the
   // lesson's own lesson_board activity (if it has one — the editor now
@@ -4488,7 +4471,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           title={wordsStep ? 'Lesson words · students see them now' : 'Lesson vocabulary · students see this now'}
           chrome="en"
           closeLabel="Hide for everyone"
-          tip={wordsStep ? tipCard : undefined}
+          tip={wordsStep && (wordsGuide || tipCard)
+            ? <>{wordsGuide && <HostStepGuide step={wordsGuide} />}{tipCard}</>
+            : undefined}
           onClose={() => { setWordsStep(false); setVocabularyShown(false) }}
           primaryAction={wordsStep && lesson && lesson.activities[currentActivityIndex + 1] ? {
             label: 'Next activity →',
@@ -4925,11 +4910,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               </div>
             )}
 
-            {/* Live lesson tip (117) — above the panel, never over the navigation */}
-            {!wordsStep && tipCard}
-
-            {/* «Now» guide for step-by-step activities (lib/host-steps.ts) — off with the tips */}
+            {/* «Now» guide for every activity (lib/host-steps.ts), then the full tip when opened from «Tip» */}
             {!wordsStep && hostStep && !tipPrefs.off && <HostStepGuide step={hostStep} />}
+            {!wordsStep && tipCard}
 
             {/* Scene image — above a simulation's panel, only while that panel shows the scenario */}
             {isSceneImageVisible(currentMechanicId, 'host', sceneState) && (
