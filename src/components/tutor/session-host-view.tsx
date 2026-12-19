@@ -93,7 +93,7 @@ import type { PredictVerifyState, PredictVerifyItem, PredictionMode } from '@/li
 import { PredictVerifyHostPanel } from '@/lib/mechanics/predict-verify/HostComponent'
 import { PredictVerifyPlayerPanel } from '@/lib/mechanics/predict-verify/PlayerComponent'
 import type { LessonBoardState, LessonBoardSnapshot } from '@/lib/mechanics/lesson-board/types'
-import { LessonBoardHostPanel } from '@/lib/mechanics/lesson-board/HostComponent'
+import { BoardLoading, LessonBoardHostPanel, preloadLessonBoardCanvas } from '@/lib/mechanics/lesson-board/HostComponent'
 import { LessonBoardPlayerPanel } from '@/lib/mechanics/lesson-board/PlayerComponent'
 import { LessonBoardRoom } from '@/lib/mechanics/lesson-board/LessonBoardRoom'
 import type { VoteState } from '@/lib/mechanics/vote/types'
@@ -128,11 +128,7 @@ import { avatarBg } from '@/lib/avatar-colors'
 // below intentionally mirrors HostComponent.tsx's own (unmodified) version.
 const FloatingBoardExcalidrawHostCanvas = dynamic(() => import('@/lib/mechanics/lesson-board/ExcalidrawHostCanvas'), {
   ssr: false,
-  loading: () => (
-    <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">
-      Loading canvas…
-    </div>
-  ),
+  loading: () => <BoardLoading />,
 })
 
 // Every timed mechanic below shares this exact shape (verified against each
@@ -657,6 +653,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   // Falls back to a dedicated sentinel room (-1, never a real activity
   // index) only when the lesson has no lesson_board activity at all.
   const lessonBoardActivityIndex = lesson?.activities.findIndex(a => a.mechanic_id === 'lesson_board') ?? -1
+  // The drawing canvas is a big download: start it as soon as the lesson
+  // has a board, so the board activity (or the floating board) opens fast.
+  useEffect(() => {
+    if (lesson?.activities.some(a => a.mechanic_id === 'lesson_board')) preloadLessonBoardCanvas()
+  }, [lesson])
 
   const [shareUrl, setShareUrl] = useState(`/play/${session.code}`)
   useEffect(() => {
@@ -5482,6 +5483,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── LESSON BOARD ─────────────────────────────────────────── */}
+            {currentMechanicId === 'lesson_board' && !lessonBoardState && phase === 'active' && (
+              <div className="relative h-[72vh] min-h-[480px] rounded-2xl border border-slate-200 overflow-hidden">
+                <BoardLoading />
+              </div>
+            )}
             {currentMechanicId === 'lesson_board' && lessonBoardState && (
               <LessonBoardHostPanel
                 sessionId={session.id}

@@ -11,12 +11,23 @@ import { LessonBoardRoom } from './LessonBoardRoom'
 
 const ExcalidrawHostCanvas = dynamic(() => import('./ExcalidrawHostCanvas'), {
   ssr: false,
-  loading: () => (
-    <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">
-      Loading canvas…
-    </div>
-  ),
+  loading: () => <BoardLoading />,
 })
+
+/** Centred over the whole board area while the canvas or the room loads. */
+export function BoardLoading({ label = 'Loading the board…' }: { label?: string }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-50 text-slate-400 text-sm">
+      <span className="w-7 h-7 rounded-full border-[3px] border-slate-200 border-t-violet-500 animate-spin" />
+      {label}
+    </div>
+  )
+}
+
+/** Start downloading the drawing canvas before the board activity opens. */
+export function preloadLessonBoardCanvas() {
+  void import('./ExcalidrawHostCanvas')
+}
 
 // Safety-net only, not the primary "stroke ended" signal — that's the real
 // button "up" transition, always forwarded immediately (see
@@ -48,7 +59,7 @@ export function LessonBoardHostPanel({
   onEndLesson,
 }: LessonBoardHostPanelProps) {
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
+    <div className="w-full space-y-4">
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full
           bg-orange-100 text-orange-700 border border-orange-200">
@@ -59,7 +70,7 @@ export function LessonBoardHostPanel({
         </span>
       </div>
 
-      <div className="h-[60vh] min-h-[420px] rounded-2xl border border-slate-200 shadow-sm overflow-hidden relative bg-white">
+      <div className="h-[72vh] min-h-[480px] rounded-2xl border border-slate-200 shadow-sm overflow-hidden relative bg-white">
         <ErrorBoundary fallback="The board crashed. Your last saved snapshot is safe — try again to reload the canvas.">
           <LessonBoardRoom sessionId={sessionId} activityIndex={activityIndex} initialSnapshot={state.snapshot}>
             <LessonBoardHostCanvasSync />

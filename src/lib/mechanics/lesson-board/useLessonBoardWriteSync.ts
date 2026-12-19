@@ -21,9 +21,14 @@ const SNAPSHOT_DEBOUNCE_MS = 300
 // live-synced row). What's still bounded by them: Supabase Storage volume
 // and how long a student on a slow connection waits to see an inserted
 // image — a real but much cheaper tradeoff than the old one.
-const MAX_IMAGE_DIMENSION = 1280
-const IMAGE_JPEG_QUALITY = 0.72
-const SKIP_COMPRESSION_UNDER_BYTES = 200_000
+// 2026-12-19: was 1280 px / JPEG 0.72 — pictures looked blurry on a big
+// screen, and a transparent PNG turned black (JPEG has no alpha). Now
+// 2048 px, and a picture that can be transparent (PNG / WebP / GIF) is
+// re-encoded as WebP, which keeps the transparency.
+const MAX_IMAGE_DIMENSION = 2048
+const IMAGE_JPEG_QUALITY = 0.85
+const IMAGE_WEBP_QUALITY = 0.9
+const SKIP_COMPRESSION_UNDER_BYTES = 400_000
 // The room's whole element+URL list, not image bytes (those never reach
 // this JSON) — a soft client-side guard against Liveblocks' own per-room
 // Storage size limit, unrelated to Supabase.
@@ -35,6 +40,21 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 const UNSUPPORTED_TYPE_MESSAGE = 'This image type can\'t be added to the board — use JPG, PNG, WebP or GIF.'
 const TOO_LARGE_MESSAGE = 'This image is too large — the limit is 5MB.'
 const IMAGE_ERROR_VISIBLE_MS = 6000
+
+/**
+ * A downscaled picture: JPEG for photos, WebP for formats that can be
+ * transparent (falls back to PNG where the browser can't encode WebP).
+ */
+function encodeResized(canvas: HTMLCanvasElement, sourceMime: string): { dataURL: DataURL; mimeType: BinaryFileData['mimeType'] } {
+  if (sourceMime === MIME_TYPES.jpg) {
+    return { dataURL: canvas.toDataURL(MIME_TYPES.jpg, IMAGE_JPEG_QUALITY) as DataURL, mimeType: MIME_TYPES.jpg }
+  }
+  const webp = canvas.toDataURL('image/webp', IMAGE_WEBP_QUALITY)
+  if (webp.startsWith('data:image/webp')) {
+    return { dataURL: webp as DataURL, mimeType: 'image/webp' as BinaryFileData['mimeType'] }
+  }
+  return { dataURL: canvas.toDataURL(MIME_TYPES.png) as DataURL, mimeType: MIME_TYPES.png }
+}
 
 interface Options {
   api: ExcalidrawImperativeAPI | null
@@ -219,10 +239,10 @@ export function useLessonBoardWriteSync({ api, onSnapshotChange, incomingSnapsho
       const ctx = canvas.getContext('2d')
       if (!ctx) { done(); uploadImageFile(fileId, file.dataURL, file.mimeType); return }
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      const resizedDataURL = canvas.toDataURL(MIME_TYPES.jpg, IMAGE_JPEG_QUALITY) as DataURL
-      api?.addFiles([{ ...file, dataURL: resizedDataURL, mimeType: MIME_TYPES.jpg }])
+      const { dataURL: resizedDataURL, mimeType } = encodeResized(canvas, file.mimeType)
+      api?.addFiles([{ ...file, dataURL: resizedDataURL, mimeType }])
       done()
-      uploadImageFile(fileId, resizedDataURL, MIME_TYPES.jpg)
+      uploadImageFile(fileId, resizedDataURL, mimeType)
     }
     img.onerror = () => {
       console.warn('[LessonBoard] Failed to downscale inserted image, uploading it at original size')
