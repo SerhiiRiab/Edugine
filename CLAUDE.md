@@ -329,6 +329,15 @@ the trial card (`#trial`) while there is no request.
   kept.
   The Edugine cloud environment allows www.edugine.app and carries the
   owner's admin key, so Claude can import/edit lessons there directly.
+  **Student tests: append only (120):** `POST /api/lessons/<id>/test-append`
+  (`appendToStudentTest`, pure `lib/lesson-import/test-append.ts`, tested;
+  `append_student_test()` in one transaction): `append_items` = lines after
+  the last item of an existing activity, `add_activities` = new activities
+  after the last one; nothing in the test changes or is deleted, so students
+  mid-test and their maps are safe. A repeated item code is refused, a code
+  not in `map_items` is a warning. PUT still refuses student tests. The
+  map test is the lesson **My English Map** (`47e699d2-…`, slug from the
+  Student test switch; the docs' «Карта: банк» = this lesson).
   **Content corrections go through this API, never through migrations or
   PRs** (owner's rule, 2026-12-15): `PUT /api/sets/<id>` for one activity
   (dry run first, check `used_in`), `PUT /api/lessons/<id>` for lesson

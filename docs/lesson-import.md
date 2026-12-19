@@ -254,7 +254,8 @@ too for the mechanics that have a line format.
 Refused:
 
 - `409`: a **student test** lesson (`/test/…`). Students' answers and maps
-  depend on its items, so it is edited only in the lesson editor.
+  depend on its items, so it is edited only in the lesson editor; the API
+  can only add to it (see «Student tests: append only»).
 - `400`: an `"id"` that is not an activity of this lesson.
 - `404`: not the key owner's lesson.
 
@@ -302,6 +303,45 @@ curl -X PUT "https://www.edugine.app/api/sets/<id>?dry_run=true" \
 - Refused: `409` if any lesson using it is a student test; `400` for a
   Lesson Board (no content) or invalid items; `404` for someone else's.
 - One transaction (`update_set()`, 101; description and kept items: 102): all or nothing.
+
+## Student tests: append only (120)
+
+`PUT` refuses student tests (`/test/…`, e.g. **My English Map**): students
+may be in the middle of one, and their answers and maps point at its items.
+One thing is allowed through the API: **adding**. Nothing already in the test
+changes or is deleted.
+
+`POST /api/lessons/<id>/test-append` (admin key, own lessons, `dry_run` as
+for import):
+
+```json
+{
+  "append_items": [
+    { "id": "<activity id from GET>", "lines": "Not only **did she finish** (she / finish) it. {C1 G17}" }
+  ],
+  "add_activities": [
+    { "mechanic": "content_block:reading", "title": "Текст C1", "items": [{ "text": "…" }] },
+    { "mechanic": "true_false", "title": "Читання C1: True / False", "lines": "… | T {C13 R2}\n… | F {C13 R2}" }
+  ]
+}
+```
+
+- `append_items`: lines (or `items`) added **after the last item** of an
+  existing activity. Not for a Reading / Video block or a Lesson Board (one
+  item each), nor for an activity another lesson also uses.
+- `add_activities`: new activities **after the last one**, in the import
+  format.
+- Item tags `{CODE CLUSTER}` as in the bulk import. A code already in the
+  test is refused (several True / False statements under one code in the
+  same new activity are one item, like A30). A code the map doesn't know
+  yet (`map_items`) is a warning: the adaptive test skips that item until a
+  migration adds the code.
+- The adaptive test shows above a question the nearest Reading block before
+  it, so a new text goes in `add_activities` before its questions, and items
+  for other topics go into existing activities, not after the text.
+- Refused: `409` for a lesson that is not a student test (use `PUT`), `400`
+  for invalid lines, a repeated code or a wrong `id`, `404` for someone
+  else's. One transaction (`append_student_test()`, 120).
 
 ## How it is built
 
