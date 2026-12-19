@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { MapData, MapItem } from './engine'
 
-/** The latest migration carrying the generated seed (089, regenerated in 116). */
-const SEED_MIGRATION = '116_map_a2_nodes.sql'
+/** The latest migration carrying the generated seed (089, regenerated in 116 and 118). */
+const SEED_MIGRATION = '118_map_c1_c2.sql'
 
 export function loadMap(): MapData {
   const sql = readFileSync(join(__dirname, '../../../supabase/migrations/' + SEED_MIGRATION), 'utf8')
