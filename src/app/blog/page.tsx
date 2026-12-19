@@ -9,22 +9,22 @@ export const metadata: Metadata = {
   title: 'Blog — Teaching Tips & Platform Updates | Edugine',
   description:
     'Practical teaching tips, business English ideas, and Edugine platform updates for online tutors and language educators.',
-  alternates: { canonical: 'https://edugine.app/blog' },
+  alternates: { canonical: 'https://www.edugine.app/blog' },
   openGraph: {
     type: 'website',
-    url: 'https://edugine.app/blog',
+    url: 'https://www.edugine.app/blog',
     siteName: 'Edugine',
     title: 'Blog — Teaching Tips & Platform Updates | Edugine',
     description:
       'Practical teaching tips, business English ideas, and Edugine platform updates for online tutors and language educators.',
-    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine Blog' }],
+    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine Blog' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blog — Teaching Tips & Platform Updates | Edugine',
     description:
       'Practical teaching tips, business English ideas, and Edugine platform updates for online tutors and language educators.',
-    images: ['https://edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-image.jpg'],
   },
 }
 

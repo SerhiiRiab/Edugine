@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = article.metaTitle || `${article.title} | Edugine Teaching Lab`
   const description = article.metaDescription || article.excerpt || undefined
-  const url = `https://edugine.app/teaching-lab/articles/${article.slug}`
+  const url = `https://www.edugine.app/teaching-lab/articles/${article.slug}`
 
   return {
     title,
@@ -29,13 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'Edugine',
       title,
       description,
-      images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: article.title }],
+      images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: article.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://edugine.app/og-image.jpg'],
+      images: ['https://www.edugine.app/og-image.jpg'],
     },
   }
 }

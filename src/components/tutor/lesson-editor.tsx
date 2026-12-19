@@ -760,11 +760,11 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
 
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/lessons/share/${lesson.share_token}`
-    : `https://edugine.app/lessons/share/${lesson.share_token}`
+    : `https://www.edugine.app/lessons/share/${lesson.share_token}`
 
   const publicUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/lessons/${pubSlug}`
-    : `https://edugine.app/lessons/${pubSlug}`
+    : `https://www.edugine.app/lessons/${pubSlug}`
 
   function handleVisibilityClick(v: Visibility) {
     if (v === 'public') {
