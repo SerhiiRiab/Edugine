@@ -511,10 +511,9 @@ the trial card (`#trial`) while there is no request.
   seed, `ITEM_MIGRATIONS` in `test-seed.ts` adds them): **set D**,
   86 items D1–D86 (`bank.md`, section «My English Map: Topic Check»; 4 per
   test topic A2–B1+, G15 / G16 5; wave 2 — R1, B2, C1 — later) for the star
-  map's «Перевірити» button (a 3–5 item mini-test on one topic; button and
-  focus mode not built yet). They live in their own lesson **«My English Map:
-  Topic Check»** (`6fb37f29-…`, imported 2026-12-19, private; an admin
-  turns on Student test when the button is built), so the main test (which
+  map's «Перевірити» button. They live in their own lesson **«My English Map:
+  Topic Check»** (`6fb37f29-…`, imported 2026-12-19; 125 makes it a student
+  test without a slug — listed nowhere, edits through test-append), so the main test (which
   asks only its own lesson's items) is unchanged; engine tests simulate the
   main test without set D. The latest full seed migration is **119** (`119_map_test_c1.sql`): the test's
   **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
@@ -632,6 +631,20 @@ the trial card (`#trial`) while there is no request.
   description's story part — `studentBlurb`), «Що тренує з цієї теми» (the topic's skills it trains, to
   learn first) and the wish button for that lesson (122). Also on the staff
   student pages (no button there).
+  **«Перевірити» (125):** on `/student/map` a topic the test can check that
+  shows fog, «Ростете» or «Схоже, знаєте» gets a card under its progress bar
+  («Перевірити цю тему», N short tasks) while set D still has items the
+  student never answered (`topicCheckRemaining`). `startTopicCheck` opens a
+  session on the Topic Check lesson with `sessions.focus_cluster` (resumes one
+  on the same topic; an open one on another topic is finished first) →
+  `/play/<code>`: `adaptiveStep` asks `topicCheckQueue` (the topic's set D
+  items not answered in any other session, production first, max 5; pure
+  `lib/map/topic-check.ts`, tested), the player says «Перевірка теми: …»,
+  «Завдання N з M»; «Повернутися до карти» → `recomputeMap` with `focus`:
+  every answer of the student (latest per item, `latestResponses`) decides
+  this topic only and its answered skills (unanswered skills keep their
+  state). The lesson id is `map_settings.topic_check_lesson`. No funnel
+  events for these sessions.
   **Learning wishes (121):** under them the student (only on `/student/map`)
   gets one button per topic: **«Додати в план навчання»** when they have a
   tutor (a trial request naming one, or a group with a tutor —

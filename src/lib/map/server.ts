@@ -59,11 +59,18 @@ export async function sessionResponses(admin: Admin, sessionId: string, map: Map
  * and node states, plus a history row for every change. Called on Finish.
  * Returns false (and logs) on failure; the test itself is already saved.
  */
-export async function recomputeMap(admin: Admin, studentId: string, sessionId: string): Promise<boolean> {
+export async function recomputeMap(
+  admin: Admin,
+  studentId: string,
+  sessionId: string,
+  /** «Перевірити» (125): only this topic and its skills are written, from
+   *  `allAnswers` (every answer of the student, latest per item). */
+  focus?: { cluster: string; allAnswers: (map: MapData) => Promise<Responses> },
+): Promise<boolean> {
   try {
     const map = await loadMapData(admin)
     if (!map) return false
-    const responses = await sessionResponses(admin, sessionId, map)
+    const responses = focus ? await focus.allAnswers(map) : await sessionResponses(admin, sessionId, map)
     if (responses.size === 0) return true
 
     const [{ data: prevClusters }, { data: prevNodes }] = await Promise.all([
@@ -73,8 +80,16 @@ export async function recomputeMap(admin: Admin, studentId: string, sessionId: s
     const previous: Record<string, MapState> = Object.fromEntries((prevClusters ?? []).map(r => [r.cluster_code, r.state as MapState]))
     const previousNodes: Record<string, MapState> = Object.fromEntries((prevNodes ?? []).map(r => [r.node_code, r.state as MapState]))
 
-    const clusters = computeClusterStates(map, responses, previous)
-    const nodes = computeNodeStates(map, responses)
+    const allClusters = computeClusterStates(map, responses, previous)
+    const allNodes = computeNodeStates(map, responses)
+    const focusNodes = focus ? new Set(map.nodes.filter(n => n.cluster_code === focus.cluster).map(n => n.code)) : null
+    const clusters = focus
+      ? Object.fromEntries(Object.entries(allClusters).filter(([code]) => code === focus.cluster))
+      : allClusters
+    // A topic check leaves skills nobody answered as they were (a tutor may have set them).
+    const nodes = focusNodes
+      ? Object.fromEntries(Object.entries(allNodes).filter(([code, r]) => focusNodes.has(code) && r.basis !== 'untested'))
+      : allNodes
     const now = new Date().toISOString()
 
     const { error: cErr } = await admin.from('student_cluster_states').upsert(
@@ -84,7 +99,7 @@ export async function recomputeMap(admin: Admin, studentId: string, sessionId: s
       })),
       { onConflict: 'student_id,cluster_code' },
     )
-    const { error: nErr } = await admin.from('student_node_states').upsert(
+    const { error: nErr } = Object.keys(nodes).length === 0 ? { error: null } : await admin.from('student_node_states').upsert(
       Object.entries(nodes).map(([code, r]) => ({
         student_id: studentId, node_code: code, state: r.state, basis: r.basis,
         source: 'test', session_id: sessionId, updated_at: now,

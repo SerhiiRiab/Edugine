@@ -6,6 +6,8 @@ import { gradeItemAnswer, RECORDED_MECHANICS, type ItemAnswer } from '@/lib/self
 import { matchToken } from '@/lib/self-test/match-token'
 import { adaptiveStep, loadAdaptiveLesson, type AdaptiveStep } from '@/lib/self-test/adaptive'
 import { recomputeMap } from '@/lib/map/server'
+import { allResponses, answeredCodes, loadTopicCheckLesson } from '@/lib/map/topic-check-server'
+import { topicCheckQueue } from '@/lib/map/topic-check'
 import { after } from 'next/server'
 import { trackEvent } from '@/lib/analytics/track'
 
@@ -251,6 +253,12 @@ export async function finishSelfTest(sessionId: string): Promise<{ ok: boolean }
     .update({ status: 'finished', finished_at: new Date().toISOString() })
     .eq('id', session.id)
   if (error) return { ok: false }
+  const focus = await focusOf(admin, session.id)
+  if (focus) {
+    // «Перевірити» (125): only this topic, from all the student's answers.
+    await recomputeTopic(admin, session.student_id, session.id, focus)
+    return { ok: true }
+  }
   // The competency map (089). A failure is logged; the answers are kept and
   // the map can be recomputed later.
   await recomputeMap(admin, session.student_id, session.id)
@@ -265,4 +273,85 @@ export async function nextAdaptiveStep(sessionId: string): Promise<AdaptiveStep 
   const lesson = await loadAdaptiveLesson(own.admin, own.session.lesson_id)
   if (!lesson) return { kind: 'error' }
   return adaptiveStep(own.admin, own.session.id, lesson)
+}
+
+/** The topic of a «Перевірити» session (125), else null (also before 125). */
+async function focusOf(admin: Admin, sessionId: string): Promise<string | null> {
+  const { data, error } = await admin.from('sessions').select('focus_cluster').eq('id', sessionId).maybeSingle()
+  return error ? null : ((data?.focus_cluster as string | null | undefined) ?? null)
+}
+
+function recomputeTopic(admin: Admin, studentId: string, sessionId: string, cluster: string) {
+  return recomputeMap(admin, studentId, sessionId, { cluster, allAnswers: map => allResponses(admin, studentId, map) })
+}
+
+export type StartTopicCheckResult =
+  | { status: 'ok'; code: string }
+  | { status: 'nothing_left' }
+  | { status: 'not_student' }
+  | { status: 'error' }
+
+/**
+ * «Перевірити» on the star map (125): a session on the Topic Check lesson
+ * for one topic. Resumes an open one on the same topic; an open one on
+ * another topic is finished first (its answers count for its topic).
+ */
+export async function startTopicCheck(clusterCode: string): Promise<StartTopicCheckResult> {
+  const profile = await getCurrentProfile()
+  if (!profile || profile.role !== 'student') return { status: 'not_student' }
+  if (typeof clusterCode !== 'string' || !/^[A-Z]\d{1,2}$/.test(clusterCode)) return { status: 'error' }
+  const studentId = profile.user.id
+  const admin = createAdminClient()
+  const lesson = await loadTopicCheckLesson(admin)
+  if (!lesson) return { status: 'error' }
+
+  const { data: open } = await admin
+    .from('sessions')
+    .select('id, code, focus_cluster')
+    .eq('student_id', studentId)
+    .eq('lesson_id', lesson.id)
+    .neq('status', 'finished')
+    .maybeSingle()
+  if (open?.focus_cluster === clusterCode) return { status: 'ok', code: open.code as string }
+
+  const answered = await answeredCodes(admin, studentId, open?.id as string | undefined)
+  if (topicCheckQueue(lesson.map.items, clusterCode, answered).length === 0) return { status: 'nothing_left' }
+
+  if (open) {
+    await admin.from('sessions').update({ status: 'finished', finished_at: new Date().toISOString() }).eq('id', open.id)
+    if (open.focus_cluster) await recomputeTopic(admin, studentId, open.id as string, open.focus_cluster as string)
+  }
+
+  const now = new Date().toISOString()
+  const { data: session, error } = await admin
+    .from('sessions')
+    .insert({
+      host_id: lesson.ownerId,
+      student_id: studentId,
+      lesson_id: lesson.id,
+      mechanic_id: lesson.firstMechanic,
+      current_activity_index: 0,
+      status: 'active',
+      started_at: now,
+      focus_cluster: clusterCode,
+      config: { selfPaced: true },
+    })
+    .select('id, code')
+    .single()
+  if (error || !session) {
+    console.error('[startTopicCheck] insert failed:', error?.message)
+    return { status: 'error' }
+  }
+  const { data: participant, error: pErr } = await admin
+    .from('session_participants')
+    .insert({ session_id: session.id, nickname: (profile.fullName ?? 'Student').slice(0, 60), is_host: false })
+    .select('id')
+    .single()
+  if (pErr || !participant) {
+    console.error('[startTopicCheck] participant insert failed:', pErr?.message)
+    await admin.from('sessions').delete().eq('id', session.id)
+    return { status: 'error' }
+  }
+  await admin.from('sessions').update({ config: { selfPaced: true, participantId: participant.id } }).eq('id', session.id)
+  return { status: 'ok', code: session.code as string }
 }
