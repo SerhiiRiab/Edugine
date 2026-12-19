@@ -79,7 +79,7 @@ export default function SignupPage() {
         <div className="w-full max-w-md text-center">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-            <p className="text-violet-200 mt-1 text-sm">Interactive lessons for online tutors</p>
+            <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
           </div>
           <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
             <div className="w-14 h-14 rounded-2xl bg-violet-100 flex items-center justify-center mx-auto mb-4">
@@ -111,7 +111,7 @@ export default function SignupPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Interactive lessons for online tutors</p>
+          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}

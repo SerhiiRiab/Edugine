@@ -50,12 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (lesson) {
     const title = `${lesson.title} — Edugine`
-    const description = lesson.description ?? 'A lesson on Edugine — interactive lessons for online tutors.'
+    const description = lesson.description ?? 'A lesson on Edugine — live interactive English lessons.'
     // Unlisted lessons are deliberately left out of the sitemap — keep the
     // rendered page's own metadata consistent with that.
     const ogImage = isLessonImageUrl(lesson.cover_image_url)
       ? { url: lesson.cover_image_url, alt: title }
-      : { url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: title }
+      : { url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: title }
     const noindex = lesson.visibility !== 'public'
     return {
       title,
@@ -139,7 +139,7 @@ export default async function PublicLessonPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'LearningResource',
     name: lesson.title,
-    description: lesson.description ?? 'A lesson on Edugine — interactive lessons for online tutors.',
+    description: lesson.description ?? 'A lesson on Edugine — live interactive English lessons.',
     url: `https://edugine.app/lessons/${slugOrId}`,
     ...(lesson.level ? { educationalLevel: lesson.level } : {}),
     learningResourceType: 'Interactive lesson',

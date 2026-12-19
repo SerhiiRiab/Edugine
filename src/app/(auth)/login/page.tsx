@@ -94,7 +94,7 @@ export default function LoginPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Interactive lessons for online tutors</p>
+          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}

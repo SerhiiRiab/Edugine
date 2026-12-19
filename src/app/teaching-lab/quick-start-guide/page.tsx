@@ -15,13 +15,13 @@ export const metadata: Metadata = {
     siteName: 'Edugine',
     title: 'Quick Start Guide — Teaching Lab | Edugine',
     description: 'Everything you need to know, in one page.',
-    images: [{ url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: 'Quick Start Guide — Edugine' }],
+    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Quick Start Guide — Edugine' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Quick Start Guide — Teaching Lab | Edugine',
     description: 'Everything you need to know, in one page.',
-    images: ['https://edugine.app/og-image.png'],
+    images: ['https://edugine.app/og-image.jpg'],
   },
 }
 

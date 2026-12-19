@@ -220,6 +220,14 @@ real components with demo data — re-render them when those screens change.
 Photo slots `LANDING_PHOTOS` (`components/marketing/landing-photo.tsx`): a
 slot without a photo renders nothing; prompts in
 `docs/content/landing-photo-prompts.md`.
+**Link previews (2026-12-19):** `/` shares in Ukrainian («Edugine —
+англійська за картою знань», `public/og-student.jpg`, locale uk_UA);
+`/teachers` and every other page use `public/og-image.jpg` (English,
+teachers). Both rendered by `scripts/og/make-og.cjs` with the constellation
+mark `public/edugine-constellation.svg` (owner's pick, variant B; the old
+gradient «E» is no longer used there). Site-wide default title/description
+in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
+online tutors».
 
 **Student path (plan stage 1, 2026-12-19):** the landing page's student
 door (signed-out visitors only) → `/start` → goals

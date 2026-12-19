@@ -15,9 +15,21 @@ import { SIGNUP_CTA } from '@/lib/copy/positioning'
 // students and teachers). The student landing is `/` (Ukrainian).
 
 export const metadata: Metadata = {
-  title: 'For teachers — live interactive English lessons',
+  title: 'Edugine for teachers — live interactive English lessons',
   description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live. 25+ activities, a guide for every step.',
   alternates: { canonical: 'https://edugine.app/teachers' },
+  openGraph: {
+    type: 'website', url: 'https://edugine.app/teachers', siteName: 'Edugine',
+    title: 'Edugine for teachers — see what every student is doing, live',
+    description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
+    images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine for teachers' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Edugine for teachers — see what every student is doing, live',
+    description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
+    images: ['https://edugine.app/og-image.jpg'],
+  },
 }
 
 export default async function TeachersPage() {

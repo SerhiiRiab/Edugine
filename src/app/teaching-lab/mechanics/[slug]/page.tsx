@@ -88,13 +88,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'Edugine',
       title,
       description,
-      images: [{ url: 'https://edugine.app/og-image.png', width: 1200, height: 630, alt: imageAlt }],
+      images: [{ url: 'https://edugine.app/og-image.jpg', width: 1200, height: 630, alt: imageAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://edugine.app/og-image.png'],
+      images: ['https://edugine.app/og-image.jpg'],
     },
   }
 }

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `https://edugine.app/blog/${post.slug}`
   const imageUrl = post.coverImage
     ? urlForImage(post.coverImage).width(1200).height(630).fit('crop').url()
-    : 'https://edugine.app/og-image.png'
+    : 'https://edugine.app/og-image.jpg'
 
   return {
     title,
