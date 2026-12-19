@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { GraduationCap } from 'lucide-react'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
 import { TestPageBeacon } from '@/components/student/test-page-beacon'
 import { loadMainTestSlug, startNextPath } from '@/lib/student/main-test'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export const metadata: Metadata = {
   title: 'My English Map — Edugine',
@@ -32,7 +32,7 @@ export default async function StartPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <GraduationCap className="w-7 h-7 text-white" />
+            <EdugineMark className="w-9 h-9" />
             <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
           </Link>
         </div>

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { GraduationCap } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet, ROLE_LABELS } from '@/lib/auth/roles'
 import { SignOutButton } from '@/components/student/sign-out-button'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export const metadata: Metadata = {
   title: 'School — Edugine',
@@ -22,7 +22,7 @@ export default async function SchoolLayout({ children }: { children: React.React
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/school" className="inline-flex items-center gap-2 text-violet-700">
-              <GraduationCap className="w-6 h-6" />
+              <EdugineMark tone="dark" className="w-7 h-7" />
               <span className="font-extrabold tracking-tight">School</span>
             </Link>
             <Link href="/school/students" className="text-sm text-slate-500 hover:text-slate-800">Students</Link>

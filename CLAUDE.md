@@ -228,6 +228,12 @@ mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,
 the top-right one yellow; the old gradient «E» is no longer used there). Site-wide default title/description
 in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
 online tutors».
+The same mark is the logo everywhere (owner, 2026-12-19): `EdugineMark`
+(`components/brand/edugine-mark.tsx`, `tone` light / dark) in `SiteHeader`,
+the student / school / tutor headers, `/start`, `/start/login`, `/play`,
+`/test/<slug>`, auth pages, 404, the tutor welcome screen; favicon and
+`apple-touch-icon.png` too. The old graduation cap and gradient «E" are
+gone as logos (`edugine-mark.svg` / `edugine-lockup-dark.svg` unused).
 
 **Student path (plan stage 1, 2026-12-19):** the landing page's student
 door (signed-out visitors only) → `/start` → goals

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { GraduationCap } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
 import { TestPageBeacon } from '@/components/student/test-page-beacon'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -45,7 +45,7 @@ export default async function PublicTestPage({ params, searchParams }: Props) {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <span className="inline-flex items-center gap-2">
-            <GraduationCap className="w-7 h-7 text-white" />
+            <EdugineMark className="w-9 h-9" />
             <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
           </span>
         </div>

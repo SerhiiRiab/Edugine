@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Zap, Eye, EyeOff, Timer } from 'lucide-react'
+import { Eye, EyeOff, Timer } from 'lucide-react'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -58,7 +59,7 @@ export default function ResetPasswordPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur rounded-2xl mb-4">
-            <Zap className="w-8 h-8 text-yellow-300" />
+            <EdugineMark className="w-10 h-10" />
           </div>
           <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
           <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>

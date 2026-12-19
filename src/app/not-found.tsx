@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { GraduationCap } from 'lucide-react'
+import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export const metadata: Metadata = {
   title: 'Page not found — Edugine',
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex flex-col items-center justify-center text-center px-6">
-      <GraduationCap className="w-12 h-12 text-white/80 mb-4" />
+      <EdugineMark className="w-14 h-14 mb-4" />
       <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">Page not found</h1>
       <p className="text-violet-200 mb-8 max-w-md">
         The page you&apos;re looking for doesn&apos;t exist or may have moved.
