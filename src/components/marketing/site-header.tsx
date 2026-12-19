@@ -3,9 +3,10 @@ import { GraduationCap } from 'lucide-react'
 import { JoinLessonLink } from './join-lesson-link'
 import { SIGNUP_CTA } from '@/lib/copy/positioning'
 
-export type SiteSection = 'public-lessons' | 'blog' | 'teaching-lab'
+export type SiteSection = 'teachers' | 'public-lessons' | 'blog' | 'teaching-lab'
 
 const NAV: { href: string; label: string; section: SiteSection }[] = [
+  { href: '/teachers', label: 'For teachers', section: 'teachers' },
   { href: '/public-lessons', label: 'Public Lessons', section: 'public-lessons' },
   { href: '/blog', label: 'Blog', section: 'blog' },
   { href: '/teaching-lab', label: 'Teaching Lab', section: 'teaching-lab' },
