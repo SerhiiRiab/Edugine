@@ -17,6 +17,14 @@ tutors join there too), auth pages, other public pages. The domain stays
 edugine.app. **Absolute URLs use `https://www.edugine.app`** (canonical,
 og:image, sitemap, share links): the bare domain 308-redirects to www, and
 some messengers don't follow a redirect for the preview image.
+**Google** (2026-12-19): the site name in results comes from the WebSite
+JSON-LD in `app/layout.tsx` — `name: SCHOOL_NAME` (EnGlobal),
+`alternateName: Edugine`; Organization likewise. `<html lang>`: `uk` on
+student pages (`/`, `/start`, `/student`, `/test`), `en` elsewhere —
+`pageLang` / `UK_PATH_SOURCE` (`lib/seo/page-lang.ts`, tested), set by an
+inline head script on first load and `HtmlLang` after client navigations
+(the layout stays static: no `headers()`). Google itself reads the language
+from the text, but browsers (translate prompt) and screen readers use it.
 
 ## Working agreements
 - **What to do next comes from `docs/plan-improvements.md`** (the owner's
