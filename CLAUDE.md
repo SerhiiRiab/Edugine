@@ -202,7 +202,10 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 — hero with two equal doors «Я учень» (→ `/start`, «Уже маю акаунт» →
 `/start/login`) and «I'm a teacher» (→ `/signup`, «Sign in» → `/login`);
 signed in → «До мого кабінету» (`/go`). Then «Для учнів» (Ukrainian: test →
-map → trial) and «For teachers» (English), closing doors. Screenshots in
+map → trial), «Чому цікаво» (interactive / adaptive / simulations / more
+speaking + four public simulation lessons, `SIMULATIONS`: covers from the
+lesson-images bucket, labels checked against their real mechanics), «For
+teachers» (English), closing doors. Screenshots in
 `public/landing/` (`map.webp`, `next-steps.webp`, `live-lesson.webp`) are
 rendered from the real components with demo data — re-render them when
 those screens change. Photo slots `LANDING_PHOTOS`

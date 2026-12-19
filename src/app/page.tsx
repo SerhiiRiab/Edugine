@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowRight, CalendarCheck, ClipboardCheck, GraduationCap, Map as MapIcon, MonitorPlay,
-  Presentation, Sparkles, Zap, MessagesSquare,
+  Presentation, Sparkles, Zap, MessagesSquare, MousePointerClick, SlidersHorizontal, Drama, Mic,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { SiteHeader } from '@/components/marketing/site-header'
@@ -18,6 +18,15 @@ export const metadata: Metadata = {
 // map → trial lesson) and teachers (English — live interactive lessons).
 // Screenshots in public/landing/ are rendered from the real components with
 // demo data; photo slots: components/marketing/landing-photo.tsx.
+
+const COVERS = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/lesson-images/39900a2f-4dac-42c5-8c5b-17ba73effa0e/`
+/** Public simulation lessons shown on the landing (covers from the library). */
+const SIMULATIONS = [
+  { title: 'Cyber Attack: 60 Minutes to Respond', kind: 'Crisis event', cover: COVERS + '6ef911c2-ab9c-45f2-a4d6-0e1791a972b5.webp' },
+  { title: 'Solve the Crime: Mystery Investigation', kind: 'Hidden roles', cover: COVERS + 'ef2b80bd-21c7-4c74-ac13-0528c3ed7893.webp' },
+  { title: 'Shark Tank: Build and Pitch a Business', kind: 'Mission', cover: COVERS + '71bdcd35-e491-45b5-822a-aee3d3718f66.webp' },
+  { title: 'Hotel Check-In: This Isn’t the Room I Booked', kind: 'Role-play', cover: COVERS + '330fa04b-c3d0-42c8-9a68-bc231b73ddca.webp' },
+]
 
 export default async function Home() {
   const supabase = await createClient()
@@ -129,6 +138,57 @@ export default async function Home() {
             <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-violet-200 to-indigo-200 blur-2xl opacity-60" />
             <Image src="/landing/next-steps.webp" alt="Три наступні кроки з карти і запис на безкоштовний пробний урок" width={1200} height={944}
               className="relative w-full h-auto rounded-2xl shadow-2xl shadow-indigo-900/20 ring-1 ring-slate-900/5" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Why it's engaging (owner, 2026-12-19): interactive, adaptive, simulations ── */}
+      <section className="bg-gradient-to-b from-white to-violet-50/60 border-y border-slate-100">
+        <div className="max-w-6xl mx-auto px-6 py-24">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold uppercase tracking-wide text-violet-600">Чому цікаво · Why it&apos;s different</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Урок, у якому ви не глядач
+            </h2>
+            <p className="mt-4 text-slate-600 text-lg leading-relaxed">
+              Кожна вправа йде на вашому екрані: ви відповідаєте, сперечаєтеся, граєте роль — а викладач бачить усе наживо.
+            </p>
+          </div>
+
+          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {([
+              { Icon: MousePointerClick, title: 'Інтерактивно', en: 'Interactive', text: 'Ігри зі словами, вікторини, дебати, спільна дошка — кожен відповідає зі свого телефона чи ноутбука.', tone: 'bg-violet-100 text-violet-700' },
+              { Icon: SlidersHorizontal, title: 'Адаптивно', en: 'Adaptive', text: 'Тест підлаштовується під ваші відповіді, а викладач підбирає уроки під вашу карту — без зайвого і без нудного.', tone: 'bg-sky-100 text-sky-700' },
+              { Icon: Drama, title: 'Симуляції', en: 'Simulations', text: 'Кібератака, кризова команда, розслідування, пітч інвесторам: у кожного своя роль, і розв\'язати ситуацію можна лише англійською.', tone: 'bg-amber-100 text-amber-700' },
+              { Icon: Mic, title: 'Більше говоріння', en: 'More speaking', text: 'Ролі, пари, таймери і дебати: говорите ви, а не викладач. Саме так зникає мовний бар\'єр.', tone: 'bg-emerald-100 text-emerald-700' },
+            ] as const).map(f => (
+              <div key={f.title} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+                <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${f.tone}`}><f.Icon className="w-5 h-5" /></span>
+                <p className="mt-4 font-extrabold text-slate-900 text-lg">{f.title}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{f.en}</p>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.text}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Real simulation lessons from the library */}
+          <div className="mt-14">
+            <div className="flex items-end justify-between gap-4">
+              <p className="font-bold text-slate-900">Симуляції з нашої бібліотеки</p>
+              <Link href="/public-lessons" className="text-sm font-semibold text-violet-700 hover:text-violet-900">Усі уроки →</Link>
+            </div>
+            <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {SIMULATIONS.map(sim => (
+                <Link key={sim.title} href="/public-lessons" className="group relative aspect-[4/3] rounded-2xl overflow-hidden shadow-sm">
+                  <Image src={sim.cover} alt={sim.title} fill sizes="(min-width: 1024px) 18rem, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
+                  <span className="absolute left-3 right-3 bottom-3">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wide text-amber-300">{sim.kind}</span>
+                    <span className="block text-sm font-bold text-white leading-snug">{sim.title}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
