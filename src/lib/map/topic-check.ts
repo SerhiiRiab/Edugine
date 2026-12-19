@@ -1,7 +1,7 @@
 // «Перевірити» on the star map (125): a mini-test on one topic from set D
 // (the «My English Map: Topic Check» lesson). Pure, tested.
 
-import { combineOutcomes, type MapItem, type Outcome, type Responses } from './engine'
+import { combineOutcomes, type ClusterResult, type MapItem, type MapState, type Outcome, type Responses } from './engine'
 
 /** At most this many items in one topic check. */
 export const TOPIC_CHECK_MAX = 5
@@ -60,4 +60,25 @@ export function latestResponses(rows: Array<{ session_id: string; item_code: str
   const out: Responses = new Map()
   for (const s of order) for (const [code, outs] of bySession.get(s)!) out.set(code, combineOutcomes(outs))
   return out
+}
+
+/**
+ * The «previous» states a topic check compares with: a topic that was only
+ * «схоже, знаєте» (knows, provisional) wasn't really known, so a mistake now
+ * makes it «Ростете», not «Забувається».
+ */
+export function topicCheckPrevious(rows: Array<{ cluster_code: string; state: string; provisional?: boolean | null }>): Record<string, MapState> {
+  return Object.fromEntries(rows.filter(r => !(r.state === 'knows' && r.provisional)).map(r => [r.cluster_code, r.state as MapState]))
+}
+
+/**
+ * The topic's state after a check: a wrong answer is «Ростете» even when the
+ * topic's base isn't closed (the main test leaves that as fog: «too early to
+ * judge»), since the student has just checked this very topic.
+ */
+export function topicCheckResult(result: ClusterResult, outcomes: Outcome[]): ClusterResult {
+  if (result.state === 'fog' && outcomes.some(o => o === false)) {
+    return { ...result, state: 'border', untested: false }
+  }
+  return result
 }
