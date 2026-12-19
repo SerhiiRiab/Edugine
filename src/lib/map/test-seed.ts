@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { MapData, MapItem } from './engine'
 
 /** The latest migration carrying the generated seed (089, regenerated in 116, 118 and 119). */
-const SEED_MIGRATION = '119_map_test_c1.sql'
+const SEED_MIGRATION = '124_map_set_d.sql'
 
 export function loadMap(): MapData {
   const sql = readFileSync(join(__dirname, '../../../supabase/migrations/' + SEED_MIGRATION), 'utf8')

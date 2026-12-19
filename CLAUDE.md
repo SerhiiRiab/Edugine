@@ -507,7 +507,15 @@ the trial card (`#trial`) while there is no request.
   thresholds). Seeds are **generated**: `node scripts/gen-karta-seed.mjs`
   (from `docs/karta/` nodes.csv, node_edges.csv, bank.md; fails on
   inconsistencies). Change the docs, regenerate, ship as a new migration.
-  The latest seed migration is **119** (`119_map_test_c1.sql`): the test's
+  The latest seed migration is **124** (`124_map_set_d.sql`): **set D**,
+  86 items D1–D86 (`bank.md`, section «My English Map: перевірка теми»; 4 per
+  test topic A2–B1+, G15 / G16 5; wave 2 — R1, B2, C1 — later) for the star
+  map's «Перевірити» button (a 3–5 item mini-test on one topic; button and
+  focus mode not built yet). They live in their own lesson **«My English Map:
+  перевірка теми»** (`6fb37f29-…`, imported 2026-12-19, private; an admin
+  turns on Student test when the button is built), so the main test (which
+  asks only its own lesson's items) is unchanged; engine tests simulate the
+  main test without set D. Before that, **119** (`119_map_test_c1.sql`): the test's
   **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
   `map_clusters.block` allows it), 13 items of set **C** (C1–C13 in
   `bank.md`), gate `upper_gate_min_ratio` = 0.6 after the upper block

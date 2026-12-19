@@ -1,4 +1,4 @@
-# Банк завдань карти (набори A і B — 60 завдань, набір C (C1) — 13)
+# Банк завдань карти (набори A і B — 60 завдань, набір C (C1) — 13, набір D (перевірка теми) — 86)
 
 Погоджено 2026-12-13. Замінює окремі уроки «набір A» і «набір B»: адаптивний
 тест (`adaptive.md`) бере завдання з одного банку. Коди завдань і вузли в
@@ -210,6 +210,119 @@ Supporters say competitors made similar changes. The author answers that those c
 показує над питанням найближчий текст, що стоїть перед ним. Тому граматика й
 лексика набору C — у вправах 2 і 6, а не в кінці уроку (інакше над ними
 висів би текст).
+
+## Урок «My English Map: перевірка теми» (набір D) — вправи по порядку
+
+Погоджено 2026-12-19. Завдання для кнопки «Перевірити» на карті: мінітест
+на 3–5 завдань з однієї теми. В основний тест вони не входять (тест бере
+лише завдання свого уроку). Хвиля 1: теми A2–B1+, по 4 на тему (G15 і G16
+по 5: основний тест їх не перевіряє). Друга хвиля (R1, B2, C1) — пізніше.
+
+### 1. Fill the Gap (П), 28
+```
+Can you close **the** window, please? It's cold in here. {D2 G15}
+There are three **children** (child) in the garden. {D5 G15}
+The pharmacy is **opposite** (навпроти) the bank, on the other side of the street. {D7 G16}
+My birthday is **in** May. {D8 G16}
+This is the café **where** we first met. {D12 G12}
+My sister **works** (work) in a hospital. {D15 G1}
+Yesterday I **bought** (buy) a new jacket. {D19 G2}
+Have you finished your homework **yet** (ще)? {D23 G3}
+We've lived here **for** ten years. {D25 G3}
+I'm tired. I **have been running/'ve been running** (run) for an hour. {D27 G4}
+By the time we arrived, the film **had started/'d started/had already started** (start). {D31 G5}
+It was my first time in London. I **had never been/'d never been** (never / be) there before. {D34 G5}
+I've saved some money. I **am going to buy/'m going to buy** (buy) a new laptop. {D35 G6}
+We'll miss the bus **unless** (якщо не) we hurry. {D40 G7}
+Our car is at the garage. We're **having/getting** it repaired. {D44 G9}
+That **can't/cannot** (не може) be Anna. She's in Paris this week. {D48 G10}
+"Please wait here." → She asked me **to wait** there. {D51 G11}
+I'm interested in **learning** (learn) Spanish. {D55 G13}
+It's **the most beautiful** (beautiful) city I've ever seen. {D59 G14}
+I have to finish this report by Friday. That's the **deadline** (крайній термін). {D63 L1}
+I sent my **CV/resume/résumé** (резюме) to five companies. {D66 L1}
+The shoes were too small, so I took them back and got a **refund** (гроші назад). {D68 L2}
+We have a **reservation/booking** (бронювання) for two nights under the name Kim. {D70 L2}
+We **had** (have) a great time at the party last night. {D72 L3}
+Can you **look after** (доглянути, 2 слова) my cat while I'm away? {D77 L4}
+Thank you for the **invitation** (INVITE) to your wedding. {D79 L5}
+I **disagree** (AGREE) with you. I think it's a bad idea. {D81 L5}
+The flat is small. **However** (проте), it's in a great location. {D85 L6}
+```
+
+### 2. Correct the Mistake (П), 15
+```
+Can I have an information about the trip? | Can I have some information about the trip?/Can I have information about the trip? {D4 G15}
+I'm not very good in maths. | I'm not very good at maths. {D10 G16}
+She is late always. | She is always late. {D18 G1}
+I didn't saw him at the party. | I didn't see him at the party. {D21 G2}
+We have been owning this car since 2015. | We have owned this car since 2015./We've owned this car since 2015. {D29 G4}
+When I will see him, I'll tell him. | When I see him, I'll tell him./When I see him, I will tell him. {D37 G6}
+If you will come early, we can talk. | If you come early, we can talk. {D42 G7}
+This cheese makes in France. | This cheese is made in France. {D45 G9}
+You should to see a doctor. | You should see a doctor. {D49 G10}
+He said me that he was busy. | He told me that he was busy./He told me he was busy./He said that he was busy./He said he was busy. {D54 G11}
+My parents didn't let me to go out. | My parents didn't let me go out. {D57 G13}
+This coffee is too much hot to drink. | This coffee is too hot to drink. {D62 G14}
+We need to do a decision today. | We need to make a decision today. {D74 L3}
+This music is too loud. Please turn down it. | This music is too loud. Please turn it down. {D76 L4}
+In spite of it was cold, we went swimming. | In spite of the cold, we went swimming./Despite the cold, we went swimming./Although it was cold, we went swimming. {D84 L6}
+```
+
+### 3. Скласти речення (П), 1
+```
+Is this the person you spoke to?/Is this the person who you spoke to?/Is this the person that you spoke to? | which, at | прийменник у кінці речення {D13 G12}
+```
+
+### 4. Знайти помилку (В), 4
+```
+Last summer we go to the sea. | Last summer we went to the sea. {D20 G2}
+Your hands are dirty. Have you been worked in the garden? | Your hands are dirty. Have you been working in the garden? {D30 G4}
+When I arrived, everyone has already gone home. | When I arrived, everyone had already gone home. {D33 G5}
+Do you mind to wait a few minutes? | Do you mind waiting a few minutes? {D58 G13}
+```
+
+### 5. Word Choice (В), 38
+```
+She's ___ engineer. | an | a, an, the {D1 G15}
+We haven't got ___ milk. Can you buy some? | any | some, any, many {D3 G15}
+The bank is ___ the café and the post office. | between | next, opposite, between {D6 G16}
+The shop opens ___ 9 o'clock. | at | in, on, at {D9 G16}
+That's the man ___ helped me when I fell. | who | which, who, where {D11 G12}
+Kyiv, ___ is the capital of Ukraine, has many beautiful churches. | which | that, who, which {D14 G12}
+___ your brother live in Kyiv? | Does | Is, Do, Does {D16 G1}
+Shh! I ___ about what to say. | 'm thinking | think, 'm thinking, thinks {D17 G1}
+When I was a child, I ___ climb trees every day. | used to | use to, used to, was used to {D22 G2}
+I'm not hungry. I ___ had lunch. | 've already | 've already, 've yet, yet {D24 G3}
+We ___ to Rome in 2019. | went | have gone, went, have been going {D26 G3}
+She ___ for two hours, and she still hasn't finished. | has been cooking | has cooked, has been cooking, cooks {D28 G4}
+She was angry because she ___ for an hour. | had been waiting | was waiting, had been waiting, has been waiting {D32 G5}
+I'll call you as soon as I ___ home. | get | will get, get, am going to get {D36 G6}
+I think Brazil ___ the match tomorrow. | will win | wins, will win, is winning {D38 G6}
+Take an umbrella ___ it rains. | in case | unless, in case, if not {D39 G7}
+If you heat water to 100°C, it ___. | boils | boils, would boil, boiled {D41 G7}
+I ___ my hair cut yesterday. | had | did, had, made {D43 G9}
+The first iPhone ___ in 2007. | was released | released, was released, has been released {D46 G9}
+He's been working for 12 hours. He ___ be tired. | must | can't, must, mustn't {D47 G10}
+___ I use your phone, please? | Could | Must, Could, Will {D50 G10}
+The doctor told me ___ so much coffee. | not to drink | don't drink, not to drink, to not drinking {D52 G11}
+She ___ to help me with my homework. It was very kind of her. | offered | suggested, offered, said {D53 G11}
+I went to the shop ___ some bread. | to buy | for buy, to buy, for buying {D56 G13}
+My new flat isn't ___ my old one. | as big as | as big than, so big than, as big as {D60 G14}
+This hotel is ___ more expensive than that one, almost twice the price. | much | very, much, more {D61 G14}
+In my job I'm responsible ___ the team's budget. | for | of, for, about {D64 L1}
+Her ___ is £3,000 a month. | salary | salary, contract, interview {D65 L1}
+There's water on the kitchen floor. I think the pipe has a ___. | leak | leak, rent, landlord {D67 L2}
+The doctor gave me a ___ for some antibiotics. | prescription | receipt, prescription, appointment {D69 L2}
+You look tired. Why don't you ___ a break? | take | do, make, take {D71 L3}
+I was late because of the ___ traffic. | heavy | strong, heavy, big {D73 L3}
+I get ___ well with my colleagues. | on | up, on, off {D75 L4}
+We've run ___ of milk. Can you get some? | out | off, out, away {D78 L4}
+I can't read this handwriting. It's ___. | impossible | unpossible, impossible, dispossible {D80 L5}
+I was really ___ when I heard the news. | surprised | surprising, surprised, surprise {D82 L5}
+___ the rain, we enjoyed the trip. | Despite | Although, Despite, However {D83 L6}
+I missed the bus, ___ I was late for work. | so | because, so, although {D86 L6}
+```
 
 ## Що змінилось проти вихідних наборів
 
