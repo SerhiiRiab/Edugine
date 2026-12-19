@@ -1,3 +1,4 @@
+import { readPitch, type Pitch } from '@/lib/lesson-pitch'
 import 'server-only'
 import { after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -73,6 +74,7 @@ export async function importLesson(
   }
   const lessonId = data as string
   await saveVocabularyAfter(lessonId, result.plan.vocabulary_after)
+  if (!(await saveStudentPitch(lessonId, result.plan.student_pitch))) result.warnings.push(PITCH_NOT_SAVED)
   after(() => trackEvent(owner.id, 'lesson_created', { lesson_id: lessonId, source: 'import' }))
   return {
     status: 201,
@@ -150,6 +152,9 @@ export async function exportLesson(owner: Owner, lessonId: string) {
   // Where the words appear (115); left out of the export before that migration.
   const { data: afterRow, error: afterErr } = await createAdminClient()
     .from('lessons').select('vocabulary_after').eq('id', lessonId).maybeSingle()
+  // The student pitch (123); left out of the export before that migration.
+  const { data: pitchRow, error: pitchErr } = await createAdminClient()
+    .from('lessons').select('student_pitch').eq('id', lessonId).maybeSingle()
 
   const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
   const activities = acts.map(a => {
@@ -183,6 +188,7 @@ export async function exportLesson(owner: Owner, lessonId: string) {
         ...(canManageMapCodes(owner.role) ? { map_codes: lesson.map_codes ?? [] } : {}),
         ...(vocabErr ? {} : { vocabulary: readVocabulary(vocabRow?.vocabulary) }),
         ...(afterErr || !afterRow ? {} : { vocabulary_after: readVocabularyAfter((afterRow as { vocabulary_after?: unknown }).vocabulary_after) }),
+        ...(pitchErr || !pitchRow ? {} : { student_pitch: readPitch((pitchRow as { student_pitch?: unknown }).student_pitch) }),
         activities,
       },
     },
@@ -257,6 +263,7 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
     }
   }
   await saveVocabularyAfter(lessonId, result.plan.vocabulary_after)
+  if (!(await saveStudentPitch(lessonId, result.plan.student_pitch))) warnings.push(PITCH_NOT_SAVED)
   return {
     status: 200 as const,
     body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings },
@@ -382,6 +389,19 @@ async function saveVocabularyAfter(lessonId: string, value: number | undefined) 
   if (value === undefined) return
   const { error } = await createAdminClient().from('lessons').update({ vocabulary_after: value }).eq('id', lessonId)
   if (error) console.error('[lesson-import] vocabulary_after not saved:', error.code, error.message)
+}
+
+const PITCH_NOT_SAVED = '"student_pitch" was not saved (has migration 123 run?); the rest of the lesson was.'
+
+/**
+ * `student_pitch` (123), like `vocabulary_after`: written right after the RPC.
+ * Not given = nothing written. Returns false when the write failed.
+ */
+async function saveStudentPitch(lessonId: string, value: Pitch | undefined): Promise<boolean> {
+  if (value === undefined) return true
+  const { error } = await createAdminClient().from('lessons').update({ student_pitch: value }).eq('id', lessonId)
+  if (error) console.error('[lesson-import] student_pitch not saved:', error.code, error.message)
+  return !error
 }
 
 // ── Append to a student test (120) ───────────────────────────────────────────

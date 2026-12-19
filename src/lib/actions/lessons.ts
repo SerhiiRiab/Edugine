@@ -1,5 +1,6 @@
 'use server'
 
+import { readPitch } from '@/lib/lesson-pitch'
 import { randomUUID } from 'crypto'
 import { createClient, getAuthedUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -281,6 +282,10 @@ export async function duplicateLesson(id: string, shareToken?: string): Promise<
     if (!afterErr && afterRow) {
       await admin.from('lessons').update({ vocabulary_after: readVocabularyAfter(afterRow.vocabulary_after) }).eq('id', newLesson.id)
     }
+    // The student pitch (123); skipped before that migration.
+    const { data: pitchRow, error: pitchErr } = await admin.from('lessons').select('student_pitch').eq('id', id).maybeSingle()
+    const pitch = pitchErr ? {} : readPitch(pitchRow?.student_pitch)
+    if (Object.keys(pitch).length) await admin.from('lessons').update({ student_pitch: pitch }).eq('id', newLesson.id)
   }
 
   const acts = (original.lesson_activities ?? []) as Array<{

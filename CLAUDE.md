@@ -97,6 +97,14 @@ import text, a self-test, items for the bank — not only to the platform code.
   `docs/content/lessons-for-nodes.md` (136 / 200 covered on 2026-12-19).
   Pick new lessons from it; mark a node ✅ once a lesson with its code is
   saved, and recount over the API.
+- **Student pitch with every lesson** (owner, 2026-12-19: «при розробці
+  уроків також відразу пиши»): every lesson you write or save carries
+  `student_pitch` `{ "uk": "…" }` (123, import / `PUT /api/lessons/<id>`,
+  ≤ 300 chars): 1–2 Ukrainian sentences — the situation of the lesson + what
+  the student can do after it. No grammar terms, no «A practical… / Ideal
+  for…», no SEO; the English `description` stays for Google and teachers.
+  Shown in the lesson sheet on the student's map (`studentBlurb`,
+  `lib/lesson-pitch.ts`: the pitch, else the description's story sentences).
 - **Existing lessons:** when you touch or review one, propose its map codes
   too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
@@ -606,8 +614,9 @@ the trial card (`#trial`) while there is no request.
   (`recommend-server.ts`) reads the school's lessons (`school-lessons.ts`,
   shared with Map coverage: staff owners, no tests, no copies); the browser
   gets cards only, never codes. A card opens the **lesson sheet** in the
-  panel (owner, 2026-12-19: not the lesson page): cover, title, level,
-  description, «Що тренує з цієї теми» (the topic's skills it trains, to
+  panel (owner, 2026-12-19: not the lesson page): cover (left out when the
+  lesson has none), title, level, the student pitch (123, else the
+  description's story part — `studentBlurb`), «Що тренує з цієї теми» (the topic's skills it trains, to
   learn first) and the wish button for that lesson (122). Also on the staff
   student pages (no button there).
   **Learning wishes (121):** under them the student (only on `/student/map`)

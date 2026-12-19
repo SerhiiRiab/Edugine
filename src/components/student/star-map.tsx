@@ -722,7 +722,7 @@ function LessonSheet({ l, c, onBack, wishes, saved, onSaved }: {
       {l.cover
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={l.cover} alt="" className="w-full aspect-video rounded-xl object-cover mt-2" />
-        : <div className="w-full aspect-video rounded-xl bg-[#1b2760] mt-2" />}
+        : null}
       <div className="text-xl font-bold leading-tight mt-3">{l.title}</div>
       <div className="text-sm text-[#a0abcc] mt-1">
         {l.level && <>{l.level} · </>}живий урок з викладачем

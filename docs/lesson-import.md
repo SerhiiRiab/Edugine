@@ -63,6 +63,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
     { "word": "souvenir", "meaning": "a small thing you buy to remember a trip", "translations": { "uk": "сувенір" } }
   ],
   "vocabulary_after": 1,
+  "student_pitch": { "uk": "Вихідні в іншому місті: квитки, готель і сувеніри. Після уроку ви спокійно розпитаєте дорогу і розкажете, як минула поїздка." },
   "activities": [
     {
       "mechanic": "content_block:reading",
@@ -107,6 +108,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `map_codes` | competency-map codes (`G11`, `G11.3`; `docs/lesson-codes.md`), up to 15. **Admin keys only.** An unknown code is an error. For anyone else the field is ignored with a warning. `{@G11.3}` inside lines is not supported yet. With an admin key, a lesson that ends up with no codes (left out on import; on edit, left out while the lesson has none, or `[]`) is saved with a warning «This lesson has no map codes…» (plan К5). |
 | `vocabulary` | the lesson's key words (111), up to 40: `{ "word", "meaning", "example", "translations" }`. `word` (≤ 80) and `meaning` (≤ 200) are required: **meaning = a short explanation in simple English**, so it works for students of any language. `translations` = `{ "uk": "…" }` by language code (≤ 200 each, up to 10 languages; `uk` now, more when the site is localized) — students see the translation in their language first, else the meaning. `example` (≤ 300) is optional. Spaces are trimmed; a word repeated (case ignored) is a warning. Shown in the live lesson when the host presses «Vocabulary», and on the lesson page. A dry run reports the number of words. |
 | `vocabulary_after` | where the live lesson shows the words as their own step (115): after activity N (1-based, whole number 0–100). Default **1** = after the first activity, the warm-up; `0` = not automatically (only the host's «Vocabulary» button). A number not before any activity is a warning (the words then don't appear on their own). |
+| `student_pitch` | what the student reads about the lesson in the lesson sheet on their map (123): `{ "uk": "…" }` by language code (add `pl`, `de`… later), ≤ 300 characters each. 1–2 sentences: what happens in the lesson + what you can do after it, in the student's language, no grammar terms, no SEO. Left out = kept on edit; `null` / `{}` = cleared. Without it the sheet shows the description minus its «A practical… / Ideal for…» sentences. Saved right after the lesson; if that fails (before 123) a warning says so. |
 
 ### Activity fields
 
@@ -247,6 +249,8 @@ What PUT does with the activity list:
   export always includes it.
 - `"vocabulary_after"` left out keeps the lesson's setting. The export
   includes it (once migration 115 ran).
+- `"student_pitch"` left out keeps the lesson's pitch; `null` or `{}` clears
+  it. The export includes it (once migration 123 ran).
 
 Every mechanic also takes `items`, the shape the export returns. `lines` work
 too for the mechanics that have a line format.
