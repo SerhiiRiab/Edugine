@@ -327,29 +327,30 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   «Finish» only in a one-activity game, next to their «End activity».
   **A new mechanic or mode needs its tip** (with the panel's own button
   names).
-- `SessionHostView`: when an activity (or the words step) starts, a card
-  over the host panel (`components/tutor/host-tip-card.tsx`; not modal,
-  never over the navigation; in the words step it sits above the
-  `VocabularyOverlay` window via its `tip` prop). «Got it» closes it until
-  the next activity, «Don't show again» hides that tip for good, the «Tip»
-  button in the top bar opens it again. Students get nothing.
-- **«Now» guide (step-by-step activities)**: `lib/host-steps.ts` (tested)
-  `HOST_STEPS[mechanic][step]` + `hostStepFor(mechanic, state)` for Jigsaw,
-  Predict & Verify, Hidden Role, Mission Briefing, Reading / Video, Talk
-  Time, Speed Debate, Roleplay Quest, Elevator Pitch: «Step n of N · title»,
-  what is happening, «Next: press "…"» and «Optional:» (a timer only counts
-  down, the step stays) — `HostStepGuide` above the panel in
-  `SessionHostView`, hidden when the host turned tips off. In the panels the
-  button that moves on has `NextStepLabel` («↓ Next step») above it; Jigsaw /
-  Predict timer buttons are outlined `OPTIONAL_TIMER_BUTTON` with «· optional»
-  (they used to look like the main button). A new step-by-step mechanic gets
+- **«Now» guide above every host panel** (owner's choice, 2026-12-19: the
+  yellow card no longer comes up on its own): `lib/host-steps.ts` (tested)
+  `hostGuideFor(mechanic, mode, state)` → `HostStepGuide`
+  (`components/tutor/host-step-guide.tsx`) in `SessionHostView`. Step-by-step
+  activities (Jigsaw, Predict & Verify, Hidden Role, Mission Briefing,
+  Reading / Video, Talk Time, Speed Debate, Roleplay Quest, Elevator Pitch)
+  use `HOST_STEPS[mechanic][step]` («Step n of N · title», what is happening,
+  «Next: press "…"», «Optional:» — a timer only counts down, the step stays;
+  `HOST_STEP_DONE` once finished); every other activity, and the words step
+  (inside `VocabularyOverlay` via its `tip` prop), gets a one-step «Now ·
+  title» guide from its tip (`guideFromTip`: students line + what to do). In
+  the panels the button that moves on has `NextStepLabel` («↓ Next step»,
+  bounces 4 times) above it; Jigsaw / Predict timer buttons are outlined
+  `OPTIONAL_TIMER_BUTTON` with «· optional». A new step-by-step mechanic gets
   its steps here.
-- Settings: `profiles.host_tips_off` (boolean) and `host_tips_hidden`
-  (text[], ≤ 100) — every host's own (`lib/actions/host-tips.ts`: own row
-  via the user's client + RLS, keys checked against `HOST_TIPS`,
-  `cleanHiddenTips`). `/tutor/settings` «Live lesson tips»: «Show tips when
-  an activity starts» (on by default) + «Show all tips again». Before 117
-  reads fall back to the defaults (tips on), writes fail softly.
+- The full tip (`components/tutor/host-tip-card.tsx`: students see / you
+  see / what to do + Buttons) opens **only** from the «Tip» button in the
+  top bar, under the guide; closes on the next activity. Students get
+  nothing.
+- Setting: `profiles.host_tips_off` — `/tutor/settings` «Live lesson guide»:
+  «Show what to do in live lessons» (on by default; hides the guide, «Tip»
+  stays) (`lib/actions/host-tips.ts`, own row via the user's client + RLS).
+  `profiles.host_tips_hidden` (117) is no longer used. Before 117 reads fall
+  back to the default, writes fail softly.
 
 ## My words — the student's own word list (stage 9a, 112)
 - The list **belongs to the student** (owner's decision, 2026-12-18): they

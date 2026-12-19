@@ -1,19 +1,14 @@
 'use client'
 
-// The live lesson tip (lib/host-tips.ts) over the host panel: not modal, it
-// never covers the navigation. «Got it» hides it until the next activity,
-// «Don't show again» hides this tip for good (117). Under the three lines,
-// the panel's buttons and what each one does.
+// The full live lesson tip (lib/host-tips.ts), opened from the «Tip» button
+// in the host's top bar (never on its own; the «Now» guide is always there):
+// students see / you see / what to do, then the panel's buttons and what each
+// one does. Not modal, never over the navigation.
 
 import { Lightbulb, X } from 'lucide-react'
 import type { HostTip } from '@/lib/host-tips'
 
-export function HostTipCard({ tip, busy, onGotIt, onHide }: {
-  tip: HostTip
-  busy?: boolean
-  onGotIt: () => void
-  onHide: () => void
-}) {
+export function HostTipCard({ tip, onClose }: { tip: HostTip; onClose: () => void }) {
   const rows: [string, string][] = [
     ['Students see', tip.students],
     ['You see', tip.you],
@@ -22,7 +17,7 @@ export function HostTipCard({ tip, busy, onGotIt, onHide }: {
   return (
     <div role="note" aria-label={`Tip: ${tip.title}`}
       className="relative rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm">
-      <button type="button" onClick={onGotIt} aria-label="Close tip"
+      <button type="button" onClick={onClose} aria-label="Close tip"
         className="absolute top-2 right-2 w-7 h-7 rounded-lg flex items-center justify-center text-amber-400 hover:text-amber-700 hover:bg-amber-100">
         <X className="w-4 h-4" />
       </button>
@@ -54,16 +49,6 @@ export function HostTipCard({ tip, busy, onGotIt, onHide }: {
           </ul>
         </div>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={onGotIt}
-          className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
-          Got it
-        </button>
-        <button type="button" onClick={onHide} disabled={busy}
-          className="px-3 py-1.5 rounded-lg text-amber-700 hover:bg-amber-100 text-xs font-semibold disabled:opacity-50">
-          Don&apos;t show again
-        </button>
-      </div>
     </div>
   )
 }

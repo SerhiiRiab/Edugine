@@ -5,7 +5,11 @@
 // button moves on — and which buttons are optional (a timer only counts down
 // on screens; it never changes the step). Staff UI, English. Button names in
 // quotes are the panels' own (the test checks they exist).
-// Shown with the tips (lib/host-tips.ts): off when the host turned tips off.
+// Every other activity (and the words step) gets a one-step guide made from
+// its tip (lib/host-tips.ts) — `hostGuideFor`. Off when the host turned
+// «Show what to do in live lessons» off.
+
+import { HOST_TIPS, hostTipKey } from '@/lib/host-tips'
 
 export interface HostStep {
   title: string
@@ -242,4 +246,37 @@ export function hostStepFor(mechanicId: string | null | undefined, state: unknow
   // «Done» isn't a step of its own: it shows as the last one.
   const keys = Object.keys(steps).filter(k => k !== 'done')
   return { ...steps[key], index: key === 'done' ? keys.length : keys.indexOf(key) + 1, total: keys.length }
+}
+
+/** A finished step-by-step activity. */
+export const HOST_STEP_DONE: HostStep = {
+  title: 'Done',
+  now: 'This activity is finished.',
+  next: 'press "Next activity →" (on the last activity: "Finish lesson!").',
+}
+
+/** A one-step guide from a tip: what students do now and what to do next. */
+export function guideFromTip(key: string): HostStepView | null {
+  const tip = HOST_TIPS[key]
+  return tip ? { title: tip.title, now: tip.students, next: tip.next, index: 1, total: 1 } : null
+}
+
+/**
+ * The «Now» guide for any activity: the step it is on (step-by-step
+ * mechanics; «Done» once finished), else a one-step guide from its tip.
+ */
+export function hostGuideFor(
+  mechanicId: string | null | undefined,
+  mode: string | null | undefined,
+  state: unknown,
+): HostStepView | null {
+  if (!mechanicId) return null
+  const steps = HOST_STEPS[mechanicId]
+  if (steps && state && typeof state === 'object') {
+    const step = hostStepFor(mechanicId, state)
+    if (step) return step
+    const total = Object.keys(steps).filter(k => k !== 'done').length
+    return { ...HOST_STEP_DONE, index: total, total }
+  }
+  return guideFromTip(hostTipKey(mechanicId, mode))
 }
