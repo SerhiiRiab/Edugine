@@ -109,6 +109,12 @@ import text, a self-test, items for the bank — not only to the platform code.
   the English `description` stays for Google and teachers.
   Shown in the lesson sheet on the student's map (`studentBlurb`,
   `lib/lesson-pitch.ts`: the pitch, else the description's story sentences).
+- **Set D for every skill** (owner, 2026-12-19, plan К6): every map node the
+  test can check gets «Перевірити» items (set D, `bank.md`, the Topic Check
+  lesson via test-append + a map_items migration like 124), including any
+  node added to `nodes.csv` later — write them with the node. Speaking /
+  writing nodes (F, W) don't need them. Order of the remaining waves: plan
+  К6.
 - **Existing lessons:** when you touch or review one, propose its map codes
   too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):
