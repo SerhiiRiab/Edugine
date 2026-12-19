@@ -18,7 +18,7 @@
 
 У кожному кластері є і В, і П.
 
-## Урок «Карта: банк» — вправи по порядку
+## Урок «My English Map» (тест карти; раніше «Карта: банк») — вправи по порядку
 
 Поки немає адаптивного вибору (етап 4), урок проходиться весь по порядку, тож
 посилання учням краще не давати до етапу 4.
@@ -148,7 +148,7 @@ Marta worked at the bank for **8/eight** years. {A29 R1}
 "I finally look forward to Mondays" means she doesn't work at weekends. | F {A30 R1}
 ```
 
-### 10. Набір C (рівень C1), Fill the Gap (П), 5 — додати рядки в кінець вправи 2
+### 10. Набір C (рівень C1), Fill the Gap (П), 5 — рядки в кінці вправи 2
 
 Четверта частина тесту (блок `advanced`, міграція 119): її дає лише тим, хто
 знає більшість верхнього блоку (`upper_gate_min_ratio` = 0.6, тобто 3 з 5
@@ -162,7 +162,7 @@ We have to **meet/make** (встигнути до) the deadline, or the client w
 Our **revenue/turnover** (виручка) grew by 12%, but costs grew even faster, so profit fell. {C9 L8}
 ```
 
-### 11. Набір C, Word Choice (В), 5 — додати рядки в кінець вправи 6
+### 11. Набір C, Word Choice (В), 5 — рядки в кінці вправи 6
 
 ```
 ___ we need is more time, not more money. | What | What, That, Which {C2 G17}
@@ -203,6 +203,8 @@ Supporters say competitors made similar changes. The author answers that those c
 "Looks remarkably like the previous one" suggests the new vision is not really new. | T {C13 R2}
 "Before the next glossy presentation" suggests the author is impressed by management's presentations. | F {C13 R2}
 ```
+
+Набір C додається в тест через API без зміни наявного: `POST /api/lessons/<id>/test-append` (120, `docs/lesson-import.md`).
 
 Текст має стояти **після** вправ читання 9 і перед питаннями 13: тест
 показує над питанням найближчий текст, що стоїть перед ним. Тому граматика й

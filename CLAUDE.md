@@ -478,7 +478,7 @@ the trial card (`#trial`) while there is no request.
   `bank.md`), gate `upper_gate_min_ratio` = 0.6 after the upper block
   (`nextItem` reason `upper_gate`). The engine asks only items present in the
   bank lesson, and `blocksWithItems` counts the parts («Частина N з 3» until
-  the set C lines are in «Карта: банк», then «з 4»). Before that, **118** (43 clusters,
+  the set C lines are in «My English Map», then «з 4»). Before that, **118** (43 clusters,
   200 nodes): **C1 and C2** (2026-12-19, owner: «зроби карту вмінь»; Claude's
   draft, a C1–C2 methodologist reviews) — C1: G17 emphasis (inversion,
   cleft), G18 impersonal passive + hedging, G19 past modals + advanced

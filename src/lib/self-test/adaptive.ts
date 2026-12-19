@@ -7,7 +7,7 @@ import { matchToken } from './match-token'
 import { toSelfTestActivity, type SelfTestActivity, type SelfTestText } from './safe-items'
 
 // Adaptive self-paced test (docs/karta/adaptive.md). A lesson is adaptive when
-// its items carry codes from map_items (the «Карта: банк» lesson): the server
+// its items carry codes from map_items (the «My English Map» lesson): the server
 // then serves one item at a time, chosen by the map engine from the answers so
 // far. Nothing here reaches the browser except the item itself (answers
 // stripped by toSelfTestActivity) and the block number.
