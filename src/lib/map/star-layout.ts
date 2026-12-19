@@ -74,6 +74,17 @@ export const LEVEL_RANK: Record<string, number> = { A1: -1, A2: 0, B1: 1, 'B1+':
  *  The filter shows only the levels the map has skills of. */
 export const LEVEL_BANDS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 export type LevelBand = typeof LEVEL_BANDS[number]
+/** How far out the map opens (2026-12-19, owner: the whole sky with the C1 /
+ *  C2 rings was too small to read). The student's level and the next one stay
+ *  in view: A1 / A2 up to the upper-B1 ring, B1 up to B2, B2 up to C1. No
+ *  level (all closed) or C1 / C2 → the whole map. Never past `outer`.
+ *  `compact` (a phone-wide map) stops one ring earlier: the student's own level. */
+const HOME_RING: Record<LevelBand, number> = { A1: 380, A2: 380, B1: 500, B2: 620, C1: Infinity, C2: Infinity }
+const HOME_RING_COMPACT: Record<LevelBand, number> = { A1: 285, A2: 285, B1: 380, B2: 500, C1: 620, C2: Infinity }
+export function homeRadius(level: LevelBand | null, outer: number, compact = false): number {
+  return Math.min(outer, level ? (compact ? HOME_RING_COMPACT : HOME_RING)[level] : Infinity)
+}
+
 export function levelBand(level: string): LevelBand | null {
   if (level === 'B1+') return 'B1'
   return (LEVEL_BANDS as readonly string[]).includes(level) ? level as LevelBand : null
