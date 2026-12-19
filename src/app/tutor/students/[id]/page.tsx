@@ -6,6 +6,7 @@ import { cleanGoals, GOAL_LABELS_EN } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canTeachStudent } from '@/lib/tutor/access'
 import { loadStudentMap } from '@/lib/map/student-map'
+import { loadRecommendedLessons } from '@/lib/map/recommend-server'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
@@ -34,6 +35,7 @@ export default async function TutorStudentPage({ params }: Props) {
       .select('contact_method, contact, preferred_times, note, scheduled_at, status')
       .eq('student_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ])
+  const lessons = map ? await loadRecommendedLessons(map) : {}
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
@@ -54,7 +56,7 @@ export default async function TutorStudentPage({ params }: Props) {
       {map && (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-slate-800">My English Map (as the student sees it)</h2>
-          <StarMap map={map} />
+          <StarMap map={map} lessons={lessons} />
         </section>
       )}
 

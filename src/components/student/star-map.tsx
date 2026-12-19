@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
+import type { LessonCard } from '@/lib/map/recommend'
 import { LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
@@ -71,7 +72,7 @@ const STARS = (() => {
   }))
 })()
 
-export function StarMap({ map }: { map: StudentMap }) {
+export function StarMap({ map, lessons }: { map: StudentMap; lessons?: Record<string, LessonCard[]> }) {
   const layout = useMemo(() => starLayout(map.clusters, map.nodeEdges), [map])
   const FULL_VIEW = useMemo(() => fullView(layout.outer), [layout])
   const starScale = layout.outer / 500
@@ -308,7 +309,7 @@ export function StarMap({ map }: { map: StudentMap }) {
       </div>
 
       <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
-        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
+        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
       </aside>
 
       <style>{`
@@ -599,7 +600,7 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
 
 const LEVEL_NOTE: Record<string, string> = { 'B1+': 'верхня частина B1' }
 
-function ClusterPanel({ c, isStep, level, focus, onBack }: { c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void }) {
+function ClusterPanel({ c, isStep, level, focus, onBack, lessons }: { c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void; lessons?: LessonCard[] }) {
   const [open, setOpen] = useState<string | null>(null)
   const known = c.nodes.filter(n => n.state === 'knows').length
   const pct = c.nodes.length ? Math.round((100 * known) / c.nodes.length) : 0
@@ -643,6 +644,8 @@ function ClusterPanel({ c, isStep, level, focus, onBack }: { c: MapClusterView; 
         })}
       </ul>
 
+      {lessons && lessons.length > 0 && <RecommendedLessons lessons={lessons} />}
+
       <h3 className="text-xs text-[#a0abcc] mt-5 mb-1.5">Що далі тут</h3>
       <p className="text-sm text-[#a0abcc]">
         {isStep ? `Це ваш наступний крок: навчитися ${c.skill}.`
@@ -652,4 +655,47 @@ function ClusterPanel({ c, isStep, level, focus, onBack }: { c: MapClusterView; 
       </p>
     </div>
   )
+}
+
+/** Lessons on this topic (by the lessons' Map codes, picked on the server). */
+function RecommendedLessons({ lessons }: { lessons: LessonCard[] }) {
+  return (
+    <section className="mt-5">
+      <h3 className="text-xs text-[#a0abcc] mb-1.5">Рекомендовані уроки</h3>
+      <ul className="space-y-2">
+        {lessons.map(l => {
+          const body = (
+            <>
+              {l.cover
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={l.cover} alt="" className="w-16 h-10 rounded-md object-cover shrink-0" loading="lazy" />
+                : <span className="w-16 h-10 rounded-md bg-[#1b2760] shrink-0" />}
+              <span className="min-w-0">
+                <span className="block text-[14px] leading-snug line-clamp-2">{l.title}</span>
+                <span className="block text-xs text-[#a0abcc] mt-0.5">
+                  {l.level && <>{l.level} · </>}
+                  {l.trains > 0 ? `тренує ${l.trains} ${skillsWord(l.trains)}, яких бракує` : 'для повторення'}
+                </span>
+              </span>
+            </>
+          )
+          const cls = 'flex gap-3 items-center rounded-xl border border-[#27346a] bg-[#131f4d] p-2'
+          return (
+            <li key={l.id}>
+              {l.href
+                ? <a href={l.href} target="_blank" rel="noopener" className={`${cls} hover:border-[#57e4ff]`}>{body}</a>
+                : <div className={cls}>{body}</div>}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-xs text-[#a0abcc] mt-1.5">Уроки проходять наживо з викладачем.</p>
+    </section>
+  )
+}
+
+function skillsWord(n: number) {
+  const d = n % 10, h = n % 100
+  if (d >= 1 && d <= 4 && !(h >= 11 && h <= 14)) return 'вміння'
+  return 'вмінь'
 }

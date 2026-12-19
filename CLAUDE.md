@@ -596,6 +596,17 @@ the trial card (`#trial`) while there is no request.
   reads knows + provisional with `levelGuess` («висновок за вашим рівнем»).
   Speaking topics are left alone. View only, like the topic guess.
   `loadStudentMap` also returns `clusterEdges`, `nodeEdges` and node `level`.
+  **Recommended lessons** (2026-12-19, owner: «рекомендовані уроки» on a
+  constellation): the side panel lists up to 3 school lessons for the topic
+  («Рекомендовані уроки», «тренує N вмінь, яких бракує» / «для повторення»,
+  «Уроки проходять наживо з викладачем»). Picked on the server by
+  `recommendForCluster` (`lib/map/recommend.ts`, pure, tested): lessons
+  naming a skill the student doesn't know yet first, then the whole topic,
+  then known skills; ties by level, then title. `loadRecommendedLessons`
+  (`recommend-server.ts`) reads the school's lessons (`school-lessons.ts`,
+  shared with Map coverage: staff owners, no tests, no copies); the browser
+  gets cards only, never codes; a card links to `/lessons/<slug>` only for a
+  public / unlisted lesson. Also on the staff student pages.
   The old list is under «Показати всі теми списком». Sizes: on `/student/map`
   the map breaks out of the narrow student layout (negative margins, not a
   transform — a transform would break the fixed full-screen mode); its height

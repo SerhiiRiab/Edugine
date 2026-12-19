@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet, cleanGoals, GOAL_LABELS_EN, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadStudentMap } from '@/lib/map/student-map'
+import { loadRecommendedLessons } from '@/lib/map/recommend-server'
 import { typedAnswerText } from '@/lib/map/report-core'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
@@ -53,6 +54,7 @@ export default async function SchoolStudentPage({ params }: Props) {
       .order('answered_at', { ascending: true })
       .limit(1000),
   ])
+  const lessons = map ? await loadRecommendedLessons(map) : {}
 
   return (
     <div className="space-y-8">
@@ -74,7 +76,7 @@ export default async function SchoolStudentPage({ params }: Props) {
         <>
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-slate-800">My English Map (as the student sees it)</h2>
-          <StarMap map={map} />
+          <StarMap map={map} lessons={lessons} />
         </section>
         <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div className="space-y-4">
