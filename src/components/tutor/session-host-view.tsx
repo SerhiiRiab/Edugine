@@ -23,7 +23,7 @@ import {
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { trackShareLinkCopied, trackSessionStartFailed } from '@/lib/actions/analytics'
-import { startSession, endSession, advanceActivity, initStoryState, initTalkTimeState, initContentBlockState, initVoteState, initSpeedDebateState, initRoleplayQuestState, initSpeakingChallengeState, initDebateRouletteState, initHiddenRoleState, initMissionBriefingState, initDramaEventState, initTabooState, initElevatorPitchState, initJigsawReadingState, initPredictVerifyState, initLessonBoardState, saveLessonBoardFinalSnapshot, addLateJoinerToTurnOrder } from '@/lib/actions/sessions'
+import { startSession, endSession, advanceActivity, initStoryState, initTalkTimeState, initContentBlockState, initVoteState, initSpeedDebateState, initRoleplayQuestState, initSpeakingChallengeState, initDebateRouletteState, initHiddenRoleState, initMissionBriefingState, initDramaEventState, initTabooState, initElevatorPitchState, initJigsawReadingState, initPredictVerifyState, initLessonBoardState, addLateJoinerToTurnOrder } from '@/lib/actions/sessions'
 import { getAllStudentsProgress, getTeamActivityResults } from '@/lib/queries/session-results'
 import type { TeamActivityResult } from '@/lib/queries/session-results'
 import { PARTICIPATION_POINTS, GROUP_SCORED_SHARED_MECHANICS } from '@/lib/mechanics/types'
@@ -2209,9 +2209,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     if (nextIndex > currentActivityIndex) wordsStepDoneRef.current ||= nextIndex >= vocabularyAfter
     setIsAdvancing(true)
     try {
-      if (currentMechanicId === 'lesson_board') {
-        await saveLessonBoardFinalSnapshot(session.id, currentActivityIndex).catch(() => {})
-      }
       await advanceActivity(session.id, nextIndex)
       await awardParticipationPoints(currentActivityIndex, lesson.activities[currentActivityIndex]?.mechanic_id)
       const nextActivity = lesson.activities[nextIndex]
@@ -2498,9 +2495,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     if (!lesson) return
     setIsAdvancing(true)
     try {
-      if (currentMechanicId === 'lesson_board') {
-        await saveLessonBoardFinalSnapshot(session.id, currentActivityIndex).catch(() => {})
-      }
       await awardParticipationPoints(currentActivityIndex, lesson.activities[currentActivityIndex]?.mechanic_id)
       await channelRef.current?.send({
         type: 'broadcast',
@@ -4200,9 +4194,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   function handleEndGame() {
     endTransition(async () => {
       try {
-        if (currentMechanicId === 'lesson_board') {
-          await saveLessonBoardFinalSnapshot(session.id, currentActivityIndex).catch(() => {})
-        }
         await channelRef.current?.send({
           type: 'broadcast',
           event: 'game_ended',

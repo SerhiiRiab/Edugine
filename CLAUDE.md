@@ -361,6 +361,12 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   400 KB and 2048 px; photos (JPEG) stay JPEG 0.85, PNG / WebP / GIF are
   re-encoded as WebP 0.9 (PNG fallback), so transparency survives (JPEG
   turned it black). Already-inserted pictures keep their old quality.
+- **What the class draws is never saved** (owner's rule, 2026-12-19): it
+  lives only in that session's Liveblocks room (`lesson-board:<session>:<i>`;
+  the floating board shares it). Every new session starts from the board
+  prepared in the lesson editor (`initLessonBoardState`, the set's first
+  item). The old write-back (`saveLessonBoardFinalSnapshot` on Next / End)
+  is gone.
 
 ## My words — the student's own word list (stage 9a, 112)
 - The list **belongs to the student** (owner's decision, 2026-12-18): they
