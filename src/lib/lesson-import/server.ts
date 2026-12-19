@@ -3,6 +3,7 @@ import { after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { MECHANICS } from '@/lib/mechanics/registry'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
+import { NO_MAP_CODES_WARNING } from '@/lib/map/coverage'
 import { canManageApiKeys, canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
 import { trackEvent } from '@/lib/analytics/track'
 import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, type ImportError } from './core'
@@ -55,6 +56,8 @@ export async function importLesson(
 
   const result = validateLessonImport(body, { mechanics: MECHANICS, canSetMapCodes, knownMapCodes })
   if (!result.ok) return { status: 400, body: { ok: false, errors: result.errors, warnings: result.warnings } }
+  // Plan К5: an admin's lesson should carry map codes; say so, don't refuse.
+  if (canSetMapCodes && !result.plan.map_codes?.length) result.warnings.push(NO_MAP_CODES_WARNING)
 
   if (dryRun) {
     return { status: 200, body: { ok: true, dry_run: true, lesson: summarizePlan(result.plan), warnings: result.warnings } }
@@ -198,7 +201,7 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
   const admin = createAdminClient()
   const { data: lesson } = await admin
     .from('lessons')
-    .select('id, owner_id, self_serve, lesson_activities(content_set_id)')
+    .select('id, owner_id, self_serve, map_codes, lesson_activities(content_set_id)')
     .eq('id', lessonId)
     .maybeSingle()
   if (!lesson || lesson.owner_id !== owner.id) return notFound
@@ -220,6 +223,9 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
   const ids = result.plan.activities.map(a => a.set_id).filter((x): x is string => !!x)
   const errors: ImportError[] = []
   const warnings = [...result.warnings]
+  // Plan К5: "map_codes" left out keeps the lesson's codes; warn when it ends up with none.
+  const finalCodes = result.plan.map_codes ?? ((lesson.map_codes as string[] | null) ?? [])
+  if (canManageMapCodes(owner.role) && !finalCodes.length) warnings.push(NO_MAP_CODES_WARNING)
   const { data: elsewhere } = ids.length
     ? await admin.from('lesson_activities').select('content_set_id').in('content_set_id', ids).neq('lesson_id', lessonId)
     : { data: [] as { content_set_id: string }[] }

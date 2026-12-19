@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requireRole } from '@/lib/auth/current-profile'
-import { canUseSchoolCabinet, ROLE_LABELS } from '@/lib/auth/roles'
+import { canManageMapCodes, canUseSchoolCabinet, ROLE_LABELS } from '@/lib/auth/roles'
 import { SignOutButton } from '@/components/student/sign-out-button'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 
@@ -29,6 +29,9 @@ export default async function SchoolLayout({ children }: { children: React.React
             <Link href="/school/groups" className="text-sm text-slate-500 hover:text-slate-800">Groups</Link>
             <Link href="/school/programs" className="text-sm text-slate-500 hover:text-slate-800">Programs</Link>
             <Link href="/school/report" className="text-sm text-slate-500 hover:text-slate-800">Report</Link>
+            {canManageMapCodes(profile.role) && (
+              <Link href="/school/map-coverage" className="text-sm text-slate-500 hover:text-slate-800">Map coverage</Link>
+            )}
             <Link href="/tutor/dashboard" className="text-sm text-slate-500 hover:text-slate-800">Lessons</Link>
           </div>
           <div className="flex items-center gap-4 text-sm">
