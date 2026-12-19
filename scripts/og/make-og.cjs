@@ -2,7 +2,7 @@
 // node scripts/og/make-og.cjs, then convert the PNGs to JPEG (quality 88).
 const { chromium } = require('playwright');
 const fs = require('fs');
-const mark = fs.readFileSync(require('path').join(__dirname,'../../public/edugine-constellation.svg'),'utf8').replace('width="48" height="48"','width="50" height="50"');
+const mark = fs.readFileSync(require('path').join(__dirname,'../../public/edugine-network.svg'),'utf8').replace('width="48" height="48"','width="50" height="50"');
 const page = (o) => `<!doctype html><html><head><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box} body{width:1200px;height:630px;font-family:Inter;overflow:hidden;
 background:${o.bg};position:relative;color:#fff}

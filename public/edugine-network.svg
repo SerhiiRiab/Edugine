@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <path d="M24.0 8.0 L37.9 16.0 L37.9 32.0 L24.0 40.0 L10.1 32.0 L10.1 16.0 Z" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <path d="M24 24 L24.0 8.0" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <path d="M24 24 L37.9 16.0" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <path d="M24 24 L37.9 32.0" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <path d="M24 24 L24.0 40.0" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <path d="M24 24 L10.1 32.0" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <path d="M24 24 L10.1 16.0" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".6" fill="none"/>
+  <circle cx="24" cy="24" r="4.4" fill="#ffffff"/>
+  <circle cx="24.0" cy="8.0" r="3.2" fill="#ffffff"/>
+  <circle cx="37.9" cy="32.0" r="3.2" fill="#ffffff"/>
+  <circle cx="24.0" cy="40.0" r="3.2" fill="#ffffff"/>
+  <circle cx="10.1" cy="32.0" r="3.2" fill="#ffffff"/>
+  <circle cx="10.1" cy="16.0" r="3.2" fill="#ffffff"/>
+  <circle cx="37.9" cy="16.0" r="8.5" fill="#fbbf24" opacity=".35"/>
+  <circle cx="37.9" cy="16.0" r="4.6" fill="#fbbf24"/>
+</svg>

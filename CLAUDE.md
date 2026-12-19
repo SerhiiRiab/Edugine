@@ -223,9 +223,9 @@ slot without a photo renders nothing; prompts in
 **Link previews (2026-12-19):** `/` shares in Ukrainian («Edugine —
 англійська за картою знань», `public/og-student.jpg`, locale uk_UA);
 `/teachers` and every other page use `public/og-image.jpg` (English,
-teachers). Both rendered by `scripts/og/make-og.cjs` with the constellation
-mark `public/edugine-constellation.svg` (owner's pick, variant B; the old
-gradient «E» is no longer used there). Site-wide default title/description
+teachers). Both rendered by `scripts/og/make-og.cjs` with the network
+mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,
+the top-right one yellow; the old gradient «E» is no longer used there). Site-wide default title/description
 in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
 online tutors».
 

@@ -43,7 +43,7 @@ const organizationJsonLd = {
   '@type': 'Organization',
   name: 'Edugine',
   url: 'https://edugine.app',
-  logo: 'https://edugine.app/edugine-constellation.svg',
+  logo: 'https://edugine.app/edugine-network.svg',
   description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
 }
 
