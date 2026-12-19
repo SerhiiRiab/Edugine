@@ -2,11 +2,19 @@
 
 Live interactive English lessons + a knowledge map for every student
 (Next.js 15 App Router + TypeScript, Tailwind, Supabase DB/Auth/Realtime,
-Vercel), built for the englobal school. Positioning (owner, 2026-12-19):
+Vercel), built for the school **EnGlobal**. Positioning (owner, 2026-12-19):
 students — «Англійська за картою знань» (`/`, Ukrainian); teachers — live
 interactive lessons (`/teachers`, English). The owner's product description:
 `docs/content/product-description.md`. Public **competency-map test** as
 the entry point for students.
+**Two names** (owner, 2026-12-19): students see the school, **EnGlobal**
+(exact spelling; `SCHOOL_NAME` in `lib/copy/positioning.ts`) — the landing
+`/` (`SiteHeader brand={SCHOOL_NAME}`, footer «уроки проходять на
+платформі Edugine»), its link preview, `/start`, `/start/login`,
+`/test/<slug>`, `/student`. **Edugine** is the platform: `/teachers`, the
+tutor / school cabinets, live lessons `/play` (students of independent
+tutors join there too), auth pages, other public pages. The domain stays
+edugine.app.
 
 ## Working agreements
 - **What to do next comes from `docs/plan-improvements.md`** (the owner's
@@ -225,8 +233,8 @@ real components with demo data — re-render them when those screens change.
 Photo slots `LANDING_PHOTOS` (`components/marketing/landing-photo.tsx`): a
 slot without a photo renders nothing; prompts in
 `docs/content/landing-photo-prompts.md`.
-**Link previews (2026-12-19):** `/` shares in Ukrainian («Edugine —
-англійська за картою знань», `public/og-student.jpg`, locale uk_UA);
+**Link previews (2026-12-19):** `/` shares in Ukrainian («EnGlobal —
+англійська за картою знань», `public/og-englobal.jpg`, locale uk_UA);
 `/teachers` and every other page use `public/og-image.jpg` (English,
 teachers). Both rendered by `scripts/og/make-og.cjs` with the network
 mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,

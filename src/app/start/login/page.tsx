@@ -4,7 +4,7 @@ import { StudentLoginForm } from '@/components/student/student-login-form'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export const metadata: Metadata = {
-  title: 'Повернутися до карти — Edugine',
+  title: 'Повернутися до карти — EnGlobal',
   robots: { index: false, follow: false },
 }
 
@@ -15,7 +15,7 @@ export default function StudentLoginPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
             <EdugineMark className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
+            <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
           </Link>
         </div>
         <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">

@@ -9,18 +9,19 @@ import { createClient } from '@/lib/supabase/server'
 import { SiteHeader } from '@/components/marketing/site-header'
 import { LandingPhoto, hasLandingPhoto } from '@/components/marketing/landing-photo'
 import { Door, SimulationGrid } from '@/components/marketing/landing-parts'
+import { SCHOOL_NAME } from '@/lib/copy/positioning'
 
 // What a shared link shows (Telegram, Viber, Facebook…): Ukrainian, for students.
-const TITLE = 'Edugine — англійська за картою знань'
+const TITLE = `${SCHOOL_NAME} — англійська за картою знань`
 const DESCRIPTION = 'Живі уроки англійської з викладачем і карта ваших знань: що вже вмієте, що знаєте лише пасивно і що тримає вас на місці. Тест → карта → безкоштовний пробний урок.'
-const OG_IMAGE = { url: 'https://edugine.app/og-student.jpg', width: 1200, height: 630, alt: 'Edugine — англійська за картою знань' }
+const OG_IMAGE = { url: 'https://edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: TITLE }
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: 'https://edugine.app' },
   openGraph: {
-    type: 'website', url: 'https://edugine.app', siteName: 'Edugine', locale: 'uk_UA',
+    type: 'website', url: 'https://edugine.app', siteName: SCHOOL_NAME, locale: 'uk_UA',
     title: TITLE, description: DESCRIPTION, images: [OG_IMAGE],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },
@@ -43,7 +44,7 @@ export default async function Home() {
       <div className="relative overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700">
         <div aria-hidden className="pointer-events-none absolute -top-32 -left-24 w-[32rem] h-[32rem] rounded-full bg-fuchsia-400/30 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 w-[36rem] h-[36rem] rounded-full bg-indigo-400/30 blur-3xl" />
-        <SiteHeader user={user} variant="dark" signupHref="/start" />
+        <SiteHeader user={user} variant="dark" signupHref="/start" brand={SCHOOL_NAME} />
 
         <section className="relative max-w-6xl mx-auto px-6 pt-10 pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
           <div>
@@ -265,6 +266,12 @@ export default async function Home() {
           </div>
         </section>
       )}
+      <footer className="border-t border-slate-200">
+        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
+          <span><b className="text-slate-700">{SCHOOL_NAME}</b> · уроки проходять на платформі Edugine</span>
+          <Link href="/teachers" className="font-semibold text-violet-700 hover:text-violet-900">For teachers →</Link>
+        </div>
+      </footer>
     </main>
   )
 }

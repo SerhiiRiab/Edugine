@@ -23,12 +23,15 @@ export function SiteHeader({
   variant = 'light',
   signupHref = '/signup',
   sticky = false,
+  brand = 'Edugine',
 }: {
   user: { id: string } | null
   active?: SiteSection
   variant?: 'light' | 'dark'
   signupHref?: string
   sticky?: boolean
+  /** The name next to the logo: the student landing shows the school's name. */
+  brand?: string
 }) {
   const dark = variant === 'dark'
   const navClass = (on: boolean) =>
@@ -50,7 +53,7 @@ export function SiteHeader({
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <EdugineMark tone={dark ? 'light' : 'dark'} className="hidden min-[400px]:block w-7 h-7" />
-          <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>Edugine</span>
+          <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>{brand}</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">

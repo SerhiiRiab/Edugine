@@ -9,5 +9,10 @@ export const POSITIONING = {
     'Edugine helps tutors create and run live learning experiences where students actively participate, interact and collaborate — while tutors see what students are doing and guide the lesson in real time.',
 } as const
 
+/** The school's name on student-facing pages (owner, 2026-12-19): the
+ *  landing `/`, its link preview, `/start`, `/student`, `/test`. Edugine is
+ *  the platform: teachers' pages, tutor cabinet, live lessons (`/play`). */
+export const SCHOOL_NAME = 'EnGlobal'
+
 /** The one sign-up label on every public page (header and page CTAs). */
 export const SIGNUP_CTA = 'Sign up free'

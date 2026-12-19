@@ -1,4 +1,4 @@
-// Renders public/og-student / og-image link previews (1200x630) with Playwright:
+// Renders public/og-englobal / og-image link previews (1200x630) with Playwright:
 // node scripts/og/make-og.cjs, then convert the PNGs to JPEG (quality 88).
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -19,16 +19,16 @@ p{margin-top:22px;font-size:25px;line-height:1.4;color:${o.sub}}
 <div class="blob" style="width:520px;height:520px;left:-160px;top:-200px;background:${o.b1}"></div>
 <div class="blob" style="width:600px;height:600px;right:-200px;bottom:-280px;background:${o.b2}"></div>
 <img class="shot" src="file://${require('path').join(__dirname,'../../public')}/landing/${o.img}">
-<div class="wrap"><div class="logo">${mark}Edugine</div>
+<div class="wrap"><div class="logo">${mark}${o.brand}</div>
 <div class="badge"><span class="dot"></span>${o.badge}</div>
 <h1>${o.h1}</h1><p>${o.p}</p></div>
 <div class="url">${o.url}</div>
 </body></html>`;
 const variants = {
   'og-student': { bg:'linear-gradient(135deg,#7c3aed 0%,#9333ea 45%,#4338ca 100%)', b1:'rgba(232,121,249,.45)', b2:'rgba(129,140,248,.5)', sub:'#ede9fe', size:68, top:110, img:'map.webp',
-    badge:'Живі уроки англійської з викладачем', h1:'Англійська<br>за картою знань', p:'Бачите, що вже вмієте і що тримає вас на місці. Тест → карта → безкоштовний пробний урок.', url:'edugine.app' },
+    brand:'EnGlobal', badge:'Живі уроки англійської з викладачем', h1:'Англійська<br>за картою знань', p:'Бачите, що вже вмієте і що тримає вас на місці. Тест → карта → безкоштовний пробний урок.', url:'edugine.app' },
   'og-image': { bg:'linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#4c1d95 100%)', b1:'rgba(139,92,246,.45)', b2:'rgba(99,102,241,.45)', sub:'#cbd5e1', size:60, top:120, img:'live-lesson.webp',
-    badge:'Live interactive English lessons', h1:'See what every student is doing — live', p:'25+ activities on students’ screens, a guide for every step, a map of each student’s English.', url:'edugine.app/teachers' },
+    brand:'Edugine', badge:'Live interactive English lessons', h1:'See what every student is doing — live', p:'25+ activities on students’ screens, a guide for every step, a map of each student’s English.', url:'edugine.app/teachers' },
 };
 (async () => {
   const b = await chromium.launch();
