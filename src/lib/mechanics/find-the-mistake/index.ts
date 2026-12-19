@@ -6,7 +6,9 @@ import { correctTheMistakeDefinition } from '@/lib/mechanics/correct-the-mistake
 // Same data and editor as Correct the Mistake ("incorrect | correct"); the
 // student only taps the wrong word, so for the map it counts as recognition
 // (В), not production. The words that differ from the (first) correct
-// sentence are the ones that count.
+// sentence are the ones that count: any of them is a right answer ("am taking"
+// → "take": "am" or "taking"). A missing word has none, so the import and the
+// editor refuse it (findTheMistakeProblem in grading.ts).
 
 const EditorStub: ComponentType<ContentEditorProps<CorrectTheMistakeItem>> = () => null
 

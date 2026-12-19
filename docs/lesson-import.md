@@ -129,7 +129,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `fill_the_gap` | `She ___ to school. \| goes` or `I **am/'m** from Kyiv.` | comma (the parts use `\|`) | individual |
 | `word_choice` | `sentence \| correct answer(s) \| options for blank 1 …` | pipe | individual / shared |
 | `correct_the_mistake` | `wrong sentence \| correct sentence (alternatives with /)` | pipe | individual / shared |
-| `find_the_mistake` | `sentence with the mistake \| corrected sentence` | pipe | individual |
+| `find_the_mistake` | `sentence with the mistake \| corrected sentence` (the mistake must be a word in the first sentence; a missing word is refused) | pipe | individual |
 | `sentence_builder` | `correct sentence (/ alternatives) \| extra words, comma-separated \| prompt` | pipe | individual |
 | `true_false` | `statement \| T` or `statement \| F` | dash | individual / vote |
 | `swipe_battle` | `word \| translation` or a single statement | pipe | individual |

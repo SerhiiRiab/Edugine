@@ -5,6 +5,7 @@
 
 import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/utils/bulk-import-parser'
 import { takeItemTag } from '@/lib/item-tags'
+import { findTheMistakeProblem } from '@/lib/self-test/grading'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
 import { validateVocabulary, VOCAB_AFTER_MAX, type VocabEntry } from '@/lib/lesson-vocabulary'
@@ -333,7 +334,7 @@ function validateActivity(
   } else if (mechanicId === 'lesson_board') {
     if (hasLines || hasItems) err('lesson_board takes no content — leave out "lines" and "items".')
   } else if (bulk && hasLines) {
-    items = parseLines(raw.lines, raw.separator, raw.correct, bulk, def, err)
+    items = parseLines(raw.lines, raw.separator, raw.correct, bulk, def, err, mechanicId)
   } else if (bulk && !hasItems) {
     err('"lines" (or "items") is required.')
   } else if (hasLines) {
@@ -386,6 +387,7 @@ function parseLines(
   bulk: NonNullable<ImportMechanic['bulkImport']>,
   def: ImportMechanic,
   err: (message: string, at?: Partial<ImportError>) => void,
+  mechanicId: string,
 ): PlanItem[] {
   let lines: string[]
   if (typeof rawLines === 'string') lines = rawLines.split('\n')
@@ -429,6 +431,10 @@ function parseLines(
     }
     const tagged = takeItemTag(merged)
     if (!def.validateItem(tagged.data)) { err('Line parsed, but the item is missing fields.', at); return }
+    if (mechanicId === 'find_the_mistake') {
+      const check = extraItemCheck(mechanicId, tagged.data)
+      if (check.error) { err(check.error, at); return }
+    }
     out.push(withTag(tagged.data, tagged.item_code, tagged.cluster_code))
   })
   return out
@@ -457,6 +463,10 @@ export function extraItemCheck(mechanicId: string, d: Record<string, unknown>): 
       return str(d.name) && (d.blocks as unknown[]).length > 0 ? {} : { warning: 'a category has no name or no blocks' }
     case 'sequence':
       return str(d.text) ? {} : { warning: 'a step is empty' }
+    case 'find_the_mistake': {
+      const problem = findTheMistakeProblem(String(d.incorrect ?? ''), String(d.correct ?? ''))
+      return problem ? { error: `Find the Mistake: ${problem}.` } : {}
+    }
     case CONTENT_BLOCK_ID: {
       if (!['text', 'video', 'grammar_table', 'vocab_cards'].includes(d.type as string)) {
         return { error: '"type" must be "text" or "video" (or use content_block:reading / :video).' }

@@ -61,7 +61,11 @@ My brother, that lives in Kyiv, is a doctor. | My brother, who lives in Kyiv, is
    `docs/karta/bank.md`). У звичайних уроках її не ставлять: вміння уроку
    йдуть у поле **Map codes** (`docs/lesson-codes.md`), а коди окремих вправ
    `{@G11.3}` парсер поки не підтримує.
-2. **Find the Mistake — лише заміна одного слова**: так система визначає, де
-   помилка. Find the Mistake і Correct the Mistake не ставлять в один урок.
+2. **Find the Mistake — помилка має бути словом у реченні**: система
+   порівнює два речення, і помилкою вважаються слова, що відрізняються. Якщо
+   це два слова (`I am taking → I take`), учень торкається будь-якого з них —
+   обидва зараховуються. Речення, де слова **бракує** (`She going → She is
+   going`), не можна зберегти: торкатися нічого. Таке дають у Correct the
+   Mistake. Find the Mistake і Correct the Mistake не ставлять в один урок.
 3. Обидві нові вправи працюють **тільки в режимі individual**.
 4. Ті самі формати приймає імпорт уроків через API (`docs/lesson-import.md`).

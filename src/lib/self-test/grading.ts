@@ -138,6 +138,17 @@ export function mistakeWordIndexes(incorrect: string, correct: string): number[]
   return out
 }
 
+/** Why a Find the Mistake item can't be played, or null. The student taps a
+ *  word of the incorrect sentence, so the mistake must be a word in it: when
+ *  the corrected sentence only adds a word ("She going" → "She is going")
+ *  no word counts and every answer would be marked wrong. */
+export function findTheMistakeProblem(incorrect: string, correct: string): string | null {
+  if (!incorrect.trim() || !correct.trim()) return null
+  return mistakeWordIndexes(incorrect, correct).length === 0
+    ? 'no word to tap — the corrected sentence only adds a word (or is the same). Use Correct the Mistake for a missing word'
+    : null
+}
+
 /** Words of a sentence as tapped in a Find the Mistake item. */
 export function findTheMistakeWords(incorrect: string): string[] {
   return sentenceWords(incorrect)

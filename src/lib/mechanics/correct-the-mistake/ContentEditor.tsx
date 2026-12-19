@@ -19,7 +19,7 @@ import { createSession } from '@/lib/actions/sessions'
 import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/utils/bulk-import-parser'
 import type { ContentEditorProps } from '@/lib/mechanics/types'
 import type { CorrectTheMistakeItem } from './types'
-import { primaryAnswer } from '@/lib/self-test/grading'
+import { findTheMistakeProblem, primaryAnswer } from '@/lib/self-test/grading'
 
 // Registry stub
 export function CorrectTheMistakeContentEditorStub(_props: ContentEditorProps<CorrectTheMistakeItem>) {
@@ -92,6 +92,7 @@ interface Props { set: ContentSet; initialItems: RawItem[] }
 export function CorrectTheMistakeContentEditor({ set, initialItems }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(set.title)
+  const isFindTheMistake = set.mechanic_id === 'find_the_mistake'
   const [editingTitle, setEditingTitle] = useState(false)
   const [rows, setRows] = useState<CTMRow[]>(initialItems.map(rawToRow))
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
@@ -146,6 +147,8 @@ export function CorrectTheMistakeContentEditor({ set, initialItems }: Props) {
     const incorrect = draftIncorrect.trim()
     const correct = draftCorrect.trim()
     if (!incorrect || !correct) return
+    const problem = isFindTheMistake ? findTheMistakeProblem(incorrect, correct) : null
+    if (problem) { toast.error(`Find the Mistake: ${problem}.`); return }
     setAddingDraft(true)
     try {
       const data = { incorrect, correct }
@@ -165,6 +168,15 @@ export function CorrectTheMistakeContentEditor({ set, initialItems }: Props) {
 
   async function handleBulkImport() {
     if (!bulkResult.items.length || bulkImporting) return
+    if (isFindTheMistake) {
+      const bad = bulkResult.items
+        .map((it, i) => (findTheMistakeProblem(String(it.incorrect ?? ''), String(it.correct ?? '')) ? i + 1 : 0))
+        .filter(Boolean)
+      if (bad.length) {
+        toast.error(`No word to tap in item${bad.length > 1 ? 's' : ''} ${bad.join(', ')}: the corrected sentence only adds a word. Use Correct the Mistake for missing words.`)
+        return
+      }
+    }
     setBulkImporting(true)
     try {
       const created = await bulkCreateContentItems(set.id, bulkResult.items)
@@ -471,6 +483,7 @@ export function CorrectTheMistakeContentEditor({ set, initialItems }: Props) {
                 key={row.id}
                 row={row}
                 index={i}
+                findTheMistake={isFindTheMistake}
                 onIncorrectChange={v => handleFieldChange(row.id, 'incorrect', v)}
                 onCorrectChange={v => handleFieldChange(row.id, 'correct', v)}
                 onDelete={() => handleDelete(row.id)}
@@ -486,9 +499,9 @@ export function CorrectTheMistakeContentEditor({ set, initialItems }: Props) {
 // ── CTMItemCard ───────────────────────────────────────────────────────────────
 
 function CTMItemCard({
-  row, index, onIncorrectChange, onCorrectChange, onDelete,
+  row, index, findTheMistake, onIncorrectChange, onCorrectChange, onDelete,
 }: {
-  row: CTMRow; index: number
+  row: CTMRow; index: number; findTheMistake: boolean
   onIncorrectChange: (v: string) => void
   onCorrectChange: (v: string) => void
   onDelete: () => void
@@ -531,7 +544,9 @@ function CTMItemCard({
           </div>
           {row.incorrect && row.correct && (
             <p className="text-[10px] text-slate-400">
-              {mistakes.size === 0
+              {findTheMistake && mistakes.size > 0 && findTheMistakeProblem(row.incorrect, row.correct)
+                ? <span className="text-red-500">No word to tap — the corrected sentence only adds a word. Students can&apos;t answer this; use Correct the Mistake for a missing word.</span>
+                : mistakes.size === 0
                 ? <span className="text-amber-500">No differences detected — check both sentences</span>
                 : <span className="text-slate-500">{mistakes.size} word{mistakes.size !== 1 ? 's' : ''} to fix</span>}
             </p>

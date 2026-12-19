@@ -81,6 +81,11 @@ He asked me where I lived. | did, live | He asked me: "Where do you live?" {A25 
 Usually I am taking the bus to work. | Usually I take the bus to work. {B2 G1}
 ```
 
+Помилкою вважаються слова, яких немає у виправленому реченні (тут «am» і
+«taking»): учень торкається будь-якого з них. Рядок, де виправлене речення
+лише **додає** слово (`She going | She is going`), не приймається — для
+пропущеного слова є Correct the Mistake.
+
 Учень торкається слова з помилкою. Яке слово помилкове, система визначає сама,
 порівнюючи два речення.
 
