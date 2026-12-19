@@ -16,6 +16,16 @@ describe('HOST_TIPS', () => {
     expect(Object.keys(HOST_TIPS).sort()).toEqual([...expected, LESSON_WORDS_TIP_KEY].sort())
   })
 
+  it('every tip lists its buttons, each with what it does', () => {
+    for (const [key, t] of Object.entries(HOST_TIPS)) {
+      expect(t.buttons.length, key).toBeGreaterThan(0)
+      for (const [label, what] of t.buttons) {
+        expect(label.trim() && what.trim(), `${key}: ${label}`).toBeTruthy()
+        expect(what.length, key).toBeLessThanOrEqual(120)
+      }
+    }
+  })
+
   it('every tip has a title and three short lines', () => {
     for (const [key, t] of Object.entries(HOST_TIPS)) {
       for (const line of [t.title, t.students, t.you, t.next]) {
@@ -40,6 +50,10 @@ describe('HOST_TIPS', () => {
       for (const [, label] of [t.you, t.next].join(' ').matchAll(/"([^"]+)"/g)) {
         const probe = label.replace(/n\/N /, '')  // «n/N answered» is built from numbers
         expect(code.includes(probe), `${key}: "${label}"`).toBe(true)
+      }
+      // Button labels (a lowercase one, like «a student's card», is no label).
+      for (const [label] of t.buttons.filter(([l]) => !/^[a-z]/.test(l))) {
+        expect(code.includes(label), `${key}: button "${label}"`).toBe(true)
       }
     }
   })

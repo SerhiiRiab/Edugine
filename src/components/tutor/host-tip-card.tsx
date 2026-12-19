@@ -2,7 +2,8 @@
 
 // The live lesson tip (lib/host-tips.ts) over the host panel: not modal, it
 // never covers the navigation. «Got it» hides it until the next activity,
-// «Don't show again» hides this tip for good (117).
+// «Don't show again» hides this tip for good (117). Under the three lines,
+// the panel's buttons and what each one does.
 
 import { Lightbulb, X } from 'lucide-react'
 import type { HostTip } from '@/lib/host-tips'
@@ -36,6 +37,23 @@ export function HostTipCard({ tip, busy, onGotIt, onHide }: {
           </div>
         ))}
       </dl>
+      {tip.buttons.length > 0 && (
+        <div className="mt-3 pt-2.5 border-t border-amber-200/70">
+          <p className="text-xs font-semibold text-amber-600 mb-1.5">Buttons</p>
+          <ul className="grid gap-1 text-sm">
+            {tip.buttons.map(([label, what]) => (
+              <li key={label} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className={/^[a-z]/.test(label)
+                  ? 'text-xs italic text-slate-500'
+                  : 'shrink-0 px-2 py-0.5 rounded-md border border-amber-300 bg-white text-xs font-semibold text-slate-700'}>
+                  {label}
+                </span>
+                <span className="text-slate-600">— {what}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" onClick={onGotIt}
           className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
