@@ -652,7 +652,9 @@ the trial card (`#trial`) while there is no request.
   learn first) and the wish button for that lesson (122). Also on the staff
   student pages (no button there).
   **«Перевірити» (125):** on `/student/map` a topic the test can check that
-  shows fog, «Ростете» or «Схоже, знаєте» gets a card under its progress bar
+  shows any state but firm «Знаєте» (since 2026-12-19 also «Впізнаєте» and
+  «Забувається»: production items can move them; `canOfferTopicCheck`) gets
+  a card under its progress bar
   («Перевірити цю тему», N short tasks) while set D still has items the
   student never answered (`topicCheckRemaining`). `startTopicCheck` opens a
   session on the Topic Check lesson with `sessions.focus_cluster` (resumes one
@@ -663,7 +665,10 @@ the trial card (`#trial`) while there is no request.
   «Завдання N з M»; «Повернутися до карти» → `recomputeMap` with `focus`:
   every answer of the student (latest per item, `latestResponses`) decides
   this topic only and its answered skills (unanswered skills keep their
-  state). The lesson id is `map_settings.topic_check_lesson`. No funnel
+  state). Speaking / writing topics (check_method speaking) get no button but a
+  card «Це вміння перевіряє викладач у розмові» / «Письмо перевіряє
+  викладач» (`TutorChecks`; «на уроці» with a tutor, else «на пробному
+  уроці»). The lesson id is `map_settings.topic_check_lesson`. No funnel
   events for these sessions.
   **Learning wishes (121):** right under the progress bar and «Перевірити»
   (owner, 2026-12-19: not below the lessons) the student (only on
