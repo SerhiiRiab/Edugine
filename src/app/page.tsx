@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  ArrowRight, CalendarCheck, ClipboardCheck, GraduationCap, Map as MapIcon, Sparkles,
+  ArrowRight, CalendarCheck, ClipboardCheck, GraduationCap, Map as MapIcon, Video,
   MousePointerClick, SlidersHorizontal, Drama, Mic, TrendingUp, Shuffle, EyeOff, Route,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
@@ -36,7 +36,7 @@ export default async function Home() {
         <section className="relative max-w-6xl mx-auto px-6 pt-10 pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
           <div>
             <p className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-white/85 text-sm font-medium mb-6">
-              <Sparkles className="w-4 h-4" />Індивідуальні уроки англійської
+              <Video className="w-4 h-4" />Живі уроки англійської з викладачем
             </p>
             <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.05]">
               Англійська за картою знань
