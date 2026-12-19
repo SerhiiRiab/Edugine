@@ -313,6 +313,28 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   the list shows «Lesson words» there to show them again. Before 115 the
   host page reads it as 1. The student's own word list: 9a. No summary after ordinary lessons (plan changed 2026-12-18). `word_bank` / `word_cards` untouched.
 
+## Live lesson tips for the host (117)
+- `lib/host-tips.ts` (tested): `HOST_TIPS` keyed `mechanic_id:mode` with the
+  mode the activity really runs in (`hostTipKey` → `effectiveMode`; a
+  one-mode mechanic has one key; every mechanic × `allowedModes` must have
+  one — the test checks, and that every "quoted" button name exists in the
+  panels' code) + `lesson_words` (the words step, 115). Each tip: title +
+  three English lines (students see / you see / what to do and when to move
+  on). **A new mechanic or mode needs its tip** (with the panel's own button
+  names).
+- `SessionHostView`: when an activity (or the words step) starts, a card
+  over the host panel (`components/tutor/host-tip-card.tsx`; not modal,
+  never over the navigation; in the words step it sits above the
+  `VocabularyOverlay` window via its `tip` prop). «Got it» closes it until
+  the next activity, «Don't show again» hides that tip for good, the «Tip»
+  button in the top bar opens it again. Students get nothing.
+- Settings: `profiles.host_tips_off` (boolean) and `host_tips_hidden`
+  (text[], ≤ 100) — every host's own (`lib/actions/host-tips.ts`: own row
+  via the user's client + RLS, keys checked against `HOST_TIPS`,
+  `cleanHiddenTips`). `/tutor/settings` «Live lesson tips»: «Show tips when
+  an activity starts» (on by default) + «Show all tips again». Before 117
+  reads fall back to the defaults (tips on), writes fail softly.
+
 ## My words — the student's own word list (stage 9a, 112)
 - The list **belongs to the student** (owner's decision, 2026-12-18): they
   add, mark «Знаю», delete; tutors don't edit it (9c: tutors may only suggest).

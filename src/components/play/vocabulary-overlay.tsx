@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { BookOpen, Check, Plus, X } from 'lucide-react'
 import { highlightSegments, vocabDisplay, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
@@ -20,6 +21,7 @@ export function VocabularyOverlay({
   myWords,
   signInHint = false,
   primaryAction,
+  tip,
 }: {
   entries: VocabEntry[]
   title: string
@@ -35,6 +37,8 @@ export function VocabularyOverlay({
   signInHint?: boolean
   /** The host's words step (115): «Next activity →» next to close. */
   primaryAction?: { label: string; hint?: string; onClick: () => void; disabled?: boolean }
+  /** The host's tip card (lib/host-tips.ts), above the window. */
+  tip?: ReactNode
 }) {
   const notSaved = myWords ? entries.filter(e => !myWords.saved.has(e.word.toLowerCase())) : []
   const savedCount = myWords ? entries.length - notSaved.length : 0
@@ -45,7 +49,9 @@ export function VocabularyOverlay({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-5xl max-h-[92vh] rounded-[28px] shadow-2xl shadow-violet-950/40 flex flex-col overflow-hidden bg-slate-50 ring-1 ring-white/10">
+      <div className="w-full max-w-5xl max-h-[92vh] flex flex-col gap-3">
+      {tip}
+      <div className="w-full max-w-5xl min-h-0 rounded-[28px] shadow-2xl shadow-violet-950/40 flex flex-col overflow-hidden bg-slate-50 ring-1 ring-white/10">
         {/* Header */}
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white">
           <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
@@ -148,6 +154,7 @@ export function VocabularyOverlay({
             )
           })}
         </ul>
+      </div>
       </div>
     </div>
   )

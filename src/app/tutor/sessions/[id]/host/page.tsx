@@ -4,6 +4,7 @@ import { SessionHostView } from '@/components/tutor/session-host-view'
 import { pickSwipeLabel } from '@/lib/swipe-labels'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { loadHostTipPrefs } from '@/lib/actions/host-tips'
 import { canInviteStudentsToSession, canUseSchoolCabinet } from '@/lib/auth/roles'
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { loadInviteOptions, loadSessionInvites } from '@/lib/session-invites/server'
@@ -146,6 +147,7 @@ export default async function HostPage({
         invitePanel={invitePanel}
         vocabulary={vocabulary}
         vocabularyAfter={vocabularyAfter}
+        hostTips={await loadHostTipPrefs()}
       />
     )
   }
@@ -229,6 +231,7 @@ export default async function HostPage({
         initialActivityIndex: 0,
       }}
       invitePanel={invitePanel}
+      hostTips={await loadHostTipPrefs()}
     />
   )
 }
