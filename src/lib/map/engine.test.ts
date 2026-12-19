@@ -24,11 +24,20 @@ function simulate(answer: (item: MapItem) => Outcome, settings = DEFAULT_SETTING
 
 describe('seed data', () => {
   it('loads the whole map', () => {
-    expect(map.clusters).toHaveLength(29)
-    expect(map.nodes).toHaveLength(141)
-    expect(map.nodeEdges).toHaveLength(108)
+    expect(map.clusters).toHaveLength(43)
+    expect(map.nodes).toHaveLength(200)
+    expect(map.nodeEdges).toHaveLength(143)
     expect(map.items).toHaveLength(60)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
+  })
+
+  it('118: the C1–C2 clusters have no items and stay out of the adaptive test', () => {
+    const c12 = ['G17', 'G18', 'G19', 'G20', 'L7', 'L8', 'L9', 'R2', 'R3', 'F7', 'F8', 'F9', 'F10', 'W1']
+    for (const code of c12) {
+      expect(map.clusters.find(c => c.code === code)?.block, code).toBeNull()
+      expect(map.items.some(i => i.cluster_code === code), code).toBe(false)
+      expect(map.nodes.some(n => n.cluster_code === code), code).toBe(true)
+    }
   })
 
   it('116: the A2 clusters without items stay out of the adaptive test', () => {

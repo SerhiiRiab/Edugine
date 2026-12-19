@@ -20,7 +20,8 @@ const GROUPS: { title: string; note?: string; match: (c: MapClusterView) => bool
   { title: 'Граматика', match: c => c.code.startsWith('G') },
   { title: 'Лексика', match: c => c.code.startsWith('L') },
   { title: 'Читання', match: c => c.code.startsWith('R') },
-  { title: 'Мовлення', note: 'Тест цього не перевіряє — подивимося разом на пробному уроці.', match: c => c.checkMethod === 'speaking' },
+  { title: 'Мовлення', note: 'Тест цього не перевіряє — подивимося разом на пробному уроці.', match: c => c.checkMethod === 'speaking' && !c.code.startsWith('W') },
+  { title: 'Письмо', note: 'Тест цього не перевіряє — оцінить викладач.', match: c => c.code.startsWith('W') },
 ]
 
 function capitalize(s: string) {

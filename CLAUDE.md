@@ -472,8 +472,19 @@ the trial card (`#trial`) while there is no request.
   thresholds). Seeds are **generated**: `node scripts/gen-karta-seed.mjs`
   (from `docs/karta/` nodes.csv, node_edges.csv, bank.md; fails on
   inconsistencies). Change the docs, regenerate, ship as a new migration.
-  The latest seed migration is **116** (`116_map_a2_nodes.sql`, 29 clusters,
-  141 nodes): 15 A2 nodes the lessons train (G1.7, G10.8–10, L2.6–8) and
+  The latest seed migration is **118** (`118_map_c1_c2.sql`, 43 clusters,
+  200 nodes): **C1 and C2** (2026-12-19, owner: «зроби карту вмінь»; Claude's
+  draft, a C1–C2 methodologist reviews) — C1: G17 emphasis (inversion,
+  cleft), G18 impersonal passive + hedging, G19 past modals + advanced
+  conditionals, L7 register + collocations, L8 professional vocabulary
+  (finance, strategy, projects, people, sales — the school's 43 C1 lessons
+  are business English), R2 reading C1, F7 presenting, F8 persuading /
+  negotiating, F9 meetings + difficult conversations, W1 business writing
+  (new prefix W, check_method speaking = the tutor judges; «Письмо» group
+  in the list and LevelView); C2: G20, L9, R3, F10. All block NULL, no test
+  items yet: everyone sees them as fog on the outer C1 / C2 rings until a
+  lesson or the tutor sets them; lessons can carry their codes now. Before
+  that, **116** (29 clusters, 141 nodes): 15 A2 nodes the lessons train (G1.7, G10.8–10, L2.6–8) and
   three new clusters **G15** (articles, some / any), **G16** (prepositions),
   **F6** (keeping a conversation going; also in the tutor lesson form).
   G15 / G16 have no test items yet, so `block` is NULL — they stay out of
