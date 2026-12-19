@@ -236,3 +236,20 @@ describe('vocabulary_after (115)', () => {
     expect(r.warnings).toHaveLength(1)
   })
 })
+
+describe('student_pitch (123)', () => {
+  const act = [{ mechanic: 'true_false', title: 'Warm-up', lines: 'The sky is blue | T' }]
+  it('absent → not in the plan; null clears; an object by language is kept', () => {
+    const r1 = validateLessonImport(base(act), opts)
+    expect(r1.ok && r1.plan.student_pitch).toBe(undefined)
+    const r2 = validateLessonImport(base(act, { student_pitch: null }), opts)
+    expect(r2.ok && r2.plan.student_pitch).toEqual({})
+    const r3 = validateLessonImport(base(act, { student_pitch: { uk: '  Суботній ранок у кафе. ' } }), opts)
+    expect(r3.ok && r3.plan.student_pitch).toEqual({ uk: 'Суботній ранок у кафе.' })
+  })
+  it('rejects bad values', () => {
+    for (const v of ['текст', ['a'], { ukr: 'x' }, { uk: 'x'.repeat(301) }]) {
+      expect(validateLessonImport(base(act, { student_pitch: v }), opts).ok).toBe(false)
+    }
+  })
+})

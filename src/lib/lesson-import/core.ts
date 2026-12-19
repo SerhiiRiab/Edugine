@@ -1,3 +1,4 @@
+import { validatePitch, type Pitch } from '@/lib/lesson-pitch'
 // Whole-lesson import (POST /api/import/lesson and «Import lesson (JSON)»).
 // Pure: JSON in → a validated plan (or every error, numbered) out. Nothing
 // here touches the database; lib/lesson-import/server.ts writes the plan with
@@ -84,6 +85,9 @@ export interface ImportPlan {
    *  automatically). Absent = not given: an import gets the default 1, an
    *  edit keeps the lesson's value. Saved outside import_lesson/update_lesson. */
   vocabulary_after?: number
+  /** The student pitch (123) by language code. Absent = not given: an edit
+   *  keeps it; {} = cleared. Saved outside import_lesson/update_lesson. */
+  student_pitch?: Pitch
   activities: PlanActivity[]
 }
 
@@ -138,6 +142,14 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
       if (input.map_codes.length > MAX_MAP_CODES) errors.push({ message: `At most ${MAX_MAP_CODES} map codes.` })
       mapCodes = codes
     }
+  }
+
+  // Student pitch (123): absent = not given; null / {} = clear.
+  let studentPitch: Pitch | undefined
+  if (input.student_pitch !== undefined) {
+    const v = validatePitch(input.student_pitch)
+    for (const e of v.errors) errors.push({ message: e })
+    if (!v.errors.length) studentPitch = v.pitch
   }
 
   // Lesson vocabulary (111): any author may set it; null / absent = not given.
@@ -204,6 +216,7 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
       ...(mapCodes ? { map_codes: mapCodes } : {}),
       ...(vocabulary ? { vocabulary } : {}),
       ...(vocabularyAfter !== undefined ? { vocabulary_after: vocabularyAfter } : {}),
+      ...(studentPitch !== undefined ? { student_pitch: studentPitch } : {}),
       activities,
     },
     warnings,
@@ -503,6 +516,8 @@ export function summarizePlan(plan: ImportPlan) {
     vocabulary: plan.vocabulary ? plan.vocabulary.length : null,
     /** null = not given (import: 1; edit: kept). */
     vocabulary_after: plan.vocabulary_after ?? null,
+    /** null = not given (an edit keeps it). */
+    student_pitch: plan.student_pitch ?? null,
     activities: plan.activities.map(a => ({
       ...(a.set_id ? { id: a.set_id } : {}),
       title: a.title, mechanic: a.mechanic_id, mode: a.mode, items: a.items.length,
