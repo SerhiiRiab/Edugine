@@ -2,15 +2,20 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { OPEN_WISH_STATUSES, type WishMode, type WishRow, type WishSource, type WishStatus } from './types'
 
-/** Topics (cluster codes) the student has an open wish for. [] before 121. */
-export async function loadOpenWishCodes(studentId: string): Promise<string[]> {
+/** The student's open wishes: whole topics (cluster codes) and lessons (122).
+ *  Empty before 121 / 122. */
+export async function loadOpenWishes(studentId: string): Promise<{ codes: string[]; lessonIds: string[] }> {
   const { data, error } = await createAdminClient()
     .from('learning_wishes')
-    .select('cluster_code')
+    .select('cluster_code, lesson_id')
     .eq('student_id', studentId)
     .in('status', OPEN_WISH_STATUSES)
-  if (error) return []
-  return (data ?? []).map(r => r.cluster_code as string)
+  if (error) return { codes: [], lessonIds: [] }
+  const rows = (data ?? []) as { cluster_code: string; lesson_id: string | null }[]
+  return {
+    codes: rows.filter(r => !r.lesson_id).map(r => r.cluster_code),
+    lessonIds: rows.map(r => r.lesson_id).filter((x): x is string => !!x),
+  }
 }
 
 /**
@@ -33,18 +38,24 @@ export async function loadStudentWishes(studentId: string): Promise<WishRow[]> {
   const admin = createAdminClient()
   const [{ data, error }, clusters] = await Promise.all([
     admin.from('learning_wishes')
-      .select('id, cluster_code, source, status, created_at')
+      .select('id, cluster_code, lesson_id, source, status, created_at')
       .eq('student_id', studentId)
       .order('created_at', { ascending: false })
       .limit(200),
     admin.from('map_clusters').select('code, name'),
   ])
   if (error) return []
+  const lessonIds = [...new Set((data ?? []).map(r => r.lesson_id as string | null).filter((x): x is string => !!x))]
+  const { data: lessons } = lessonIds.length
+    ? await admin.from('lessons').select('id, title').in('id', lessonIds)
+    : { data: [] as { id: string; title: string }[] }
+  const titles = new Map((lessons ?? []).map(l => [l.id, l.title]))
   const names = new Map((clusters.data ?? []).map(c => [c.code as string, c.name as string]))
   const rows: WishRow[] = (data ?? []).map(r => ({
     id: r.id,
     clusterCode: r.cluster_code,
     clusterName: names.get(r.cluster_code) ?? r.cluster_code,
+    lessonTitle: r.lesson_id ? (titles.get(r.lesson_id) ?? null) : null,
     source: r.source as WishSource,
     status: r.status as WishStatus,
     createdAt: r.created_at,

@@ -76,7 +76,7 @@ const STARS = (() => {
 
 /** Student only: the «Додати в план навчання» / «Розібрати на пробному уроці»
  *  button in a topic's panel (121). Staff views pass nothing. */
-export type MapWishes = { mode: WishMode; codes: string[]; hasTrialRequest: boolean }
+export type MapWishes = { mode: WishMode; codes: string[]; lessonIds: string[]; hasTrialRequest: boolean }
 
 export function StarMap({ map, lessons, wishes }: { map: StudentMap; lessons?: Record<string, LessonCard[]>; wishes?: MapWishes }) {
   const layout = useMemo(() => starLayout(map.clusters, map.nodeEdges), [map])
@@ -86,6 +86,7 @@ export function StarMap({ map, lessons, wishes }: { map: StudentMap; lessons?: R
   const pos = useMemo(() => new Map(layout.clusters.map(c => [c.code, c])), [layout])
   const [sel, setSel] = useState<string | null>(null)
   const [wishCodes, setWishCodes] = useState<string[]>(() => wishes?.codes ?? [])
+  const [wishLessons, setWishLessons] = useState<string[]>(() => wishes?.lessonIds ?? [])
   // Opens on the nearest level not closed yet (B1 lights A2 + B1); «Усі» shows all.
   const [level, setLevel] = useState<LevelBand | null>(() => levelSummary(map.clusters.flatMap(c => c.nodes)).nearest)
   // «Мій рівень»: the level's skills written out over the sky (LevelView).
@@ -316,7 +317,9 @@ export function StarMap({ map, lessons, wishes }: { map: StudentMap; lessons?: R
       </div>
 
       <aside className={`border-t lg:border-t-0 lg:border-l border-[#27346a] p-5 overflow-auto ${full ? 'lg:h-screen' : 'lg:h-[min(720px,calc(100vh-8rem))] lg:min-h-[480px]'}`}>
-        {selView ? <ClusterPanel c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} wishes={wishes} wished={wishCodes.includes(selView.code)} onWished={() => setWishCodes(w => [...w, selView.code])} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
+        {selView ? <ClusterPanel key={selView.code} c={selView} isStep={step?.code === sel} level={level} focus={focus} onBack={close} lessons={lessons?.[selView.code]} wishes={wishes}
+          wished={wishCodes.includes(selView.code)} onWished={() => setWishCodes(w => [...w, selView.code])}
+          wishedLessons={wishLessons} onWishedLesson={id => setWishLessons(w => [...w, id])} /> : <Overview map={map} level={level} onLevel={setLevel} onOpen={code => { setSheet(false); open(code) }} />}
       </aside>
 
       <style>{`
@@ -607,11 +610,20 @@ function Overview({ map, level, onLevel, onOpen }: { map: StudentMap; level: Lev
 
 const LEVEL_NOTE: Record<string, string> = { 'B1+': 'верхня частина B1' }
 
-function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished, onWished }: {
+function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished, onWished, wishedLessons, onWishedLesson }: {
   c: MapClusterView; isStep: boolean; level: LevelBand | null; focus: ShownState | null; onBack: () => void
   lessons?: LessonCard[]; wishes?: MapWishes; wished?: boolean; onWished?: () => void
+  wishedLessons?: string[]; onWishedLesson?: (id: string) => void
 }) {
   const [open, setOpen] = useState<string | null>(null)
+  // A recommended lesson opened in the panel (the lesson sheet), not its page.
+  const [lesson, setLesson] = useState<LessonCard | null>(null)
+  if (lesson) {
+    return (
+      <LessonSheet l={lesson} c={c} onBack={() => setLesson(null)} wishes={wishes}
+        saved={!!wishedLessons?.includes(lesson.id)} onSaved={() => onWishedLesson?.(lesson.id)} />
+    )
+  }
   const known = c.nodes.filter(n => n.state === 'knows').length
   const pct = c.nodes.length ? Math.round((100 * known) / c.nodes.length) : 0
   return (
@@ -654,8 +666,8 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
         })}
       </ul>
 
-      {lessons && lessons.length > 0 && <RecommendedLessons lessons={lessons} />}
-      {wishes && <WishButton key={c.code} c={c} wishes={wishes} saved={!!wished} onSaved={() => onWished?.()} />}
+      {lessons && lessons.length > 0 && <RecommendedLessons lessons={lessons} onOpen={setLesson} />}
+      {wishes && <WishButton c={c} wishes={wishes} saved={!!wished} onSaved={() => onWished?.()} />}
 
       <h3 className="text-xs text-[#a0abcc] mt-5 mb-1.5">Що далі тут</h3>
       <p className="text-sm text-[#a0abcc]">
@@ -669,39 +681,65 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
 }
 
 /** Lessons on this topic (by the lessons' Map codes, picked on the server). */
-function RecommendedLessons({ lessons }: { lessons: LessonCard[] }) {
+function RecommendedLessons({ lessons, onOpen }: { lessons: LessonCard[]; onOpen: (l: LessonCard) => void }) {
   return (
     <section className="mt-5">
       <h3 className="text-xs text-[#a0abcc] mb-1.5">Рекомендовані уроки</h3>
       <ul className="space-y-2">
-        {lessons.map(l => {
-          const body = (
-            <>
+        {lessons.map(l => (
+          <li key={l.id}>
+            <button type="button" onClick={() => onOpen(l)}
+              className="w-full text-left flex gap-3 items-center rounded-xl border border-[#27346a] bg-[#131f4d] hover:border-[#57e4ff] p-2">
               {l.cover
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={l.cover} alt="" className="w-16 h-10 rounded-md object-cover shrink-0" loading="lazy" />
                 : <span className="w-16 h-10 rounded-md bg-[#1b2760] shrink-0" />}
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block text-[14px] leading-snug line-clamp-2">{l.title}</span>
                 <span className="block text-xs text-[#a0abcc] mt-0.5">
                   {l.level && <>{l.level} · </>}
                   {l.trains > 0 ? `тренує ${l.trains} ${skillsWord(l.trains)}, яких бракує` : 'для повторення'}
                 </span>
               </span>
-            </>
-          )
-          const cls = 'flex gap-3 items-center rounded-xl border border-[#27346a] bg-[#131f4d] p-2'
-          return (
-            <li key={l.id}>
-              {l.href
-                ? <a href={l.href} target="_blank" rel="noopener" className={`${cls} hover:border-[#57e4ff]`}>{body}</a>
-                : <div className={cls}>{body}</div>}
-            </li>
-          )
-        })}
+              <span className="text-[#a8cfff] shrink-0 pr-1" aria-hidden>›</span>
+            </button>
+          </li>
+        ))}
       </ul>
       <p className="text-xs text-[#a0abcc] mt-1.5">Уроки проходять наживо з викладачем.</p>
     </section>
+  )
+}
+
+/** A recommended lesson in the panel: cover, what it is about, the skills it
+ *  trains and «Додати до плану навчання з викладачем» (122). */
+function LessonSheet({ l, c, onBack, wishes, saved, onSaved }: {
+  l: LessonCard; c: MapClusterView; onBack: () => void; wishes?: MapWishes; saved: boolean; onSaved: () => void
+}) {
+  return (
+    <div>
+      <button type="button" onClick={onBack} className="text-[#a8cfff] text-sm py-1.5">← {c.name}</button>
+      {l.cover
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={l.cover} alt="" className="w-full aspect-video rounded-xl object-cover mt-2" />
+        : <div className="w-full aspect-video rounded-xl bg-[#1b2760] mt-2" />}
+      <div className="text-xl font-bold leading-tight mt-3">{l.title}</div>
+      <div className="text-sm text-[#a0abcc] mt-1">
+        {l.level && <>{l.level} · </>}живий урок з викладачем
+      </div>
+      {l.description && <p className="text-sm text-[#d0d8ef] mt-3 leading-relaxed">{l.description}</p>}
+      {l.skills.length > 0 && (
+        <>
+          <h3 className="text-xs text-[#a0abcc] mt-4 mb-1.5">Що тренує з цієї теми</h3>
+          <ul className="space-y-1.5 text-sm">
+            {l.skills.slice(0, 5).map(sk => (
+              <li key={sk} className="flex gap-2"><span className="text-[#57e4ff]">✦</span><span>{sk}</span></li>
+            ))}
+          </ul>
+        </>
+      )}
+      {wishes && <WishButton c={c} lesson={l} wishes={wishes} saved={saved} onSaved={onSaved} />}
+    </div>
   )
 }
 
@@ -712,8 +750,11 @@ function skillsWord(n: number) {
 }
 
 /** «Додати в план навчання» (has a tutor) / «Розібрати на пробному уроці»
- *  (no tutor yet): saves a learning wish for this topic (121). */
-function WishButton({ c, wishes, saved, onSaved }: { c: MapClusterView; wishes: MapWishes; saved: boolean; onSaved: () => void }) {
+ *  (no tutor yet): saves a learning wish for this topic (121) or, in the
+ *  lesson sheet, for this lesson (122). */
+function WishButton({ c, lesson, wishes, saved, onSaved }: {
+  c: MapClusterView; lesson?: LessonCard; wishes: MapWishes; saved: boolean; onSaved: () => void
+}) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const plan = wishes.mode === 'plan'
@@ -721,22 +762,22 @@ function WishButton({ c, wishes, saved, onSaved }: { c: MapClusterView; wishes: 
   async function save() {
     setBusy(true)
     setError('')
-    const res = await addLearningWish(c.code)
+    const res = await addLearningWish(c.code, lesson?.id ?? null)
     setBusy(false)
     if (res.error) { setError(res.error); return }
     onSaved()
     // The trial form below the map (no request yet) gets the topic in its note.
-    if (!plan && !wishes.hasTrialRequest) window.dispatchEvent(new CustomEvent('trial-prefill', { detail: c.name }))
+    if (!plan && !wishes.hasTrialRequest) window.dispatchEvent(new CustomEvent('trial-prefill', { detail: lesson ? `${c.name} (урок «${lesson.title}»)` : c.name }))
   }
 
   if (saved) {
     return (
       <div className="mt-4 rounded-xl border border-[#2f7d62] bg-[#0f2f2a] px-3 py-2.5 text-sm text-[#bdf5dc]">
         {plan
-          ? '✓ У плані навчання: викладач побачить цю тему.'
+          ? `✓ У плані навчання: викладач побачить ${lesson ? 'цей урок' : 'цю тему'}.`
           : wishes.hasTrialRequest
-            ? '✓ Розберемо цю тему на пробному уроці.'
-            : <>✓ Записали тему. <a href="#trial" className="underline">Залиште заявку на пробний урок ↓</a></>}
+            ? `✓ Розберемо ${lesson ? 'цей урок' : 'цю тему'} на пробному уроці.`
+            : <>✓ Записали. <a href="#trial" className="underline">Залиште заявку на пробний урок ↓</a></>}
       </div>
     )
   }
@@ -744,7 +785,7 @@ function WishButton({ c, wishes, saved, onSaved }: { c: MapClusterView; wishes: 
     <div className="mt-4">
       <button type="button" onClick={save} disabled={busy}
         className="w-full rounded-xl bg-[#57e4ff] hover:bg-[#8aeeff] disabled:opacity-60 text-[#0a1238] font-semibold text-sm px-4 py-2.5">
-        {busy ? 'Зберігаємо…' : plan ? 'Додати в план навчання' : 'Розібрати на пробному уроці'}
+        {busy ? 'Зберігаємо…' : plan ? (lesson ? 'Додати до плану навчання з викладачем' : 'Додати в план навчання') : 'Розібрати на пробному уроці'}
       </button>
       {error && <p className="text-xs text-[#ff9aa8] mt-1.5">{error}</p>}
     </div>

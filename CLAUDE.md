@@ -605,8 +605,11 @@ the trial card (`#trial`) while there is no request.
   then known skills; ties by level, then title. `loadRecommendedLessons`
   (`recommend-server.ts`) reads the school's lessons (`school-lessons.ts`,
   shared with Map coverage: staff owners, no tests, no copies); the browser
-  gets cards only, never codes; a card links to `/lessons/<slug>` only for a
-  public / unlisted lesson. Also on the staff student pages.
+  gets cards only, never codes. A card opens the **lesson sheet** in the
+  panel (owner, 2026-12-19: not the lesson page): cover, title, level,
+  description, «Що тренує з цієї теми» (the topic's skills it trains, to
+  learn first) and the wish button for that lesson (122). Also on the staff
+  student pages (no button there).
   **Learning wishes (121):** under them the student (only on `/student/map`)
   gets one button per topic: **«Додати в план навчання»** when they have a
   tutor (a trial request naming one, or a group with a tutor —
@@ -618,7 +621,10 @@ the trial card (`#trial`) while there is no request.
   `lib/actions/wishes.ts` with the service role). Staff see them in
   «Student's wishes» on `/tutor/students/<id>` and `/school/students/<id>`
   (`components/tutor/student-wishes.tsx`, status select; `canTeachStudent`)
-  and in the trial requests table («Wants to work on»).
+  and in the trial requests table («Wants to work on»). **122:**
+  `learning_wishes.lesson_id` — a wish from the lesson sheet names the
+  lesson («Додати до плану навчання з викладачем»); one open wish per topic
+  without a lesson and one per lesson; staff see «— lesson «…»».
   The old list is under «Показати всі теми списком». Sizes: on `/student/map`
   the map breaks out of the narrow student layout (negative margins, not a
   transform — a transform would break the fixed full-screen mode); its height

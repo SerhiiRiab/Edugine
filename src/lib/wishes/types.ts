@@ -25,6 +25,8 @@ export interface WishRow {
   id: string
   clusterCode: string
   clusterName: string
+  /** The lesson asked for (122); null = the whole topic. */
+  lessonTitle: string | null
   source: WishSource
   status: WishStatus
   createdAt: string
