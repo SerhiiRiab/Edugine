@@ -6,6 +6,7 @@ import { Play, ChevronRight, StopCircle, Timer, RefreshCw, CheckCircle2 } from '
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { PredictVerifyState, PredictVerifyItem, PredictionMode } from './types'
 import { computeTimeLeft } from './types'
+import { NextStepLabel, OPTIONAL_TIMER_BUTTON } from '@/components/tutor/host-step-guide'
 
 export function PredictVerifyHostComponent(_props: MechanicHostProps<PredictVerifyState>) {
   return null
@@ -242,12 +243,13 @@ export function PredictVerifyHostPanel({
         <div className="space-y-2">
           {currentDuration > 0 && !state.timerRunning && !timeUp && (
             <button onClick={wrap(onStartTimer)} disabled={isBusy}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
-              <Play className="w-4 h-4" />Start reading timer
+              className={OPTIONAL_TIMER_BUTTON}>
+              <Play className="w-4 h-4" />Start reading timer <span className="text-xs font-normal text-slate-400">· optional</span>
             </button>
           )}
+          <NextStepLabel />
           <button onClick={wrap(onStartDiscussion)} disabled={isBusy}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors disabled:opacity-40">
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
             <ChevronRight className="w-4 h-4" />Start Discussion
           </button>
         </div>
@@ -312,12 +314,13 @@ export function PredictVerifyHostPanel({
       <div className="space-y-2">
         {currentDuration > 0 && !state.timerRunning && !timeUp && (
           <button onClick={wrap(onStartTimer)} disabled={isBusy}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
-            <Play className="w-4 h-4" />Start predict timer
+            className={OPTIONAL_TIMER_BUTTON}>
+            <Play className="w-4 h-4" />Start predict timer <span className="text-xs font-normal text-slate-400">· optional</span>
           </button>
         )}
+        <NextStepLabel />
         <button onClick={wrap(onRevealText)} disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors disabled:opacity-40">
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
           <ChevronRight className="w-4 h-4" />Reveal Text
         </button>
       </div>

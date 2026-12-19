@@ -8,6 +8,7 @@ import type { MissionBriefingState, MissionBriefingItem } from './types'
 import { computeTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 import { BulletList, FormattedText } from '@/components/ui/formatted-text'
+import { NextStepLabel } from '@/components/tutor/host-step-guide'
 
 export function MissionBriefingHostComponent(_props: MechanicHostProps<MissionBriefingState>) { return null }
 
@@ -200,6 +201,7 @@ export function MissionBriefingHostPanel({
             </p>
           </div>
 
+          <NextStepLabel />
           <button onClick={wrap(onStartBriefing)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />Start (Everyone Ready?)
@@ -250,6 +252,7 @@ export function MissionBriefingHostPanel({
             )}
           </div>
 
+          <NextStepLabel />
           <button onClick={wrap(onStartMission)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />Start Mission
@@ -360,6 +363,7 @@ export function MissionBriefingHostPanel({
             )}
           </div>
 
+          <NextStepLabel />
           <button onClick={wrap(onTimeUp)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />Time&apos;s Up → Decision

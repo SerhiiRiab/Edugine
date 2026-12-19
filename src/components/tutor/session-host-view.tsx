@@ -4,6 +4,8 @@ import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type
 import Link from 'next/link'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import { HostTipCard } from '@/components/tutor/host-tip-card'
+import { HostStepGuide } from '@/components/tutor/host-step-guide'
+import { hostStepFor } from '@/lib/host-steps'
 import { HOST_TIPS, LESSON_WORDS_TIP_KEY, hostTipKey, shouldShowTip, type HostTipPrefs } from '@/lib/host-tips'
 import { hideHostTip } from '@/lib/actions/host-tips'
 import type { VocabEntry } from '@/lib/lesson-vocabulary'
@@ -648,6 +650,19 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       setTipBusy(false)
     }
   }
+  const hostStep = phase === 'active' && !lessonBetween
+    ? hostStepFor(currentMechanicId, ({
+        jigsaw_reading: jigsawReadingState,
+        predict_verify: predictVerifyState,
+        hidden_role: hiddenRoleState,
+        mission_briefing: missionBriefingState,
+        content_block: contentBlockState,
+        talk_time: talkTimeState,
+        speed_debate: speedDebateState,
+        roleplay_quest: roleplayQuestState,
+        elevator_pitch: elevatorPitchState,
+      } as Record<string, unknown>)[currentMechanicId ?? ''])
+    : null
   const tipCard = tip && tipOpen
     ? <HostTipCard tip={tip} busy={tipBusy} onGotIt={() => setTipOpen(false)} onHide={() => void hideTipForGood()} />
     : null
@@ -4912,6 +4927,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
 
             {/* Live lesson tip (117) — above the panel, never over the navigation */}
             {!wordsStep && tipCard}
+
+            {/* «Now» guide for step-by-step activities (lib/host-steps.ts) — off with the tips */}
+            {!wordsStep && hostStep && !tipPrefs.off && <HostStepGuide step={hostStep} />}
 
             {/* Scene image — above a simulation's panel, only while that panel shows the scenario */}
             {isSceneImageVisible(currentMechanicId, 'host', sceneState) && (

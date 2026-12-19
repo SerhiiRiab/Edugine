@@ -6,6 +6,7 @@ import { Play, ChevronRight, StopCircle, Timer, Eye, EyeOff, CheckCircle2 } from
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { JigsawReadingState, JigsawReadingItem } from './types'
 import { computeTimeLeft, getFragmentReaders } from './types'
+import { NextStepLabel, OPTIONAL_TIMER_BUTTON } from '@/components/tutor/host-step-guide'
 
 export function JigsawReadingHostComponent(_props: MechanicHostProps<JigsawReadingState>) {
   return null
@@ -236,12 +237,13 @@ export function JigsawReadingHostPanel({
         <div className="space-y-2">
           {currentDuration > 0 && !state.timerRunning && !timeUp && (
             <button onClick={wrap(onStartTimer)} disabled={isBusy}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
-              <Play className="w-4 h-4" />Start timer
+              className={OPTIONAL_TIMER_BUTTON}>
+              <Play className="w-4 h-4" />Start timer <span className="text-xs font-normal text-slate-400">· optional</span>
             </button>
           )}
+          <NextStepLabel />
           <button onClick={wrap(onStartQuestions)} disabled={isBusy}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors disabled:opacity-40">
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
             <ChevronRight className="w-4 h-4" />Start Questions
           </button>
         </div>
@@ -286,12 +288,13 @@ export function JigsawReadingHostPanel({
         <div className="space-y-2">
           {currentDuration > 0 && !state.timerRunning && !timeUp && (
             <button onClick={wrap(onStartTimer)} disabled={isBusy}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
-              <Play className="w-4 h-4" />Start reading timer
+              className={OPTIONAL_TIMER_BUTTON}>
+              <Play className="w-4 h-4" />Start reading timer <span className="text-xs font-normal text-slate-400">· optional</span>
             </button>
           )}
+          <NextStepLabel />
           <button onClick={wrap(onStartSharing)} disabled={isBusy}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors disabled:opacity-40">
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
             <ChevronRight className="w-4 h-4" />Start Sharing
           </button>
         </div>
@@ -334,6 +337,7 @@ export function JigsawReadingHostPanel({
         </p>
       </div>
 
+      <NextStepLabel />
       <button onClick={wrap(onStartReading)} disabled={isBusy}
         className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40">
         <ChevronRight className="w-4 h-4" />Start Reading

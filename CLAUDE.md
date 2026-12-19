@@ -333,6 +333,17 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   `VocabularyOverlay` window via its `tip` prop). «Got it» closes it until
   the next activity, «Don't show again» hides that tip for good, the «Tip»
   button in the top bar opens it again. Students get nothing.
+- **«Now» guide (step-by-step activities)**: `lib/host-steps.ts` (tested)
+  `HOST_STEPS[mechanic][step]` + `hostStepFor(mechanic, state)` for Jigsaw,
+  Predict & Verify, Hidden Role, Mission Briefing, Reading / Video, Talk
+  Time, Speed Debate, Roleplay Quest, Elevator Pitch: «Step n of N · title»,
+  what is happening, «Next: press "…"» and «Optional:» (a timer only counts
+  down, the step stays) — `HostStepGuide` above the panel in
+  `SessionHostView`, hidden when the host turned tips off. In the panels the
+  button that moves on has `NextStepLabel` («↓ Next step») above it; Jigsaw /
+  Predict timer buttons are outlined `OPTIONAL_TIMER_BUTTON` with «· optional»
+  (they used to look like the main button). A new step-by-step mechanic gets
+  its steps here.
 - Settings: `profiles.host_tips_off` (boolean) and `host_tips_hidden`
   (text[], ≤ 100) — every host's own (`lib/actions/host-tips.ts`: own row
   via the user's client + RLS, keys checked against `HOST_TIPS`,

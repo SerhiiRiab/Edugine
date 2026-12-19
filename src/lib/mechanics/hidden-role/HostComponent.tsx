@@ -8,6 +8,7 @@ import type { HiddenRoleState, HiddenRoleItem } from './types'
 import { computeTimeLeft, TUTOR_PARTICIPANT_ID } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 import { BulletList, FormattedText } from '@/components/ui/formatted-text'
+import { NextStepLabel } from '@/components/tutor/host-step-guide'
 
 export function HiddenRoleHostComponent(_props: MechanicHostProps<HiddenRoleState>) { return null }
 
@@ -218,6 +219,7 @@ export function HiddenRoleHostPanel({
             </p>
           )}
 
+          <NextStepLabel />
           <button onClick={wrap(onStartReading)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />Start (Everyone Ready?)
@@ -330,6 +332,7 @@ export function HiddenRoleHostPanel({
             </div>
           ) : null}
 
+          <NextStepLabel />
           <button onClick={wrap(onStartDiscussion)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />Start Discussion
@@ -397,6 +400,7 @@ export function HiddenRoleHostPanel({
             )}
           </div>
 
+          <NextStepLabel />
           <button onClick={wrap(onGoToVote)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />Go to Voting
@@ -454,6 +458,7 @@ export function HiddenRoleHostPanel({
             </div>
           )}
 
+          <NextStepLabel />
           <button onClick={wrap(onReveal)} disabled={isBusy}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
             <Eye className="w-4 h-4" />Reveal Roles!
