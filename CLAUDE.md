@@ -100,9 +100,13 @@ import text, a self-test, items for the bank — not only to the platform code.
 - **Student pitch with every lesson** (owner, 2026-12-19: «при розробці
   уроків також відразу пиши»): every lesson you write or save carries
   `student_pitch` `{ "uk": "…" }` (123, import / `PUT /api/lessons/<id>`,
-  ≤ 300 chars): 1–2 Ukrainian sentences — the situation of the lesson + what
-  the student can do after it. No grammar terms, no «A practical… / Ideal
-  for…», no SEO; the English `description` stays for Google and teachers.
+  ≤ 300 chars): 1–2 Ukrainian sentences about the lesson's situation and
+  what the student will be able to do. **Write like a person, not a
+  template** (owner, 2026-12-19): the way a teacher would tell a friend
+  about the lesson — vary the shape from lesson to lesson (no fixed «Після
+  уроку ви…», no colon openers, no lists of three, no slogans like «кожне
+  слово важить»). No grammar terms, no «A practical… / Ideal for…», no SEO;
+  the English `description` stays for Google and teachers.
   Shown in the lesson sheet on the student's map (`studentBlurb`,
   `lib/lesson-pitch.ts`: the pitch, else the description's story sentences).
 - **Existing lessons:** when you touch or review one, propose its map codes
