@@ -40,8 +40,8 @@ export interface TrialRequestRow {
   staffNote: string | null
   handledBy: string | null
   tutorId: string | null
-  /** Open learning wishes (121): topics the student asked to work on. */
-  wishes: string[]
+  /** Open learning wishes (121, 122): topic code + the lesson asked for, if any. */
+  wishes: { code: string; lesson: string | null }[]
   createdAt: string
 }
 
@@ -61,10 +61,13 @@ export async function loadTrialRequests(): Promise<TrialRequestRow[] | null> {
   const who = new Map((people ?? []).map(p => [p.id, p]))
   const studentIds = [...new Set((data ?? []).map(r => r.student_id as string))]
   const { data: wishRows } = studentIds.length
-    ? await admin.from('learning_wishes').select('student_id, cluster_code').in('student_id', studentIds).in('status', OPEN_WISH_STATUSES)
-    : { data: [] as { student_id: string; cluster_code: string }[] }
-  const wishes = new Map<string, string[]>()
-  for (const w of wishRows ?? []) wishes.set(w.student_id, [...(wishes.get(w.student_id) ?? []), w.cluster_code])
+    ? await admin.from('learning_wishes').select('student_id, cluster_code, lessons(title)').in('student_id', studentIds).in('status', OPEN_WISH_STATUSES)
+    : { data: [] as { student_id: string; cluster_code: string; lessons: unknown }[] }
+  const wishes = new Map<string, { code: string; lesson: string | null }[]>()
+  for (const w of (wishRows ?? []) as { student_id: string; cluster_code: string; lessons: { title: string } | { title: string }[] | null }[]) {
+    const l = Array.isArray(w.lessons) ? w.lessons[0] : w.lessons
+    wishes.set(w.student_id, [...(wishes.get(w.student_id) ?? []), { code: w.cluster_code, lesson: l?.title ?? null }])
+  }
   const rank = (s: string) => (OPEN_STATUSES as string[]).includes(s) ? 0 : 1
   return (data ?? [])
     .map(r => ({

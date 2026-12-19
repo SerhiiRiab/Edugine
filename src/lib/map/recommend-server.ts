@@ -13,13 +13,13 @@ type Row = RecLesson & { visibility: string | null }
  * public or unlisted and has a slug.
  */
 export async function loadRecommendedLessons(map: StudentMap): Promise<Record<string, LessonCard[]>> {
-  const rows = await loadSchoolLessons<Row>(createAdminClient(), 'id, title, level, cover_image_url, slug, visibility, map_codes')
+  const rows = await loadSchoolLessons<Row>(createAdminClient(), 'id, title, level, cover_image_url, slug, visibility, description, map_codes')
   if (!rows) return {}
   const lessons: RecLesson[] = rows
     .filter(r => (r.map_codes ?? []).length)
     .map(r => ({ ...r, slug: r.slug && (r.visibility === 'public' || r.visibility === 'unlisted') ? r.slug : null }))
   return recommendByCluster(
-    map.clusters.map(c => ({ code: c.code, level: c.level, nodes: c.nodes.map(n => ({ code: n.code, level: n.level, state: n.state })) })),
+    map.clusters.map(c => ({ code: c.code, level: c.level, nodes: c.nodes.map(n => ({ code: n.code, level: n.level, state: n.state, canDo: n.canDo })) })),
     lessons,
   )
 }

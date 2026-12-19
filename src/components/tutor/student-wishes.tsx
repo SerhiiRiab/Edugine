@@ -31,6 +31,7 @@ export function StudentWishes({ wishes }: { wishes: WishRow[] }) {
             <li key={w.id} className="py-2 flex flex-wrap items-center justify-between gap-3 text-sm">
               <span className={w.status === 'done' || w.status === 'dismissed' ? 'text-slate-400' : 'text-slate-800'}>
                 <span className="text-slate-400">{w.clusterCode}</span> {w.clusterName}
+                {w.lessonTitle && <> — lesson «{w.lessonTitle}»</>}
                 <span className="text-xs text-slate-400">
                   {' · '}{w.source === 'trial' ? 'for the trial lesson' : 'learning plan'}
                   {' · '}{new Date(w.createdAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })}

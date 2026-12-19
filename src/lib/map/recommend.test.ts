@@ -4,9 +4,9 @@ import { recommendByCluster, recommendForCluster, type RecCluster, type RecLesso
 const g12: RecCluster = {
   code: 'G12', level: 'B1',
   nodes: [
-    { code: 'G12.1', level: 'B1', state: 'knows' },
-    { code: 'G12.3', level: 'B1+', state: 'border' },
-    { code: 'G12.4', level: 'B2', state: 'fog' },
+    { code: 'G12.1', level: 'B1', state: 'knows', canDo: 'who / which' },
+    { code: 'G12.3', level: 'B1+', state: 'border', canDo: 'omit the pronoun' },
+    { code: 'G12.4', level: 'B2', state: 'fog', canDo: 'non-defining' },
   ],
 }
 const L = (id: string, codes: string[], level = 'B1', slug: string | null = null): RecLesson =>
@@ -23,6 +23,13 @@ describe('recommendForCluster', () => {
     ])
     expect(r.map(x => x.id)).toEqual(['two', 'one', 'topic'])
     expect(r[0].trains).toBe(2)
+    expect(r[0].skills).toEqual(['omit the pronoun', 'non-defining'])
+  })
+
+  it('lists skills to learn first for a whole-topic lesson, and passes the description', () => {
+    const [card] = recommendForCluster(g12, [{ ...L('t', ['G12']), description: 'About relatives.' }])
+    expect(card.skills).toEqual(['omit the pronoun', 'non-defining', 'who / which'])
+    expect(card.description).toBe('About relatives.')
   })
 
   it('breaks ties by level closest to the topic, then title', () => {

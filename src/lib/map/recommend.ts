@@ -13,10 +13,11 @@ export type RecLesson = {
   cover_image_url: string | null
   /** Public lesson page (/lessons/<slug>), only for public lessons. */
   slug: string | null
+  description?: string | null
   map_codes: string[] | null
 }
 
-export type RecNode = { code: string; level: string; state: string }
+export type RecNode = { code: string; level: string; state: string; canDo?: string }
 export type RecCluster = { code: string; level: string; nodes: RecNode[] }
 
 /** What the browser gets: no map codes. */
@@ -28,6 +29,10 @@ export type LessonCard = {
   href: string | null
   /** How many of the topic's skills still to learn this lesson trains. */
   trains: number
+  /** The lesson's description (≤ 500 chars) for the lesson sheet. */
+  description: string | null
+  /** «Can do» of this topic's skills the lesson trains, to learn first. */
+  skills: string[]
 }
 
 /**
@@ -39,7 +44,7 @@ export type LessonCard = {
 export function recommendForCluster(cluster: RecCluster, lessons: RecLesson[], max = RECOMMEND_MAX): LessonCard[] {
   const nodeState = new Map(cluster.nodes.map(n => [n.code, n.state]))
   const topicRank = LEVEL_RANK[cluster.level] ?? 2
-  const scored: { l: RecLesson; score: number; trains: number; dist: number }[] = []
+  const scored: { l: RecLesson; score: number; trains: number; dist: number; skills: string[] }[] = []
   for (const l of lessons) {
     const codes = new Set(l.map_codes ?? [])
     let toLearn = 0, known = 0
@@ -52,18 +57,23 @@ export function recommendForCluster(cluster: RecCluster, lessons: RecLesson[], m
     const wholeTopic = codes.has(cluster.code)
     if (!toLearn && !known && !wholeTopic) continue
     const score = toLearn * 10 + (wholeTopic ? 5 : 0) + known
-    const trains = wholeTopic ? cluster.nodes.filter(n => n.state !== 'knows').length : toLearn
+    const trained = wholeTopic ? cluster.nodes : cluster.nodes.filter(n => codes.has(n.code))
+    const trains = trained.filter(n => n.state !== 'knows').length
+    const skills = [...trained.filter(n => n.state !== 'knows'), ...trained.filter(n => n.state === 'knows')]
+      .map(n => n.canDo).filter((x): x is string => !!x)
     const dist = Math.abs((LEVEL_RANK[l.level ?? ''] ?? topicRank) - topicRank)
-    scored.push({ l, score, trains, dist })
+    scored.push({ l, score, trains, dist, skills })
   }
   scored.sort((a, b) => b.score - a.score || a.dist - b.dist || a.l.title.localeCompare(b.l.title))
-  return scored.slice(0, max).map(({ l, trains }) => ({
+  return scored.slice(0, max).map(({ l, trains, skills }) => ({
     id: l.id,
     title: l.title,
     level: l.level,
     cover: l.cover_image_url,
     href: l.slug ? `/lessons/${l.slug}` : null,
     trains,
+    description: l.description ? l.description.slice(0, 500) : null,
+    skills,
   }))
 }
 
