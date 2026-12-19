@@ -7,7 +7,7 @@ import { loadMap } from './test-seed'
 
 const full = loadMap()
 // The main test asks only the items of its own lesson (sets A–C); set D (124)
-// lives in the «перевірка теми» lesson, so simulations leave it out.
+// lives in the «Topic Check» lesson, so simulations leave it out.
 const map = { ...full, items: full.items.filter(i => !i.item_code.startsWith('D')) }
 const itemOf = (code: string) => map.items.find(i => i.item_code === code)!
 

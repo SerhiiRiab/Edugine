@@ -509,11 +509,11 @@ the trial card (`#trial`) while there is no request.
   inconsistencies). Change the docs, regenerate, ship as a new migration.
   **124** (`124_map_set_d.sql`, map_items rows only; 119 stays the full
   seed, `ITEM_MIGRATIONS` in `test-seed.ts` adds them): **set D**,
-  86 items D1–D86 (`bank.md`, section «My English Map: перевірка теми»; 4 per
+  86 items D1–D86 (`bank.md`, section «My English Map: Topic Check»; 4 per
   test topic A2–B1+, G15 / G16 5; wave 2 — R1, B2, C1 — later) for the star
   map's «Перевірити» button (a 3–5 item mini-test on one topic; button and
   focus mode not built yet). They live in their own lesson **«My English Map:
-  перевірка теми»** (`6fb37f29-…`, imported 2026-12-19, private; an admin
+  Topic Check»** (`6fb37f29-…`, imported 2026-12-19, private; an admin
   turns on Student test when the button is built), so the main test (which
   asks only its own lesson's items) is unchanged; engine tests simulate the
   main test without set D. The latest full seed migration is **119** (`119_map_test_c1.sql`): the test's

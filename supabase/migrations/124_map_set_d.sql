@@ -3,8 +3,8 @@
 -- Run manually in Supabase SQL Editor, after 123. Safe to re-run: every
 -- insert upserts; nothing is deleted, no table or setting changes.
 -- ============================================================
--- 86 new map items D1–D86 (docs/karta/bank.md, «My English Map: перевірка
--- теми»): 4 per test topic A2–B1+ (G15 and G16: 5), for the star map's
+-- 86 new map items D1–D86 (docs/karta/bank.md, «My English Map: Topic
+-- Check»): 4 per test topic A2–B1+ (G15 and G16: 5), for the star map's
 -- «Перевірити» button (a 3–5 item test on one topic). The main test is not
 -- affected: it asks only items that exist in its own lesson, and set D lives
 -- in a separate lesson. Answers to set D items count for the map like any
