@@ -609,7 +609,7 @@ function ClusterPanel({ c, isStep, level, focus, onBack }: { c: MapClusterView; 
       <div className="text-2xl font-bold leading-tight mt-1">{c.name}</div>
       <div className="text-sm text-[#a0abcc] mt-1">
         {c.level} · {c.nodes.length} вмінь
-        {c.provisional && <> · висновок за одним завданням</>}
+        {c.levelGuess ? <> · тест цю тему не перевіряє: висновок за вашим рівнем</> : c.provisional && <> · висновок за одним завданням</>}
       </div>
       <div className="h-2 rounded-full bg-[#1b2760] overflow-hidden mt-3 mb-1">
         <i className="block h-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#10b981,#34d399)' }} />

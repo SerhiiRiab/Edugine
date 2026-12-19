@@ -1,13 +1,13 @@
 import 'server-only'
 import type { createAdminClient } from '@/lib/supabase/admin'
-import { nextItem, type MapData } from '@/lib/map/engine'
+import { blocksWithItems, nextItem, type MapData } from '@/lib/map/engine'
 import { loadMapData, loadSettings, sessionResponses } from '@/lib/map/server'
 import { SELF_TEST_CONTENT_MECHANICS } from './grading'
 import { matchToken } from './match-token'
 import { toSelfTestActivity, type SelfTestActivity, type SelfTestText } from './safe-items'
 
 // Adaptive self-paced test (docs/karta/adaptive.md). A lesson is adaptive when
-// its items carry codes from map_items (the «Карта: банк» lesson): the server
+// its items carry codes from map_items (the «My English Map» lesson): the server
 // then serves one item at a time, chosen by the map engine from the answers so
 // far. Nothing here reaches the browser except the item itself (answers
 // stripped by toSelfTestActivity) and the block number.
@@ -94,6 +94,6 @@ export async function adaptiveStep(admin: Admin, sessionId: string, lesson: Adap
     activity: toSelfTestActivity(act.mechanic_id, shown, itemId => matchToken(sessionId, itemId)),
     context,
     part: next.part,
-    parts: 3,
+    parts: blocksWithItems(lesson.map).length,
   }
 }

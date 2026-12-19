@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  combineOutcomes, computeClusterStates, computeNodeStates, nextItem, settingsFromRows, DEFAULT_SETTINGS,
+  blocksWithItems, combineOutcomes, computeClusterStates, computeNodeStates, nextItem, settingsFromRows, DEFAULT_SETTINGS,
   type MapItem, type Outcome, type Responses,
 } from './engine'
 import { loadMap } from './test-seed'
@@ -9,11 +9,14 @@ const map = loadMap()
 const itemOf = (code: string) => map.items.find(i => i.item_code === code)!
 
 /** Run the adaptive test with a fictional student; returns the answers. */
-function simulate(answer: (item: MapItem) => Outcome, settings = DEFAULT_SETTINGS) {
+const blockOf = (item: string) => map.clusters.find(k => k.code === itemOf(item).cluster_code)!.block
+const C1_CLUSTERS = ['G17', 'G18', 'G19', 'L7', 'L8', 'R2']
+
+function simulate(answer: (item: MapItem) => Outcome, settings = DEFAULT_SETTINGS, data = map) {
   const responses: Responses = new Map()
   const asked: string[] = []
   for (let guard = 0; guard < 100; guard++) {
-    const step = nextItem(map, responses, settings)
+    const step = nextItem(data, responses, settings)
     if (step.done) return { responses, asked, reason: step.reason }
     expect(responses.has(step.itemCode)).toBe(false) // never the same item twice
     asked.push(step.itemCode)
@@ -27,13 +30,24 @@ describe('seed data', () => {
     expect(map.clusters).toHaveLength(43)
     expect(map.nodes).toHaveLength(200)
     expect(map.nodeEdges).toHaveLength(143)
-    expect(map.items).toHaveLength(60)
+    expect(map.items).toHaveLength(73)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
   })
 
-  it('118: the C1–C2 clusters have no items and stay out of the adaptive test', () => {
-    const c12 = ['G17', 'G18', 'G19', 'G20', 'L7', 'L8', 'L9', 'R2', 'R3', 'F7', 'F8', 'F9', 'F10', 'W1']
-    for (const code of c12) {
+  it('119: the C1 clusters the test checks form the advanced block, each with a production and a recognition item', () => {
+    for (const code of C1_CLUSTERS) {
+      expect(map.clusters.find(c => c.code === code)?.block, code).toBe('advanced')
+      const items = map.items.filter(i => i.cluster_code === code)
+      expect(items.some(i => i.kind === 'production'), code).toBe(true)
+      expect(items.some(i => i.kind === 'recognition'), code).toBe(true)
+      expect(items.every(i => /^C\d+$/.test(i.item_code)), code).toBe(true)
+    }
+    expect(map.items.filter(i => i.item_code.startsWith('C'))).toHaveLength(13)
+    expect(blocksWithItems(map)).toEqual(['base', 'middle', 'upper', 'advanced'])
+  })
+
+  it('118: C2, speaking and writing clusters have no items and stay out of the adaptive test', () => {
+    for (const code of ['G20', 'L9', 'R3', 'F7', 'F8', 'F9', 'F10', 'W1']) {
       expect(map.clusters.find(c => c.code === code)?.block, code).toBeNull()
       expect(map.items.some(i => i.cluster_code === code), code).toBe(false)
       expect(map.nodes.some(n => n.cluster_code === code), code).toBe(true)
@@ -62,11 +76,13 @@ describe('fictional students', () => {
     expect(states.G7.untested).toBe(true)
   })
 
-  it('2. Taras, strong: everything right → the whole test, upper clusters confirmed', () => {
+  it('2. Taras, strong: everything right → the whole test with the C1 part, upper clusters confirmed', () => {
     const r = simulate(() => true)
     expect(r.reason).toBe('complete')
-    expect(r.asked.length).toBeGreaterThanOrEqual(25)
-    expect(r.asked.length).toBeLessThanOrEqual(40)
+    expect(r.asked.length).toBeGreaterThanOrEqual(30)
+    expect(r.asked.length).toBeLessThanOrEqual(45)
+    // C1 part: one production item per cluster, the C1 text's three questions in order.
+    expect(r.asked.filter(c => blockOf(c) === 'advanced')).toEqual(['C1', 'C3', 'C5', 'C7', 'C9', 'C11', 'C12', 'C13'])
     // Upper block: a second production item where there is one.
     expect(r.asked).toContain('A18')
     expect(r.asked).toContain('B7')
@@ -75,6 +91,31 @@ describe('fictional students', () => {
     expect(states.G4.provisional).toBe(false) // confirmed by two items
     expect(states.G1.provisional).toBe(true) // one production item only
     for (const c of map.clusters.filter(k => k.check_method === 'speaking')) expect(states[c.code].state).toBe('fog')
+  })
+
+  it('7. Bohdan, solid B2 but not C1: everything right below C1, wrong in C1 → C1 part asked, C1 «межа»', () => {
+    const r = simulate(item => blockOf(item.item_code) !== 'advanced' ? true : item.cluster_code === 'R2' ? null : false)
+    expect(r.reason).toBe('complete')
+    const states = computeClusterStates(map, r.responses)
+    for (const c of ['G17', 'G18', 'G19', 'L7', 'L8']) expect(states[c].state, c).toBe('border')
+    expect(states.R2.state).toBe('fog') // only «Не знаю»
+    expect(r.asked).toContain('C2') // wrong production → a recognition item
+  })
+
+  it('8. Vira knows the middle but not the upper block → no C1 part (upper gate)', () => {
+    const r = simulate(item => blockOf(item.item_code) !== 'upper' && blockOf(item.item_code) !== 'advanced')
+    expect(r.reason).toBe('upper_gate')
+    expect(r.asked.some(c => blockOf(c) === 'advanced')).toBe(false)
+    const states = computeClusterStates(map, r.responses)
+    expect(states.G17.untested).toBe(true)
+  })
+
+  it('9. a bank lesson without the set C lines: three parts, no C1 item, ends «complete»', () => {
+    const old = { ...map, items: map.items.filter(i => !i.item_code.startsWith('C')) }
+    expect(blocksWithItems(old)).toEqual(['base', 'middle', 'upper'])
+    const r = simulate(() => true, DEFAULT_SETTINGS, old)
+    expect(r.reason).toBe('complete')
+    expect(r.asked.some(c => c.startsWith('C'))).toBe(false)
   })
 
   it('3. Iryna, passive: recognises but cannot produce → passive base, ends after middle', () => {
@@ -156,6 +197,10 @@ describe('settings', () => {
   it('reads map_settings rows and keeps defaults for the rest', () => {
     expect(settingsFromRows([{ key: 'base_gate_min_known', value: 3 }, { key: 'x', value: 1 }]))
       .toEqual({ ...DEFAULT_SETTINGS, baseGateMinKnown: 3 })
+  })
+
+  it('reads the upper gate', () => {
+    expect(settingsFromRows([{ key: 'upper_gate_min_ratio', value: 1 }]).upperGateMinRatio).toBe(1)
   })
 
   it('a stricter base gate ends earlier', () => {

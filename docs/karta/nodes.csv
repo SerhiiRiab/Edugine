@@ -140,40 +140,40 @@ F5.2,F5,function,B2,Говорити про інший можливий хід �
 F5.3,F5,function,B1+,"Говорити про бажання й мрії: I'd love to, I wish",
 F6.1,F6,function,A2,"Реагувати на новини й підтримувати розмову: Really? That's great! And you?",
 F6.2,F6,function,A2,"Перепитувати й уточнювати: Sorry, could you repeat that? What do you mean?",
-G17.1,G17,grammar,C1,"Ставити наголос через cleft: It was the price that…, What we need is…",
-G17.2,G17,grammar,C1,"Інверсія після заперечних слів: Never have I…, Not only did we…, Rarely do…",
+G17.1,G17,grammar,C1,"Ставити наголос через cleft: It was the price that…, What we need is…",C2
+G17.2,G17,grammar,C1,"Інверсія після заперечних слів: Never have I…, Not only did we…, Rarely do…",C1
 G17.3,G17,grammar,C1,"Інверсія після Only / No sooner / Hardly: Only then did we realise…, No sooner had… than",
 G17.4,G17,grammar,C1,"Підсилювати сказане: do / does для наголосу (We do appreciate…), the very, at all",
-G18.1,G18,grammar,C1,Безособовий пасив: It is said / reported / expected that…,
-G18.2,G18,grammar,C1,Особовий пасив з інфінітивом: The company is believed to have lost…,
+G18.1,G18,grammar,C1,Безособовий пасив: It is said / reported / expected that…,C4
+G18.2,G18,grammar,C1,Особовий пасив з інфінітивом: The company is believed to have lost…,C3
 G18.3,G18,grammar,C1,"Пасив з get: get promoted, get the contract signed",
 G18.4,G18,grammar,C1,"Пом'якшувати твердження: appears to, tends to, it would seem that, arguably",
 G19.1,G19,grammar,C1,Оцінювати ймовірність у минулому з відтінками: may / might / could have done,
-G19.2,G19,grammar,C1,Розрізняти needn't have done і didn't need to,
+G19.2,G19,grammar,C1,Розрізняти needn't have done і didn't need to,C6
 G19.3,G19,grammar,C1,"Умови без if: unless, provided (that), as long as, otherwise, but for",
-G19.4,G19,grammar,C1,"Формальні умовні з інверсією: Should you need…, Were we to…, Had I known…",
+G19.4,G19,grammar,C1,"Формальні умовні з інверсією: Should you need…, Were we to…, Had I known…",C5
 G19.5,G19,grammar,C1,"Говорити про бажане й уявне: It's (high) time we…, I'd rather you…, as if / as though",
 G20.1,G20,grammar,C2,"Вживати subjunctive у формальних вимогах: insist that he be, it is essential that she attend",
 G20.2,G20,grammar,C2,"Еліпсис і заміна замість повторів: so do I, I hope so, if not, do so",
 G20.3,G20,grammar,C2,"Інверсія й fronting заради стилю: So great was the demand that…, Little did they know…",
 G20.4,G20,grammar,C2,"Обирати час і вид заради відтінку: I was hoping…, I'd been meaning to…",
-L7.1,L7,vocabulary,C1,"Обирати регістр: формальні відповідники розмовних слів (get → obtain, ask for → request)",
+L7.1,L7,vocabulary,C1,"Обирати регістр: формальні відповідники розмовних слів (get → obtain, ask for → request)",C8
 L7.2,L7,vocabulary,C1,"Робити текст формальним через іменники: decide → make a decision, the implementation of",
-L7.3,L7,vocabulary,C1,"Вживати сильні колокації: raise concerns, meet a deadline, address an issue, draw a conclusion",
+L7.3,L7,vocabulary,C1,"Вживати сильні колокації: raise concerns, meet a deadline, address an issue, draw a conclusion",C7
 L7.4,L7,vocabulary,C1,"Пом'якшувати сказане заради ввічливості: slightly, a bit of a, I was wondering whether",
 L7.5,L7,vocabulary,C1,"Вживати ідіоми робочого спілкування: on the same page, a ballpark figure, cut corners",
-L8.1,L8,vocabulary,C1,"Говорити про фінанси й звітність: revenue, profit margin, cash flow, forecast",
+L8.1,L8,vocabulary,C1,"Говорити про фінанси й звітність: revenue, profit margin, cash flow, forecast",C9
 L8.2,L8,vocabulary,C1,"Говорити про стратегію й ринок: market share, competitive advantage, stakeholders",
-L8.3,L8,vocabulary,C1,"Говорити про проєкти й процеси: milestone, deliverable, bottleneck, scope",
+L8.3,L8,vocabulary,C1,"Говорити про проєкти й процеси: milestone, deliverable, bottleneck, scope",C10
 L8.4,L8,vocabulary,C1,"Говорити про людей і управління: delegate, appraisal, retention, morale",
 L8.5,L8,vocabulary,C1,"Говорити про продажі й клієнтів: lead, pitch, close a deal, objection",
 L9.1,L9,vocabulary,C2,Вживати ідіоми й фразеологію природно і в правильному регістрі,
 L9.2,L9,vocabulary,C2,"Розрізняти відтінки близьких слів: thrifty / stingy, assertive / pushy",
 L9.3,L9,vocabulary,C2,"Розуміти й вживати гру слів, іронію, евфемізми",
 L9.4,L9,vocabulary,C2,"Точно перефразовувати, зберігаючи значення й тон",
-R2.1,R2,skill,C1,"Розуміти підтекст: те, що сказано непрямо",
-R2.2,R2,skill,C1,"Визначати тон і позицію автора: іронію, скепсис, обережність",
-R2.3,R2,skill,C1,"Бачити, як побудований аргумент: теза, докази, контраргумент",
+R2.1,R2,skill,C1,"Розуміти підтекст: те, що сказано непрямо",C13
+R2.2,R2,skill,C1,"Визначати тон і позицію автора: іронію, скепсис, обережність",C11
+R2.3,R2,skill,C1,"Бачити, як побудований аргумент: теза, докази, контраргумент",C12
 R2.4,R2,skill,C1,"Швидко читати довгі фахові тексти: звіти, статті, ділові листи",
 R3.1,R3,skill,C2,Розуміти складні художні й публіцистичні тексти з усіма відтінками,
 R3.2,R3,skill,C2,"Помічати стилістичні прийоми: іронію, алюзію, недомовленість",

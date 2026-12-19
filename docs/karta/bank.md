@@ -1,4 +1,4 @@
-# Банк завдань карти (набори A і B, 60 завдань)
+# Банк завдань карти (набори A і B — 60 завдань, набір C (C1) — 13)
 
 Погоджено 2026-12-13. Замінює окремі уроки «набір A» і «набір B»: адаптивний
 тест (`adaptive.md`) бере завдання з одного банку. Коди завдань і вузли в
@@ -18,7 +18,7 @@
 
 У кожному кластері є і В, і П.
 
-## Урок «Карта: банк» — вправи по порядку
+## Урок «My English Map» (тест карти; раніше «Карта: банк») — вправи по порядку
 
 Поки немає адаптивного вибору (етап 4), урок проходиться весь по порядку, тож
 посилання учням краще не давати до етапу 4.
@@ -147,6 +147,69 @@ Marta worked at the bank for **8/eight** years. {A29 R1}
 "I finally look forward to Mondays" means she enjoys going to work now. | T {A30 R1}
 "I finally look forward to Mondays" means she doesn't work at weekends. | F {A30 R1}
 ```
+
+### 10. Набір C (рівень C1), Fill the Gap (П), 5 — рядки в кінці вправи 2
+
+Четверта частина тесту (блок `advanced`, міграція 119): її дає лише тим, хто
+знає більшість верхнього блоку (`upper_gate_min_ratio` = 0.6, тобто 3 з 5
+тем). Чернетка Claude, її має переглянути викладач рівня C1.
+
+```
+Not only **did she finish** (she / finish) the report, but she also checked all the figures. {C1 G17}
+The company **is believed to have lost/'s believed to have lost** (believe / lose) millions last year. {C3 G18}
+**Had I known** (I / know) about the delay, I would have taken an earlier train. {C5 G19}
+We have to **meet/make** (встигнути до) the deadline, or the client will cancel the order. {C7 L7}
+Our **revenue/turnover** (виручка) grew by 12%, but costs grew even faster, so profit fell. {C9 L8}
+```
+
+### 11. Набір C, Word Choice (В), 5 — рядки в кінці вправи 6
+
+```
+___ we need is more time, not more money. | What | What, That, Which {C2 G17}
+It ___ that the director will resign next month. | is expected | is expected, expects, is expecting {C4 G18}
+You ___ a taxi. I could have given you a lift. | needn't have taken | needn't have taken, mustn't have taken, couldn't have taken {C6 G19}
+In a formal letter: "We would like to ___ a refund." | request | request, grab, get hold of {C8 L7}
+The project is late: the approval process is a real ___. | bottleneck | bottleneck, milestone, deliverable {C10 L8}
+```
+
+### 12. Набір C, Content Block — текст C1 (нова вправа в кінці уроку, після вправ читання 9)
+
+Every few years our company announces a "bold new vision", and every few
+years the vision looks remarkably like the previous one. This spring's version
+promises to make us "leaner, faster and closer to the customer". Few would
+argue with that. The difficulty lies elsewhere. The plan asks every department
+to cut costs by 15% while launching two new products, and it does so without
+explaining where the extra hours are supposed to come from. Supporters point
+out that our competitors have managed similar changes. That is true, but they
+hired new staff first; we are being asked to do the opposite. None of this
+means the plan should be abandoned. It does mean that management might want to
+talk to the people who will actually carry it out before the next glossy
+presentation.
+
+### 13. Набір C, читання C1 (три нові вправи після тексту 12)
+
+Word Choice (В):
+```
+The author's attitude to the plan is ___. | sceptical but not completely against it | sceptical but not completely against it, enthusiastic and fully supportive, angry and totally against it {C11 R2}
+```
+
+Fill the Gap (П):
+```
+Supporters say competitors made similar changes. The author answers that those competitors **hired/employed/recruited** new staff first. {C12 R2}
+```
+
+Правда / неправда (В), одне завдання з двох тверджень:
+```
+"Looks remarkably like the previous one" suggests the new vision is not really new. | T {C13 R2}
+"Before the next glossy presentation" suggests the author is impressed by management's presentations. | F {C13 R2}
+```
+
+Набір C додається в тест через API без зміни наявного: `POST /api/lessons/<id>/test-append` (120, `docs/lesson-import.md`).
+
+Текст має стояти **після** вправ читання 9 і перед питаннями 13: тест
+показує над питанням найближчий текст, що стоїть перед ним. Тому граматика й
+лексика набору C — у вправах 2 і 6, а не в кінці уроку (інакше над ними
+висів би текст).
 
 ## Що змінилось проти вихідних наборів
 

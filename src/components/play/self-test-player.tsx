@@ -227,7 +227,7 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
 
 // ── Adaptive test ────────────────────────────────────────────────────────────
 // The server picks every next item from the answers so far (lib/map/engine).
-// The student sees one step at a time and «Частина N з 3» instead of a count:
+// The student sees one step at a time and «Частина N з M» (3, or 4 with the C1 block) instead of a count:
 // how many items there will be depends on the answers.
 
 export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep }: {
