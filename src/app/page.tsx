@@ -174,8 +174,8 @@ export default async function Home() {
           {/* Real simulation lessons from the library */}
           <div className="mt-14">
             <div className="flex items-end justify-between gap-4">
-              <p className="font-bold text-slate-900">Симуляції з нашої бібліотеки</p>
-              <Link href="/public-lessons" className="text-sm font-semibold text-violet-700 hover:text-violet-900">Усі уроки →</Link>
+              <p className="font-bold text-slate-900">Уроки, де ви граєте роль</p>
+              <Link href="/public-lessons" className="text-sm font-semibold text-violet-700 hover:text-violet-900">Більше уроків →</Link>
             </div>
             <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
               {SIMULATIONS.map(sim => (
