@@ -37,32 +37,32 @@ G7.3,G7,grammar,B1,Обирати між реальною та уявною ум
 G7.4,G7,grammar,B1,Радити через If I were you,B12
 G7.5,G7,grammar,B1+,"Вживати unless, as long as, in case",D39;D40
 G7.6,G7,grammar,A2,"Говорити про загальні закономірності: if you heat ice, it melts",D41
-G8.1,G8,grammar,B2,"Говорити про уявне минуле: if + had done, would have done",A26
-G8.2,G8,grammar,B2,Поєднувати минулу умову з теперішнім наслідком (змішані умовні),A27
-G8.3,G8,grammar,B1+,Шкодувати про теперішнє: I wish + Past,
-G8.4,G8,grammar,B2,Шкодувати про минуле: I wish + had done,B13
-G8.5,G8,grammar,B2,"Висловлювати жаль і критику через should have, could have",
+G8.1,G8,grammar,B2,"Говорити про уявне минуле: if + had done, would have done",A26;D94
+G8.2,G8,grammar,B2,Поєднувати минулу умову з теперішнім наслідком (змішані умовні),A27;D95
+G8.3,G8,grammar,B1+,Шкодувати про теперішнє: I wish + Past,D92
+G8.4,G8,grammar,B2,Шкодувати про минуле: I wish + had done,B13;D96
+G8.5,G8,grammar,B2,"Висловлювати жаль і критику через should have, could have",D93
 G9.1,G9,grammar,B1,"Вживати пасив у теперішньому: is made, is spoken",B15;D45
 G9.2,G9,grammar,B1,Вживати пасив у минулому: was built,A15;D46
 G9.3,G9,grammar,B1+,Вживати пасив у Present Perfect: has been stolen,B14
 G9.4,G9,grammar,B1+,"Вживати пасив з модальними й майбутнім: will be sent, can be done",A16
-G9.5,G9,grammar,B1+,"Додавати by + виконавець лише тоді, коли це важливо",
+G9.5,G9,grammar,B1+,"Додавати by + виконавець лише тоді, коли це важливо",D97
 G9.6,G9,grammar,B2,Говорити про послугу: have something done,D43;D44
-G10.1,G10,grammar,B1,"Говорити про обов'язок: must, have to",
+G10.1,G10,grammar,B1,"Говорити про обов'язок: must, have to",D98
 G10.2,G10,grammar,B1,Розрізняти «не треба» і «не можна»: don't have to проти mustn't,A20
 G10.3,G10,grammar,B1,"Радити: should, ought to",D49
 G10.4,G10,grammar,B1,"Говорити про можливість зараз: might, may, could",B16
 G10.5,G10,grammar,B1+,"Робити впевнений висновок про тепер: must be, can't be",D47;D48
 G10.6,G10,grammar,B2,"Робити висновок про минуле: must have done, can't have done",A21
 G10.7,G10,grammar,B1,"Просити й питати дозволу: can, could, would you mind",D50
-G10.8,G10,grammar,A2,"Пропонувати й замовляти ввічливо: Would you like…? I'd like…",
-G10.9,G10,grammar,A2,"Пропонувати щось зробити разом: Let's…, Why don't we…? Shall we…?",
-G10.10,G10,grammar,A2,"Говорити про вміння: can, can't",
+G10.8,G10,grammar,A2,Пропонувати й замовляти ввічливо: Would you like…? I'd like…,D99
+G10.9,G10,grammar,A2,"Пропонувати щось зробити разом: Let's…, Why don't we…? Shall we…?",D100
+G10.10,G10,grammar,A2,"Говорити про вміння: can, can't",D101
 G11.1,G11,grammar,B1,Переказувати твердження зі зсувом часу назад: She said she was…,B17
 G11.2,G11,grammar,B1,"Розрізняти say і tell: told me, said that",B18;D54
 G11.3,G11,grammar,B1+,Переказувати питання з прямим порядком слів: asked where I lived,A25
 G11.4,G11,grammar,B1+,"Переказувати прохання й накази: asked me to, told me not to",D51;D52
-G11.5,G11,grammar,B2,"Не зсувати час, коли сказане досі правда",
+G11.5,G11,grammar,B2,"Не зсувати час, коли сказане досі правда",D102
 G11.6,G11,grammar,B2,"Переказувати через suggest, offer, refuse, explain",D53
 G12.1,G12,grammar,B1,"Пояснювати, про кого чи що мова: who, which, that",D11
 G12.2,G12,grammar,B1,Вживати whose,A10
@@ -97,9 +97,9 @@ L2.2,L2,vocabulary,A2,"Розмовляти в кафе й ресторані: b
 L2.3,L2,vocabulary,B1,"Говорити про житло й ремонт: rent, landlord, leak, fix",D67
 L2.4,L2,vocabulary,B1,"Купувати й повертати товар: refund, receipt, exchange",D68
 L2.5,L2,vocabulary,B1,"Домовлятися з лікарем і в аптеці: appointment, prescription",D69
-L2.6,L2,vocabulary,A2,"Орієнтуватися в місті: turn left, go past, on the corner, post office",
+L2.6,L2,vocabulary,A2,"Орієнтуватися в місті: turn left, go past, on the corner, post office",D103
 L2.7,L2,vocabulary,A2,"Поселятися в готелі: reservation, check in, double room, key",D70
-L2.8,L2,vocabulary,A2,"Говорити про їжу й готування: ingredients, boil, slice, a recipe",
+L2.8,L2,vocabulary,A2,"Говорити про їжу й готування: ingredients, boil, slice, a recipe",D104
 L3.1,L3,vocabulary,B1,"Вживати make: a mistake, a decision, money",A6;D74
 L3.2,L3,vocabulary,B1,"Вживати do: a favour, the shopping, homework",B27
 L3.3,L3,vocabulary,B1,"Вживати take: a break, a photo, a taxi",D71
@@ -118,11 +118,11 @@ L6.2,L6,vocabulary,B1+,"Протиставляти через despite, in spite 
 L6.3,L6,vocabulary,B1,"Протиставляти між реченнями: however, on the other hand",D85
 L6.4,L6,vocabulary,B1+,"Пояснювати мету: so that, in order to",B30
 L6.5,L6,vocabulary,B1,"Пов'язувати причину й наслідок: because, so, as a result",D86
-R1.1,R1,skill,B1,Розуміти головну думку короткого тексту,A28
-R1.2,R1,skill,B1,"Знаходити конкретну деталь: цифру, ім'я, дату",A29
-R1.3,R1,skill,B1,Розуміти значення фрази з контексту,A30
-R1.4,R1,skill,B1+,Розуміти ставлення автора чи героя,
-R1.5,R1,skill,B1+,Читати текст на 300+ слів без словника,
+R1.1,R1,skill,B1,Розуміти головну думку короткого тексту,A28;D87
+R1.2,R1,skill,B1,"Знаходити конкретну деталь: цифру, ім'я, дату",A29;D88
+R1.3,R1,skill,B1,Розуміти значення фрази з контексту,A30;D89
+R1.4,R1,skill,B1+,Розуміти ставлення автора чи героя,D90
+R1.5,R1,skill,B1+,Читати текст на 300+ слів без словника,D91
 F1.1,F1,function,B1,Розповідати про подію з минулого послідовно,speaking:1
 F1.2,F1,function,B1,Розповідати про свій досвід: Have you ever…?,speaking:1
 F1.3,F1,function,B1+,Описувати враження й почуття від події,speaking:1
@@ -140,41 +140,41 @@ F5.2,F5,function,B2,Говорити про інший можливий хід �
 F5.3,F5,function,B1+,"Говорити про бажання й мрії: I'd love to, I wish",
 F6.1,F6,function,A2,"Реагувати на новини й підтримувати розмову: Really? That's great! And you?",
 F6.2,F6,function,A2,"Перепитувати й уточнювати: Sorry, could you repeat that? What do you mean?",
-G17.1,G17,grammar,C1,"Ставити наголос через cleft: It was the price that…, What we need is…",C2
-G17.2,G17,grammar,C1,"Інверсія після заперечних слів: Never have I…, Not only did we…, Rarely do…",C1
-G17.3,G17,grammar,C1,"Інверсія після Only / No sooner / Hardly: Only then did we realise…, No sooner had… than",
-G17.4,G17,grammar,C1,"Підсилювати сказане: do / does для наголосу (We do appreciate…), the very, at all",
-G18.1,G18,grammar,C1,Безособовий пасив: It is said / reported / expected that…,C4
-G18.2,G18,grammar,C1,Особовий пасив з інфінітивом: The company is believed to have lost…,C3
-G18.3,G18,grammar,C1,"Пасив з get: get promoted, get the contract signed",
-G18.4,G18,grammar,C1,"Пом'якшувати твердження: appears to, tends to, it would seem that, arguably",
-G19.1,G19,grammar,C1,Оцінювати ймовірність у минулому з відтінками: may / might / could have done,
-G19.2,G19,grammar,C1,Розрізняти needn't have done і didn't need to,C6
-G19.3,G19,grammar,C1,"Умови без if: unless, provided (that), as long as, otherwise, but for",
-G19.4,G19,grammar,C1,"Формальні умовні з інверсією: Should you need…, Were we to…, Had I known…",C5
-G19.5,G19,grammar,C1,"Говорити про бажане й уявне: It's (high) time we…, I'd rather you…, as if / as though",
+G17.1,G17,grammar,C1,"Ставити наголос через cleft: It was the price that…, What we need is…",C2;D107
+G17.2,G17,grammar,C1,"Інверсія після заперечних слів: Never have I…, Not only did we…, Rarely do…",C1;D108
+G17.3,G17,grammar,C1,"Інверсія після Only / No sooner / Hardly: Only then did we realise…, No sooner had… than",D105
+G17.4,G17,grammar,C1,"Підсилювати сказане: do / does для наголосу (We do appreciate…), the very, at all",D106
+G18.1,G18,grammar,C1,Безособовий пасив: It is said / reported / expected that…,C4;D111
+G18.2,G18,grammar,C1,Особовий пасив з інфінітивом: The company is believed to have lost…,C3;D112
+G18.3,G18,grammar,C1,"Пасив з get: get promoted, get the contract signed",D109
+G18.4,G18,grammar,C1,"Пом'якшувати твердження: appears to, tends to, it would seem that, arguably",D110
+G19.1,G19,grammar,C1,Оцінювати ймовірність у минулому з відтінками: may / might / could have done,D113
+G19.2,G19,grammar,C1,Розрізняти needn't have done і didn't need to,C6;D117
+G19.3,G19,grammar,C1,"Умови без if: unless, provided (that), as long as, otherwise, but for",D114
+G19.4,G19,grammar,C1,"Формальні умовні з інверсією: Should you need…, Were we to…, Had I known…",C5;D116
+G19.5,G19,grammar,C1,"Говорити про бажане й уявне: It's (high) time we…, I'd rather you…, as if / as though",D115
 G20.1,G20,grammar,C2,"Вживати subjunctive у формальних вимогах: insist that he be, it is essential that she attend",
 G20.2,G20,grammar,C2,"Еліпсис і заміна замість повторів: so do I, I hope so, if not, do so",
 G20.3,G20,grammar,C2,"Інверсія й fronting заради стилю: So great was the demand that…, Little did they know…",
 G20.4,G20,grammar,C2,"Обирати час і вид заради відтінку: I was hoping…, I'd been meaning to…",
 L7.1,L7,vocabulary,C1,"Обирати регістр: формальні відповідники розмовних слів (get → obtain, ask for → request)",C8
-L7.2,L7,vocabulary,C1,"Робити текст формальним через іменники: decide → make a decision, the implementation of",
-L7.3,L7,vocabulary,C1,"Вживати сильні колокації: raise concerns, meet a deadline, address an issue, draw a conclusion",C7
-L7.4,L7,vocabulary,C1,"Пом'якшувати сказане заради ввічливості: slightly, a bit of a, I was wondering whether",
-L7.5,L7,vocabulary,C1,"Вживати ідіоми робочого спілкування: on the same page, a ballpark figure, cut corners",
-L8.1,L8,vocabulary,C1,"Говорити про фінанси й звітність: revenue, profit margin, cash flow, forecast",C9
-L8.2,L8,vocabulary,C1,"Говорити про стратегію й ринок: market share, competitive advantage, stakeholders",
-L8.3,L8,vocabulary,C1,"Говорити про проєкти й процеси: milestone, deliverable, bottleneck, scope",C10
-L8.4,L8,vocabulary,C1,"Говорити про людей і управління: delegate, appraisal, retention, morale",
-L8.5,L8,vocabulary,C1,"Говорити про продажі й клієнтів: lead, pitch, close a deal, objection",
+L7.2,L7,vocabulary,C1,"Робити текст формальним через іменники: decide → make a decision, the implementation of",D118
+L7.3,L7,vocabulary,C1,"Вживати сильні колокації: raise concerns, meet a deadline, address an issue, draw a conclusion",C7;D121
+L7.4,L7,vocabulary,C1,"Пом'якшувати сказане заради ввічливості: slightly, a bit of a, I was wondering whether",D119
+L7.5,L7,vocabulary,C1,"Вживати ідіоми робочого спілкування: on the same page, a ballpark figure, cut corners",D120
+L8.1,L8,vocabulary,C1,"Говорити про фінанси й звітність: revenue, profit margin, cash flow, forecast",C9;D125
+L8.2,L8,vocabulary,C1,"Говорити про стратегію й ринок: market share, competitive advantage, stakeholders",D122
+L8.3,L8,vocabulary,C1,"Говорити про проєкти й процеси: milestone, deliverable, bottleneck, scope",C10;D126
+L8.4,L8,vocabulary,C1,"Говорити про людей і управління: delegate, appraisal, retention, morale",D123
+L8.5,L8,vocabulary,C1,"Говорити про продажі й клієнтів: lead, pitch, close a deal, objection",D124
 L9.1,L9,vocabulary,C2,Вживати ідіоми й фразеологію природно і в правильному регістрі,
 L9.2,L9,vocabulary,C2,"Розрізняти відтінки близьких слів: thrifty / stingy, assertive / pushy",
 L9.3,L9,vocabulary,C2,"Розуміти й вживати гру слів, іронію, евфемізми",
 L9.4,L9,vocabulary,C2,"Точно перефразовувати, зберігаючи значення й тон",
-R2.1,R2,skill,C1,"Розуміти підтекст: те, що сказано непрямо",C13
-R2.2,R2,skill,C1,"Визначати тон і позицію автора: іронію, скепсис, обережність",C11
-R2.3,R2,skill,C1,"Бачити, як побудований аргумент: теза, докази, контраргумент",C12
-R2.4,R2,skill,C1,"Швидко читати довгі фахові тексти: звіти, статті, ділові листи",
+R2.1,R2,skill,C1,"Розуміти підтекст: те, що сказано непрямо",C13;D128
+R2.2,R2,skill,C1,"Визначати тон і позицію автора: іронію, скепсис, обережність",C11;D129
+R2.3,R2,skill,C1,"Бачити, як побудований аргумент: теза, докази, контраргумент",C12;D130
+R2.4,R2,skill,C1,"Швидко читати довгі фахові тексти: звіти, статті, ділові листи",D127;D131
 R3.1,R3,skill,C2,Розуміти складні художні й публіцистичні тексти з усіма відтінками,
 R3.2,R3,skill,C2,"Помічати стилістичні прийоми: іронію, алюзію, недомовленість",
 R3.3,R3,skill,C2,Критично оцінювати аргументи й упередженість джерела,
