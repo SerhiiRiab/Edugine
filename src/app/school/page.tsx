@@ -52,7 +52,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
   const { data: testSessions } = tests && tests.length
     ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
     : { data: [] as { lesson_id: string; status: string }[] }
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://edugine.app'
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.edugine.app'
   const [trials, { data: clusterRows }, funnel] = await Promise.all([
     loadTrialRequests(),
     admin.from('map_clusters').select('code, name'),

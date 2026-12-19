@@ -14,7 +14,9 @@ the entry point for students.
 `/test/<slug>`, `/student`. **Edugine** is the platform: `/teachers`, the
 tutor / school cabinets, live lessons `/play` (students of independent
 tutors join there too), auth pages, other public pages. The domain stays
-edugine.app.
+edugine.app. **Absolute URLs use `https://www.edugine.app`** (canonical,
+og:image, sitemap, share links): the bare domain 308-redirects to www, and
+some messengers don't follow a redirect for the preview image.
 
 ## Working agreements
 - **What to do next comes from `docs/plan-improvements.md`** (the owner's

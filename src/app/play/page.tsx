@@ -6,7 +6,7 @@ import { EdugineMark } from '@/components/brand/edugine-mark'
 export const metadata: Metadata = {
   title: 'Join a lesson — Edugine',
   description: 'Enter your session code to join a live Edugine lesson.',
-  alternates: { canonical: 'https://edugine.app/play' },
+  alternates: { canonical: 'https://www.edugine.app/play' },
 }
 
 export default function JoinLessonPage() {

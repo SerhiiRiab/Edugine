@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-const BASE = 'https://edugine.app'
+const BASE = 'https://www.edugine.app'
 
 export default function robots(): MetadataRoute.Robots {
   return {
