@@ -38,7 +38,8 @@ describe('topic check (125)', () => {
     const left = remainingByCluster(setD, new Set(['D1', 'D2']))
     expect(left.G15).toBe(3)
     expect(left.G16).toBe(5)
-    expect(left.G8).toBeUndefined()
+    expect(left.G8).toBe(5) // wave 2 (126)
+    expect(left.F1).toBeUndefined()
   })
 
   it('takes the latest session\'s answer per item and combines one session\'s rows', () => {

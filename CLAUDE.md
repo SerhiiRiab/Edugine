@@ -516,12 +516,20 @@ the trial card (`#trial`) while there is no request.
   **124** (`124_map_set_d.sql`, map_items rows only; 119 stays the full
   seed, `ITEM_MIGRATIONS` in `test-seed.ts` adds them): **set D**,
   86 items D1–D86 (`bank.md`, section «My English Map: Topic Check»; 4 per
-  test topic A2–B1+, G15 / G16 5; wave 2 — R1, B2, C1 — later) for the star
+  test topic A2–B1+, G15 / G16 5) for the star
   map's «Перевірити» button. They live in their own lesson **«My English Map:
   Topic Check»** (`6fb37f29-…`, imported 2026-12-19; 125 makes it a student
   test without a slug — listed nowhere, edits through test-append), so the main test (which
   asks only its own lesson's items) is unchanged; engine tests simulate the
-  main test without set D. The latest full seed migration is **119** (`119_map_test_c1.sql`): the test's
+  main test without set D. **126** (`126_map_set_d_wave2.sql`, also in
+  `ITEM_MIGRATIONS`): wave 2, D87–D131 (bank.md «Хвиля 2»): R1 (text B1),
+  G8, the skills no item checked (G8.4, G9.5, G10.1, G10.8–10, G11.5, L2.6,
+  L2.8) and every skill of the C1 topics (G17–G19, L7, L8, R2 with a text
+  C1). Appended to the Topic Check lesson on 2026-12-19 (grammar / vocabulary
+  at the end of its activities 1, 2, 5; the two texts with their questions as
+  new activities at the end). Now every skill the test checks has an item
+  (engine test «126»); only G3.2 has none (a short item can't tell it from
+  Past Simple). C2 (G20, L9, R3) after the review. The latest full seed migration is **119** (`119_map_test_c1.sql`): the test's
   **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
   `map_clusters.block` allows it), 13 items of set **C** (C1–C13 in
   `bank.md`), gate `upper_gate_min_ratio` = 0.6 after the upper block

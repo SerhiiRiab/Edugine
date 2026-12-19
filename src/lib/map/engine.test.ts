@@ -34,7 +34,7 @@ describe('seed data', () => {
     expect(map.nodes).toHaveLength(200)
     expect(map.nodeEdges).toHaveLength(143)
     expect(map.items).toHaveLength(73)
-    expect(full.items).toHaveLength(159)
+    expect(full.items).toHaveLength(204)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
   })
 
@@ -67,13 +67,20 @@ describe('seed data', () => {
 
   it('124: set D has a production and a recognition item in every topic it covers', () => {
     const d = full.items.filter(i => i.item_code.startsWith('D'))
-    expect(d).toHaveLength(86)
+    expect(d).toHaveLength(131)
     for (const code of new Set(d.map(i => i.cluster_code))) {
       const items = d.filter(i => i.cluster_code === code)
       expect(items.length, code).toBeGreaterThanOrEqual(4)
       expect(items.some(i => i.kind === 'production'), code).toBe(true)
       expect(items.some(i => i.kind === 'recognition'), code).toBe(true)
     }
+  })
+
+  it('126: every skill the test can check has an item, set D included (G3.2 aside)', () => {
+    const testClusters = new Set(full.clusters.filter(c => c.check_method === 'test' && !['G20', 'L9', 'R3'].includes(c.code)).map(c => c.code))
+    const covered = new Set(full.items.map(i => i.node_code))
+    const missing = full.nodes.filter(n => testClusters.has(n.cluster_code) && !covered.has(n.code)).map(n => n.code)
+    expect(missing).toEqual(['G3.2'])
   })
 })
 

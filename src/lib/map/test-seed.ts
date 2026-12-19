@@ -6,7 +6,7 @@ import type { MapData, MapItem } from './engine'
 /** The latest migration carrying the whole generated seed (089, regenerated in 116, 118 and 119). */
 const SEED_MIGRATION = '119_map_test_c1.sql'
 /** Later migrations that only add map_items rows (124: set D). */
-const ITEM_MIGRATIONS = ['124_map_set_d.sql']
+const ITEM_MIGRATIONS = ['124_map_set_d.sql', '126_map_set_d_wave2.sql']
 
 export function loadMap(): MapData {
   const sql = readFileSync(join(__dirname, '../../../supabase/migrations/' + SEED_MIGRATION), 'utf8')

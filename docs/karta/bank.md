@@ -1,4 +1,4 @@
-# Банк завдань карти (набори A і B — 60 завдань, набір C (C1) — 13, набір D (Topic Check) — 86)
+# Банк завдань карти (набори A і B — 60 завдань, набір C (C1) — 13, набір D (Topic Check) — 131)
 
 Погоджено 2026-12-13. Замінює окремі уроки «набір A» і «набір B»: адаптивний
 тест (`adaptive.md`) бере завдання з одного банку. Коди завдань і вузли в
@@ -216,7 +216,8 @@ Supporters say competitors made similar changes. The author answers that those c
 Погоджено 2026-12-19. Завдання для кнопки «Перевірити» на карті: мінітест
 на 3–5 завдань з однієї теми. В основний тест вони не входять (тест бере
 лише завдання свого уроку). Хвиля 1: теми A2–B1+, по 4 на тему (G15 і G16
-по 5: основний тест їх не перевіряє). Друга хвиля (R1, B2, C1) — пізніше.
+по 5: основний тест їх не перевіряє). Хвиля 2 (R1, G8, прогалини, C1) — нижче;
+C2 — після огляду.
 
 ### 1. Fill the Gap (П), 28
 ```
@@ -323,6 +324,117 @@ I was really ___ when I heard the news. | surprised | surprising, surprised, sur
 ___ the rain, we enjoyed the trip. | Despite | Although, Despite, However {D83 L6}
 I missed the bus, ___ I was late for work. | so | because, so, although {D86 L6}
 ```
+
+### Хвиля 2 (D87–D131, погоджено 2026-12-19)
+
+Прогалини в уже покритих темах (вміння без жодного завдання; G3.2 пропущено:
+у короткому завданні «результат зараз» майже завжди можна сказати й у Past
+Simple), G8 і R1 (B1–B2) і всі вміння тем C1, які перевіряє тест (G17–G19,
+L7, L8, R2). Додано через `test-append`, нічого наявного не змінено:
+граматика й лексика — рядками в кінець вправ 1, 2 і 5, тексти з питаннями —
+новими вправами в кінці уроку (текст перед своїми питаннями).
+
+### 6. Fill the Gap (П), 14 — рядки в кінці вправи 1
+```
+I don't have a car. I wish I **had** (have) one. {D92 G8}
+I didn't go to the party, and now I regret it. I wish I **had gone/'d gone** (go). {D96 G8}
+In the UK everyone **has to/must** (зобов'язаний) wear a seat belt in a car. {D98 G10}
+My grandmother is 80, but she **can** (вміє) still swim really well. {D101 G10}
+First, **boil/cook** (зваріть) the pasta in salted water for ten minutes. {D104 L2}
+Only after the meeting **did we realise/did we realize** (we / realise) how serious the problem was. {D105 G17}
+She worked hard and **got promoted** (get / promote) after only a year. {D109 G18}
+The thieves **are thought to have escaped/'re thought to have escaped** (think / escape) through a window. {D112 G18}
+You can borrow my car **as long as/so long as/provided/provided that/providing** (за умови, що) you bring it back by six. {D114 G19}
+We had plenty of time, so we **didn't need to/didn't have to** (не мусили) hurry. {D117 G19}
+We need to **make/reach/take** (ухвалити) a decision about the budget by Friday. {D118 L7}
+The report **raises** (порушує) serious concerns about safety. {D121 L7}
+Staff **morale** (бойовий дух колективу) has been low since the job cuts. {D123 L8}
+We make a profit on paper, but our **cash flow** (рух грошей) is a problem because clients pay late. {D125 L8}
+```
+
+### 7. Correct the Mistake (П), 6 — рядки в кінці вправи 2
+```
+If I would have known, I would have helped you. | If I had known, I would have helped you./If I'd known, I would have helped you./If I had known, I'd have helped you./If I'd known, I'd have helped you. {D94 G8}
+My wallet was stolen by somebody on the bus. | My wallet was stolen on the bus. {D97 G9}
+Let's to go to the cinema tonight. | Let's go to the cinema tonight. {D100 G10}
+It was the price what made us choose them. | It was the price that made us choose them. {D107 G17}
+It is reporting that the CEO will step down. | It is reported that the CEO will step down./It's reported that the CEO will step down. {D111 G18}
+It's high time we start preparing for the audit. | It's high time we started preparing for the audit. {D115 G19}
+```
+
+### 8. Word Choice (В), 15 — рядки в кінці вправи 5
+```
+You failed the exam because you didn't study. You ___ harder. | should have studied | should study, should have studied, must study {D93 G8}
+If I hadn't missed the flight, I ___ in Rome now. | would be | will be, would be, would have been {D95 G8}
+Waiter: "___ something to drink?" | Would you like | Would you like, Do you like, Will you like {D99 G10}
+She told me yesterday that her birthday ___ next Friday. | is | is, has been, had been {D102 G11}
+Go straight on and ___ left at the traffic lights. | turn | turn, go past, cross {D103 L2}
+I ___ appreciate your help, even if I don't always say it. | do | do, am, have {D106 G17}
+Rarely ___ such a strong candidate. | have we seen | have we seen, we have seen, we saw {D108 G17}
+The new plan ___ be working, though it's too early to be sure. | appears to | appears to, is certain to, refuses to {D110 G18}
+I can't find my keys. I ___ them at the office, but I'm not sure. | might have left | might have left, must leave, should leave {D113 G19}
+___ you have any questions, please contact our office. | Should | Should, Would, Had {D116 G19}
+In a polite email: "I ___ whether you could send me the figures by Monday." | was wondering | was wondering, want to know, demand to know {D119 L7}
+Before the meeting, let's make sure we're all ___ the same page. | on | on, in, at {D120 L7}
+Our ___ has grown from 10% to 15% of the market. | market share | market share, cash flow, deliverable {D122 L8}
+After three months of talks, we finally ___ the deal with the new client. | closed | closed, shut, ended {D124 L8}
+The first ___ of the project is a working prototype by March. | milestone | milestone, bottleneck, revenue {D126 L8}
+```
+
+### 9. Content Block — текст R1 (нова вправа в кінці уроку)
+
+Two years ago, Daniel Ortiz had a problem that many people have: his flat was full of things he almost never used. A drill he had used twice. A tent from one camping trip. A sewing machine that his aunt had given him. "I was paying for a bigger flat just to store things," he says.
+
+One evening he read about a library of things in Berlin, a place where people borrow tools and equipment instead of books. He liked the idea so much that he decided to open one in his own town, Millford. He asked the town council for an empty room in the old post office, and to his surprise, they said yes.
+
+At first, only a few neighbours came. Daniel put a sign in the window and started a group on social media. Slowly, people began to bring things they didn't need: ladders, projectors, board games, even a karaoke machine. Today the library has more than 600 items and 450 members. The most popular item is a carpet cleaner, which is often booked weeks ahead. Membership costs 20 pounds a year, and you can borrow up to three things at a time for one week.
+
+Not everything has been easy. Some items come back broken, and in the first year the library almost closed because there was not enough money to pay for the room. A local bakery saved it by paying the rent for six months in exchange for an advert on the wall.
+
+Daniel still works full-time as a nurse, so the library is open only on Tuesday evenings and Saturday mornings. Twelve volunteers help him. "People think it's about saving money," he says, "but for me the best part is meeting neighbours I had never spoken to before."
+
+### 10. Читання R1 (нові вправи після тексту 9)
+Word Choice (В):
+```
+The text is mainly about ___. | how one man started a place where people share things | how to save money on a bigger flat, how one man started a place where people share things, why libraries in Berlin are popular {D87 R1}
+For Daniel, the most important thing about the library is ___. | meeting people in his neighbourhood | saving money, meeting people in his neighbourhood, having a hobby after work {D90 R1}
+```
+Fill the Gap (П):
+```
+Members can borrow up to **3/three** things at a time. {D88 R1}
+The library is open on Tuesday evenings and **Saturday** mornings. {D91 R1}
+```
+Правда / неправда (В), одне завдання з двох тверджень:
+```
+"In exchange for an advert" means the bakery got something back for its help. | T {D89 R1}
+"In exchange for an advert" means the bakery sold bread in the library. | F {D89 R1}
+```
+
+### 11. Content Block — текст R2, C1 (нова вправа після вправ 10)
+
+Last autumn, Brightwell Logistics became one of the first firms in the region to try a four-day week. For six months, 140 office staff worked 32 hours instead of 40, for the same pay. The final report, published this week, is predictably upbeat. Sick days fell by a third, and in a staff survey 87% said they felt "more motivated". Productivity, the company insists, stayed "broadly the same".
+
+"Broadly" is doing a lot of work in that sentence. The report's own appendix shows that customer response times grew from four hours to almost seven, and that the warehouse, whose staff were not included in the trial, took on much of the extra workload. Managers point out that customers did not complain, which is true, if only because, as one of them admitted, many had not noticed yet.
+
+None of this means the trial failed. A happier, healthier office is worth something, and the firm's competitors, struggling to hire, will be watching closely. But a trial that leaves out the people who carry the heaviest load, and then measures success mainly by asking the others how they feel, has not yet answered the question it set out to answer. Brightwell plans to extend the scheme to the whole company next year. If it does, the warehouse figures will tell us far more than any survey.
+
+### 12. Читання R2 (нові вправи після тексту 11)
+Word Choice (В):
+```
+The text is mainly about ___. | the results of a company's four-day week trial and what they leave out | the results of a company's four-day week trial and what they leave out, why warehouse staff want a four-day week, how to write a good company report {D127 R2}
+The author thinks the report is ___. | too positive, because it ignores important evidence | too positive, because it ignores important evidence, completely false and dishonest, fair and complete {D129 R2}
+```
+Fill the Gap (П):
+```
+The author's main point against the trial: it left out the **warehouse** staff, who took on much of the extra work. {D130 R2}
+During the trial, customer response times grew to almost **7/seven** hours. {D131 R2}
+```
+Правда / неправда (В), одне завдання з двох тверджень:
+```
+"Many had not noticed yet" suggests that customers may still complain later. | T {D128 R2}
+"'Broadly' is doing a lot of work in that sentence" suggests the word makes the claim more convincing. | F {D128 R2}
+```
+
 
 ## Що змінилось проти вихідних наборів
 
