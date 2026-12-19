@@ -198,6 +198,15 @@ so Supabase sends «Magic Link» with the code, never «Confirm signup» — tha
 template stays link-only for tutor sign-ups). `registerStudent` refuses an email that belongs to another profile.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
+**Student path (plan stage 1, 2026-12-19):** the landing page has a «Я
+учень →» card under the hero (signed-out visitors only) → `/start` → goals
+→ **straight into the map test** (`loadMainTestSlug` /
+`startNextPath` in `lib/student/main-test.ts`: the first self-serve lesson
+with a slug, the same order as on `/student`; none → `/student` as before;
+`/start` also fires the `test_page_viewed` beacon for it) → Finish →
+`/student/map`, which links «Записатися на безкоштовний пробний урок ↓» to
+the trial card (`#trial`) while there is no request.
+
 ## Self-paced test (stage 2, 087; player v2)
 - An **admin** (only admin: `canManageStudentTests`) turns a lesson into a student test with the **Student
   test** switch in the lesson editor (`lessons.self_serve = true` + `slug`) →

@@ -34,6 +34,13 @@ export default async function StudentMapPage() {
           Ваша карта англійської: не оцінка і не рівень, а те, що ви вже вмієте, і куди рухатися далі.
           {updated && <> Оновлено {updated}.</>}
         </p>
+        {/* Stage 1: the last step of the student's path — the trial lesson, below the map */}
+        {!trial && (
+          <a href="#trial"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-xl px-3.5 py-2 transition-colors">
+            Записатися на безкоштовний пробний урок ↓
+          </a>
+        )}
       </div>
 
       {/* The student pages are narrow (max-w-3xl): the map takes more room. */}

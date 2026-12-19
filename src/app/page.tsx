@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Fragment } from 'react'
-import { Zap, Users, Play, BookOpen, ArrowRight, ArrowDown } from 'lucide-react'
+import { Zap, Users, Play, BookOpen, ArrowRight, ArrowDown, GraduationCap } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { SiteHeader } from '@/components/marketing/site-header'
 import { SIGNUP_CTA } from '@/lib/copy/positioning'
@@ -50,6 +50,26 @@ export default async function Home() {
             </Link>
           )}
         </div>
+
+        {/* Stage 1 («Шлях учня»): the student's way in — test → map → trial lesson */}
+        {!user && (
+          <div className="mt-12 w-full max-w-xl flex flex-col sm:flex-row items-center gap-4 text-left
+            bg-white/10 backdrop-blur border border-white/25 rounded-2xl px-5 py-4">
+            <GraduationCap className="w-9 h-9 text-white shrink-0" />
+            <div className="flex-1 text-center sm:text-left">
+              <p className="font-bold text-white">Вчите англійську?</p>
+              <p className="text-sm text-violet-100">
+                Пройдіть короткий тест — отримаєте свою карту англійської і запишетеся на пробний урок.
+              </p>
+            </div>
+            <Link
+              href="/start"
+              className="shrink-0 px-5 py-3 bg-amber-300 hover:bg-amber-200 text-violet-900 font-bold rounded-xl transition-colors shadow-lg shadow-violet-900/20"
+            >
+              Я учень →
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* How it works */}

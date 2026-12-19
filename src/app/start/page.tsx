@@ -5,6 +5,8 @@ import { GraduationCap } from 'lucide-react'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
+import { TestPageBeacon } from '@/components/student/test-page-beacon'
+import { loadMainTestSlug, startNextPath } from '@/lib/student/main-test'
 
 export const metadata: Metadata = {
   title: 'My English Map — Edugine',
@@ -21,9 +23,12 @@ export default async function StartPage() {
   // of the form, so their own profile is never turned into a student one.
   if (profile?.role === 'student' && profile.fullName) redirect('/student')
   const isStaff = !!profile && profile.role !== 'student'
+  // Stage 1 («Шлях учня»): after the goals step, straight into the map test.
+  const testSlug = await loadMainTestSlug()
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+      {testSlug && !isStaff && <TestPageBeacon slug={testSlug} />}
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
@@ -52,7 +57,7 @@ export default async function StartPage() {
               </Link>
             </div>
           ) : (
-            <StudentStartForm />
+            <StudentStartForm next={startNextPath(testSlug)} />
           )}
         </div>
 
