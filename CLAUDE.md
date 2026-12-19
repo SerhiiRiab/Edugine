@@ -198,21 +198,30 @@ so Supabase sends «Magic Link» with the code, never «Confirm signup» — tha
 template stays link-only for tutor sign-ups). `registerStudent` refuses an email that belongs to another profile.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
-**Landing page (2026-12-19, owner: «двері порівну»):** `src/app/page.tsx`
-— hero with two equal doors «Я учень» (→ `/start`, «Уже маю акаунт» →
-`/start/login`) and «I'm a teacher» (→ `/signup`, «Sign in» → `/login`);
-signed in → «До мого кабінету» (`/go`). Then «Для учнів» (Ukrainian: test →
-map → trial), «Чому цікаво» (interactive / adaptive / simulations / more
-speaking + four public simulation lessons, `SIMULATIONS`: covers from the
-lesson-images bucket, labels checked against their real mechanics), «For
-teachers» (English), closing doors. Screenshots in
-`public/landing/` (`map.webp`, `next-steps.webp`, `live-lesson.webp`) are
-rendered from the real components with demo data — re-render them when
-those screens change. Photo slots `LANDING_PHOTOS`
-(`components/marketing/landing-photo.tsx`): a slot without a photo renders
-nothing; prompts in `docs/content/landing-photo-prompts.md`.
+**Landing pages (2026-12-19, owner: separate landings for students and
+teachers):** `/` (`src/app/page.tsx`) is the **student** landing, Ukrainian:
+hero «Англійська за картою знань» with one door «Отримати свою карту» (→
+`/start`, «Уже маю акаунт» → `/start/login`; signed in → «До мого
+кабінету» `/go`) and a small «Ви викладач? For teachers →»; then the problem
+(the owner's plateau quotes), the map's four states, steps test → map →
+trial → lessons by the map, «Звичайні уроки vs уроки за картою», «Чому
+цікаво» + simulation lessons, closing door. Copy comes from the owner's
+product description (`docs/content/product-description.md`) but **promises
+only what is built** — no AI auto-updates, homework between lessons,
+monthly reports or AI hints until they exist. `/teachers`
+(`src/app/teachers/page.tsx`, English; «For teachers» in `SiteHeader`):
+live lesson screenshot, 25+ activities / guide / small groups / student
+maps, why it works + simulations, Sign up / Sign in. Shared bits
+(`SIMULATIONS`: covers from the lesson-images bucket, labels checked against
+their real mechanics; `SimulationGrid`; `Door`) in
+`components/marketing/landing-parts.tsx`. Screenshots in `public/landing/`
+(`map.webp`, `next-steps.webp`, `live-lesson.webp`) are rendered from the
+real components with demo data — re-render them when those screens change.
+Photo slots `LANDING_PHOTOS` (`components/marketing/landing-photo.tsx`): a
+slot without a photo renders nothing; prompts in
+`docs/content/landing-photo-prompts.md`.
 
-**Student path (plan stage 1, 2026-12-19):** the landing page's «Я учень»
+**Student path (plan stage 1, 2026-12-19):** the landing page's student
 door (signed-out visitors only) → `/start` → goals
 → **straight into the map test** (`loadMainTestSlug` /
 `startNextPath` in `lib/student/main-test.ts`: the first self-serve lesson
