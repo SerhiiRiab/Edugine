@@ -26,7 +26,7 @@ export default async function MapCoveragePage() {
         <p className="text-sm text-slate-500 mt-1 max-w-3xl">
           Which map skills the school&apos;s lessons train, read from each lesson&apos;s <b>Map codes</b>. A skill counts as
           covered when a lesson names it (<code>G12.1</code>) or its whole topic (<code>G12</code>). Lessons of admins,
-          coordinators and Englobal tutors; student tests are left out.
+          coordinators and Englobal tutors; student tests and lesson copies are left out.
         </p>
       </div>
 

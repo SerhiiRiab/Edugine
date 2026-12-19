@@ -5,8 +5,9 @@ import { computeCoverage, type Coverage, type CoverageLesson } from './coverage'
 /**
  * Map coverage by the school's lessons (plan К5). Service role: map_codes are
  * hidden from the browser roles (103). The school's lessons = those owned by
- * admins, coordinators and Englobal tutors (113); student tests (self_serve)
- * are left out — they are the map's test, not lessons.
+ * admins, coordinators and Englobal tutors (113). Left out: student tests
+ * (self_serve — the map's test, not lessons) and copies (is_copy, 080 — owner,
+ * 2026-12-19: copies get no codes and don't count).
  */
 export async function loadMapCoverage(): Promise<Coverage | null> {
   const admin = createAdminClient()
@@ -25,6 +26,7 @@ export async function loadMapCoverage(): Promise<Coverage | null> {
       .select('id, title, level, map_codes')
       .in('owner_id', owners)
       .eq('self_serve', false)
+      .eq('is_copy', false)
       .order('id')
       .range(from, from + PAGE - 1)
     if (error) return null

@@ -63,7 +63,8 @@ from the text, but browsers (translate prompt) and screen readers use it.
   without map codes (link to the editor), skills no lesson covers. Pure
   `lib/map/coverage.ts` (tested; a node counts when a lesson names it or its
   cluster), loader `coverage-server.ts` (service role; lessons of admins,
-  coordinators and Englobal tutors, student tests left out). The import /
+  coordinators and Englobal tutors; student tests and copies — `is_copy`, owner's rule:
+  copies get no codes — left out). The import /
   `PUT /api/lessons/<id>` warns an admin key when a lesson ends up with no
   codes (`NO_MAP_CODES_WARNING`); it doesn't refuse.
 - `npm run build` runs in the pre-push hook. `npm test` runs vitest
