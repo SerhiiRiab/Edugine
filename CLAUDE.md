@@ -322,9 +322,9 @@ Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
   three English lines (students see / you see / what to do and when to move
   on) + `buttons`: the panel's buttons in the order used, `[label, what it
   does]` (a lowercase label = not a button, e.g. «a student's card»; the test
-  checks the rest exist). Shared panels where «Finish» moves on (content
-  block, talk time, story builder, speed debate, roleplay, speaking
-  challenge, lesson board) list «Finish», the others «Next activity →».
+  checks the rest exist). In a lesson every panel moves on with «Next
+  activity →» («Finish lesson!» on the last one); seven shared panels say
+  «Finish» only in a one-activity game, next to their «End activity».
   **A new mechanic or mode needs its tip** (with the panel's own button
   names).
 - `SessionHostView`: when an activity (or the words step) starts, a card
