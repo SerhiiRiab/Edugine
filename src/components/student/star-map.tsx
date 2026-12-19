@@ -647,6 +647,8 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
       </div>
       <div className="text-sm text-[#a0abcc]">Знаєте {pct}%</div>
       {checkLeft > 0 && c.checkMethod === 'test' && canOfferTopicCheck(c.state, c.provisional) && <CheckButton c={c} left={checkLeft} />}
+      {/* Right under «Перевірити» (owner, 2026-12-19): after a check shows a gap, the next move is here, not below the lessons. */}
+      {wishes && <WishButton c={c} wishes={wishes} saved={!!wished} onSaved={() => onWished?.()} />}
 
       <ul className="mt-4 space-y-2">
         {c.nodes.map((n: MapNodeView) => {
@@ -676,7 +678,6 @@ function ClusterPanel({ c, isStep, level, focus, onBack, lessons, wishes, wished
       </ul>
 
       {lessons && lessons.length > 0 && <RecommendedLessons lessons={lessons} onOpen={setLesson} />}
-      {wishes && <WishButton c={c} wishes={wishes} saved={!!wished} onSaved={() => onWished?.()} />}
 
       <h3 className="text-xs text-[#a0abcc] mt-5 mb-1.5">Що далі тут</h3>
       <p className="text-sm text-[#a0abcc]">
