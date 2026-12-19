@@ -58,6 +58,14 @@ from the text, but browsers (translate prompt) and screen readers use it.
   service role, admins only. Copied on duplication only when an admin copies.
   Guide + code list for authors: `docs/lesson-codes.md` (regenerate the list
   when `nodes.csv` changes).
+  **Map coverage** (plan К5, admins only): `/school/map-coverage` («Map
+  coverage» in the school header) — skills with a lesson per level, lessons
+  without map codes (link to the editor), skills no lesson covers. Pure
+  `lib/map/coverage.ts` (tested; a node counts when a lesson names it or its
+  cluster), loader `coverage-server.ts` (service role; lessons of admins,
+  coordinators and Englobal tutors, student tests left out). The import /
+  `PUT /api/lessons/<id>` warns an admin key when a lesson ends up with no
+  codes (`NO_MAP_CODES_WARNING`); it doesn't refuse.
 - `npm run build` runs in the pre-push hook. `npm test` runs vitest
   (not in the hook).
 
