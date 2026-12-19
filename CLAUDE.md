@@ -520,6 +520,13 @@ the trial card (`#trial`) while there is no request.
   (fading), grey dashed «Не перевірено» (fog). Legend bar under the map: tap a
   state to light only those skills. Nodes in learning order; click → panel
   with the skills (state + level); pan/zoom; the first next step pulses.
+  **Levels A1 and C1 / C2 ready (2026-12-19, plan К3's first question):**
+  `LEVEL_BANDS` A1 · A2 · B1 · B2 · C1 · C2 (`lib/map/star-layout.ts`); the
+  filter, «Мій рівень» and «За рівнями» show only the levels the map has
+  skills of (today A2 · B1 · B2); rings C1 (r 620) and C2 (r 740) outside B2
+  are drawn only when a cluster sits there, and the full view grows from
+  `layout.outer` (500 → the old -60 / -50 / 1120). A1 skills sit in «Основа».
+  So adding C1 / C2 / A1 nodes to `nodes.csv` needs no screen change.
   **Level filter** «Усі · A2 · B1 · B2» (opens on the nearest level not closed;
   «Усі» if none) is cumulative: a level lights itself
   and everything below (B1+ = «верхня частина B1» inside B1; labelled «рівні

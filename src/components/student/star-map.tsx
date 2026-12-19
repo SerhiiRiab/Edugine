@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
-import { levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
+import { LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
 // The student's map as a star chart (ported from the prototype): clusters are
@@ -43,27 +43,34 @@ function Chip({ state }: { state: ShownState }) {
 }
 
 /** Level filter: a level includes everything below it. */
-const BAND_RANK: Record<LevelBand, number> = { A2: 0, B1: 1, B2: 2 }
+const bandRank = (b: LevelBand) => LEVEL_BANDS.indexOf(b)
 function upToLevel(nodeLevel: string, level: LevelBand | null) {
   if (!level) return true
   const b = levelBand(nodeLevel)
-  return b !== null && BAND_RANK[b] <= BAND_RANK[level]
+  return b !== null && bandRank(b) <= bandRank(level)
 }
 
-const FULL_VIEW = { x: -60, y: -50, w: 1120 }
+/** The whole map in view: sized from the outermost ring in use (B2 = 500
+ *  gives the original -60 / -50 / 1120; C1 / C2 rings widen it). */
+function fullView(outer: number) {
+  const half = outer + 60
+  return { x: 500 - half, y: 510 - half, w: 2 * half }
+}
 
-// Deterministic background stars.
+// Deterministic background stars, in unit coordinates (scaled to the view).
 const STARS = (() => {
   let seed = 7
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   return Array.from({ length: 170 }, () => ({
-    cx: Math.round(rnd() * 1080 - 40), cy: Math.round(rnd() * 1080 - 40),
+    u: rnd() * 1080 - 540, v: rnd() * 1080 - 540,
     r: +(rnd() * 1.3 + 0.3).toFixed(1), o: +(rnd() * 0.6 + 0.15).toFixed(2),
   }))
 })()
 
 export function StarMap({ map }: { map: StudentMap }) {
   const layout = useMemo(() => starLayout(map.clusters, map.nodeEdges), [map])
+  const FULL_VIEW = useMemo(() => fullView(layout.outer), [layout])
+  const starScale = layout.outer / 500
   const byCode = useMemo(() => new Map(map.clusters.map(c => [c.code, c])), [map])
   const pos = useMemo(() => new Map(layout.clusters.map(c => [c.code, c])), [layout])
   const [sel, setSel] = useState<string | null>(null)
@@ -72,7 +79,10 @@ export function StarMap({ map }: { map: StudentMap }) {
   // «Мій рівень»: the level's skills written out over the sky (LevelView).
   // The star map itself stays as it is; this opens only on the button.
   const [sheet, setSheet] = useState(false)
-  const nearest = useMemo(() => levelSummary(map.clusters.flatMap(c => c.nodes)).nearest, [map])
+  const summary = useMemo(() => levelSummary(map.clusters.flatMap(c => c.nodes)), [map])
+  const nearest = summary.nearest
+  // Only the levels the map has skills of (A2 · B1 · B2 today; A1, C1, C2 once added).
+  const bands = summary.rows.map(r => r.band)
   const sheetLevel: LevelBand = level ?? nearest ?? 'B1'
   const [full, setFull] = useState(false)
   const [focus, setFocus] = useState<ShownState | null>(null)
@@ -112,7 +122,7 @@ export function StarMap({ map }: { map: StudentMap }) {
   const zoomBy = (f: number) => {
     const v = viewRef.current
     const cx = v.x + v.w / 2, cy = v.y + v.w / 2
-    const w = Math.min(1300, Math.max(300, v.w * f))
+    const w = Math.min(Math.max(1300, FULL_VIEW.w + 180), Math.max(300, v.w * f))
     zoomTo(cx - w / 2, cy - w / 2, w)
   }
 
@@ -196,7 +206,7 @@ export function StarMap({ map }: { map: StudentMap }) {
           </defs>
 
           <g opacity={0.7}>
-            {STARS.map((s, i) => <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#c9d6ff" opacity={s.o} />)}
+            {STARS.map((s, i) => <circle key={i} cx={Math.round(500 + s.u * starScale)} cy={Math.round(500 + s.v * starScale)} r={s.r} fill="#c9d6ff" opacity={s.o} />)}
           </g>
 
           {/* Rings: basics in the centre, harder further out. */}
@@ -249,7 +259,7 @@ export function StarMap({ map }: { map: StudentMap }) {
 
         <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
           <div role="group" aria-label="Рівень" className="flex rounded-xl border border-[#27346a] bg-[#0b1438e6] p-0.5 text-sm">
-            {([null, 'A2', 'B1', 'B2'] as const).map(l => (
+            {([null, ...bands] as const).map(l => (
               <button key={l ?? 'all'} type="button" aria-pressed={sheet ? sheetLevel === l : level === l} onClick={() => { setLevel(l); if (!l) setSheet(false) }}
                 className={`px-3 py-1.5 rounded-lg min-h-9 ${(sheet ? sheetLevel === l : level === l) ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
                 {l ?? 'Усі'}
@@ -363,7 +373,7 @@ function Constellation({ c, view, selected, level, focus, onOpen }: {
   )
 }
 
-const BANDS: LevelBand[] = ['A2', 'B1', 'B2']
+const BANDS: readonly LevelBand[] = LEVEL_BANDS
 
 /** One button, one place: opens «Мій рівень» and, once open, brings you
  *  back to the map. Top right on wide screens, a row under the map on phones. */
@@ -400,9 +410,10 @@ function LevelView({ map, layout, level, focus, onOpen }: {
 }) {
   const [lower, setLower] = useState(false)
   const rank = new Map(layout.clusters.map(c => [c.code, c.ring * 1000 + Math.hypot(c.x - 500, c.y - 500)]))
-  const below = BANDS.slice(0, BANDS.indexOf(level))
   const own = (n: MapNodeView) => levelBand(n.level) === level
   const lowerNodes = map.clusters.flatMap(c => c.nodes.filter(n => upToLevel(n.level, level) && !own(n)))
+  // Only lower levels the map has skills of.
+  const below = BANDS.slice(0, BANDS.indexOf(level)).filter(b => lowerNodes.some(n => levelBand(n.level) === b))
   const lowerCount = count(lowerNodes)
   const ownCount = count(map.clusters.flatMap(c => c.nodes.filter(own)))
   const shows = (n: MapNodeView) => own(n) || (lower && upToLevel(n.level, level))

@@ -3,8 +3,9 @@
 //
 // Geography = difficulty, and it never moves: the basics sit in the centre,
 // harder topics further out. Each cluster goes on one of four rings by the
-// average CEFR level of its skills (map_nodes.level): basics (A2–B1), B1,
-// upper B1, B2. On a ring, clusters keep the order of map_clusters.position,
+// average CEFR level of its skills (map_nodes.level): basics (A1–B1), B1,
+// upper B1, B2, and — once the map has such skills — C1 and C2 further out
+// (rings without clusters aren't drawn, so today's A2–B2 map looks the same). On a ring, clusters keep the order of map_clusters.position,
 // so grammar, vocabulary, speaking and reading stay in their own sectors.
 // Progress is shown by colour only.
 // Each cluster is a constellation: its nodes sit on a small circle in the
@@ -50,6 +51,9 @@ export interface StarLayout {
   clusters: LayoutCluster[]
   /** Only rings that hold a cluster. */
   rings: LayoutRing[]
+  /** Radius of the outermost ring in use (at least the B2 ring's 500):
+   *  the full view is sized from it. */
+  outer: number
 }
 
 export const CENTRE = 500
@@ -59,18 +63,20 @@ export const RINGS = [
   { r: 160, label: 'Основа', upTo: 0.8 },
   { r: 285, label: 'B1', upTo: 1.15 },
   { r: 380, label: 'Верхній B1', upTo: 1.45 },
-  { r: 500, label: 'B2', upTo: Infinity },
+  { r: 500, label: 'B2', upTo: 2.5 },
+  { r: 620, label: 'C1', upTo: 3.5 },
+  { r: 740, label: 'C2', upTo: Infinity },
 ] as const
 
 export const LEVEL_RANK: Record<string, number> = { A1: -1, A2: 0, B1: 1, 'B1+': 1.5, B2: 2, C1: 3, C2: 4 }
 
-/** Student-facing levels for the filter: B1+ belongs to B1. */
-export type LevelBand = 'A2' | 'B1' | 'B2'
+/** Student-facing levels for the filter, easiest first: B1+ belongs to B1.
+ *  The filter shows only the levels the map has skills of. */
+export const LEVEL_BANDS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
+export type LevelBand = typeof LEVEL_BANDS[number]
 export function levelBand(level: string): LevelBand | null {
-  if (level === 'A1' || level === 'A2') return 'A2'
-  if (level === 'B1' || level === 'B1+') return 'B1'
-  if (level === 'B2') return 'B2'
-  return null
+  if (level === 'B1+') return 'B1'
+  return (LEVEL_BANDS as readonly string[]).includes(level) ? level as LevelBand : null
 }
 
 export function territoryOf(state: MapState): Territory {
@@ -175,5 +181,6 @@ export function starLayout(clusters: LayoutClusterIn[], nodeEdges: MapEdge[]): S
   return {
     clusters: placed.map(({ ideal: _ideal, ...c }) => c),
     rings,
+    outer: Math.max(500, ...rings.map(r => r.r)),
   }
 }
