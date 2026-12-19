@@ -161,7 +161,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
   'word_choice:shared': {
     title: 'Word Choice · together',
     students: 'The whole class fills one text together: any student\'s choice shows for everyone.',
-    you: 'The shared text as it is filled.',
+    you: 'The shared text as it is filled, how many gaps are right so far (only you see it) and the answers.',
     next: 'Let the class agree on each gap, then "Show Answers", discuss, and "Next activity →".',
     buttons: [
       ['Show Answers', 'marks every gap right / wrong on all screens'],
@@ -171,7 +171,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
   'word_bank:individual': {
     title: 'Word Bank',
     students: 'Each student puts words from the bank into the gaps, then submits.',
-    you: 'The words each student has placed, live; green / red once they submit.',
+    you: 'How many submitted and which gaps the class missed; the text with the answers; each student\'s text with the words they placed, live, green / red once they submit.',
     next: 'Move on when most say "Submitted": "Next activity →".',
     buttons: [
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
@@ -180,7 +180,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
   'word_bank:shared': {
     title: 'Word Bank · together',
     students: 'The whole class fills one text together: any student can place or remove a word.',
-    you: 'The shared text as it is filled.',
+    you: 'The shared text as it is filled, how many gaps are right so far (only you see it) and the answers.',
     next: 'When the gaps are filled and agreed, "Show Answers", discuss, then "Next activity →".',
     buttons: [
       ['Show Answers', 'marks every gap right / wrong on all screens'],
