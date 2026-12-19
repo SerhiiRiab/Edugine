@@ -170,7 +170,7 @@ export default async function Home() {
         {/* Ordinary lessons vs lessons by the map */}
         <div className="mt-20 rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm">
           <div className="grid grid-cols-2 text-sm font-bold">
-            <div className="px-5 py-4 bg-slate-50 text-slate-500">Звичайні індивідуальні уроки</div>
+            <div className="px-5 py-4 bg-slate-50 text-slate-500">Звичайні уроки</div>
             <div className="px-5 py-4 bg-violet-600 text-white">Уроки за картою знань</div>
           </div>
           {([
