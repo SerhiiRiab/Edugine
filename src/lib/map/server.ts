@@ -1,5 +1,6 @@
 import 'server-only'
 import type { createAdminClient } from '@/lib/supabase/admin'
+import { topicCheckPrevious, topicCheckResult } from './topic-check'
 import {
   combineOutcomes, computeClusterStates, computeNodeStates, settingsFromRows,
   type AdaptiveSettings, type MapData, type MapState, type Outcome, type Responses,
@@ -74,17 +75,20 @@ export async function recomputeMap(
     if (responses.size === 0) return true
 
     const [{ data: prevClusters }, { data: prevNodes }] = await Promise.all([
-      admin.from('student_cluster_states').select('cluster_code, state').eq('student_id', studentId),
+      admin.from('student_cluster_states').select('cluster_code, state, provisional').eq('student_id', studentId),
       admin.from('student_node_states').select('node_code, state').eq('student_id', studentId),
     ])
-    const previous: Record<string, MapState> = Object.fromEntries((prevClusters ?? []).map(r => [r.cluster_code, r.state as MapState]))
+    const previous: Record<string, MapState> = focus
+      ? topicCheckPrevious((prevClusters ?? []) as Array<{ cluster_code: string; state: string; provisional?: boolean | null }>)
+      : Object.fromEntries((prevClusters ?? []).map(r => [r.cluster_code, r.state as MapState]))
     const previousNodes: Record<string, MapState> = Object.fromEntries((prevNodes ?? []).map(r => [r.node_code, r.state as MapState]))
 
     const allClusters = computeClusterStates(map, responses, previous)
     const allNodes = computeNodeStates(map, responses)
     const focusNodes = focus ? new Set(map.nodes.filter(n => n.cluster_code === focus.cluster).map(n => n.code)) : null
     const clusters = focus
-      ? Object.fromEntries(Object.entries(allClusters).filter(([code]) => code === focus.cluster))
+      ? { [focus.cluster]: topicCheckResult(allClusters[focus.cluster],
+          map.items.filter(i => i.cluster_code === focus.cluster && responses.has(i.item_code)).map(i => responses.get(i.item_code) as Outcome)) }
       : allClusters
     // A topic check leaves skills nobody answered as they were (a tutor may have set them).
     const nodes = focusNodes

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canOfferTopicCheck, latestResponses, nextTopicItem, remainingByCluster, topicCheckQueue, TOPIC_CHECK_MAX } from './topic-check'
+import { canOfferTopicCheck, topicCheckPrevious, topicCheckResult, latestResponses, nextTopicItem, remainingByCluster, topicCheckQueue, TOPIC_CHECK_MAX } from './topic-check'
 import { loadMap } from './test-seed'
 
 const map = loadMap()
@@ -55,5 +55,22 @@ describe('topic check (125)', () => {
     expect(r.get('A30')).toBe(false)
     expect(r.get('D1')).toBe(null)
     expect(r.has('X9')).toBe(false)
+  })
+
+  it('a mistake after «схоже, знаєте» is «Ростете», not «Забувається»', () => {
+    const prev = topicCheckPrevious([
+      { cluster_code: 'G3', state: 'knows', provisional: true },
+      { cluster_code: 'G1', state: 'knows', provisional: false },
+      { cluster_code: 'G2', state: 'border', provisional: false },
+    ])
+    expect(prev).toEqual({ G1: 'knows', G2: 'border' })
+  })
+
+  it('a mistake makes the topic «Ростете» even when the main test would say fog', () => {
+    const fog = { state: 'fog' as const, provisional: false, contradiction: false, untested: false }
+    expect(topicCheckResult(fog, [true, false]).state).toBe('border')
+    expect(topicCheckResult(fog, [null, null]).state).toBe('fog')
+    const knows = { ...fog, state: 'knows' as const }
+    expect(topicCheckResult(knows, [true])).toBe(knows)
   })
 })
