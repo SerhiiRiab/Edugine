@@ -358,7 +358,7 @@ function FilledSentence({ item, fills, results, dark = false, showCorrect = fals
   )
 }
 
-function Controls({ isLesson, isLastActivity, isAdvancing, onNextActivity, onEndLesson, onEndGame }: {
+export function Controls({ isLesson, isLastActivity, isAdvancing, onNextActivity, onEndLesson, onEndGame }: {
   isLesson: boolean; isLastActivity: boolean; isAdvancing: boolean
   onNextActivity: () => void; onEndLesson: () => void; onEndGame: () => void
 }) {

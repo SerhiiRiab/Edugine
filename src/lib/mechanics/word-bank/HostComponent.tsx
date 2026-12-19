@@ -95,6 +95,7 @@ interface HostParticipant {
   totalSwipes: number
   wbFills?: (string | null)[]
   wbResults?: boolean[]
+  wbLive?: (string | null)[]  // what's placed before Submit (word_bank_individual_fill)
 }
 
 // ── Passage display for host (read-only mirror) ───────────────────────────────
@@ -220,6 +221,24 @@ export function WordBankIndividualHostPanel({
                   <p className="text-[10px] text-slate-400">pts</p>
                 </div>
               </div>
+
+              {/* Before Submit: what the student has placed so far */}
+              {!submitted && combinedBlanks.length > 0 && (
+                <div className="space-y-1 border-t border-slate-100 pt-2">
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">
+                    Placed {p.wbLive?.filter(Boolean).length ?? 0}/{combinedBlanks.length}
+                  </p>
+                  {combinedBlanks.map((_, bi) => {
+                    const fill = p.wbLive?.[bi] ?? null
+                    return (
+                      <div key={bi} className="flex items-start gap-2 text-xs">
+                        <span className="w-4 text-right text-slate-300 tabular-nums shrink-0">{bi + 1}.</span>
+                        <span className={fill ? 'font-semibold text-slate-700' : 'text-slate-300'}>{fill ?? '___'}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
 
               {/* Per-blank results after submission */}
               {submitted && p.wbFills && p.wbResults && combinedBlanks.length > 0 && (

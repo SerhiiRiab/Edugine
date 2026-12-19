@@ -133,6 +133,22 @@ export function SequencePlayerPanel({
 
   useEffect(() => { setOrder(shuffleArray(items)); setSubmitted(false); setScore(0) }, [activityIndex, items])
 
+  // The host sees each student's order as it changes (350 ms after the last move).
+  const submittedRef = useRef(false)
+  useEffect(() => { submittedRef.current = submitted }, [submitted])
+  useEffect(() => {
+    if (submittedRef.current) return
+    const ids = order.map(i => i.id)
+    const t = setTimeout(() => {
+      if (submittedRef.current) return
+      channelRef.current?.send({
+        type: 'broadcast', event: 'sequence_individual_order',
+        payload: { participantId: participantIdRef.current, activityIndex: activityIndexRef.current, order: ids },
+      })
+    }, 350)
+    return () => clearTimeout(t)
+  }, [order, channelRef])
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   )
@@ -209,6 +225,7 @@ export function SequencePlayerPanel({
         questionIndex: 0, correct: correct === items.length, score: correct,
         activityIndex: activityIndexRef.current,
         sequenceCorrectCount: correct, sequenceTotal: items.length,
+        sequenceOrder: order.map(it => it.id),
       },
     })
 
