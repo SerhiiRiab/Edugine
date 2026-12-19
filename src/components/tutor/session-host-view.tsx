@@ -45,7 +45,9 @@ import { TrueFalseHostPanel, TrueFalseVoteHostPanel } from '@/lib/mechanics/true
 import { TrueFalseVotePlayerPanel } from '@/lib/mechanics/true-false/PlayerComponent'
 import { MultipleChoiceHostPanel, MultipleChoiceVoteHostPanel } from '@/lib/mechanics/multiple-choice/HostComponent'
 import { MultipleChoiceVotePlayerPanel } from '@/lib/mechanics/multiple-choice/PlayerComponent'
-import { FillTheGapHostPanel, FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
+import { FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
+import { SentenceBuilderHostPanel } from '@/lib/mechanics/sentence-builder/HostComponent'
+import { FindTheMistakeHostPanel } from '@/lib/mechanics/find-the-mistake/HostComponent'
 import type { WordBankSharedState } from '@/lib/mechanics/word-bank/types'
 import { WordBankIndividualHostPanel, WordBankSharedHostPanel } from '@/lib/mechanics/word-bank/HostComponent'
 import { WordBankSharedPlayerPanel } from '@/lib/mechanics/word-bank/PlayerComponent'
@@ -225,6 +227,9 @@ interface CardItem {
   correctIndex?: number
   sentence?: string
   blanks?: Array<{ answer: string; options?: string[] }>
+  // Sentence Builder
+  prompt?: string
+  extras?: string[]
   // Word Bank
   text?: string
   wordBank?: string[]
@@ -345,6 +350,10 @@ interface ParticipantGameState {
   ctmCorrect?: boolean          // correct_the_mistake individual: result once checked
   ftgAnswers?: Record<number, { fills: (string | null)[]; results: boolean[] }>  // fill_the_gap individual: checked fills + results per questionIndex
   ftgLive?: { questionIndex: number; fills: (string | null)[] }  // fill_the_gap individual: what they're filling in now
+  quizAnswers?: Record<number, { answer: Record<string, unknown>; correct: boolean }>  // sentence_builder / find_the_mistake: checked answer per questionIndex
+  seqLive?: string[]            // sequence individual: item ids in the student's current order
+  seqOrder?: string[]           // sequence individual: the order they submitted
+  wbLive?: (string | null)[]    // word_bank individual: what's placed in each blank before Submit
 }
 
 interface Props {
@@ -1129,6 +1138,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           sortingCorrectCount?: number; sortingTotal?: number
           sequenceCorrectCount?: number; sequenceTotal?: number
           ftgFills?: (string | null)[]; ftgResults?: boolean[]
+          quizAnswer?: Record<string, unknown>
+          sequenceOrder?: string[]
         }
         if (!p.participantId) return
         setParticipants(prev => prev.map(x => {
@@ -1147,6 +1158,12 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             ...(p.sequenceCorrectCount !== undefined && { sequenceCorrectCount: p.sequenceCorrectCount, sequenceTotal: p.sequenceTotal }),
             ...(p.ftgResults !== undefined && (p.activityIndex === undefined || p.activityIndex === currentActivityIndexRef.current) && {
               ftgAnswers: { ...x.ftgAnswers, [p.questionIndex]: { fills: p.ftgFills ?? [], results: p.ftgResults } },
+            }),
+            ...(p.quizAnswer !== undefined && (p.activityIndex === undefined || p.activityIndex === currentActivityIndexRef.current) && {
+              quizAnswers: { ...x.quizAnswers, [p.questionIndex]: { answer: p.quizAnswer, correct: p.correct } },
+            }),
+            ...(Array.isArray(p.sequenceOrder) && (p.activityIndex === undefined || p.activityIndex === currentActivityIndexRef.current) && {
+              seqOrder: p.sequenceOrder,
             }),
           }
         }))
@@ -1173,6 +1190,20 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         setParticipants(prev => prev.map(x =>
           x.id === p.participantId ? { ...x, ftgLive: { questionIndex: p.questionIndex, fills: p.fills } } : x
         ))
+      })
+      // ── Sequence individual: the student's order while they sort ────────────
+      .on('broadcast', { event: 'sequence_individual_order' }, ({ payload }) => {
+        const p = payload as { participantId: string; activityIndex?: number; order: string[] }
+        if (!p.participantId || !Array.isArray(p.order)) return
+        if (p.activityIndex !== undefined && p.activityIndex !== currentActivityIndexRef.current) return
+        setParticipants(prev => prev.map(x => (x.id === p.participantId ? { ...x, seqLive: p.order } : x)))
+      })
+      // ── Word Bank individual: what's placed before Submit ───────────────────
+      .on('broadcast', { event: 'word_bank_individual_fill' }, ({ payload }) => {
+        const p = payload as { participantId: string; activityIndex?: number; fills: (string | null)[] }
+        if (!p.participantId || !Array.isArray(p.fills)) return
+        if (p.activityIndex !== undefined && p.activityIndex !== currentActivityIndexRef.current) return
+        setParticipants(prev => prev.map(x => (x.id === p.participantId ? { ...x, wbLive: p.fills } : x)))
       })
       // ── Activity / game complete (per-participant) ──────────────────────────
       .on('broadcast', { event: 'story_state_update' }, ({ payload }) => {
@@ -2025,6 +2056,14 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           ctmAnswers: undefined,
           ftgAnswers: undefined,
           ftgLive: undefined,
+          quizAnswers: undefined,
+          seqLive: undefined,
+          seqOrder: undefined,
+          sequenceCorrectCount: undefined,
+          sequenceTotal: undefined,
+          wbLive: undefined,
+          wbFills: undefined,
+          wbResults: undefined,
         })))
         setMirrorCardIndex(0)
         setMirrorFlash(null)
@@ -2384,6 +2423,14 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         ctmAnswers: undefined,
         ftgAnswers: undefined,
         ftgLive: undefined,
+        quizAnswers: undefined,
+        seqLive: undefined,
+        seqOrder: undefined,
+        sequenceCorrectCount: undefined,
+        sequenceTotal: undefined,
+        wbLive: undefined,
+        wbFills: undefined,
+        wbResults: undefined,
       })))
       setMirrorCardIndex(0)
       setMirrorFlash(null)
@@ -4954,11 +5001,25 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               />
             )}
 
-            {/* ── SENTENCE BUILDER / FIND THE MISTAKE (self-paced quizzes) ─ */}
-            {(currentMechanicId === 'sentence_builder' || currentMechanicId === 'find_the_mistake') && (
-              <FillTheGapHostPanel
+            {/* ── SENTENCE BUILDER — what each student built ───────────── */}
+            {currentMechanicId === 'sentence_builder' && (
+              <SentenceBuilderHostPanel
                 participants={participants}
-                totalItems={currentActivityItems.length}
+                items={currentActivityItems.map(i => ({ id: i.id, sentence: i.sentence ?? '', extras: i.extras ?? [], prompt: i.prompt }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
+            {/* ── FIND THE MISTAKE — the word each student tapped ───────── */}
+            {currentMechanicId === 'find_the_mistake' && (
+              <FindTheMistakeHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({ id: i.id, incorrect: i.incorrect ?? '', correct: i.correct ?? '' }))}
                 isLastActivity={isLastActivity}
                 isAdvancing={isAdvancing}
                 isLesson={isLesson}

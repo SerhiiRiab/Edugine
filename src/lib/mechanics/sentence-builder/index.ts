@@ -28,8 +28,8 @@ export const sentenceBuilderDefinition: MechanicDefinition<SentenceBuilderConfig
   skill_category: 'knowledge-check',
   skill_categories: ['knowledge-check'],
 
-  // Live sessions render the PlayerPanel (player-view.tsx) and the shared
-  // FillTheGapHostPanel (session-host-view.tsx); these slots are unused.
+  // Live sessions render the PlayerPanel (player-view.tsx) and the host
+  // panel in HostComponent.tsx (session-host-view.tsx); these slots are unused.
   HostComponent: () => null,
   PlayerComponent: () => null,
   ContentEditor: EditorStub,

@@ -115,6 +115,31 @@ function OrderMirror({
   )
 }
 
+// ── StudentOrder — one student's order on the host's card: live while they
+// sort, green / red by position once they submit ─────────────────────────────
+
+function StudentOrder({ order, items, checked }: { order?: string[]; items: SequenceRuntimeItem[]; checked: boolean }) {
+  if (!order || order.length === 0) return null
+  const byId = new Map(items.map(i => [i.id, i]))
+  return (
+    <ol className="space-y-1 border-t border-slate-100 pt-2">
+      {order.map((id, i) => {
+        const item = byId.get(id)
+        if (!item) return null
+        const right = items[i]?.id === id
+        return (
+          <li key={id} className={`flex items-start gap-2 rounded-lg px-2 py-1 text-xs ${
+            !checked ? 'bg-slate-50 text-slate-700' : right ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
+          }`}>
+            <span className="w-4 text-right tabular-nums shrink-0 opacity-60">{i + 1}.</span>
+            <span className={checked ? 'font-semibold' : ''}>{item.text}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 // ── SequenceIndividualHostPanel ────────────────────────────────────────────────
 
 export interface SequenceHostParticipant {
@@ -124,6 +149,8 @@ export interface SequenceHostParticipant {
   score: number
   sequenceCorrectCount?: number
   sequenceTotal?: number
+  seqLive?: string[]   // the student's order while sorting (sequence_individual_order)
+  seqOrder?: string[]  // the order they submitted
 }
 
 export interface SequenceIndividualHostPanelProps {
@@ -180,6 +207,7 @@ export function SequenceIndividualHostPanel({
                   <p className="text-[10px] text-slate-400">pts</p>
                 </div>
               </div>
+              <StudentOrder order={p.seqOrder ?? p.seqLive} items={items} checked={p.seqOrder !== undefined} />
               <div className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${p.online ? 'bg-emerald-400' : 'bg-slate-300'}`} />
                 <span className="text-xs text-slate-400">{p.online ? 'Live' : 'Disconnected'}</span>

@@ -190,6 +190,19 @@ export function WordBankPlayerPanel({
     setResults([])
   }, [combinedBlanks.length])
 
+  // The host sees what the student has placed so far, at every change.
+  const liveSent = useRef(false)
+  useEffect(() => {
+    if (submitted || fills.length === 0) return
+    if (!liveSent.current && fills.every(f => f === null)) return // nothing placed yet
+    liveSent.current = true
+    channelRef.current?.send({
+      type: 'broadcast', event: 'word_bank_individual_fill',
+      payload: { participantId: participantIdRef.current, activityIndex: activityIndexRef.current, fills: fills.map(f => f?.word ?? null) },
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fills])
+
   const finishGameRef = useRef<() => void>(() => {})
 
   function finishGame() {

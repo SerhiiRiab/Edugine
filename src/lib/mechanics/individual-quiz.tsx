@@ -2,7 +2,8 @@
 
 // Shared plumbing for self-paced individual quizzes in a live session
 // (Sentence Builder, Find the Mistake): the same broadcasts and progress rows
-// as Fill the Gap, so the host's FillTheGapHostPanel tracks them unchanged.
+// as Fill the Gap; the answer itself ({ text } / { word }) also goes to the
+// host as `quizAnswer`, shown by QuizIndividualHostPanel.
 
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -102,6 +103,7 @@ export function useIndividualQuiz<Item extends { id: string }>(props: Individual
         correct,
         score: scoreRef.current,
         activityIndex,
+        quizAnswer: payload,
       },
     })
     if (participantId) {
