@@ -170,8 +170,17 @@ export default async function HostPage({
     translation: (i.data as { translation?: string; back?: string }).translation ?? (i.data as { back?: string }).back ?? '',
     explanation: (i.data as { explanation?: string }).explanation,
     isCorrect: (i.data as { isCorrect?: boolean }).isCorrect ?? true,
+    // Same fields as the lesson mapping above, so a single activity's host
+    // panels see what they see in a lesson (sentence, options, statement…).
+    statement: (i.data as { statement?: string }).statement,
+    isTrue: (i.data as { isTrue?: boolean }).isTrue,
+    question: (i.data as { question?: string }).question,
+    options: (i.data as { options?: string[] }).options,
+    correctIndex: (i.data as { correctIndex?: number }).correctIndex,
+    sentence: (i.data as { sentence?: string }).sentence,
+    headline: (i.data as { headline?: string }).headline,
     text: (i.data as { text?: string }).text,
-    blanks: (i.data as { blanks?: Array<{ answer: string }> }).blanks,
+    blanks: (i.data as { blanks?: Array<{ answer: string; options?: string[] }> }).blanks,
     wordBank: (i.data as { wordBank?: string[] }).wordBank,
     name: (i.data as { name?: string }).name,
     blocks: (i.data as { blocks?: string[] }).blocks,
