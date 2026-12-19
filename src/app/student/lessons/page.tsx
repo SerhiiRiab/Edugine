@@ -3,7 +3,7 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { loadStudentLessons } from '@/lib/live-results/student'
 import { MyLessonsList } from '@/components/student/my-lessons'
 
-export const metadata = { title: 'Мої уроки — Edugine' }
+export const metadata = { title: 'Мої уроки — EnGlobal' }
 
 export default async function StudentLessonsPage() {
   const profile = await requireRole((r) => r === 'student', '/start/login')

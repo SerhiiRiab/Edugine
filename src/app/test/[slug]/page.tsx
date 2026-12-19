@@ -15,7 +15,7 @@ interface Props {
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'My English Map — Edugine',
+  title: 'My English Map — EnGlobal',
   robots: { index: false, follow: false },
 }
 
@@ -46,7 +46,7 @@ export default async function PublicTestPage({ params, searchParams }: Props) {
         <div className="text-center mb-8">
           <span className="inline-flex items-center gap-2">
             <EdugineMark className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
+            <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
           </span>
         </div>
 

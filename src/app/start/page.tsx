@@ -9,7 +9,7 @@ import { loadMainTestSlug, startNextPath } from '@/lib/student/main-test'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 
 export const metadata: Metadata = {
-  title: 'My English Map — Edugine',
+  title: 'My English Map — EnGlobal',
   description: 'Пройдіть короткий тест і одразу отримайте свою карту англійської.',
   robots: { index: false, follow: false },
 }
@@ -33,7 +33,7 @@ export default async function StartPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
             <EdugineMark className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
+            <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
           </Link>
         </div>
 

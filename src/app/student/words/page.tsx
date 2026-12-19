@@ -3,7 +3,7 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { loadMyWords } from '@/lib/my-words'
 import { MyWordsManager } from '@/components/student/my-words'
 
-export const metadata = { title: 'My Vocabulary — Edugine' }
+export const metadata = { title: 'My Vocabulary — EnGlobal' }
 
 export default async function MyWordsPage() {
   const profile = await requireRole((r) => r === 'student', '/start/login')
