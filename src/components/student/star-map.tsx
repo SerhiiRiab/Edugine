@@ -107,7 +107,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
   const sheetLevel: LevelBand = level ?? nearest ?? 'B1'
   const [full, setFull] = useState(false)
   const [focus, setFocus] = useState<ShownState | null>(null)
-  // «Бізнес»: lights only the work / business topics, at every level (replaces the level filter while on).
+  // «Бізнес»: lights only the work / business topics; adds to the level filter (owner, 2026-12-20: B1 + Бізнес = business skills up to B1).
   const [business, setBusiness] = useState(false)
   // Opens closer in, on the student's level (homeRadius); «⤢ Уся карта» shows everything.
   const compact = useRef(false)
@@ -294,8 +294,8 @@ export function StarMap({ map, lessons, wishes, checks }: {
         <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
           <div role="group" aria-label="Рівень" className="flex rounded-xl border border-[#27346a] bg-[#0b1438e6] p-0.5 text-sm">
             {([null, ...bands] as const).map(l => (
-              <button key={l ?? 'all'} type="button" aria-pressed={!business && (sheet ? sheetLevel === l : level === l)} onClick={() => { setBusiness(false); setLevel(l); if (!l) setSheet(false); if (!sel) { const h = homeOf(l); zoomTo(h.x, h.y, h.w) } }}
-                className={`px-3 py-1.5 rounded-lg min-h-9 ${!business && (sheet ? sheetLevel === l : level === l) ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
+              <button key={l ?? 'all'} type="button" aria-pressed={sheet ? sheetLevel === l : level === l} onClick={() => { setLevel(l); if (!l) setSheet(false); if (!sel) { const h = homeOf(l); zoomTo(h.x, h.y, h.w) } }}
+                className={`px-3 py-1.5 rounded-lg min-h-9 ${(sheet ? sheetLevel === l : level === l) ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
                 {l ?? 'Усі'}
               </button>
             ))}
@@ -306,7 +306,6 @@ export function StarMap({ map, lessons, wishes, checks }: {
               const on = !business
               setBusiness(on)
               if (on) setSheet(false)
-              if (!sel) { const v = on ? FULL_VIEW : homeOf(level); zoomTo(v.x, v.y, v.w) }
             }}
             className={`mt-1 rounded-xl border px-3 py-1.5 min-h-9 text-sm ${business ? 'border-[#ffd166] bg-[#3a3416] text-[#ffe09a]' : 'border-[#27346a] bg-[#0b1438e6] text-[#a0abcc] hover:text-white'}`}>
             💼 Бізнес{business ? ' ✕' : ''}
@@ -376,7 +375,7 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
 }) {
   const node = new Map(view.nodes.map(n => [n.code, n]))
   const shown = (code: string): ShownState => { const n = node.get(code); return n ? shownNode(n, view.provisional) : 'fog' }
-  const lit = (code: string) => (business ? isBusinessCluster(c.code) : upToLevel(node.get(code)?.level ?? '', level)) && (!focus || shown(code) === focus)
+  const lit = (code: string) => (!business || isBusinessCluster(c.code)) && upToLevel(node.get(code)?.level ?? '', level) && (!focus || shown(code) === focus)
   const any = c.nodes.some(n => lit(n.code))
   const at = new Map(c.nodes.map(n => [n.code, n]))
   return (
