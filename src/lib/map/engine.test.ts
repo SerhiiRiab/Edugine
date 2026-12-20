@@ -30,9 +30,9 @@ function simulate(answer: (item: MapItem) => Outcome, settings = DEFAULT_SETTING
 
 describe('seed data', () => {
   it('loads the whole map', () => {
-    expect(map.clusters).toHaveLength(43)
-    expect(map.nodes).toHaveLength(200)
-    expect(map.nodeEdges).toHaveLength(143)
+    expect(map.clusters).toHaveLength(47)
+    expect(map.nodes).toHaveLength(219)
+    expect(map.nodeEdges).toHaveLength(166)
     expect(map.items).toHaveLength(73)
     expect(full.items).toHaveLength(204)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
@@ -58,6 +58,16 @@ describe('seed data', () => {
     }
   })
 
+  it('128: the business topics are on the map but stay out of the adaptive test', () => {
+    for (const code of ['L10', 'L11', 'F11', 'W2']) {
+      expect(map.clusters.find(c => c.code === code)?.block, code).toBeNull()
+      expect(full.items.some(i => i.cluster_code === code), code).toBe(false)
+      expect(map.nodes.some(n => n.cluster_code === code), code).toBe(true)
+    }
+    expect(map.clusters.find(c => c.code === 'F11')?.check_method).toBe('speaking')
+    expect(map.clusters.find(c => c.code === 'W2')?.check_method).toBe('speaking')
+  })
+
   it('116: the A2 clusters without main-test items stay out of the adaptive test', () => {
     for (const code of ['G15', 'G16', 'F6']) {
       expect(map.clusters.find(c => c.code === code)?.block).toBeNull()
@@ -76,8 +86,9 @@ describe('seed data', () => {
     }
   })
 
+  // L10 / L11 (128) get their set D items in the next wave; drop them from this list then.
   it('126: every skill the test can check has an item, set D included (G3.2 aside)', () => {
-    const testClusters = new Set(full.clusters.filter(c => c.check_method === 'test' && !['G20', 'L9', 'R3'].includes(c.code)).map(c => c.code))
+    const testClusters = new Set(full.clusters.filter(c => c.check_method === 'test' && !['G20', 'L9', 'R3', 'L10', 'L11'].includes(c.code)).map(c => c.code))
     const covered = new Set(full.items.map(i => i.node_code))
     const missing = full.nodes.filter(n => testClusters.has(n.cluster_code) && !covered.has(n.code)).map(n => n.code)
     expect(missing).toEqual(['G3.2'])

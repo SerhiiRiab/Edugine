@@ -557,7 +557,13 @@ the trial card (`#trial`) while there is no request.
   at the end of its activities 1, 2, 5; the two texts with their questions as
   new activities at the end). Now every skill the test checks has an item
   (engine test «126»); only G3.2 has none (a short item can't tell it from
-  Past Simple). C2 (G20, L9, R3) after the review. The latest full seed migration is **119** (`119_map_test_c1.sql`): the test's
+  Past Simple). C2 (G20, L9, R3) after the review. The latest full seed migration is **128** (`128_map_business.sql`, 47 clusters,
+  219 nodes; it now carries sets C and D too, so `ITEM_MIGRATIONS` is empty):
+  **Business English B1–B2** (owner approved 2026-12-20) — L10 business
+  vocabulary, L11 negotiations (both `test`, block NULL, set D items to
+  come), F11 business conversation and W2 business letters (tutor-judged);
+  shown to everyone, not in the entry test. Before that, **119**
+  (`119_map_test_c1.sql`): the test's
   **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
   `map_clusters.block` allows it), 13 items of set **C** (C1–C13 in
   `bank.md`), gate `upper_gate_min_ratio` = 0.6 after the upper block
