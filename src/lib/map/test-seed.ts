@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { MapData, MapItem } from './engine'
 
-/** The latest migration carrying the whole generated seed (089, regenerated in 116, 118 and 119). */
-const SEED_MIGRATION = '119_map_test_c1.sql'
-/** Later migrations that only add map_items rows (124: set D). */
-const ITEM_MIGRATIONS = ['124_map_set_d.sql', '126_map_set_d_wave2.sql']
+/** The latest migration carrying the whole generated seed (089, regenerated in 116, 118, 119 and 128; since 128 it also carries sets C and D). */
+const SEED_MIGRATION = '128_map_business.sql'
+/** Later migrations that only add map_items rows (124 / 126 are inside 128 now). */
+const ITEM_MIGRATIONS: string[] = []
 
 export function loadMap(): MapData {
   const sql = readFileSync(join(__dirname, '../../../supabase/migrations/' + SEED_MIGRATION), 'utf8')
