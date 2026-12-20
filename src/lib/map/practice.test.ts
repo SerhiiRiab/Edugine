@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyPractice, canCarryMapCode, checkActivityMapCode, kyivDay, practiceOutcome, type PracticeEvidence } from './practice'
+import { applyPractice, canCarryMapCode, checkActivityMapCode, kyivDay, newPracticeRows, practiceChanges, practiceOutcome, type PracticeEvidence, type PracticeRow } from './practice'
 
 const ev = (kind: 'production' | 'recognition', outcome: 'success' | 'struggle' | 'neutral', answeredAt: string, sessionId = answeredAt): PracticeEvidence =>
   ({ kind, outcome, answeredAt, sessionId })
@@ -117,5 +117,48 @@ describe('checkActivityMapCode', () => {
     expect(checkActivityMapCode('G11', 'talk_time', known)).toHaveProperty('error')
     expect(checkActivityMapCode('F2', 'fill_the_gap', known)).toHaveProperty('error')
     expect(checkActivityMapCode('W1.1', 'fill_the_gap', known)).toHaveProperty('error')
+  })
+})
+
+describe('newPracticeRows', () => {
+  const base = { session_id: 's1', incorrect: null, answered_at: '2026-12-10T10:00:00Z', recorded_at: '2026-12-10T10:00:05Z' }
+  it('codes, scores and skips what does not count', () => {
+    const rows = newPracticeRows([
+      { ...base, id: 'r1', set_id: 'a', mechanic_id: 'fill_the_gap', correct: 9, total: 10 },
+      { ...base, id: 'r2', set_id: 'b', mechanic_id: 'word_choice', correct: 1, total: 5 },
+      { ...base, id: 'r3', set_id: 'x', mechanic_id: 'fill_the_gap', correct: 9, total: 10 },   // no code
+      { ...base, id: 'r4', set_id: 'c', mechanic_id: 'talk_time', correct: 9, total: 10 },      // unscored
+      { ...base, id: 'r5', set_id: 'a', mechanic_id: 'fill_the_gap', correct: 1, total: 2 },    // too few
+    ], new Map(), { a: 'G11.3', b: 'G11', c: 'G2' })
+    expect(rows.map(r => [r.result_id, r.code, r.kind, r.outcome])).toEqual([
+      ['r1', 'G11.3', 'production', 'success'],
+      ['r2', 'G11', 'recognition', 'struggle'],
+    ])
+  })
+  it('reads a result again only when it was redone', () => {
+    const r = { ...base, id: 'r1', set_id: 'a', mechanic_id: 'fill_the_gap', correct: 9, total: 10 }
+    expect(newPracticeRows([r], new Map([['r1', '2026-12-10T10:00:05Z']]), { a: 'G1' })).toHaveLength(0)
+    expect(newPracticeRows([r], new Map([['r1', '2026-12-10T09:00:00Z']]), { a: 'G1' })).toHaveLength(1)
+  })
+})
+
+describe('practiceChanges', () => {
+  const row = (code: string, kind: 'production' | 'recognition', outcome: 'success' | 'struggle', at: string, session = at): PracticeRow =>
+    ({ result_id: code + at, code, kind, outcome, correct: 0, total: 5, session_id: session, answered_at: at, result_recorded_at: at })
+  const clusterOf = new Map([['G11.3', 'G11'], ['G11.1', 'G11']])
+  it('a skill code moves the skill up, the topic only down', () => {
+    const ev = [row('G11.3', 'production', 'success', '2026-12-10T10:00:00Z'), row('G11.3', 'production', 'success', '2026-12-12T10:00:00Z')]
+    expect(practiceChanges(['G11.3'], clusterOf, new Map(), ev)).toEqual([{ scope: 'node', code: 'G11.3', state: 'knows', prev: 'fog' }])
+    const bad = [row('G11.3', 'production', 'struggle', '2026-12-10T10:00:00Z'), row('G11.1', 'recognition', 'struggle', '2026-12-12T10:00:00Z')]
+    const current = new Map([['G11', { state: 'knows' as const, since: '2026-12-01T00:00:00Z' }], ['G11.3', { state: 'knows' as const, since: null }]])
+    expect(practiceChanges(['G11.3', 'G11.1'], clusterOf, current, bad)).toEqual([
+      { scope: 'node', code: 'G11.1', state: 'border', prev: 'fog' },
+      { scope: 'cluster', code: 'G11', state: 'fading', prev: 'knows' },
+    ])
+  })
+  it('a topic code moves the topic up', () => {
+    const ev = [row('G11', 'recognition', 'success', '2026-12-10T10:00:00Z')]
+    expect(practiceChanges(['G11'], clusterOf, new Map([['G11', { state: 'border', since: null }]]), ev))
+      .toEqual([{ scope: 'cluster', code: 'G11', state: 'passive', prev: 'border' }])
   })
 })

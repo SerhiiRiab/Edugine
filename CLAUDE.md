@@ -401,6 +401,14 @@ the trial card (`#trial`) while there is no request.
   the last two counted results are struggles in different lessons. Only
   evidence after the code's last non-practice change counts. History and
   states use the new source `practice`. Guests never count.
+- **When:** `applyPendingPractice` (`lib/map/practice-server.ts`) runs at the
+  start of `loadStudentMap` (the student's pages and the staff student
+  pages): new or redone results → `map_practice` (`newPracticeRows`), then
+  `practiceChanges` for the codes just practised — a skill code moves that
+  skill (every rule) and its topic only down (one skill doesn't make a topic
+  known); a topic code moves the topic. Only students who already have a map
+  (took the test). History note «Live lesson exercises»; the coordinator
+  report's «From exercises» counts students per topic.
 
 ## Lesson vocabulary (stage 4·0, 111)
 - `lessons.vocabulary` jsonb `[{ word, meaning, example?, translations? }]`,

@@ -25,6 +25,8 @@ const report = buildReport({
     { student_id: 's3', scope: 'cluster', code: 'G3', state: 'knows', prev_state: 'border', source: 'tutor' },
     { student_id: 's3', scope: 'cluster', code: 'G3', state: 'knows', prev_state: 'border', source: 'lesson' },
     { student_id: 's1', scope: 'cluster', code: 'G3', state: 'knows', prev_state: null, source: 'test' },
+    { student_id: 's2', scope: 'cluster', code: 'G3', state: 'passive', prev_state: 'border', source: 'practice' },
+    { student_id: 's2', scope: 'cluster', code: 'G3', state: 'border', prev_state: 'fog', source: 'practice' },
   ],
   responses: [
     { student_id: 's1', item_code: 'A7', cluster_code: 'G3', mechanic_id: 'fill_the_gap', answer_raw: ftg('have never been'), auto_correct: true },
@@ -39,7 +41,7 @@ const report = buildReport({
 describe('coordinator report', () => {
   it('counts states, provisional share, contradictions, tutor disagreement', () => {
     const g3 = report.clusters.find(c => c.code === 'G3')!
-    expect(g3).toMatchObject({ students: 3, knows: 2, border: 1, provisional: 1, contradictions: 1, tutorDisagree: 1 })
+    expect(g3).toMatchObject({ students: 3, knows: 2, border: 1, provisional: 1, contradictions: 1, tutorDisagree: 1, fromPractice: 1 })
     expect(g3.provisionalShare).toBe(0.5)
     expect(report.clusters.find(c => c.code === 'G11')!.provisionalShare).toBeNull()
   })

@@ -119,3 +119,99 @@ export function checkActivityMapCode(
   if (isTutorJudgedCode(code)) return { error: `${code}: speaking and writing are judged by the tutor, not by exercises.` }
   return { code }
 }
+
+// ── From live results to map changes ────────────────────────────────────────
+
+/** A live_lesson_results row (106) of one student. */
+export interface LiveResultRow {
+  id: string
+  session_id: string
+  set_id: string | null
+  mechanic_id: string | null
+  correct: number | null
+  incorrect: number | null
+  total: number | null
+  answered_at: string | null
+  recorded_at: string
+}
+
+/** A map_practice row (127). */
+export interface PracticeRow {
+  result_id: string
+  code: string
+  kind: PracticeKind
+  outcome: PracticeOutcome
+  correct: number
+  total: number
+  session_id: string
+  answered_at: string
+  result_recorded_at: string
+}
+
+/**
+ * Results not yet read (or redone since: a newer recorded_at) on activities
+ * that carry a code → practice rows. Results that don't count (no code, an
+ * unscored mechanic, fewer than 3 answers) give nothing.
+ */
+export function newPracticeRows(
+  results: readonly LiveResultRow[],
+  read: ReadonlyMap<string, string>,
+  setCodes: Readonly<Record<string, string>>,
+): PracticeRow[] {
+  const out: PracticeRow[] = []
+  for (const r of results) {
+    const seen = read.get(r.id)
+    if (seen && seen >= r.recorded_at) continue
+    const code = r.set_id ? setCodes[r.set_id] : undefined
+    const kind = r.mechanic_id ? PRACTICE_KIND[r.mechanic_id] : undefined
+    if (!code || !kind || isTutorJudgedCode(code)) continue
+    const o = practiceOutcome(r.correct, r.incorrect, r.total)
+    if (!o) continue
+    out.push({
+      result_id: r.id, code, kind, outcome: o.outcome, correct: o.correct, total: o.total,
+      session_id: r.session_id, answered_at: r.answered_at ?? r.recorded_at, result_recorded_at: r.recorded_at,
+    })
+  }
+  return out
+}
+
+export interface CodeState { state: MapState; since: string | null }
+export interface PracticeChange { scope: 'cluster' | 'node'; code: string; state: MapState; prev: MapState }
+
+const asEvidence = (r: PracticeRow): PracticeEvidence =>
+  ({ kind: r.kind, outcome: r.outcome, sessionId: r.session_id, answeredAt: r.answered_at })
+
+/**
+ * The map changes the practice implies for the codes just practised.
+ * A skill code moves that skill (every rule) and its topic (only down: one
+ * skill doesn't make the whole topic known); a topic code moves the topic.
+ * `evidence` = all the student's practice rows; `current` = states with the
+ * time of their last non-practice change (missing = fog, never checked).
+ */
+export function practiceChanges(
+  touched: readonly string[],
+  clusterOfNode: ReadonlyMap<string, string>,
+  current: ReadonlyMap<string, CodeState>,
+  evidence: readonly PracticeRow[],
+): PracticeChange[] {
+  const nodes = new Set<string>()
+  const clusters = new Set<string>()
+  for (const code of touched) {
+    const cluster = clusterOfNode.get(code)
+    if (cluster) { nodes.add(code); clusters.add(cluster) } else clusters.add(code)
+  }
+  const cur = (code: string): CodeState => current.get(code) ?? { state: 'fog', since: null }
+  const out: PracticeChange[] = []
+  for (const code of nodes) {
+    const c = cur(code)
+    const state = applyPractice(c.state, c.since, evidence.filter(r => r.code === code).map(asEvidence))
+    if (state !== c.state) out.push({ scope: 'node', code, state, prev: c.state })
+  }
+  for (const code of clusters) {
+    const c = cur(code)
+    let state = applyPractice(c.state, c.since, evidence.filter(r => r.code === code).map(asEvidence))
+    state = applyPractice(state, c.since, evidence.filter(r => clusterOfNode.get(r.code) === code).map(asEvidence), { upgrades: false })
+    if (state !== c.state) out.push({ scope: 'cluster', code, state, prev: c.state })
+  }
+  return out
+}
