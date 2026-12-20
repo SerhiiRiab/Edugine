@@ -12,7 +12,8 @@ import { trackEvent } from '@/lib/analytics/track'
 import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, type ImportError } from './core'
 import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
-import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
+import { LESSON_IMAGE_BUCKET, SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
+import { readImageRequest } from './image'
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { validateTestAppend, type TestActivity } from './test-append'
 
@@ -564,4 +565,54 @@ export async function appendToStudentTest(owner: Owner, lessonId: string, body: 
     }
   }
   return { status: 200 as const, body: { ok: true as const, lesson_id: lessonId, test: summary, warnings: result.warnings } }
+}
+
+/**
+ * PUT /api/lessons/<id>/image — a lesson cover or a simulation's scene image,
+ * sent as base64 WebP / JPEG (admin key, own lessons; the editor's upload
+ * does the same in the browser). A new file every time, like the editor, so
+ * nothing cached goes stale. A scene image belongs to the activity's set:
+ * every lesson using that set shows it (listed in `used_in`).
+ */
+export async function setLessonImage(owner: Owner, lessonId: string, body: unknown, dryRun: boolean) {
+  if (!canManageApiKeys(owner.role)) {
+    return { status: 403 as const, body: { ok: false as const, errors: [{ message: 'Admins only.' }] } }
+  }
+  const req = readImageRequest(body)
+  if (!req.ok) return { status: 400 as const, body: { ok: false as const, errors: [{ message: req.error }] } }
+  const admin = createAdminClient()
+  const { data: lesson } = await admin
+    .from('lessons')
+    .select('id, owner_id, slug, title, lesson_activities(content_set_id, mechanic_id)')
+    .eq('id', lessonId)
+    .maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return notFound
+  const acts = (lesson.lesson_activities ?? []) as { content_set_id: string; mechanic_id: string }[]
+
+  let setId: string | null = null
+  let usedIn: string[] = []
+  if (req.target !== 'cover') {
+    const activity = req.target.activity
+    const act = acts.find(a => a.content_set_id === activity)
+    if (!act) return { status: 400 as const, body: { ok: false as const, errors: [{ message: `${activity} is not an activity of this lesson.` }] } }
+    if (!SCENE_IMAGE_MECHANICS.has(act.mechanic_id)) {
+      return { status: 400 as const, body: { ok: false as const, errors: [{ message: `A scene image is only for ${[...SCENE_IMAGE_MECHANICS].join(', ')}.` }] } }
+    }
+    setId = act.content_set_id
+    const { data: rows } = await admin.from('lesson_activities').select('lessons(title)').eq('content_set_id', setId)
+    usedIn = (rows ?? []).map(r => (r.lessons as unknown as { title: string } | null)?.title ?? '').filter(Boolean)
+  }
+  const summary = { target: setId ? 'scene' : 'cover', kb: Math.round(req.bytes.length / 1024), type: req.kind.contentType, ...(setId ? { used_in: usedIn } : {}) }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true, ...summary } }
+
+  const bucket = admin.storage.from(LESSON_IMAGE_BUCKET)
+  const path = `${owner.id}/${crypto.randomUUID()}.${req.kind.ext}`
+  const { error: upErr } = await bucket.upload(path, req.bytes, { contentType: req.kind.contentType, cacheControl: '31536000' })
+  if (upErr) return { status: 500 as const, body: { ok: false as const, errors: [{ message: `Upload failed: ${upErr.message}` }] } }
+  const url = bucket.getPublicUrl(path).data.publicUrl
+  const { error } = setId
+    ? await admin.from('content_sets').update({ scene_image_url: url }).eq('id', setId).eq('owner_id', owner.id)
+    : await admin.from('lessons').update({ cover_image_url: url }).eq('id', lessonId).eq('owner_id', owner.id)
+  if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The image was uploaded but could not be saved.' }] } }
+  return { status: 200 as const, body: { ok: true as const, url, ...summary } }
 }

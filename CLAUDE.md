@@ -361,6 +361,13 @@ the trial card (`#trial`) while there is no request.
   kept.
   The Edugine cloud environment allows www.edugine.app and carries the
   owner's admin key, so Claude can import/edit lessons there directly.
+  **Images (2026-12-20):** `PUT /api/lessons/<id>/image` (admin key,
+  `setLessonImage`, pure checks `lib/lesson-import/image.ts`, tested): a
+  cover or a simulation scene image as base64 WebP / JPEG ≤ 380 KB, stored in
+  `lesson-images` under the owner's folder like the editor's upload. The
+  owner's photos for lessons are in their Google Drive folder «фото до
+  уроків» (files named `Title (LEVEL).png`, scenes `S01 …`): Claude
+  downloads, compresses (covers 1280 px, scenes 1920 px, WebP q75) and sets them.
   **Student tests: append only (120):** `POST /api/lessons/<id>/test-append`
   (`appendToStudentTest`, pure `lib/lesson-import/test-append.ts`, tested;
   `append_student_test()` in one transaction): `append_items` = lines after

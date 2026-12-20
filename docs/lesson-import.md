@@ -217,7 +217,21 @@ Admin key only. You can read and edit only the key owner's own lessons.
 Images are read-only here: the export has the lesson's `cover_image_url` and,
 for simulations (Hidden Role, Mission Briefing, Drama Event, Roleplay Quest),
 each activity's `scene_image_url` (`null` = no picture yet). They are uploaded
-in the editor; PUT ignores both, so sending the export back keeps the images.
+in the editor or with `PUT /api/lessons/<id>/image` (below); PUT of the
+lesson ignores both, so sending the export back keeps the images.
+
+### Images (admin key)
+
+`PUT /api/lessons/<id>/image` with `{ "target": "cover", "image": "<base64>" }`
+sets the lesson's cover; `"target": "<activity id>"` sets that simulation
+activity's scene image (Hidden Role, Mission Briefing, Drama Event, Roleplay
+Quest only). The image must already be compressed: WebP or JPEG, at most
+380 KB (a cover at 1280 px WebP q75 is ~40–80 KB, a scene at 1920 px
+~80–150 KB); PNG is refused. Each call stores a new file in the
+`lesson-images` bucket (nothing is overwritten) and answers with its `url`.
+A scene image belongs to the activity's set, so every lesson using that set
+shows it — the response lists them in `used_in`. `"dry_run": true` checks
+everything and writes nothing.
 
 ```bash
 curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/lessons/<id> > lesson.json
