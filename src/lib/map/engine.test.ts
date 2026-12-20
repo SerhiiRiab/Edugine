@@ -31,10 +31,10 @@ function simulate(answer: (item: MapItem) => Outcome, settings = DEFAULT_SETTING
 describe('seed data', () => {
   it('loads the whole map', () => {
     expect(map.clusters).toHaveLength(47)
-    expect(map.nodes).toHaveLength(219)
-    expect(map.nodeEdges).toHaveLength(166)
+    expect(map.nodes).toHaveLength(229)
+    expect(map.nodeEdges).toHaveLength(179)
     expect(map.items).toHaveLength(73)
-    expect(full.items).toHaveLength(224)
+    expect(full.items).toHaveLength(244)
     expect(map.clusterEdges.filter(e => e.kind === 'firm').length).toBeGreaterThan(0)
   })
 
@@ -77,7 +77,7 @@ describe('seed data', () => {
 
   it('124: set D has a production and a recognition item in every topic it covers', () => {
     const d = full.items.filter(i => i.item_code.startsWith('D'))
-    expect(d).toHaveLength(151)
+    expect(d).toHaveLength(171)
     for (const code of new Set(d.map(i => i.cluster_code))) {
       const items = d.filter(i => i.cluster_code === code)
       expect(items.length, code).toBeGreaterThanOrEqual(4)
