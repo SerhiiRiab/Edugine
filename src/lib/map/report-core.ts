@@ -29,6 +29,8 @@ export interface ClusterReportRow {
   contradictions: number
   /** students whose state a tutor / lesson changed against the test */
   tutorDisagree: number
+  /** students whose topic state live lesson exercises changed (plan stage 8) */
+  fromPractice: number
   answers: number
   correct: number
   wrong: number
@@ -140,6 +142,9 @@ export function buildReport(input: {
       provisionalShare: knownish.length ? provisional / knownish.length : null,
       contradictions: st.filter(x => x.contradiction).length,
       tutorDisagree: disagree.size,
+      fromPractice: new Set(input.history
+        .filter(h => h.scope === 'cluster' && h.code === c.code && h.source === 'practice')
+        .map(h => h.student_id)).size,
       answers: its.reduce((n, i) => n + i.answers, 0),
       correct: its.reduce((n, i) => n + i.correct, 0),
       wrong: its.reduce((n, i) => n + i.wrong, 0),

@@ -20,6 +20,7 @@ export function ClusterTable({ rows }: { rows: ClusterReportRow[] }) {
             <th className="px-2 py-2 text-right" title="Share of knows + passive decided by a single item">Provisional</th>
             <th className="px-2 py-2 text-right" title="A firm-edge inference overrode a wrong answer">Contradictions</th>
             <th className="px-2 py-2 text-right" title="A tutor / lesson changed the state the test gave">Tutor disagrees</th>
+            <th className="px-2 py-2 text-right" title="Students whose topic state live lesson exercises changed">From exercises</th>
             <th className="px-2 py-2 text-right">Answers</th>
             <th className="px-2 py-2 text-right">Correct</th>
             <th className="px-2 py-2 text-right">Skipped</th>
@@ -44,6 +45,7 @@ export function ClusterTable({ rows }: { rows: ClusterReportRow[] }) {
               </td>
               <td className="px-2 py-2 text-right tabular-nums"><Flag on={r.contradictions > 0} tone="rose">{r.contradictions}</Flag></td>
               <td className="px-2 py-2 text-right tabular-nums"><Flag on={r.tutorDisagree > 0} tone="rose">{r.tutorDisagree}</Flag></td>
+              <td className="px-2 py-2 text-right tabular-nums">{r.fromPractice || '—'}</td>
               <td className="px-2 py-2 text-right tabular-nums">{r.answers || '—'}</td>
               <td className="px-2 py-2 text-right tabular-nums">{pct(r.correct, r.answers)}</td>
               <td className="px-2 py-2 text-right tabular-nums">{pct(r.skipped, r.answers)}</td>

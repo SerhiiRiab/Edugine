@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import type { MapEdge, MapState } from './engine'
 import { CLUSTER_SKILLS, nextSteps, type NextStepPick } from './next-steps'
 import { guessFromLevel, guessFromTopic } from './guess'
+import { applyPendingPractice } from './practice-server'
 
 // A student's map as the /student screens show it: every cluster with its
 // state (fog where nothing is known yet), the "can do" nodes inside, and the
@@ -39,6 +40,8 @@ export interface StudentMap {
 /** null = no map yet (no finished adaptive test), or 089 isn't applied. */
 export async function loadStudentMap(studentId: string, goals: Goal[]): Promise<StudentMap | null> {
   const admin = createAdminClient()
+  // Live lesson exercises first (plan stage 8): the map then shows them.
+  await applyPendingPractice(admin, studentId).catch(e => console.error('[loadStudentMap] practice:', e))
   const [cl, ed, nd, cs, ns, ne] = await Promise.all([
     admin.from('map_clusters').select('code, name, level, check_method, position').order('position'),
     admin.from('map_cluster_edges').select('from_code, to_code, kind'),
