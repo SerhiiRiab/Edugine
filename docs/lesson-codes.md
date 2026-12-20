@@ -250,6 +250,9 @@
 - `L2.6` · A2 · Орієнтуватися в місті: turn left, go past, on the corner, post office
 - `L2.7` · A2 · Поселятися в готелі: reservation, check in, double room, key
 - `L2.8` · A2 · Говорити про їжу й готування: ingredients, boil, slice, a recipe
+- `L2.9` · B1 · Описувати одяг і як він сидить: fits, suits, too tight, loose
+- `L2.10` · B1 · Говорити про фільми й серіали: genre, plot, it's set in, based on, spoiler
+- `L2.11` · B1 · Говорити про злочин і розслідування: witness, suspect, evidence, rob / steal
 
 **`L3` — Колокації make / do / take / have** (B1)
 
@@ -258,6 +261,7 @@
 - `L3.3` · B1 · Вживати take: a break, a photo, a taxi
 - `L3.4` · B1 · Вживати have: a meeting, a shower, a good time
 - `L3.5` · B1+ · Підбирати прикметник до іменника: heavy traffic, strong coffee
+- `L3.6` · B1 · Підсилювати прикметники: very good, але absolutely fantastic
 
 **`L4` — Фразові дієслова побуту** (B1)
 
@@ -296,6 +300,12 @@
 - `L8.3` · C1 · Говорити про проєкти й процеси: milestone, deliverable, bottleneck, scope
 - `L8.4` · C1 · Говорити про людей і управління: delegate, appraisal, retention, morale
 - `L8.5` · C1 · Говорити про продажі й клієнтів: lead, pitch, close a deal, objection
+- `L8.6` · C1 · Описувати дані й тенденції: rise sharply, a steady decline, peak, correlation
+- `L8.7` · C1 · Розбирати проблему й варіанти рішень: root cause, workaround, trade-off, weigh up options
+- `L8.8` · C1 · Говорити про конфлікт і його вирішення: misunderstanding, common ground, de-escalate, mediation
+- `L8.9` · C1 · Говорити про етику й відповідальність бізнесу: integrity, conflict of interest, sustainability, carbon footprint
+- `L8.10` · C1 · Говорити про дослідження й експерименти: hypothesis, findings, sample, contamination
+- `L8.11` · B2 · Говорити про виробництво, якість і безпеку: quality control, compliance, hazard, protective equipment
 
 **`L9` — Ідіоматика і відтінки значень** (C2)
 

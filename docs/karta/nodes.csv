@@ -100,11 +100,15 @@ L2.5,L2,vocabulary,B1,"Домовлятися з лікарем і в аптец
 L2.6,L2,vocabulary,A2,"Орієнтуватися в місті: turn left, go past, on the corner, post office",D103
 L2.7,L2,vocabulary,A2,"Поселятися в готелі: reservation, check in, double room, key",D70
 L2.8,L2,vocabulary,A2,"Говорити про їжу й готування: ingredients, boil, slice, a recipe",D104
+L2.9,L2,vocabulary,B1,"Описувати одяг і як він сидить: fits, suits, too tight, loose",D152;D162
+L2.10,L2,vocabulary,B1,"Говорити про фільми й серіали: genre, plot, it's set in, based on, spoiler",D153;D163
+L2.11,L2,vocabulary,B1,"Говорити про злочин і розслідування: witness, suspect, evidence, rob / steal",D154;D164
 L3.1,L3,vocabulary,B1,"Вживати make: a mistake, a decision, money",A6;D74
 L3.2,L3,vocabulary,B1,"Вживати do: a favour, the shopping, homework",B27
 L3.3,L3,vocabulary,B1,"Вживати take: a break, a photo, a taxi",D71
 L3.4,L3,vocabulary,B1,"Вживати have: a meeting, a shower, a good time",D72
 L3.5,L3,vocabulary,B1+,"Підбирати прикметник до іменника: heavy traffic, strong coffee",D73
+L3.6,L3,vocabulary,B1,"Підсилювати прикметники: very good, але absolutely fantastic",D155;D165
 L4.1,L4,vocabulary,B1,"Вживати фразові дієслова дому й одягу: take off, put on, turn off",A12
 L4.2,L4,vocabulary,B1,"Вживати фразові дієслова справ: run out of, sort out, pick up",B28;D78
 L4.3,L4,vocabulary,B1,"Вживати фразові дієслова стосунків: get on with, look after",D75;D77
@@ -167,6 +171,12 @@ L8.2,L8,vocabulary,C1,"Говорити про стратегію й ринок:
 L8.3,L8,vocabulary,C1,"Говорити про проєкти й процеси: milestone, deliverable, bottleneck, scope",C10;D126
 L8.4,L8,vocabulary,C1,"Говорити про людей і управління: delegate, appraisal, retention, morale",D123
 L8.5,L8,vocabulary,C1,"Говорити про продажі й клієнтів: lead, pitch, close a deal, objection",D124
+L8.6,L8,vocabulary,C1,"Описувати дані й тенденції: rise sharply, a steady decline, peak, correlation",D156;D166
+L8.7,L8,vocabulary,C1,"Розбирати проблему й варіанти рішень: root cause, workaround, trade-off, weigh up options",D157;D167
+L8.8,L8,vocabulary,C1,"Говорити про конфлікт і його вирішення: misunderstanding, common ground, de-escalate, mediation",D158;D168
+L8.9,L8,vocabulary,C1,"Говорити про етику й відповідальність бізнесу: integrity, conflict of interest, sustainability, carbon footprint",D159;D169
+L8.10,L8,vocabulary,C1,"Говорити про дослідження й експерименти: hypothesis, findings, sample, contamination",D160;D170
+L8.11,L8,vocabulary,B2,"Говорити про виробництво, якість і безпеку: quality control, compliance, hazard, protective equipment",D161;D171
 L9.1,L9,vocabulary,C2,Вживати ідіоми й фразеологію природно і в правильному регістрі,
 L9.2,L9,vocabulary,C2,"Розрізняти відтінки близьких слів: thrifty / stingy, assertive / pushy",
 L9.3,L9,vocabulary,C2,"Розуміти й вживати гру слів, іронію, евфемізми",

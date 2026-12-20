@@ -474,6 +474,40 @@ Your price is too high. ___, we can't accept it at the moment. | Unfortunately |
 We agree on the price and the dates. Let's put that in ___ so there are no misunderstandings. | writing | writing, written, write {D151 L11}
 ```
 
+### Хвиля 4 (D152–D171, погоджено 2026-12-20): нові вузли лексики
+
+Десять вузлів з міграції 130 (L2.9–L2.11, L3.6, L8.6–L8.11): по два
+завдання на кожне вміння (одне учень пише, одне обирає). Додаються через
+`test-append` рядками в кінець вправ 1 і 5; нічого наявного не змінено.
+
+### 16. Fill the Gap (П), 10 — рядки в кінці вправи 1
+```
+These jeans are too small: they don't **fit** (не підходять за розміром) me. {D152 L2}
+It's a horror film **set** (дія якого відбувається) in an old hotel in the mountains. {D153 L2}
+The police are looking for a **witness** (свідка) who saw the robbery. {D154 L2}
+The view from the top was **absolutely/totally/completely/utterly/really** (абсолютно) amazing! {D155 L3}
+Sales **rose/increased/grew/jumped/soared/climbed/went up** (зросли) sharply in March and then fell in April. {D156 L8}
+We fixed the symptoms, but we still haven't found the **root** (корінну) cause of the problem. {D157 L8}
+After a long discussion, both sides finally found some common **ground** (спільну мову). {D158 L8}
+The manager gave the contract to his own brother's company: a clear conflict of **interest** (інтересів). {D159 L8}
+Before the experiment, we wrote down our **hypothesis** (гіпотезу): higher temperature would speed up the reaction. {D160 L8}
+Every product is checked by our quality **control** (контролю якості) team before it leaves the factory. {D161 L8}
+```
+
+### 17. Word Choice (В), 10 — рядки в кінці вправи 5
+```
+That colour really ___ you. You should buy it! | suits | suits, fits, matches {D162 L2}
+Don't tell me how it ends. No ___, please! | spoilers | spoilers, trailers, reviews {D163 L2}
+Two men ___ the bank and escaped with €50,000. | robbed | robbed, stole, arrested {D164 L2}
+The film was ___ terrifying: I couldn't sleep afterwards. | absolutely | absolutely, very, slightly {D165 L3}
+The chart shows a ___ decline: sales went down a little every month. | steady | steady, sharp, sudden {D166 L8}
+It's only a ___: it solves the problem for now, but we still need a real fix. | workaround | workaround, root cause, breakthrough {D167 L8}
+A neutral person helped the two teams talk and reach an agreement. This is called ___. | mediation | mediation, escalation, delegation {D168 L8}
+The company is reducing its carbon ___ by using only renewable energy. | footprint | footprint, print, trace {D169 L8}
+The ___ of the study show that the new medicine works for 80% of patients. | findings | findings, hypotheses, samples {D170 L8}
+In the lab, everyone must wear gloves, goggles and other ___. | protective equipment | protective equipment, quality control, compliance {D171 L8}
+```
+
 ## Що змінилось проти вихідних наборів
 
 | Завдання | Було | Стало |

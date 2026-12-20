@@ -564,13 +564,20 @@ the trial card (`#trial`) while there is no request.
   at the end of its activities 1, 2, 5; the two texts with their questions as
   new activities at the end). Now every skill the test checks has an item
   (engine test «126»); only G3.2 has none (a short item can't tell it from
-  Past Simple). C2 (G20, L9, R3) after the review. The latest full seed migration is **128** (`128_map_business.sql`, 47 clusters,
-  219 nodes; it now carries sets C and D too, so `ITEM_MIGRATIONS` is empty):
+  Past Simple). C2 (G20, L9, R3) after the review. The latest full seed
+  migration is **130** (`130_map_vocab_nodes.sql`, 47 clusters, 229 nodes,
+  244 items; `ITEM_MIGRATIONS` empty): 10 vocabulary skills the lessons
+  already train (owner approved 2026-12-20) — L2.9 clothes, L2.10 films,
+  L2.11 crime, L3.6 extreme adjectives (B1); L8.6 data and trends, L8.7
+  problems and solutions, L8.8 conflict, L8.9 ethics / sustainability,
+  L8.10 research (C1), L8.11 production, quality, safety (B2) — plus set D
+  wave 4, D152–D171 (bank.md «Хвиля 4»), appended to the Topic Check lesson
+  once 130 runs. Before that, **128** (`128_map_business.sql`, 219 nodes):
   **Business English B1–B2** (owner approved 2026-12-20) — L10 business
   vocabulary, L11 negotiations (both `test`, block NULL, set D items to
   come), F11 business conversation and W2 business letters (tutor-judged);
   shown to everyone, not in the entry test. **129**
-  (`129_map_set_d_business.sql`, in `ITEM_MIGRATIONS`): set D wave 3,
+  (`129_map_set_d_business.sql`, now inside 130): set D wave 3,
   D132–D151 (bank.md «Хвиля 3»), two items per L10 / L11 skill, appended to
   the Topic Check lesson on 2026-12-20. Before that, **119**
   (`119_map_test_c1.sql`): the test's
