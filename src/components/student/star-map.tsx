@@ -107,7 +107,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
   const sheetLevel: LevelBand = level ?? nearest ?? 'B1'
   const [full, setFull] = useState(false)
   const [focus, setFocus] = useState<ShownState | null>(null)
-  // «Бізнес»: lights only the work / business topics; adds to the level filter (owner, 2026-12-20: B1 + Бізнес = business skills up to B1).
+  // «Бізнес»: also lights the work / business topics, in gold, at every level; the level filter stays as it is (owner, 2026-12-20: business never dims the levels).
   const [business, setBusiness] = useState(false)
   // Opens closer in, on the student's level (homeRadius); «⤢ Уся карта» shows everything.
   const compact = useRef(false)
@@ -375,7 +375,8 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
 }) {
   const node = new Map(view.nodes.map(n => [n.code, n]))
   const shown = (code: string): ShownState => { const n = node.get(code); return n ? shownNode(n, view.provisional) : 'fog' }
-  const lit = (code: string) => (!business || isBusinessCluster(c.code)) && upToLevel(node.get(code)?.level ?? '', level) && (!focus || shown(code) === focus)
+  const biz = business && isBusinessCluster(c.code)
+  const lit = (code: string) => (biz || upToLevel(node.get(code)?.level ?? '', level)) && (!focus || shown(code) === focus)
   const any = c.nodes.some(n => lit(n.code))
   const at = new Map(c.nodes.map(n => [n.code, n]))
   return (
@@ -389,6 +390,7 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}
     >
       <circle className="hit" r={58} cy={4} />
+      {biz && <circle r={c.radius + 16} fill="#ffd166" fillOpacity={0.06} stroke="#ffd166" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="5 5" />}
       {c.edges.map(e => {
         const a = at.get(e.from)!, b = at.get(e.to)!
         return <line key={`${e.from}-${e.to}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#6f82c0" strokeWidth={1.3}
@@ -409,7 +411,7 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
           opacity={dim} filter={st === 'knows' && dim === 1 ? 'url(#sm-gl)' : undefined} />
       })}
       <text className="star-lbl" y={c.radius + 28} textAnchor="middle" fontSize={17}
-        fill={c.territory === 'x' ? '#7b87ab' : c.territory === 'k' ? '#bbf7d0' : '#d9e0f5'}
+        fill={biz ? '#ffe09a' : c.territory === 'x' ? '#7b87ab' : c.territory === 'k' ? '#bbf7d0' : '#d9e0f5'}
         fontWeight={c.territory === 'k' ? 600 : 400}
         stroke="#0a1230" strokeWidth={5} strokeLinejoin="round" paintOrder="stroke">
         {SHORT[c.code] ?? view.name}

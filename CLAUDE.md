@@ -686,11 +686,12 @@ the trial card (`#trial`) while there is no request.
   everything below («До B1 включно», plus «з них B1») and marks the nearest
   level not closed (< 80% of its own checked skills known).
   **«💼 Бізнес»** (owner, 2026-12-20): a toggle under the level filter
-  lights only the work / business topics
-  (`BUSINESS_CLUSTERS` in `lib/map/business.ts`: L1, L10, L11, F11, W2, L8,
-  F7, F8, F9, W1) and **adds to the level filter** (owner, 2026-12-20): B1 +
-  Бізнес = business skills up to B1, «Усі» + Бізнес = all of them; a level
-  button keeps it on, the view doesn't jump. View only.
+  also lights the work / business topics, at every level, with a gold
+  dashed halo and a gold label (`BUSINESS_CLUSTERS` in `lib/map/business.ts`:
+  L1, L10, L11, F11, W2, L8, F7, F8, F9, W1). **It never dims the level
+  filter** (owner, 2026-12-20: «рівні підсвічують рівні, бізнес підсвічує
+  бізнес»): lit = up to the level OR a business topic. A level button keeps
+  it on; the view doesn't move. View only.
   **«✦ Мій рівень B1: що вмію →»** — a flat glowing pill (top right under the
   level filter; on phones a full-width row under the map; the chosen
   level, else the nearest not closed): opens `LevelView` over the dimmed sky —
