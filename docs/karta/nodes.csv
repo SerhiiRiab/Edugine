@@ -171,16 +171,16 @@ L9.1,L9,vocabulary,C2,Вживати ідіоми й фразеологію пр
 L9.2,L9,vocabulary,C2,"Розрізняти відтінки близьких слів: thrifty / stingy, assertive / pushy",
 L9.3,L9,vocabulary,C2,"Розуміти й вживати гру слів, іронію, евфемізми",
 L9.4,L9,vocabulary,C2,"Точно перефразовувати, зберігаючи значення й тон",
-L10.1,L10,vocabulary,B2,"Говорити про маркетинг і рекламу: target audience, campaign, brand awareness, launch",
-L10.2,L10,vocabulary,B2,"Обслуговувати клієнтів і продавати: complaint, discount, deal with a customer, follow up",
-L10.3,L10,vocabulary,B1+,"Говорити про гроші компанії: budget, costs, income, loss, invoice",
-L10.4,L10,vocabulary,B1+,"Говорити про наради й проєкти: agenda, task, update, on schedule, behind schedule",
-L10.5,L10,vocabulary,B2,"Говорити про кризу й репутацію: recall, public apology, damage control, statement",
-L10.6,L10,vocabulary,B2,"Говорити про людей і зворотний зв'язок: feedback, strengths, improve, promote, team spirit",
-L11.1,L11,vocabulary,B2,"Розуміти мову переговорів: offer, counteroffer, terms, compromise, deal-breaker",
-L11.2,L11,vocabulary,B2,"Ставити умови: provided that, as long as, If you can…, we'll…",
-L11.3,L11,vocabulary,B2,"Погоджуватися й відмовляти ввічливо: That sounds reasonable, I'm afraid that won't work",
-L11.4,L11,vocabulary,B2,"Підсумовувати й закривати угоду: So, to sum up…, Let's put that in writing",
+L10.1,L10,vocabulary,B2,"Говорити про маркетинг і рекламу: target audience, campaign, brand awareness, launch",D132;D142
+L10.2,L10,vocabulary,B2,"Обслуговувати клієнтів і продавати: complaint, discount, deal with a customer, follow up",D133;D143
+L10.3,L10,vocabulary,B1+,"Говорити про гроші компанії: budget, costs, income, loss, invoice",D134;D144
+L10.4,L10,vocabulary,B1+,"Говорити про наради й проєкти: agenda, task, update, on schedule, behind schedule",D135;D145
+L10.5,L10,vocabulary,B2,"Говорити про кризу й репутацію: recall, public apology, damage control, statement",D136;D146
+L10.6,L10,vocabulary,B2,"Говорити про людей і зворотний зв'язок: feedback, strengths, improve, promote, team spirit",D141;D147
+L11.1,L11,vocabulary,B2,"Розуміти мову переговорів: offer, counteroffer, terms, compromise, deal-breaker",D137;D148
+L11.2,L11,vocabulary,B2,"Ставити умови: provided that, as long as, If you can…, we'll…",D138;D149
+L11.3,L11,vocabulary,B2,"Погоджуватися й відмовляти ввічливо: That sounds reasonable, I'm afraid that won't work",D139;D150
+L11.4,L11,vocabulary,B2,"Підсумовувати й закривати угоду: So, to sum up…, Let's put that in writing",D140;D151
 R2.1,R2,skill,C1,"Розуміти підтекст: те, що сказано непрямо",C13;D128
 R2.2,R2,skill,C1,"Визначати тон і позицію автора: іронію, скепсис, обережність",C11;D129
 R2.3,R2,skill,C1,"Бачити, як побудований аргумент: теза, докази, контраргумент",C12;D130

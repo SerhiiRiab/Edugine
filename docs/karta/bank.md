@@ -216,7 +216,7 @@ Supporters say competitors made similar changes. The author answers that those c
 Погоджено 2026-12-19. Завдання для кнопки «Перевірити» на карті: мінітест
 на 3–5 завдань з однієї теми. В основний тест вони не входять (тест бере
 лише завдання свого уроку). Хвиля 1: теми A2–B1+, по 4 на тему (G15 і G16
-по 5: основний тест їх не перевіряє). Хвиля 2 (R1, G8, прогалини, C1) — нижче;
+по 5: основний тест їх не перевіряє). Хвиля 2 (R1, G8, прогалини, C1) і хвиля 3 (ділова англійська L10, L11) — нижче;
 C2 — після огляду.
 
 ### 1. Fill the Gap (П), 28
@@ -435,6 +435,44 @@ During the trial, customer response times grew to almost **7/seven** hours. {D13
 "'Broadly' is doing a lot of work in that sentence" suggests the word makes the claim more convincing. | F {D128 R2}
 ```
 
+
+### Хвиля 3 (D132–D151, погоджено 2026-12-20): ділова англійська
+
+Теми L10 (ділова лексика) і L11 (переговори) з міграції 128: по два
+завдання на кожне вміння (одне учень пише, одне обирає). Додано через
+`test-append` рядками в кінець вправ 1, 2 і 5; нічого наявного не змінено.
+
+### 13. Fill the Gap (П), 9 — рядки в кінці вправи 1
+```
+Our new ad **campaign** (рекламна кампанія) will run on TV and social media for six weeks. {D132 L10}
+The customer wasn't happy, so we offered her a 10% **discount** (знижку) on her next order. {D133 L10}
+We spent more than we planned: the project is now 20% over **budget** (бюджет). {D134 L10}
+Let's look at the **agenda** (порядок денний): we have four points to discuss today. {D135 L10}
+The company had to **recall** (відкликати) 50,000 cars because of a problem with the brakes. {D136 L10}
+They offered $50,000, we asked for $70,000, and then they made a **counteroffer** (зустрічну пропозицію) of $60,000. {D137 L11}
+We can lower the price **as long as/so long as/provided/provided that/providing** (за умови, що) you order at least 500 units. {D138 L11}
+I'm **afraid** (боюся) that won't work for us: the deadline is too short. {D139 L11}
+So, to **sum** (підсумувати) up: you'll send the contract on Monday and we'll sign it by Friday. {D140 L11}
+```
+
+### 14. Correct the Mistake (П), 1 — рядок у кінці вправи 2
+```
+Can you give me a feedback on my report? | Can you give me feedback on my report?/Can you give me some feedback on my report? {D141 L10}
+```
+
+### 15. Word Choice (В), 10 — рядки в кінці вправи 5
+```
+Before we design the ad, we need to know our ___: who exactly will buy this product? | target audience | target audience, sales figures, launch date {D142 L10}
+Thanks for the meeting. I'll ___ with an email and send you the price list. | follow up | follow up, catch up, make up {D143 L10}
+Please pay the ___ within 30 days. | invoice | invoice, income, budget {D144 L10}
+We are two weeks ___ schedule, so we need to work faster. | behind | behind, after, late {D145 L10}
+After the scandal, the CEO made a public ___ and promised to fix the problem. | apology | apology, sorry, excuse {D146 L10}
+Maria works hard and gets great results, so they decided to ___ her to team leader. | promote | promote, provide, prevent {D147 L10}
+Neither side got everything it wanted, but we reached a ___ we could both accept. | compromise | compromise, deal-breaker, counteroffer {D148 L11}
+We'll only sign the contract ___ you agree to a two-year deal. | if | if, unless, although {D149 L11}
+Your price is too high. ___, we can't accept it at the moment. | Unfortunately | Unfortunately, Of course, Luckily {D150 L11}
+We agree on the price and the dates. Let's put that in ___ so there are no misunderstandings. | writing | writing, written, write {D151 L11}
+```
 
 ## Що змінилось проти вихідних наборів
 

@@ -5,8 +5,8 @@ import type { MapData, MapItem } from './engine'
 
 /** The latest migration carrying the whole generated seed (089, regenerated in 116, 118, 119 and 128; since 128 it also carries sets C and D). */
 const SEED_MIGRATION = '128_map_business.sql'
-/** Later migrations that only add map_items rows (124 / 126 are inside 128 now). */
-const ITEM_MIGRATIONS: string[] = []
+/** Later migrations that only add map_items rows (124 / 126 are inside 128; 129: set D for L10 / L11). */
+const ITEM_MIGRATIONS = ['129_map_set_d_business.sql']
 
 export function loadMap(): MapData {
   const sql = readFileSync(join(__dirname, '../../../supabase/migrations/' + SEED_MIGRATION), 'utf8')
