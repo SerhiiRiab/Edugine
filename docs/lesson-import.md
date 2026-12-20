@@ -347,6 +347,33 @@ for import):
   for invalid lines, a repeated code or a wrong `id`, `404` for someone
   else's. One transaction (`append_student_test()`, 120).
 
+## Activity map codes (127, admins only)
+
+An activity can carry **one competency-map code** — a skill `G11.3` or a
+topic `G11` — the skill its live results update on a signed-in student's
+map (plan stage 8, rules in `src/lib/map/practice.ts`). Only activities with
+a score per student can carry one: Fill the Gap, Correct the Mistake,
+Sentence Builder (they count as *writing*), Word Choice, Find the Mistake,
+Speed Match, True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting
+(*recognising*). Speaking and writing skills (`F…`, `W…`) are refused: the
+tutor judges them. The code belongs to the activity (content set), so a set
+used in several lessons has one code everywhere.
+
+- **Read:** `GET /api/lessons/<id>` shows `"map_code"` on every activity that
+  can carry one (`null` = none). `PUT /api/lessons/<id>` ignores it; a
+  copy-on-write copy starts without a code.
+- **Write:** `PUT /api/lessons/<id>/activity-codes`
+
+```json
+{ "codes": { "<activity id>": "G11.3", "<another id>": null }, "dry_run": true }
+```
+
+  All or nothing (an unknown id or code, an unscored mechanic, F / W → 400,
+  nothing saved). The answer lists every activity with its code (`"n/a"` =
+  can't carry one) and warns when a set is also in another lesson. Student
+  tests are refused (409). In the editor: the small «+ map» chip on each
+  activity card (admins only).
+
 ## How it is built
 
 - `src/lib/lesson-import/core.ts`: pure validation, which turns the JSON into

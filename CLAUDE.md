@@ -382,6 +382,26 @@ the trial card (`#trial`) while there is no request.
   public lesson page, then report what changed. Ask first only when the
   content itself is your guess (e.g. reconstructed or newly written items).
 
+## Exercises update the map (plan stage 8, 127)
+- Variant A (owner, 2026-12-20): **one map code per activity** —
+  `set_map_codes` (set → `G11.3` or `G11`; hidden like `lessons.map_codes`:
+  no policy, service role). Admins set it with the «+ map» chip on the
+  activity card in the lesson editor (`components/tutor/activity-map-code.tsx`
+  → `updateActivityMapCode`; not for student tests) or
+  `PUT /api/lessons/<id>/activity-codes` (all or nothing; `GET` shows
+  `map_code`). Only scored mechanics (`PRACTICE_KIND` in
+  `lib/map/practice.ts`: production = Fill the Gap, Correct the Mistake,
+  Sentence Builder; the rest recognition); never F / W codes.
+- A signed-in student's live result on a coded activity → `map_practice`
+  (outcome: ≥ 80 % success, < 50 % struggle, else neutral; ≥ 3 answers).
+  Rules (`applyPractice`, tested; agreed with the owner): Не перевірено →
+  Ростете on a struggle; Не перевірено / Ростете → Впізнаєте on any success;
+  → Знаєте after production successes on 2+ different Kyiv days;
+  Забувається → Знаєте on one production success; Знаєте → Забувається after
+  the last two counted results are struggles in different lessons. Only
+  evidence after the code's last non-practice change counts. History and
+  states use the new source `practice`. Guests never count.
+
 ## Lesson vocabulary (stage 4·0, 111)
 - `lessons.vocabulary` jsonb `[{ word, meaning, example?, translations? }]`,
   max 40 (DB check), word ≤ 80 / meaning ≤ 200 / example ≤ 300; a repeated

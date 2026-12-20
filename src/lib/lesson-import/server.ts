@@ -4,6 +4,8 @@ import { after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { MECHANICS } from '@/lib/mechanics/registry'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
+import { loadSetMapCodes, saveSetMapCodes } from '@/lib/map/activity-codes-server'
+import { canCarryMapCode, checkActivityMapCode } from '@/lib/map/practice'
 import { NO_MAP_CODES_WARNING } from '@/lib/map/coverage'
 import { canManageApiKeys, canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
 import { trackEvent } from '@/lib/analytics/track'
@@ -157,6 +159,11 @@ export async function exportLesson(owner: Owner, lessonId: string) {
     .from('lessons').select('student_pitch').eq('id', lessonId).maybeSingle()
 
   const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
+  // Activity map codes (127): admins only, read-only here (set them with
+  // PUT /api/lessons/<id>/activity-codes); left out before the migration.
+  const setCodes = canManageMapCodes(owner.role) && !lesson.self_serve
+    ? await loadSetMapCodes(createAdminClient(), acts.map(a => a.content_set_id))
+    : null
   const activities = acts.map(a => {
     const items = exportItemsOf(a.mechanic_id, a.content_sets?.content_items ?? [])
     const mechanic = catalogIdOf(a.mechanic_id, items)
@@ -169,6 +176,7 @@ export async function exportLesson(owner: Owner, lessonId: string) {
       mode: (allowedModes(a.mechanic_id) as string[]).includes(a.mode) ? a.mode : allowedModes(a.mechanic_id)[0],
       // Read-only (PUT ignores it): set in the editor, simulations only.
       ...(SCENE_IMAGE_MECHANICS.has(a.mechanic_id) ? { scene_image_url: a.content_sets?.scene_image_url ?? null } : {}),
+      ...(setCodes && canCarryMapCode(a.mechanic_id) ? { map_code: setCodes[a.content_set_id] ?? null } : {}),
       ...(a.mechanic_id === 'lesson_board' ? {} : { items: items.map(exportItem) }),
     }
   })
@@ -241,7 +249,7 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
     if (!inLesson.has(a.set_id)) errors.push({ activity: i + 1, message: `"id" ${a.set_id} is not an activity of this lesson. Leave "id" out to add a new one.` })
     else if (shared.has(a.set_id)) {
       // Copy on write: the other lesson keeps its version untouched.
-      warnings.push(`Activity ${i + 1}: also used in another lesson — saved as a new copy for this lesson (the other lesson is unchanged; this activity's settings such as instructions start empty).`)
+      warnings.push(`Activity ${i + 1}: also used in another lesson — saved as a new copy for this lesson (the other lesson is unchanged; this activity's settings such as instructions and its map code start empty).`)
       delete a.set_id
       delete a.keep_items
     }
@@ -267,6 +275,85 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
   return {
     status: 200 as const,
     body: { ok: true as const, lesson_id: lessonId, edit_path: `/tutor/lessons/${lessonId}/edit`, lesson: summary, warnings },
+  }
+}
+
+// ── Activity map codes (127, plan stage 8) ──────────────────────────────────
+
+/**
+ * Set the map codes of a lesson's activities: `{ "codes": { "<activity id>":
+ * "G11.3" | null } }` (null / "" clears). All or nothing: any bad entry →
+ * 400, nothing saved. Admins only, own lessons, not student tests. A set
+ * used in several lessons has one code: `used_elsewhere` names those.
+ */
+export async function updateActivityCodes(owner: Owner, lessonId: string, body: unknown, dryRun: boolean) {
+  if (!canManageMapCodes(owner.role)) {
+    return { status: 403 as const, body: { ok: false as const, errors: [{ message: 'Admins only.' }] } }
+  }
+  const admin = createAdminClient()
+  const { data: lesson } = await admin
+    .from('lessons')
+    .select('id, owner_id, self_serve, lesson_activities(content_set_id, mechanic_id, position, content_sets(title))')
+    .eq('id', lessonId)
+    .maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return notFound
+  if (lesson.self_serve) {
+    return { status: 409 as const, body: { ok: false as const, errors: [{ message: 'A student test has no live results; its items carry test codes instead.' }] } }
+  }
+  const raw = (body as { codes?: unknown } | null)?.codes
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { status: 400 as const, body: { ok: false as const, errors: [{ message: '"codes" must be an object: { "<activity id>": "G11.3" or null }.' }] } }
+  }
+  const acts = ((lesson.lesson_activities ?? []) as unknown as { content_set_id: string; mechanic_id: string; position: number; content_sets: { title: string } | null }[])
+    .sort((a, b) => a.position - b.position)
+  const byId = new Map(acts.map(a => [a.content_set_id, a]))
+  const known = new Set((await loadMapCodeOptions(admin)).map(o => o.code))
+  if (known.size === 0) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The map is not available.' }] } }
+
+  const errors: ImportError[] = []
+  const codes: Record<string, string | null> = {}
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const act = byId.get(id)
+    if (!act) { errors.push({ message: `${id} is not an activity of this lesson.` }); continue }
+    if (value !== null && typeof value !== 'string') { errors.push({ activity: acts.indexOf(act) + 1, message: 'A code must be a string or null.' }); continue }
+    const checked = checkActivityMapCode(value, act.mechanic_id, known)
+    if ('error' in checked) errors.push({ activity: acts.indexOf(act) + 1, message: checked.error })
+    else codes[id] = checked.code
+  }
+  if (errors.length) return { status: 400 as const, body: { ok: false as const, errors } }
+
+  const ids = Object.keys(codes)
+  const { data: elsewhere } = ids.length
+    ? await admin.from('lesson_activities').select('content_set_id, lessons(title)').in('content_set_id', ids).neq('lesson_id', lessonId)
+    : { data: [] as { content_set_id: string; lessons: unknown }[] }
+  const warnings = (elsewhere ?? []).map(r => {
+    const i = acts.findIndex(a => a.content_set_id === r.content_set_id) + 1
+    return `Activity ${i}: also in «${(r.lessons as { title?: string } | null)?.title ?? 'another lesson'}» — the code applies there too.`
+  })
+
+  if (!dryRun) {
+    const err = await saveSetMapCodes(admin, codes, owner.id)
+    if (err) {
+      console.error('[activity-codes] save failed:', err)
+      return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'Could not save; nothing was changed. Is migration 127 applied?' }] } }
+    }
+  }
+  const current = (await loadSetMapCodes(admin, acts.map(a => a.content_set_id))) ?? {}
+  const after = dryRun ? { ...current, ...codes } : current
+  return {
+    status: 200 as const,
+    body: {
+      ok: true as const,
+      ...(dryRun ? { dry_run: true as const } : {}),
+      activities: acts.map((a, i) => ({
+        n: i + 1,
+        id: a.content_set_id,
+        mechanic: a.mechanic_id,
+        title: a.content_sets?.title ?? '',
+        ...(canCarryMapCode(a.mechanic_id) ? { map_code: after[a.content_set_id] ?? null } : { map_code: 'n/a' }),
+      })),
+      warnings,
+    },
   }
 }
 

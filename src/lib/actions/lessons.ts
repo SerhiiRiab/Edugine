@@ -13,6 +13,8 @@ import { DUPLICATE_LESSON_BOARD_MESSAGE } from '@/lib/mechanics/lesson-board/con
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { normalizeMapCodes } from '@/lib/map/lesson-codes'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
+import { saveSetMapCodes } from '@/lib/map/activity-codes-server'
+import { checkActivityMapCode } from '@/lib/map/practice'
 import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
@@ -830,4 +832,39 @@ export async function updateLessonVocabularyAfter(id: string, after: number): Pr
     .eq('owner_id', user.id)
     .select('id')
   return { ok: !error && !!data?.length }
+}
+
+/**
+ * One activity's map code (127, `set_map_codes`; plan stage 8): the skill its
+ * live results count for on a signed-in student's map. Admins only, the
+ * owner's own lesson; '' clears it.
+ */
+export async function updateActivityMapCode(
+  lessonId: string,
+  setId: string,
+  input: string,
+): Promise<{ code: string | null }> {
+  const profile = await getCurrentProfile()
+  if (!profile || !canManageMapCodes(profile.role)) throw new Error('Only admins can edit map codes')
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Unauthorized')
+
+  const admin = createAdminClient()
+  const { data: act } = await admin
+    .from('lesson_activities')
+    .select('mechanic_id, lessons!inner(owner_id)')
+    .eq('lesson_id', lessonId)
+    .eq('content_set_id', setId)
+    .limit(1)
+    .maybeSingle()
+  const owner = (act?.lessons as unknown as { owner_id: string } | null)?.owner_id
+  if (!act || owner !== user.id) throw new Error('Activity not found')
+
+  const known = new Set((await loadMapCodeOptions(supabase)).map((o) => o.code))
+  const checked = checkActivityMapCode(input, act.mechanic_id as string, known)
+  if ('error' in checked) throw new Error(checked.error)
+  const err = await saveSetMapCodes(admin, { [setId]: checked.code }, user.id)
+  if (err) throw new Error(err)
+  return { code: checked.code }
 }
