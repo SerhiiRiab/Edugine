@@ -86,6 +86,26 @@ import text, a self-test, items for the bank — not only to the platform code.
   Don't put `{@G11.3}` into bulk-import lines yet — the parser doesn't support
   it (`docs/karta/plan-learning-loop.md`). `{A7 G3}` is only for test-bank
   items that exist in `map_items`.
+- **Every scored activity gets its own map code** (owner, 2026-12-20: Claude
+  writes the lessons and the codes): right after saving a lesson, set one
+  code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
+  Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting) with
+  `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
+  the import doesn't take them. Only these activities move a student's map,
+  so an uncoded one is lost evidence. A node code when the activity trains
+  one skill, the cluster code when it mixes skills of one topic; never
+  F / W. No code for trivia / opinion quizzes, mixed review of several
+  topics, or a topic with no node — say «чекає коду» and name the missing
+  skill. Write exercises so each scored one trains one skill: then it can
+  carry a code. Copies (`is_copy`) get none.
+  **New nodes only when they are worth it** (owner, 2026-12-20): a missing
+  node is not a reason to add one. Propose a node (to the owner, never add
+  it yourself) only when it is a real, checkable can-do a student needs
+  (not a topic word list like «crime vocabulary» for one lesson), several
+  lessons train or will train it, it doesn't overlap an existing node, and
+  it fits a level. Gather such gaps and propose them together, with the
+  lessons that would use them.
 - **Content docs** (owner's, copied 2026-12-15) in `docs/content/`: the B1
   program «Life Happens in English: B1» (`b1-program.md`, 43 lessons, map
   codes per lesson, status), the image style guide v7
