@@ -5,6 +5,7 @@ import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
+import { loadSetMapCodes } from '@/lib/map/activity-codes-server'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { CONTENT_BLOCK_ID, contentDisplayTypeFromItems } from '@/lib/mechanics/content-block/display-type'
@@ -119,6 +120,13 @@ export default async function LessonEditPage({
 
   const allPrograms = (allProgramsResult.data ?? []) as { id: string; title: string }[]
 
+  // Activity map codes (127, plan stage 8): admins only, like the lesson's;
+  // null before the migration → the field is hidden. Not for student tests
+  // (their items carry test codes; they have no live results).
+  const activityCodes = mapAdmin && mapCodeOptions.length > 0 && !lesson.self_serve
+    ? await loadSetMapCodes(createAdminClient(), activities.map((a) => a.content_set_id))
+    : null
+
   return (
     <>
       <LessonEditor
@@ -141,6 +149,7 @@ export default async function LessonEditPage({
             : ((mapCodesResult.data?.map_codes ?? []) as string[])
         }
         mapCodeOptions={mapCodeOptions}
+        activityCodes={activityCodes}
         vocabulary={vocabResult.error || !vocabResult.data ? null : readVocabulary(vocabResult.data.vocabulary)}
         vocabularyAfter={afterResult.error || !afterResult.data ? null : readVocabularyAfter((afterResult.data as { vocabulary_after?: unknown }).vocabulary_after)}
         canManageStudentTest={profile ? canManageStudentTests(profile.role) : false}

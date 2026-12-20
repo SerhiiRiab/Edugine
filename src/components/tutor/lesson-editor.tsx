@@ -2,6 +2,8 @@
 
 import { StudentTestPanel } from '@/components/tutor/student-test-panel'
 import { LessonMapCodes } from '@/components/tutor/lesson-map-codes'
+import { ActivityMapCode } from '@/components/tutor/activity-map-code'
+import { canCarryMapCode } from '@/lib/map/practice'
 import { LessonVocabulary } from '@/components/tutor/lesson-vocabulary'
 import { readWordsStepOrder, wordsStepSlot, WORDS_STEP_ID, type VocabEntry } from '@/lib/lesson-vocabulary'
 import type { MapCodeOption } from '@/lib/map/lesson-codes'
@@ -544,9 +546,11 @@ interface ActivityCardProps {
   index: number
   onEdit: (a: ActivityRow) => void
   onDelete: (id: string) => void
+  /** The map code field (127), admins only; left out = hidden. */
+  mapCode?: React.ReactNode
 }
 
-function SortableActivityCard({ activity, index, onEdit, onDelete }: ActivityCardProps) {
+function SortableActivityCard({ activity, index, onEdit, onDelete, mapCode }: ActivityCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: activity.id,
   })
@@ -618,6 +622,7 @@ function SortableActivityCard({ activity, index, onEdit, onDelete }: ActivityCar
         <span className="text-xs text-slate-300 shrink-0">
           {activity.content_set_item_count} cards
         </span>
+        {mapCode}
       </div>
 
       {/* Right cluster */}
@@ -708,9 +713,11 @@ interface Props {
   /** `lessons.map_codes` (094); null = column or map not available → field hidden. */
   mapCodes?: string[] | null
   mapCodeOptions?: MapCodeOption[]
+  /** Activity map codes by set id (127); null = hidden (not admin, before 127, a student test). */
+  activityCodes?: Record<string, string> | null
 }
 
-export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [], vocabulary = null, vocabularyAfter = null }: Props) {
+export function LessonEditor({ lesson, initialActivities, contentSets, canManageStudentTest = false, mapCodes = null, mapCodeOptions = [], activityCodes = null, vocabulary = null, vocabularyAfter = null }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(lesson.title)
   const [description, setDescription] = useState(lesson.description ?? '')
@@ -723,6 +730,7 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
   const [savingPub, setSavingPub] = useState(false)
   const [savedAsPublic, setSavedAsPublic] = useState(lesson.visibility === 'public')
   const [activities, setActivities] = useState(initialActivities)
+  const [actCodes, setActCodes] = useState<Record<string, string> | null>(activityCodes)
   const [wordsAfter, setWordsAfter] = useState<number | null>(vocabularyAfter)
   // Kept here so the card keeps its words and open state when it moves.
   const [words, setWords] = useState<VocabEntry[]>(vocabulary ?? [])
@@ -1404,6 +1412,21 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
                       index={index}
                       onEdit={handleActivityEditClick}
                       onDelete={handleDeleteActivity}
+                      mapCode={actCodes && canCarryMapCode(activities[index].mechanic_id) ? (
+                        <ActivityMapCode
+                          lessonId={lesson.id}
+                          setId={activities[index].content_set_id}
+                          code={actCodes[activities[index].content_set_id] ?? null}
+                          options={mapCodeOptions}
+                          onChange={(c) => setActCodes((prev) => {
+                            if (!prev) return prev
+                            const next = { ...prev }
+                            if (c) next[activities[index].content_set_id] = c
+                            else delete next[activities[index].content_set_id]
+                            return next
+                          })}
+                        />
+                      ) : undefined}
                     />
                     {arrow}
                   </div>
