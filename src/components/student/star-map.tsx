@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { isBusinessCluster } from '@/lib/map/business'
 import type { MapClusterView, MapNodeView, StudentMap } from '@/lib/map/student-map'
 import type { LessonCard } from '@/lib/map/recommend'
 import type { WishMode } from '@/lib/wishes/types'
@@ -106,6 +107,8 @@ export function StarMap({ map, lessons, wishes, checks }: {
   const sheetLevel: LevelBand = level ?? nearest ?? 'B1'
   const [full, setFull] = useState(false)
   const [focus, setFocus] = useState<ShownState | null>(null)
+  // «Бізнес»: lights only the work / business topics, at every level (replaces the level filter while on).
+  const [business, setBusiness] = useState(false)
   // Opens closer in, on the student's level (homeRadius); «⤢ Уся карта» shows everything.
   const compact = useRef(false)
   const homeOf = (l: LevelBand | null) => fullView(homeRadius(l, layout.outer, compact.current))
@@ -262,7 +265,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
 
           <g style={{ opacity: sheet ? 0.16 : 1, transition: 'opacity .5s' }}>
           {layout.clusters.map(c => (
-            <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code} level={level} focus={focus}
+            <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code} level={level} focus={focus} business={business}
               onOpen={() => { if (!moved.current) open(c.code) }} />
           ))}
           </g>
@@ -291,13 +294,23 @@ export function StarMap({ map, lessons, wishes, checks }: {
         <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
           <div role="group" aria-label="Рівень" className="flex rounded-xl border border-[#27346a] bg-[#0b1438e6] p-0.5 text-sm">
             {([null, ...bands] as const).map(l => (
-              <button key={l ?? 'all'} type="button" aria-pressed={sheet ? sheetLevel === l : level === l} onClick={() => { setLevel(l); if (!l) setSheet(false); if (!sel) { const h = homeOf(l); zoomTo(h.x, h.y, h.w) } }}
-                className={`px-3 py-1.5 rounded-lg min-h-9 ${(sheet ? sheetLevel === l : level === l) ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
+              <button key={l ?? 'all'} type="button" aria-pressed={!business && (sheet ? sheetLevel === l : level === l)} onClick={() => { setBusiness(false); setLevel(l); if (!l) setSheet(false); if (!sel) { const h = homeOf(l); zoomTo(h.x, h.y, h.w) } }}
+                className={`px-3 py-1.5 rounded-lg min-h-9 ${!business && (sheet ? sheetLevel === l : level === l) ? 'bg-[#22327a] text-white' : 'text-[#a0abcc] hover:text-white'}`}>
                 {l ?? 'Усі'}
               </button>
             ))}
           </div>
           <span className="text-[11px] text-[#8fa4e0] bg-[#0a1230aa] px-2 rounded pointer-events-none">рівні орієнтовні</span>
+          <button type="button" aria-pressed={business} title="Показати лише теми для роботи й бізнесу"
+            onClick={() => {
+              const on = !business
+              setBusiness(on)
+              if (on) setSheet(false)
+              if (!sel) { const v = on ? FULL_VIEW : homeOf(level); zoomTo(v.x, v.y, v.w) }
+            }}
+            className={`mt-1 rounded-xl border px-3 py-1.5 min-h-9 text-sm ${business ? 'border-[#ffd166] bg-[#3a3416] text-[#ffe09a]' : 'border-[#27346a] bg-[#0b1438e6] text-[#a0abcc] hover:text-white'}`}>
+            💼 Бізнес{business ? ' ✕' : ''}
+          </button>
           <SheetToggle open={sheet} level={sheetLevel} onClick={() => setSheet(v => !v)} className="mt-2 hidden sm:flex" />
         </div>
         <span className={`${sheet ? 'hidden' : 'hidden sm:block'} absolute left-3.5 top-3 text-xs text-[#a0abcc] bg-[#0a1230aa] px-2.5 py-1 rounded-lg pointer-events-none`}>
@@ -358,12 +371,12 @@ export function StarMap({ map, lessons, wishes, checks }: {
   )
 }
 
-function Constellation({ c, view, selected, level, focus, onOpen }: {
-  c: LayoutCluster; view: MapClusterView; selected: boolean; level: LevelBand | null; focus: ShownState | null; onOpen: () => void
+function Constellation({ c, view, selected, level, focus, business, onOpen }: {
+  c: LayoutCluster; view: MapClusterView; selected: boolean; level: LevelBand | null; focus: ShownState | null; business: boolean; onOpen: () => void
 }) {
   const node = new Map(view.nodes.map(n => [n.code, n]))
   const shown = (code: string): ShownState => { const n = node.get(code); return n ? shownNode(n, view.provisional) : 'fog' }
-  const lit = (code: string) => upToLevel(node.get(code)?.level ?? '', level) && (!focus || shown(code) === focus)
+  const lit = (code: string) => (business ? isBusinessCluster(c.code) : upToLevel(node.get(code)?.level ?? '', level)) && (!focus || shown(code) === focus)
   const any = c.nodes.some(n => lit(n.code))
   const at = new Map(c.nodes.map(n => [n.code, n]))
   return (
