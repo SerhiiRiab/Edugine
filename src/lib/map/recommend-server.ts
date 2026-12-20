@@ -28,7 +28,7 @@ export async function loadRecommendedLessons(map: StudentMap): Promise<Record<st
       description: studentBlurb(readPitch(student_pitch), r.description) || null,
       slug: r.slug && (r.visibility === 'public' || r.visibility === 'unlisted') ? r.slug : null }))
   return recommendByCluster(
-    map.clusters.map(c => ({ code: c.code, level: c.level, nodes: c.nodes.map(n => ({ code: n.code, level: n.level, state: n.state, canDo: n.canDo })) })),
+    map.clusters.map(c => ({ code: c.code, level: c.level, nodes: c.nodes.map(n => ({ code: n.code, level: n.level, state: n.state, canDo: n.canDo, sure: !(n.guess || c.provisional) })) })),
     lessons,
   )
 }
