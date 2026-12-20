@@ -562,7 +562,10 @@ the trial card (`#trial`) while there is no request.
   **Business English B1–B2** (owner approved 2026-12-20) — L10 business
   vocabulary, L11 negotiations (both `test`, block NULL, set D items to
   come), F11 business conversation and W2 business letters (tutor-judged);
-  shown to everyone, not in the entry test. Before that, **119**
+  shown to everyone, not in the entry test. **129**
+  (`129_map_set_d_business.sql`, in `ITEM_MIGRATIONS`): set D wave 3,
+  D132–D151 (bank.md «Хвиля 3»), two items per L10 / L11 skill, appended to
+  the Topic Check lesson on 2026-12-20. Before that, **119**
   (`119_map_test_c1.sql`): the test's
   **C1 part** — block `advanced` (G17, G18, G19, L7, L8, R2; the check on
   `map_clusters.block` allows it), 13 items of set **C** (C1–C13 in
