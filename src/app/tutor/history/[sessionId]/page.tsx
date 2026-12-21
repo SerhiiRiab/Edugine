@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { loadSessionDetail, studentLinks } from '@/lib/live-results/history'
 import { correctLabel, formatWhen, sessionSummary } from '@/lib/live-results/history-core'
+import { loadSessionMapContext } from '@/lib/tutor/lesson-context'
+import { SessionMapUpdates } from '@/components/tutor/session-map-updates'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +25,8 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
   const { summary, detail, title } = data
   const sum = sessionSummary(detail)
   const links = await studentLinks(me, detail.participants.map(p => p.studentId).filter((x): x is string => !!x))
+  // Your students in this lesson → «Update map» (stage 3a).
+  const mapCtx = await loadSessionMapContext(me.user.id, sessionId, [...links.keys()])
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
@@ -57,6 +61,10 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
           </>
         )}
       </section>
+
+      {mapCtx && mapCtx.students.length > 0 && (
+        <SessionMapUpdates sessionId={sessionId} focus={mapCtx.focus} students={mapCtx.students} ready={mapCtx.ready} />
+      )}
 
       <details className="group">
         <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 text-sm font-medium text-violet-700 hover:underline">

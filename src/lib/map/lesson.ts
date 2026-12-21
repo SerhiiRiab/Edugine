@@ -63,3 +63,58 @@ export function tutorChanges(
   }
   return out
 }
+
+/**
+ * The skills a lesson trains, for the form after it: its map codes and its
+ * activities' codes, a topic code standing for all its skills. Unknown codes
+ * are dropped; order kept, no repeats.
+ */
+export function lessonSkillCodes(
+  codes: readonly string[],
+  map: { nodesOf: ReadonlyMap<string, string[]>; clusterOf: ReadonlyMap<string, string> },
+): string[] {
+  const out: string[] = []
+  const add = (c: string) => { if (!out.includes(c)) out.push(c) }
+  for (const code of codes) {
+    if (map.clusterOf.has(code)) add(code)
+    else for (const n of map.nodesOf.get(code) ?? []) add(n)
+  }
+  return out
+}
+
+export interface ExerciseResult { code: string; kind: 'production' | 'recognition'; correct: number; total: number }
+export interface ExerciseHint { correct: number; total: number; production: boolean; mark?: MapState }
+
+/**
+ * A student's exercise results in one lesson → a hint per skill: correct of
+ * total over its activities, and the mark to start from when it says enough
+ * (≥ 3 answers): ≥ 80 % right → Knows if they wrote answers, else Passive;
+ * < 50 % → Border; in between nothing (the tutor decides). A topic code gives
+ * its hint to every skill of the topic that has none of its own.
+ */
+export function exerciseHints(
+  results: readonly ExerciseResult[],
+  map: { nodesOf: ReadonlyMap<string, string[]>; clusterOf: ReadonlyMap<string, string> },
+): Record<string, ExerciseHint> {
+  const sum = new Map<string, { correct: number; total: number; production: boolean }>()
+  for (const r of results) {
+    if (!(r.total > 0)) continue
+    const s = sum.get(r.code) ?? { correct: 0, total: 0, production: false }
+    s.correct += Math.min(r.correct, r.total); s.total += r.total
+    s.production ||= r.kind === 'production'
+    sum.set(r.code, s)
+  }
+  const hint = (s: { correct: number; total: number; production: boolean }): ExerciseHint => {
+    const share = s.correct / s.total
+    const mark: MapState | undefined = s.total < 3 ? undefined
+      : share >= 0.8 ? (s.production ? 'knows' : 'passive') : share < 0.5 ? 'border' : undefined
+    return mark ? { ...s, mark } : { ...s }
+  }
+  const out: Record<string, ExerciseHint> = {}
+  for (const [code, s] of sum) if (map.clusterOf.has(code)) out[code] = hint(s)
+  for (const [code, s] of sum) {
+    if (map.clusterOf.has(code)) continue
+    for (const n of map.nodesOf.get(code) ?? []) if (!out[n]) out[n] = hint(s)
+  }
+  return out
+}

@@ -4,12 +4,14 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveLessonResult } from '@/lib/actions/lesson'
 import type { MapState } from '@/lib/map/engine'
-import { TUTOR_MARKS, tutorChanges } from '@/lib/map/lesson'
+import { TUTOR_MARKS, tutorChanges, type ExerciseHint } from '@/lib/map/lesson'
 
 // Stage 3a lesson form (staff, English; owner 2026-12-21: simple for the tutor
 // and the student). The tutor marks only the skills they saw — any topic,
-// four states; a topic follows its skills (lib/map/lesson.ts). Nothing is
-// suggested automatically.
+// four states; a topic follows its skills (lib/map/lesson.ts). After a live
+// lesson (`focus`) only the lesson's skills are listed, with the exercise
+// results as hints and their mark already picked; any other skill through
+// «+ Another skill». On the student's page: search only.
 
 export interface LessonFormSkill { code: string; canDo: string; level: string; state: MapState }
 export interface LessonFormTopic { code: string; name: string; speaking: boolean; state: MapState; skills: LessonFormSkill[] }
@@ -24,16 +26,30 @@ const MARK_ON: Record<MapState, string> = {
   knows: 'bg-emerald-600 border-emerald-600 text-white', passive: 'bg-sky-600 border-sky-600 text-white',
   border: 'bg-amber-500 border-amber-500 text-white', fading: 'bg-rose-600 border-rose-600 text-white', fog: '',
 }
-const GROUPS: [string, string][] = [['G', 'Grammar'], ['L', 'Vocabulary'], ['R', 'Reading'], ['F', 'Speaking'], ['W', 'Writing']]
 
 function Dot({ s }: { s: MapState }) {
   return <span className={`inline-block w-2.5 h-2.5 rounded-full shrink-0 ${STATE_DOT[s]}`} title={`${STATE_LABEL[s]}: ${STATE_HINT[s]}`} />
 }
 
-export function LessonForm({ studentId, topics }: { studentId: string; topics: LessonFormTopic[] }) {
+function initialMarks(focus: string[] | undefined, hints: Record<string, ExerciseHint> | undefined): Record<string, MapState> {
+  const out: Record<string, MapState> = {}
+  for (const code of focus ?? []) { const m = hints?.[code]?.mark; if (m) out[code] = m }
+  return out
+}
+
+export function LessonForm({ studentId, topics, focus, hints, sessionId, onSaved }: {
+  studentId: string
+  topics: LessonFormTopic[]
+  /** The lesson's skills (after a live lesson); none = search only. */
+  focus?: string[]
+  hints?: Record<string, ExerciseHint>
+  sessionId?: string
+  onSaved?: () => void
+}) {
   const router = useRouter()
-  const [marks, setMarks] = useState<Record<string, MapState>>({})
+  const [marks, setMarks] = useState<Record<string, MapState>>(() => initialMarks(focus, hints))
   const [query, setQuery] = useState('')
+  const [more, setMore] = useState(!focus?.length)
   const [note, setNote] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, start] = useTransition()
@@ -59,8 +75,9 @@ export function LessonForm({ studentId, topics }: { studentId: string; topics: L
   const marked = Object.keys(marks)
 
   const q = query.trim().toLowerCase()
+  const shown = new Set(focus ?? [])
   const found = q
-    ? [...index.skill.values()].filter(s => `${s.code} ${s.canDo} ${s.topic}`.toLowerCase().includes(q)).slice(0, 40)
+    ? [...index.skill.values()].filter(s => !shown.has(s.code) && `${s.code} ${s.canDo} ${s.topic}`.toLowerCase().includes(q)).slice(0, 40)
     : []
 
   function toggle(code: string, state: MapState) {
@@ -75,11 +92,12 @@ export function LessonForm({ studentId, topics }: { studentId: string; topics: L
   function save() {
     setMsg(null)
     start(async () => {
-      const res = await saveLessonResult(studentId, { marks, note })
+      const res = await saveLessonResult(studentId, { marks, note, sessionId })
       if (res.error) { setMsg({ ok: false, text: res.error }); return }
       setMsg({ ok: true, text: res.saved ? `Saved: ${res.saved} skill${res.saved === 1 ? '' : 's'} updated on the map.` : 'Nothing changed: the map already shows this.' })
       setMarks({}); setNote(''); setQuery('')
       router.refresh()
+      onSaved?.()
     })
   }
 
@@ -88,6 +106,11 @@ export function LessonForm({ studentId, topics }: { studentId: string; topics: L
       <Dot s={s.state} />
       <span className="flex-1 min-w-[14rem] text-sm text-slate-700">
         {s.canDo} <span className="text-xs text-slate-400">· {s.level}{topic ? ` · ${topic}` : ''}</span>
+        {hints?.[s.code] && (
+          <span className="block text-xs text-violet-600">
+            Exercises: {hints[s.code].correct}/{hints[s.code].total} right{hints[s.code].mark ? ` → ${STATE_LABEL[hints[s.code].mark!]}?` : ''}
+          </span>
+        )}
       </span>
       <span className="flex gap-1">
         {TUTOR_MARKS.map(st => (
@@ -103,48 +126,37 @@ export function LessonForm({ studentId, topics }: { studentId: string; topics: L
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Update the map after a lesson</h2>
+        <h2 className="text-lg font-semibold text-slate-800">{focus ? 'Update the map after this lesson' : 'Update the map'}</h2>
         <p className="text-sm text-slate-500 mt-1">
-          Mark only the skills you saw in the lesson; leave the rest. A topic follows its skills. Your mark counts as checked
-          (not «looks like»); exercises in later lessons can still move it.
+          {focus
+            ? 'The skills this lesson trains. Marks from the exercises are picked already: change what you saw differently, then save. A topic follows its skills.'
+            : 'Find a skill and mark what you saw; leave the rest. A topic follows its skills.'}
         </p>
       </div>
 
-      <input
-        type="search" value={query} onChange={e => setQuery(e.target.value)}
-        placeholder="Find a skill: present perfect, meetings, phrasal verbs, F9…"
-        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-      />
-
-      {q ? (
-        found.length ? <ul className="divide-y divide-slate-100">{found.map(s => row(s, s.topic))}</ul>
-          : <p className="text-sm text-slate-500">No skill matches «{query}».</p>
+      {focus && (focus.length ? (
+        <ul className="divide-y divide-slate-100">
+          {focus.map(code => { const s = index.skill.get(code); return s ? row(s, s.topic) : null })}
+        </ul>
       ) : (
-        <div className="space-y-4">
-          {GROUPS.map(([prefix, label]) => {
-            const list = topics.filter(t => t.code.startsWith(prefix) && t.skills.length)
-            if (!list.length) return null
-            return (
-              <section key={prefix} className="space-y-1">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">{label}</h3>
-                {list.map(t => {
-                  const n = t.skills.filter(s => marks[s.code]).length
-                  return (
-                    <details key={t.code} className="group border border-slate-100 rounded-xl px-3 py-1.5">
-                      <summary className="cursor-pointer flex items-center gap-2 text-sm text-slate-700 py-1">
-                        <Dot s={t.state} />
-                        <span className="flex-1">{t.name}</span>
-                        {n > 0 && <span className="text-xs font-semibold text-violet-700">{n} marked</span>}
-                        <span className="text-xs text-slate-400">{t.skills.length} skills</span>
-                      </summary>
-                      <ul className="divide-y divide-slate-100 pb-1">{t.skills.map(s => row(s))}</ul>
-                    </details>
-                  )
-                })}
-              </section>
-            )
-          })}
+        <p className="text-sm text-slate-500">This lesson has no map codes yet: find the skills below.</p>
+      ))}
+
+      {more ? (
+        <div className="space-y-2">
+          <input
+            type="search" value={query} onChange={e => setQuery(e.target.value)} autoFocus={!!focus?.length}
+            placeholder="Find a skill: present perfect, meetings, phrasal verbs, F9…"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+          />
+          {q && (found.length
+            ? <ul className="divide-y divide-slate-100">{found.map(s => row(s, s.topic))}</ul>
+            : <p className="text-sm text-slate-500">No skill matches «{query}».</p>)}
         </div>
+      ) : (
+        <button type="button" onClick={() => setMore(true)} className="text-sm font-medium text-violet-700 hover:underline">
+          + Another skill
+        </button>
       )}
 
       {marked.length > 0 && (
@@ -178,9 +190,9 @@ export function LessonForm({ studentId, topics }: { studentId: string; topics: L
       />
 
       <div className="flex items-center gap-3">
-        <button type="button" onClick={save} disabled={pending || marked.length === 0}
+        <button type="button" onClick={save} disabled={pending || (marked.length === 0 && !sessionId)}
           className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white text-sm font-semibold">
-          {pending ? 'Saving…' : marked.length ? `Save ${marked.length} skill${marked.length === 1 ? '' : 's'}` : 'Save'}
+          {pending ? 'Saving…' : marked.length ? `Save ${marked.length} skill${marked.length === 1 ? '' : 's'}` : sessionId ? 'Nothing to change' : 'Save'}
         </button>
         {msg && <span className={`text-sm ${msg.ok ? 'text-emerald-600' : 'text-red-600'}`}>{msg.text}</span>}
       </div>
