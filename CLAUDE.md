@@ -825,10 +825,23 @@ the trial card (`#trial`) while there is no request.
   (`canTeachStudent`).
 - Lesson form (`components/tutor/lesson-form.tsx`, staff English; stage 3a,
   2026-12-21, owner: «просто і зручно і вчителю і студенту»): the tutor marks
-  **single skills** of any topic (grammar, vocabulary, reading, speaking,
-  writing; search box or topics folded by group) as Knows / Passive / Border
-  / Fading — only what they saw; the rest is left alone. No automatic
-  suggestions any more. A touched topic **follows its skills**
+  **single skills** (grammar, vocabulary, reading, speaking, writing) as
+  Knows / Passive / Border / Fading — only what they saw; the rest is left
+  alone. **After a live lesson** (owner, 2026-12-21: «показувати ті теми
+  про які був урок»): `/tutor/history/<session>` → «Students' maps», one
+  row per own signed-in student (`studentLinks`) with «Update map» and
+  «✓ Updated» / «Map not updated» (`components/tutor/session-map-updates.tsx`,
+  loader `loadSessionMapContext` in `lib/tutor/lesson-context.ts`). The form
+  lists only the lesson's skills (`lessonSkillCodes`: `lessons.map_codes` +
+  the activities' `set_map_codes`, a topic code = all its skills) with the
+  student's exercise results as hints (`exerciseHints`: ≥ 3 answers, ≥ 80 %
+  → Knows if written / Passive, < 50 % → Border, picked in advance); any
+  other skill via «+ Another skill» (search). «Nothing to change» saves the
+  status only. Skipping is fine: coded exercises move the map anyway (stage
+  8); only speaking / writing / the tutor's view wait. Status in
+  `lesson_map_updates` (131; session_id without FK — live sessions are
+  deleted, results stay; service role only). On the student pages the form
+  is search only. No automatic suggestions for other topics. A touched topic **follows its skills**
   (`topicFromSkills` in `lib/map/lesson.ts`, pure, tested: unmarked skills
   count as the topic's state when it is knows / passive, else fog; all knows
   → knows, any fading → fading, any border / fog → border, else passive);
@@ -837,7 +850,7 @@ the trial card (`#trial`) while there is no request.
   `tutor`; exercises can move it later (stage 8). Saved by
   `saveLessonResult` (`lib/actions/lesson.ts`, recomputed on the server):
   states + `student_map_history` rows (scope, `prev_state`, `changed_by`,
-  note) → the report's «tutor disagrees». No migration.
+  note) → the report's «tutor disagrees».
 
 ## Live lesson results (stage 2a, 106)
 - Saved **at once, not on Finish** (a host may just close the window): an
