@@ -823,15 +823,21 @@ the trial card (`#trial`) while there is no request.
   `/tutor/students/[id]`); coordinators see it too, and the same lesson
   form is on `/school/students/[id]`. Access: `lib/tutor/access.ts`
   (`canTeachStudent`).
-- Lesson form (`components/tutor/lesson-form.tsx`, staff English): speaking
-  F1–F5 ✅/⚠️/❌ → those clusters (+ their nodes); the rule in
-  `lib/map/lesson.ts` (pure, tested) suggests changes to the test clusters a
-  speaking skill is built on (cluster edges into F): knows + ⚠️/❌ → passive,
-  passive/border + ✅ → knows — each can be unticked; manual corrections of
-  any cluster. Saved by `saveLessonResult` (`lib/actions/lesson.ts`, the
-  server recomputes the suggestions): states with source `lesson` / `tutor`,
-  history rows with `prev_state`, `changed_by`, note → the report's «tutor
-  disagrees».
+- Lesson form (`components/tutor/lesson-form.tsx`, staff English; stage 3a,
+  2026-12-21, owner: «просто і зручно і вчителю і студенту»): the tutor marks
+  **single skills** of any topic (grammar, vocabulary, reading, speaking,
+  writing; search box or topics folded by group) as Knows / Passive / Border
+  / Fading — only what they saw; the rest is left alone. No automatic
+  suggestions any more. A touched topic **follows its skills**
+  (`topicFromSkills` in `lib/map/lesson.ts`, pure, tested: unmarked skills
+  count as the topic's state when it is knows / passive, else fog; all knows
+  → knows, any fading → fading, any border / fog → border, else passive);
+  `tutorChanges` lists the node and topic changes, shown live under «You
+  marked». The mark is final (basis `item`, not provisional), source
+  `tutor`; exercises can move it later (stage 8). Saved by
+  `saveLessonResult` (`lib/actions/lesson.ts`, recomputed on the server):
+  states + `student_map_history` rows (scope, `prev_state`, `changed_by`,
+  note) → the report's «tutor disagrees». No migration.
 
 ## Live lesson results (stage 2a, 106)
 - Saved **at once, not on Finish** (a host may just close the window): an
