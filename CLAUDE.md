@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -933,6 +933,37 @@ the trial card (`#trial`) while there is no request.
   tested). Staff see «Done N of M», each student's score and «Answers»
   (`/tutor/homework/<id>?student=…`). Group homework reaches the group's
   current members (students who left are hidden). Reminders (5в) not yet.
+
+## Listen & Type and recordings (plan stage 12a, 138)
+- `listen_type`: students hear a phrase and type it, or build it from tiles
+  (`tiles: true` + `extras`). Item `{ text, audio_url?, tiles?, extras?,
+  note? }` — `text` = the answer (alternatives with "/"), `note` = for the
+  person recording, never shown to students. Line format `phrase | tiles:
+  extra, words | note` (`parseListenTypeLine`). Individual only. Graded by
+  `isListenTypeCorrect` (`lib/self-test/grading.ts`: punctuation ignored,
+  contractions as elsewhere, one letter slip forgiven in a 12+ character
+  phrase); production evidence; in `RECORDED_MECHANICS` and `PRACTICE_KIND`
+  (can carry a map code). The map has no listening skills yet: code it with
+  the grammar / vocabulary skill the phrases train.
+- Recordings: public bucket `lesson-audio` (`{owner}/{uuid}.mp3|m4a`, 3 MB,
+  never overwritten), `lib/lesson-audio.ts` (`isLessonAudioUrl` — only our
+  bucket counts, anything else = no recording). Editor upload per phrase
+  (`listen-type/ContentEditor.tsx`, browser → own folder) or
+  `PUT /api/lessons/<id>/audio` (admin key; `lib/lesson-import/audio-server.ts`):
+  `drive` (the server downloads a Google Drive file shared «Anyone with the
+  link»), `audio` base64 or `clear`. **The owner records the audio and puts
+  it in Google Drive** (owner, 2026-12-24): when you write a lesson with
+  Listen & Type, hand over a recording script (numbered phrases + voice
+  note + file names `A<activity>-<item>.mp3`), then set the files with
+  `drive` (dry run first, re-read after). A PUT with `lines` drops
+  recordings; `items` keeps them.
+- Live: `ListenTypePlayerPanel` (`AudioPlayButton`, «Listen» / «Slower»
+  0.75×, autoplay once per phrase) and `ListenTypeHostPanel` (generic quiz
+  panel; phrases with no recording listed on top to read aloud). Tests and
+  homework: `toSelfTestActivity` sends only `audio_url` (+ shuffled tiles),
+  never the phrase; items with no recording are left out
+  (`itemCountsForScore` in `lib/homework/core.ts` keeps homework totals in
+  step). Next exercises: plan stage 12.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

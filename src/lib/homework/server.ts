@@ -6,7 +6,7 @@ import { isSchoolStaffMember, studentNames } from '@/lib/student-groups/server'
 import { matchToken } from '@/lib/self-test/match-token'
 import type { ItemAnswer } from '@/lib/self-test/grading'
 import type { Role } from '@/lib/auth/roles'
-import { correctText, countsForScore, givenText, homeworkState, promptText, scorePercent, type HomeworkState } from './core'
+import { correctText, countsForScore, itemCountsForScore, givenText, homeworkState, promptText, scorePercent, type HomeworkState } from './core'
 
 // Homework (137). Service role; callers check who is asking.
 
@@ -91,10 +91,10 @@ export async function homeworkReaches(hw: { studentId: string | null; groupId: s
 async function lessonTotals(admin: Admin, lessonIds: string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>()
   if (!lessonIds.length) return out
-  const { data } = await admin.from('lesson_activities').select('lesson_id, mechanic_id, content_sets(content_items(id))').in('lesson_id', lessonIds)
-  for (const a of (data ?? []) as unknown as { lesson_id: string; mechanic_id: string; content_sets: { content_items: { id: string }[] } | null }[]) {
-    if (!countsForScore(a.mechanic_id)) continue
-    out.set(a.lesson_id, (out.get(a.lesson_id) ?? 0) + (a.content_sets?.content_items.length ?? 0))
+  const { data } = await admin.from('lesson_activities').select('lesson_id, mechanic_id, content_sets(content_items(id, data))').in('lesson_id', lessonIds)
+  for (const a of (data ?? []) as unknown as { lesson_id: string; mechanic_id: string; content_sets: { content_items: { id: string; data: Record<string, unknown> }[] } | null }[]) {
+    const n = (a.content_sets?.content_items ?? []).filter(i => itemCountsForScore(a.mechanic_id, i.data)).length
+    if (n) out.set(a.lesson_id, (out.get(a.lesson_id) ?? 0) + n)
   }
   return out
 }
@@ -235,7 +235,7 @@ export async function loadHomeworkReview(homeworkId: string, studentId: string):
   type A = { mechanic_id: string; position: number; content_sets: { title: string | null; content_items: { id: string; position: number; data: Record<string, unknown> }[] } | null }
   for (const a of (acts ?? []) as unknown as A[]) {
     if (!countsForScore(a.mechanic_id)) continue
-    const items = [...(a.content_sets?.content_items ?? [])].sort((x, y) => x.position - y.position)
+    const items = [...(a.content_sets?.content_items ?? [])].filter(i => itemCountsForScore(a.mechanic_id, i.data)).sort((x, y) => x.position - y.position)
     // Speed Match: the chosen meaning is an opaque token → map it back.
     const meaningOf = new Map(a.mechanic_id === 'speed_match' ? items.map(i => [matchToken(session.id as string, i.id), String(i.data.back ?? '')]) : [])
     const out: ReviewItem[] = items.map(i => {

@@ -109,6 +109,42 @@ export function isSentenceBuilderCorrect(text: string, sentence: string): boolea
   return acceptedAnswers(sentence).some(a => normalizeAnswer(a) === g)
 }
 
+// ── Listen & Type ───────────────────────────────────────────────────────────
+
+/** A dictation is about hearing, not punctuation: normalizeAnswer, then every
+ *  mark but the apostrophe goes. */
+export function normalizeDictation(s: string): string {
+  return normalizeAnswer(s).replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim()
+}
+
+function editDistance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 1) return 2
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0]
+    prev[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const up = prev[j]
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1))
+      diag = up
+    }
+  }
+  return prev[b.length]
+}
+
+/** Typed (or built from tiles) phrase vs the accepted ones. One slip of a
+ *  letter is forgiven in a phrase of 12+ characters (Duolingo forgives typos
+ *  too); a missing or wrong word is not. */
+export function isListenTypeCorrect(text: string, answer: string): boolean {
+  if (isSkipText(text)) return false
+  const g = normalizeDictation(text)
+  return acceptedAnswers(answer).some(a => {
+    const t = normalizeDictation(a)
+    if (t === g) return true
+    return t.length >= 12 && g.split(' ').length === t.split(' ').length && editDistance(g, t) <= 1
+  })
+}
+
 // ── Find the Mistake ────────────────────────────────────────────────────────
 
 function sentenceWords(s: string): string[] {
@@ -160,6 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
+  'listen_type',
 ])
 
 /**
@@ -171,6 +208,7 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   fill_the_gap: 'production',
   correct_the_mistake: 'production',
   sentence_builder: 'production',
+  listen_type: 'production',
   word_choice: 'recognition',
   find_the_mistake: 'recognition',
   speed_match: 'recognition',
@@ -185,6 +223,7 @@ export type ItemAnswer =
   | { mechanic: 'word_choice'; selections: Array<number | null> }
   | { mechanic: 'correct_the_mistake'; text: string }
   | { mechanic: 'sentence_builder'; text: string }
+  | { mechanic: 'listen_type'; text: string }
   /** Index of the tapped word in the incorrect sentence. */
   | { mechanic: 'find_the_mistake'; word: number | null }
   /** The opaque token of the chosen meaning (see matchToken in self-test actions). */
@@ -200,6 +239,7 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
       return answer.selections.every(s => s === null)
     case 'correct_the_mistake':
     case 'sentence_builder':
+    case 'listen_type':
       return isSkipText(answer.text)
     case 'find_the_mistake':
       return answer.word === null
@@ -229,6 +269,8 @@ export function gradeItemAnswer(
       return isCorrectTheMistakeCorrect(answer.text, String(data.correct ?? ''))
     case 'sentence_builder':
       return isSentenceBuilderCorrect(answer.text, String(data.sentence ?? ''))
+    case 'listen_type':
+      return isListenTypeCorrect(answer.text, String(data.text ?? ''))
     case 'find_the_mistake':
       return answer.word !== null
         && mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).includes(answer.word)

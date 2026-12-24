@@ -17,6 +17,8 @@ import type { TrueFalseItem } from '@/lib/mechanics/true-false/types'
 import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
+import type { ListenTypeItem } from '@/lib/mechanics/listen-type/types'
+import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { displayAnswer, findTheMistakeWords, mistakeWordIndexes, sentenceTiles } from '@/lib/self-test/grading'
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
 import type { ContentBlockItem } from '@/lib/mechanics/content-block/types'
@@ -393,6 +395,37 @@ function FindTheMistake({ items, hideAnswers }: RendererProps) {
   )
 }
 
+function ListenType({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as ListenTypeItem)
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r, i) => {
+        const audio = isLessonAudioUrl(r.audio_url) ? r.audio_url : null
+        return (
+          <li key={i} className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm space-y-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-slate-400">{i + 1}</span>
+              {audio
+                ? <audio controls preload="none" src={audio} className="h-8 max-w-full" />
+                : <span className="text-xs text-slate-400 italic">{hideAnswers ? 'The teacher reads it aloud' : 'No recording yet — the teacher reads it aloud'}</span>}
+              {r.tiles && <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">tiles</span>}
+            </div>
+            {!hideAnswers && (
+              <p className="text-emerald-700 font-medium flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                <span>{displayAnswer(r.text ?? '')}</span>
+                {(r.extras ?? []).length > 0 && <span className="text-slate-400 font-normal">· extra tiles: {(r.extras ?? []).join(', ')}</span>}
+              </p>
+            )}
+            {!hideAnswers && r.note && <p className="text-xs text-slate-400">Recording: {r.note}</p>}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function SentenceBuilder({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
   if (!rows.length) return <EmptyNote />
@@ -759,6 +792,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   correct_the_mistake: CorrectTheMistake,
   find_the_mistake: FindTheMistake,
   sentence_builder: SentenceBuilder,
+  listen_type: ListenType,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
   elevator_pitch: ElevatorPitch,

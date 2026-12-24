@@ -7,7 +7,7 @@ import {
   MoreHorizontal, Edit2, Copy, Trash2, BookOpen, Clock, Target, Zap, PenLine, Mic, Mic2, MessageCircle, Theater,
   Clapperboard, CheckSquare, ListChecks, PencilRuler, Library, ToggleLeft, Gamepad2, Sparkles, Ban, ArrowUpRight, Puzzle, Search, Presentation,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick,
+  Blocks, MousePointerClick, Headphones,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -115,6 +115,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Sentence Builder',
     Icon: Blocks,
     classes: 'bg-teal-100 text-teal-700 border-teal-200',
+  },
+  listen_type: {
+    label: 'Listen & Type',
+    Icon: Headphones,
+    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
   },
   find_the_mistake: {
     label: 'Find the Mistake',

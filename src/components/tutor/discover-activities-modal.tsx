@@ -9,7 +9,7 @@ import {
   ListChecks, PencilRuler, Library, MessageCircle, Theater, ToggleLeft,
   Sparkles, Ban, ArrowUpRight, Puzzle, Search,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick,
+  Blocks, MousePointerClick, Headphones,
 } from 'lucide-react'
 import {
   Select,
@@ -41,6 +41,7 @@ export const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }
   mission_briefing:   Target,
   correct_the_mistake: PencilRuler,
   sentence_builder:   Blocks,
+  listen_type:        Headphones,
   find_the_mistake:   MousePointerClick,
   debate_roulette:    Gamepad2,
   drama_event:        Sparkles,

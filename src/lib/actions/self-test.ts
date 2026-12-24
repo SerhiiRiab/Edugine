@@ -147,6 +147,7 @@ function validAnswer(a: ItemAnswer): boolean {
         && a.selections.every(s => s === null || (Number.isInteger(s) && s >= 0 && s < 50))
     case 'correct_the_mistake':
     case 'sentence_builder':
+    case 'listen_type':
       return typeof a.text === 'string' && a.text.length <= 1000
     case 'find_the_mistake':
       return a.word === null || (Number.isInteger(a.word) && a.word >= 0 && a.word < 200)

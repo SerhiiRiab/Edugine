@@ -242,6 +242,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Correct sentence | extra words, comma-separated | Prompt (optional)'],
   },
   {
+    slug: 'listen-type',
+    name: 'Listen & Type',
+    description: 'Students hear a short phrase and type exactly what they heard — or build it from word tiles. Real listening practice on every student\'s own device.',
+    category: 'reading-listening',
+    emoji: '🎧',
+    howItWorks: [
+      'Each student plays the recording on their own device — again or slower as often as they need',
+      'They type the phrase (or tap the word tiles in order; some tiles can be extra)',
+      'Punctuation and capitals don\'t count; one small slip of a letter in a long phrase is forgiven',
+      'The correct phrase is shown after they check; no recording? the teacher reads it aloud',
+    ],
+    bestFor: ['Listening for detail', 'Weak forms and contractions', 'Spelling of heard words', 'Homework listening'],
+    example: 'Hear: "I\'ve been waiting for ages." → type it, or build it from: been · waiting · I\'ve · for · ages · have',
+    bulkFormat: ['Phrase as heard | tiles: extra, words (optional) | note for the recording (optional)'],
+  },
+  {
     slug: 'speed-match',
     name: 'Speed Match',
     description: 'Race against time to match terms with definitions. The faster and more accurate, the better.',

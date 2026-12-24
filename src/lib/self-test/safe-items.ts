@@ -1,3 +1,4 @@
+import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { RECORDED_MECHANICS, SELF_TEST_CONTENT_MECHANICS, sentenceTiles, findTheMistakeWords } from './grading'
 
 // What a self-paced test sends to the browser: the task, never its answer.
@@ -21,6 +22,8 @@ export interface SelfTestItem {
   tiles?: string[]
   /** Sentence Builder: optional line above the tiles. */
   prompt?: string
+  /** Listen & Type: the recording (the phrase itself stays on the server). */
+  audio_url?: string
   /** Find the Mistake: the words of the sentence, tapped by index. */
   words?: string[]
   /** Speed Match: the word on the left. */
@@ -84,6 +87,23 @@ export function toSelfTestActivity(
       mechanic_id: mechanicId,
       items: items.map(({ id, data }) => ({ id, front: String(data.front ?? '') })),
       meanings: shuffled(items.map(({ id, data }) => ({ token: tokenFor(id), text: String(data.back ?? '') }))),
+    }
+  }
+
+  if (mechanicId === 'listen_type') {
+    // No recording, nothing to hear: the item is left out (the teacher reads
+    // it aloud only in a live lesson).
+    const playable = items.filter(i => isLessonAudioUrl(i.data.audio_url))
+    if (playable.length === 0) return { kind: 'skip', mechanic_id: mechanicId }
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: playable.map(({ id, data }) => {
+        const audio_url = data.audio_url as string
+        return data.tiles === true
+          ? { id, audio_url, tiles: shuffled([...sentenceTiles(String(data.text ?? '')), ...strings(data.extras)]) }
+          : { id, audio_url }
+      }),
     }
   }
 

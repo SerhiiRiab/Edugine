@@ -73,6 +73,27 @@ He asked me where I lived. | did, live | He asked me: "Where do you live?" {A25 
 не писати (перший рядок). Роздільник — Pipe. Учень складає
 речення з плиток, серед яких є зайві.
 
+## Listen & Type
+
+```
+I've been waiting for ages.
+Could you tell me where the station is? | tiles: does, it | man, polite, normal speed
+See you on Monday. | tiles
+Let's grab a coffee. | woman, friendly, a bit fast
+```
+
+фраза так, як її чути (інші правильні написання через `/`) | `tiles` —
+скласти з плиток, `tiles: зайві, слова` — із зайвими плитками
+(необов'язково) | примітка для того, хто записує: голос, тон, швидкість
+(необов'язково; учні її не бачать). Роздільник — Pipe.
+
+Запис додається окремо: кнопкою «Upload recording» у редакторі вправи
+(MP3 / M4A до 3 МБ) або через API (`PUT /api/lessons/<id>/audio`, див.
+`docs/lesson-import.md`). Без запису фразу на живому уроці читає викладач
+(вона з'являється в нього зверху), а в домашньому й тесті її немає.
+Розділові знаки й великі літери не враховуються, скорочення зараховуються
+(`I've` = `I have`), а одна описка в довгій фразі (12+ символів) прощається.
+
 ## Find the Mistake
 
 Формат той самий, що в Correct the Mistake:

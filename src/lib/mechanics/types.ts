@@ -33,6 +33,7 @@ export type MechanicId =
   | 'word_cards'
   | 'sentence_builder'
   | 'find_the_mistake'
+  | 'listen_type'
 
 // ── Participation points ─────────────────────────────────────────────────────
 // Flat points awarded to every participant when the host advances past an
