@@ -9,7 +9,7 @@ import {
   PencilRuler, Library, ToggleLeft, Gamepad2,
   Sparkles, Ban, ArrowUpRight, Puzzle,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick,
+  Blocks, MousePointerClick, Headphones,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { createContentSet } from '@/lib/actions/content-sets'
@@ -38,6 +38,7 @@ const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   word_choice:        ToggleLeft,
   correct_the_mistake: PencilRuler,
   sentence_builder: Blocks,
+  listen_type: Headphones,
   find_the_mistake: MousePointerClick,
   debate_roulette: Gamepad2,
   hidden_role:     Theater,

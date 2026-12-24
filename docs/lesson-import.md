@@ -133,6 +133,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `correct_the_mistake` | `wrong sentence \| correct sentence (alternatives with /)` | pipe | individual / shared |
 | `find_the_mistake` | `sentence with the mistake \| corrected sentence` (the mistake must be a word in the first sentence; a missing word is refused) | pipe | individual |
 | `sentence_builder` | `correct sentence (/ alternatives) \| extra words, comma-separated \| prompt` | pipe | individual |
+| `listen_type` | `phrase as heard (/ alternatives) \| tiles: extra, words (optional) \| note for the recording (optional)` — recordings: see «Recordings» | pipe | individual |
 | `true_false` | `statement \| T` or `statement \| F` | dash | individual / vote |
 | `swipe_battle` | `word \| translation` or a single statement | pipe | individual |
 | `speed_match` | `front, back` | comma | individual |
@@ -279,6 +280,32 @@ Refused:
 
 As with import, everything is checked first. The change is one transaction
 (`update_lesson()`), so either all of it is saved or nothing.
+
+### Recordings (admin key, 138)
+
+A Listen & Type item's recording: `PUT /api/lessons/<id>/audio` with
+`{ "activity": "<activity id>", "item": 3, … }` (`item` counts from 1, in
+the activity's order) and one of:
+
+- `"drive": "<Google Drive link or file id>"` — the server downloads the
+  file; it must be shared **Anyone with the link** (Viewer). MP3 / M4A up
+  to 3 MB. This is the usual way: the owner records the script and puts the
+  files in Google Drive.
+- `"audio": "<base64>"` — MP3 / M4A up to 380 KB.
+- `"clear": true` — removes the recording.
+
+Each call stores a new file in the `lesson-audio` bucket and sets the
+item's `audio_url` in place: every lesson using the activity gets it
+(`used_in`). Allowed on student tests too (a recording doesn't change the
+answer). `"dry_run": true` checks the request without downloading.
+`audio_url` is part of the item, so an export → PUT with `items` keeps it;
+**a PUT with `lines` drops the recordings** — send them again.
+
+**Recording script.** When Claude writes a lesson with Listen & Type, it
+hands the owner a script: per activity, numbered phrases with the voice
+note, and the file names to use, `A<activity number>-<item number>.mp3`
+(e.g. `A3-01.mp3`), in a Drive folder named after the lesson. Then it
+reads the folder, matches the files by name and sets them with `"drive"`.
 
 ## Editing one activity in place (101, 102)
 

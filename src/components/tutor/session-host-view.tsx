@@ -51,6 +51,7 @@ import { MultipleChoiceHostPanel, MultipleChoiceVoteHostPanel } from '@/lib/mech
 import { MultipleChoiceVotePlayerPanel } from '@/lib/mechanics/multiple-choice/PlayerComponent'
 import { FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
 import { SentenceBuilderHostPanel } from '@/lib/mechanics/sentence-builder/HostComponent'
+import { ListenTypeHostPanel } from '@/lib/mechanics/listen-type/HostComponent'
 import { FindTheMistakeHostPanel } from '@/lib/mechanics/find-the-mistake/HostComponent'
 import type { WordBankSharedState } from '@/lib/mechanics/word-bank/types'
 import { WordBankIndividualHostPanel, WordBankSharedHostPanel } from '@/lib/mechanics/word-bank/HostComponent'
@@ -230,6 +231,9 @@ interface CardItem {
   // Sentence Builder
   prompt?: string
   extras?: string[]
+  // Listen & Type (text = the phrase)
+  audio_url?: string
+  tiles?: boolean
   // Word Bank
   text?: string
   wordBank?: string[]
@@ -392,6 +396,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   word_choice:        'Word Choice',
   correct_the_mistake:'Correct the Mistake',
   sentence_builder:   'Sentence Builder',
+  listen_type:        'Listen & Type',
   find_the_mistake:   'Find the Mistake',
   debate_roulette:    'Debate Roulette',
   hidden_role:        'Hidden Role',
@@ -5067,6 +5072,20 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               />
             )}
 
+            {/* ── LISTEN & TYPE — what each student heard and typed ──────── */}
+            {currentMechanicId === 'listen_type' && (
+              <ListenTypeHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({ id: i.id, text: i.text ?? '', audio_url: i.audio_url, tiles: i.tiles }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
             {/* ── FIND THE MISTAKE — the word each student tapped ───────── */}
             {currentMechanicId === 'find_the_mistake' && (
               <FindTheMistakeHostPanel
@@ -5572,7 +5591,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

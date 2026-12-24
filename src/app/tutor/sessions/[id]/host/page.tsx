@@ -125,6 +125,8 @@ export default async function HostPage({
             headline: i.data.headline as string | undefined,
             prompt: i.data.prompt as string | undefined,
             extras: i.data.extras as string[] | undefined,
+            audio_url: i.data.audio_url as string | undefined,
+            tiles: i.data.tiles as boolean | undefined,
           })),
       }))
 
@@ -203,6 +205,8 @@ export default async function HostPage({
     context: (i.data as { context?: string }).context,
     prompt: (i.data as { prompt?: string }).prompt,
     extras: (i.data as { extras?: string[] }).extras,
+    audio_url: (i.data as { audio_url?: string }).audio_url,
+    tiles: (i.data as { tiles?: boolean }).tiles,
   }))
 
   return (

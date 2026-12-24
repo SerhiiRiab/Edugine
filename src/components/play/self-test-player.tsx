@@ -1,5 +1,6 @@
 'use client'
 
+import { AudioPlayButton } from '@/components/play/audio-play-button'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react'
@@ -48,12 +49,14 @@ const INSTRUCTIONS: Record<string, string> = {
   find_the_mistake: 'Торкніться слова з помилкою. Якщо помилка у двох словах (наприклад, am taking), торкніться будь-якого з них.',
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
+  listen_type: 'Прослухайте й запишіть, що почули.',
 }
 
 /** «У дужках — підказка» only when the sentence has a (hint): items that
  *  test a word choice (do/make a favour) have none on purpose. */
 function instructionFor(mechanicId: string, item: SelfTestItem | undefined): string {
   const base = INSTRUCTIONS[mechanicId] ?? ''
+  if (mechanicId === 'listen_type' && item?.tiles) return 'Прослухайте й складіть фразу з плиток. Деякі плитки зайві.'
   if (mechanicId === 'fill_the_gap' && /\(.+\)/.test(item?.sentence ?? '')) {
     return `${base} У дужках — підказка.`
   }
@@ -414,6 +417,30 @@ function ContextText({ texts }: { texts: SelfTestText[] }) {
   )
 }
 
+function TileBuilder({ tiles, built, setBuilt }: { tiles: string[]; built: number[]; setBuilt: React.Dispatch<React.SetStateAction<number[]>> }) {
+  return (
+    <>
+      <div className="min-h-[3.25rem] rounded-xl border-2 border-dashed border-slate-600 p-2 flex flex-wrap gap-2" aria-label="Ваша відповідь">
+        {built.length === 0 && <span className="text-slate-500 text-base px-1 py-1.5">Торкайтеся плиток нижче…</span>}
+        {built.map((t, k) => (
+          <button key={`${t}-${k}`} type="button" onClick={() => setBuilt(b => b.filter((_, j) => j !== k))}
+            className="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400 text-white text-base">
+            {tiles[t]}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {tiles.map((w, t) => built.includes(t) ? null : (
+          <button key={t} type="button" onClick={() => setBuilt(b => [...b, t])}
+            className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 hover:border-slate-400 text-slate-100 text-base">
+            {w}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
 function ItemCard({ mechanicId, item, busy, onSubmit }: {
   mechanicId: string
   item: SelfTestItem
@@ -436,6 +463,8 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'word_choice', selections: skip ? picks.map(() => null) : picks }
       case 'sentence_builder':
         return { mechanic: 'sentence_builder', text: skip ? '' : built.map(i => item.tiles?.[i] ?? '').join(' ') }
+      case 'listen_type':
+        return { mechanic: 'listen_type', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
       case 'find_the_mistake':
         return { mechanic: 'find_the_mistake', word: skip ? null : tapped }
       case 'true_false':
@@ -454,7 +483,25 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 text-lg leading-relaxed">
-        {mechanicId === 'sentence_builder' ? (
+        {mechanicId === 'listen_type' && item.audio_url ? (
+          <div className="space-y-4">
+            <AudioPlayButton url={item.audio_url} lang="uk" autoPlay />
+            {item.tiles ? (
+              <TileBuilder tiles={item.tiles} built={built} setBuilt={setBuilt} />
+            ) : (
+              <input
+                {...NOOP_INPUT}
+                value={fixed}
+                onChange={e => setFixed(e.target.value)}
+                onKeyDown={onEnter}
+                maxLength={300}
+                placeholder="Що ви почули?"
+                aria-label="Що ви почули"
+                className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
+              />
+            )}
+          </div>
+        ) : mechanicId === 'sentence_builder' ? (
           <div className="space-y-4">
             {item.prompt && <p className="text-slate-400 text-base">{item.prompt}</p>}
             <div className="min-h-[3.25rem] rounded-xl border-2 border-dashed border-slate-600 p-2 flex flex-wrap gap-2" aria-label="Ваше речення">

@@ -7,7 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { canTeachStudent } from '@/lib/tutor/access'
 import { isSchoolStaffMember } from '@/lib/student-groups/server'
 import { homeworkReaches, loadHomework, mayAssignLesson } from '@/lib/homework/server'
-import { cleanNote, countsForScore, dueFromInput } from '@/lib/homework/core'
+import { cleanNote, dueFromInput, itemCountsForScore } from '@/lib/homework/core'
 
 // Homework (137). Staff assign (the student's tutors / coordinators /
 // admins; a group: its tutor or coordinators / admins); the student runs it
@@ -44,9 +44,10 @@ export async function assignHomework(input: AssignInput): Promise<Result> {
   if (!(await mayAssignLesson(me, input.lessonId))) return { ok: false, error: 'You can’t assign this lesson.' }
 
   const admin = createAdminClient()
-  const { data: acts } = await admin.from('lesson_activities').select('mechanic_id').eq('lesson_id', input.lessonId)
-  if (!(acts ?? []).some(a => countsForScore(a.mechanic_id as string))) {
-    return { ok: false, error: 'This lesson has no exercises a student can do alone (Fill the Gap, Word Choice, Correct the Mistake, Sentence Builder, Find the Mistake, True/False, Speed Match).' }
+  const { data: acts } = await admin.from('lesson_activities').select('mechanic_id, content_sets(content_items(data))').eq('lesson_id', input.lessonId)
+  type Act = { mechanic_id: string; content_sets: { content_items: { data: Record<string, unknown> }[] } | null }
+  if (!((acts ?? []) as unknown as Act[]).some(a => (a.content_sets?.content_items ?? []).some(i => itemCountsForScore(a.mechanic_id, i.data)))) {
+    return { ok: false, error: 'This lesson has no exercises a student can do alone (Fill the Gap, Word Choice, Correct the Mistake, Sentence Builder, Find the Mistake, True/False, Speed Match, Listen & Type with recordings).' }
   }
   const { error } = await admin.from('homework').insert({
     lesson_id: input.lessonId,
@@ -142,13 +143,14 @@ export async function finishHomework(sessionId: string): Promise<{ ok: boolean }
   const participantId = (s.config as { participantId?: string } | null)?.participantId
   if (participantId) {
     const [{ data: acts }, { data: resp }] = await Promise.all([
-      admin.from('lesson_activities').select('mechanic_id, position, content_set_id, content_sets(title, content_items(id))').eq('lesson_id', s.lesson_id),
+      admin.from('lesson_activities').select('mechanic_id, position, content_set_id, content_sets(title, content_items(id, data))').eq('lesson_id', s.lesson_id),
       admin.from('item_responses').select('item_id, auto_correct, answered_at').eq('session_id', s.id),
     ])
     const byItem = new Map((resp ?? []).map(r => [r.item_id as string, r]))
-    type A = { mechanic_id: string; position: number; content_set_id: string | null; content_sets: { title: string | null; content_items: { id: string }[] } | null }
-    const rows = ((acts ?? []) as unknown as A[]).filter(a => countsForScore(a.mechanic_id) && a.content_sets?.content_items.length).map(a => {
-      const items = a.content_sets!.content_items
+    type A = { mechanic_id: string; position: number; content_set_id: string | null; content_sets: { title: string | null; content_items: { id: string; data: Record<string, unknown> }[] } | null }
+    const playable = (a: A) => (a.content_sets?.content_items ?? []).filter(i => itemCountsForScore(a.mechanic_id, i.data))
+    const rows = ((acts ?? []) as unknown as A[]).filter(a => playable(a).length > 0).map(a => {
+      const items = playable(a)
       const answered = items.map(i => byItem.get(i.id)).filter(Boolean)
       const correct = answered.filter(r => r!.auto_correct === true).length
       const last = answered.map(r => r!.answered_at as string).sort().pop() ?? null

@@ -3,6 +3,7 @@
 // alone in the self-paced player; afterwards they see their score and the
 // correct answers (unlike the map test, which shows nothing).
 
+import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { displayAnswer, findTheMistakeWords, mistakeWordIndexes, primaryAnswer, RECORDED_MECHANICS, type ItemAnswer } from '@/lib/self-test/grading'
 
 export const MAX_HOMEWORK_NOTE = 500
@@ -48,6 +49,13 @@ export function countsForScore(mechanicId: string): boolean {
   return RECORDED_MECHANICS.has(mechanicId)
 }
 
+/** An item the student can really answer alone: a Listen & Type item needs
+ *  its recording (the self-paced player leaves the others out). */
+export function itemCountsForScore(mechanicId: string, data: Record<string, unknown> | null | undefined): boolean {
+  if (!countsForScore(mechanicId)) return false
+  return mechanicId !== 'listen_type' || isLessonAudioUrl(data?.audio_url)
+}
+
 const blanksOf = (data: Record<string, unknown>) =>
   Array.isArray(data.blanks) ? (data.blanks as Array<Record<string, unknown>>) : []
 const optionsOf = (b: Record<string, unknown>) =>
@@ -64,6 +72,8 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return String(data.incorrect ?? '')
     case 'sentence_builder':
       return String(data.prompt ?? '') || 'Складіть речення'
+    case 'listen_type':
+      return 'Прослухайте й запишіть'
     case 'true_false':
       return String(data.statement ?? '')
     case 'speed_match':
@@ -84,6 +94,8 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
       return displayAnswer(String(data.correct ?? ''))
     case 'sentence_builder':
       return displayAnswer(String(data.sentence ?? ''))
+    case 'listen_type':
+      return displayAnswer(String(data.text ?? ''))
     case 'find_the_mistake': {
       const words = findTheMistakeWords(String(data.incorrect ?? ''))
       const wrong = mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).map(i => words[i]).join(' ')
@@ -108,6 +120,7 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
       return answer.selections.map((s, i) => (s === null ? '—' : optionsOf(blanksOf(data)[i] ?? {})[s] ?? '—')).join(' · ')
     case 'correct_the_mistake':
     case 'sentence_builder':
+    case 'listen_type':
       return answer.text.trim() || '—'
     case 'find_the_mistake':
       return answer.word === null ? '—' : findTheMistakeWords(String(data.incorrect ?? ''))[answer.word] ?? '—'
