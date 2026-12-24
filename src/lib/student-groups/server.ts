@@ -17,6 +17,14 @@ export interface StudentGroup {
   members: GroupMember[]
 }
 
+/** A tutor counts for school students only while they are school staff (1c:
+ *  «Disable access» unmarks them). Coordinators / admins always do. */
+export async function isSchoolStaffMember(id: string): Promise<boolean> {
+  const { data } = await createAdminClient().from('profiles').select('role, school_tutor').eq('id', id).maybeSingle()
+  if (!data) return false
+  return data.role === 'coordinator' || data.role === 'admin' || (data.role === 'tutor' && data.school_tutor === true)
+}
+
 type Row = { id: string; name: string; tutor_id: string | null; student_group_members: { student_id: string }[] }
 
 async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
@@ -46,6 +54,7 @@ export async function loadAllGroups(): Promise<StudentGroup[]> {
 /** The groups this tutor teaches, without students who left the school
  *  (1b: hidden from tutors). [] before 109. */
 export async function loadTutorGroups(tutorId: string): Promise<StudentGroup[]> {
+  if (!(await isSchoolStaffMember(tutorId))) return []
   const admin = createAdminClient()
   const { data, error } = await admin
     .from('student_groups')
@@ -64,6 +73,7 @@ export async function loadTutorGroups(tutorId: string): Promise<StudentGroup[]> 
 
 /** Whether this tutor teaches a group the student is in. */
 export async function isInTutorGroup(tutorId: string, studentId: string): Promise<boolean> {
+  if (!(await isSchoolStaffMember(tutorId))) return false
   const { data, error } = await createAdminClient()
     .from('student_group_members')
     .select('group_id, student_groups!inner(tutor_id)')
@@ -75,6 +85,7 @@ export async function isInTutorGroup(tutorId: string, studentId: string): Promis
 
 /** Whether this tutor teaches any group (the Students link in the tutor menu). */
 export async function hasTutorGroups(tutorId: string): Promise<boolean> {
+  if (!(await isSchoolStaffMember(tutorId))) return false
   const { count, error } = await createAdminClient()
     .from('student_groups')
     .select('id', { count: 'exact', head: true })

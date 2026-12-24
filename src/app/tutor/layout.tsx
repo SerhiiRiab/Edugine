@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { TutorShell } from '@/components/tutor/tutor-shell'
-import { hasTutorGroups } from '@/lib/student-groups/server'
+import { hasTutorGroups, isSchoolStaffMember } from '@/lib/student-groups/server'
 import { hasMainStudents } from '@/lib/tutor/access'
 import { toRole, canUseTutorCabinet, canUseSchoolCabinet, homePathForRole } from '@/lib/auth/roles'
 
@@ -28,10 +28,10 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   const role = toRole(profile?.role)
   if (!canUseTutorCabinet(role)) redirect(homePathForRole(role))
 
-  // Students page: coordinators always; tutors once a trial request names them (093)
-  // or they teach a group (110).
+  // Students page: coordinators always; Englobal tutors once a trial request
+  // names them (093), they teach a group (110) or are a main tutor (133).
   let showStudentsLink = canUseSchoolCabinet(role)
-  if (!showStudentsLink) {
+  if (!showStudentsLink && (await isSchoolStaffMember(user.id))) {
     const { count, error } = await createAdminClient()
       .from('trial_requests').select('id', { count: 'exact', head: true }).eq('tutor_id', user.id)
     showStudentsLink = (!error && (count ?? 0) > 0) || (await hasTutorGroups(user.id)) || (await hasMainStudents(user.id))

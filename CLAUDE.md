@@ -328,6 +328,30 @@ school list: Status column, Tutor = main tutor else the trial tutor
 (133 redefines `regrant_profiles_select()` again) and guarded by
 `protect_profile_student_assignment`.
 
+**Teachers page (stage 1c, admins only, no migration):** `/school/teachers`
+(«Teachers» in the school header for admins; `canManageSchoolTutors`,
+checked again in `lib/actions/school-teachers.ts`). Rows (`loadTeachers`,
+`lib/school/teachers.ts`; pure `teachers-core.ts`, tested): school staff
+(coordinators, admins, Englobal tutors) with main / trial / group student
+counts, last sign-in, Blocked; below, «Not Englobal» tutors still named on
+school students / groups / trials or added by the school. «Add teacher»
+(`addTeacher`): an email of a self-registered tutor → only marked Englobal;
+a student's → refused; new → `createUser` + profile `tutor`,
+`school_tutor = true`, `added_by` / `added_at` + an English letter from
+EnGlobal (`teacherLetter`) whose button is `/invite?token_hash=…`
+(`components/auth/staff-invite-sign-in.tsx`, verifyOtp in the browser →
+`/go`; an old link → `/login`). Shared letter plumbing:
+`lib/school/invite-server.ts` (`oneTimeTokenHash`, `sendLetter`, also used
+for students). «Disable access» (`disableTeacher`, tutors only, never
+yourself): main students (logged in their Tutor history), groups and open
+trial requests go to the chosen teacher or nobody, then `school_tutor =
+false`. **A tutor who is not Englobal sees no school students** (1c):
+`isSchoolStaffMember` (`lib/student-groups/server.ts`) gates
+`canTeachStudent`, `assignedStudents`, `loadTutorGroups`, `isInTutorGroup`,
+`hasTutorGroups`, `hasMainStudents`, `isOwnStudent` and the tutor menu's
+Students link. «Block sign-in» (only after access is disabled):
+`auth.admin.updateUserById(ban_duration)`; «Mark Englobal» gives access back.
+
 **Landing pages (2026-12-19, owner: separate landings for students and
 teachers):** `/` (`src/app/page.tsx`) is the **student** landing, Ukrainian:
 hero «Англійська за картою знань» with one door «Отримати свою карту» (→

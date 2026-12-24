@@ -1,7 +1,7 @@
 import 'server-only'
 import { canUseSchoolCabinet, isSchoolStaff, toRole, type Role } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isInTutorGroup } from '@/lib/student-groups/server'
+import { isInTutorGroup, isSchoolStaffMember } from '@/lib/student-groups/server'
 import { readStudentStatus, tutorMaySee, type StudentStatus } from '@/lib/school/student-status'
 
 // Stage 6: who may see a student's map and record a lesson. Coordinators and
@@ -24,6 +24,8 @@ export async function studentAssignment(studentId: string): Promise<{ tutorId: s
 export async function canTeachStudent(me: { role: Role; user: { id: string } }, studentId: string): Promise<boolean> {
   if (canUseSchoolCabinet(me.role)) return true
   if (me.role !== 'tutor') return false
+  // A tutor who is no longer the school's (1c) loses school students.
+  if (!(await isSchoolStaffMember(me.user.id))) return false
   const a = await studentAssignment(studentId)
   if (!tutorMaySee(a.status)) return false
   if (a.tutorId === me.user.id) return true
@@ -55,6 +57,7 @@ export interface AssignedStudent {
  * [] before 093.
  */
 export async function assignedStudents(tutorId: string): Promise<AssignedStudent[]> {
+  if (!(await isSchoolStaffMember(tutorId))) return []
   const admin = createAdminClient()
   const [{ data: trials }, { data: mains, error: mainError }] = await Promise.all([
     admin.from('trial_requests').select('student_id, status, scheduled_at, created_at').eq('tutor_id', tutorId).order('created_at', { ascending: false }),
@@ -95,6 +98,7 @@ export async function assignedStudents(tutorId: string): Promise<AssignedStudent
 
 /** Whether this tutor is anyone's main tutor (the Students link). */
 export async function hasMainStudents(tutorId: string): Promise<boolean> {
+  if (!(await isSchoolStaffMember(tutorId))) return false
   const { count, error } = await createAdminClient()
     .from('profiles')
     .select('id', { count: 'exact', head: true })
