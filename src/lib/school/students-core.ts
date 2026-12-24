@@ -7,7 +7,16 @@ import type { MapState } from '@/lib/map/engine'
 export const MAP_STATES: MapState[] = ['knows', 'passive', 'border', 'fog', 'fading']
 
 export interface StudentListInput {
-  profiles: { id: string; full_name: string | null; email: string | null; created_at: string }[]
+  profiles: {
+    id: string
+    full_name: string | null
+    email: string | null
+    created_at: string
+    /** 132: who of the staff added this student (school-added only). */
+    added_by?: string | null
+    added_at?: string | null
+    invite_sent_at?: string | null
+  }[]
   /** student_cluster_states rows. */
   states: { student_id: string; cluster_code: string; state: string; provisional: boolean; updated_at: string }[]
   /** Self-paced sessions (sessions.student_id set). */
@@ -16,6 +25,8 @@ export interface StudentListInput {
   trials: { student_id: string; status: string; tutor_id: string | null; created_at: string }[]
   /** profile id → display name, for tutors. */
   staffNames: Map<string, string>
+  /** auth user id → last_sign_in_at (auth admin API). */
+  lastSignIn?: Map<string, string | null>
 }
 
 export interface StudentListRow {
@@ -31,6 +42,8 @@ export interface StudentListRow {
   trialStatus: string | null
   tutor: string | null
   lastActivity: string
+  /** Added by the school (132): who and when, the invitation, first sign-in. */
+  school: { addedBy: string | null; addedAt: string | null; inviteSentAt: string | null; lastSignInAt: string | null } | null
 }
 
 const latest = (a: string | null, b: string | null) => (!a ? b : !b ? a : a > b ? a : b)
@@ -82,6 +95,14 @@ export function buildStudentRows(input: StudentListInput): StudentListRow[] {
         trialStatus: tr?.status ?? null,
         tutor: tr?.tutor_id ? (input.staffNames.get(tr.tutor_id) ?? null) : null,
         lastActivity,
+        school: p.added_at || p.added_by
+          ? {
+              addedBy: p.added_by ? (input.staffNames.get(p.added_by) ?? null) : null,
+              addedAt: p.added_at ?? null,
+              inviteSentAt: p.invite_sent_at ?? null,
+              lastSignInAt: input.lastSignIn?.get(p.id) ?? null,
+            }
+          : null,
       } satisfies StudentListRow
     })
     .sort((a, b) => (a.lastActivity < b.lastActivity ? 1 : a.lastActivity > b.lastActivity ? -1 : 0))

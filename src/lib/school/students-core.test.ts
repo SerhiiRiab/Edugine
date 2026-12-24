@@ -24,6 +24,16 @@ const input = () => ({
 })
 
 describe('school student list', () => {
+  it('students the school added: who, invitation, sign-in (132)', () => {
+    const base = input()
+    base.profiles.push({ id: 'd', full_name: 'Dana', email: 'd@x.ua', created_at: '2026-12-07T10:00:00Z', added_by: 'c1', added_at: '2026-12-07T10:00:00Z', invite_sent_at: '2026-12-07T10:00:05Z' } as never)
+    const rows = buildStudentRows({ ...base, staffNames: new Map([['t1', 'Olena'], ['c1', 'Coordinator Ira']]), lastSignIn: new Map([['d', null]]) })
+    expect(rows.find(r => r.id === 'd')!.school).toEqual({
+      addedBy: 'Coordinator Ira', addedAt: '2026-12-07T10:00:00Z', inviteSentAt: '2026-12-07T10:00:05Z', lastSignInAt: null,
+    })
+    expect(rows.find(r => r.id === 'a')!.school).toBeNull()
+  })
+
   it('summarises map, test and latest trial request', () => {
     const rows = buildStudentRows(input())
     const a = rows.find(r => r.id === 'a')!

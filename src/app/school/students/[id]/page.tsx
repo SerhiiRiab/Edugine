@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet, cleanGoals, GOAL_LABELS_EN, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadStudentMap } from '@/lib/map/student-map'
+import { ResendInviteButton } from '@/components/school/add-student'
 import { loadRecommendedLessons } from '@/lib/map/recommend-server'
 import { loadStudentWishes } from '@/lib/wishes/server'
 import { StudentWishes } from '@/components/tutor/student-wishes'
@@ -38,6 +39,26 @@ function answerLabel(mechanic: string | null, raw: unknown): string {
 
 // One student for coordinators: their map (as the student sees it), the
 // next steps, and every test answer.
+const fmtDay = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '—')
+
+/** 132: who added this student, the invitation, the last sign-in. Null for
+ *  students who signed up themselves (and before the migration). */
+async function loadSchoolAdded(id: string) {
+  const admin = createAdminClient()
+  const { data, error } = await admin.from('profiles').select('added_by, added_at, invite_sent_at').eq('id', id).maybeSingle()
+  if (error || !data || (!data.added_at && !data.added_by)) return null
+  const [{ data: by }, { data: auth }] = await Promise.all([
+    data.added_by ? admin.from('profiles').select('full_name, email').eq('id', data.added_by).maybeSingle() : Promise.resolve({ data: null }),
+    admin.auth.admin.getUserById(id),
+  ])
+  return {
+    addedBy: (by?.full_name as string | null) || (by?.email as string | null) || null,
+    addedAt: (data.added_at as string | null) ?? null,
+    inviteSentAt: (data.invite_sent_at as string | null) ?? null,
+    lastSignInAt: auth?.user?.last_sign_in_at ?? null,
+  }
+}
+
 export default async function SchoolStudentPage({ params }: Props) {
   await requireRole(canUseSchoolCabinet)
   const { id } = await params
@@ -45,6 +66,7 @@ export default async function SchoolStudentPage({ params }: Props) {
 
   const { data: p } = await admin.from('profiles').select('id, full_name, email, role, goals, goal_note, created_at').eq('id', id).maybeSingle()
   if (!p || toRole(p.role) !== 'student') notFound()
+  const school = await loadSchoolAdded(id)
   const goals = cleanGoals(p.goals)
 
   const [map, { data: responses }] = await Promise.all([
@@ -71,6 +93,22 @@ export default async function SchoolStudentPage({ params }: Props) {
           {' · '}joined {new Date(p.created_at).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
         </p>
       </div>
+
+      {school && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 text-sm">
+          <h2 className="font-semibold text-slate-800">Added by the school</h2>
+          <p className="text-slate-600">
+            By {school.addedBy ?? 'staff'} · {fmtDay(school.addedAt)} · invitation{' '}
+            {school.inviteSentAt ? <>sent {fmtDay(school.inviteSentAt)}</> : 'email not sent'}
+          </p>
+          {school.lastSignInAt ? (
+            <p className="text-emerald-700">Signed in {fmtDay(school.lastSignInAt)}</p>
+          ) : (
+            <p className="text-amber-700">Invited, not signed in yet</p>
+          )}
+          {p.email && <ResendInviteButton studentId={id} />}
+        </section>
+      )}
 
       {!map ? (
         <p className="text-sm text-slate-500">No map yet: the student hasn&apos;t finished an adaptive test.</p>
