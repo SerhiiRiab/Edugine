@@ -22,6 +22,10 @@ import {
 export interface InviteOutcome {
   /** The letter went out through Resend. */
   sent: boolean
+  /** Why the letter didn't go, for the coordinator (Resend's own words). */
+  reason?: string
+  /** The address it was sent from. */
+  from?: string
   /** The same invitation to paste into a messenger (always given). */
   message: string
   link: string
@@ -36,34 +40,30 @@ export type AddStudentResult =
 const likeLiteral = (s: string) => s.replace(/[\\%_]/g, c => `\\${c}`)
 
 /** Send the letter; never throws. */
-async function sendInvite(fullName: string, email: string): Promise<boolean> {
+async function sendInvite(fullName: string, email: string): Promise<{ sent: boolean; reason?: string; from: string }> {
+  const from = inviteFrom(process.env.INVITE_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL)
   const key = process.env.RESEND_API_KEY
   if (!key) {
     console.error('[school-students] RESEND_API_KEY is not set: invitation not sent')
-    return false
+    return { sent: false, reason: 'RESEND_API_KEY is not set on the server.', from }
   }
   try {
     const letter = inviteLetter(fullName, email)
-    const { error } = await new Resend(key).emails.send({
-      from: inviteFrom(process.env.INVITE_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL),
-      to: email,
-      subject: letter.subject,
-      text: letter.text,
-      html: letter.html,
-    })
+    const { error } = await new Resend(key).emails.send({ from, to: email, subject: letter.subject, text: letter.text, html: letter.html })
     if (error) {
       console.error('[school-students] Resend error:', error)
-      return false
+      return { sent: false, reason: `Resend: ${error.message || error.name || 'unknown error'}`, from }
     }
-    return true
+    return { sent: true, from }
   } catch (e) {
-    console.error('[school-students] invitation failed:', e instanceof Error ? e.message : e)
-    return false
+    const msg = e instanceof Error ? e.message : String(e)
+    console.error('[school-students] invitation failed:', msg)
+    return { sent: false, reason: msg, from }
   }
 }
 
 async function inviteAndMark(studentId: string, fullName: string, email: string): Promise<InviteOutcome> {
-  const sent = await sendInvite(fullName, email)
+  const { sent, reason, from } = await sendInvite(fullName, email)
   if (sent) {
     const { error } = await createAdminClient()
       .from('profiles')
@@ -72,7 +72,7 @@ async function inviteAndMark(studentId: string, fullName: string, email: string)
     // Before migration 132 there is no column: the letter still went.
     if (error) console.error('[school-students] invite_sent_at not saved:', error.message)
   }
-  return { sent, message: inviteMessage(fullName, email), link: inviteLink(email) }
+  return { sent, reason, from, message: inviteMessage(fullName, email), link: inviteLink(email) }
 }
 
 export async function addStudentByStaff(input: { fullName: string; email: string }): Promise<AddStudentResult> {

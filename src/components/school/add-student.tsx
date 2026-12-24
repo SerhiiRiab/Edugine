@@ -17,38 +17,74 @@ import {
 const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
 
-/** What happened to the invitation; the messenger text when the letter didn't go. */
-export function InviteNotice({ invite, email }: { invite: InviteOutcome; email?: string }) {
+/** What happened to the invitation. Not sent: why (Resend's words), the
+ *  messenger text with Copy, and — with a studentId — «Try sending again». */
+export function InviteNotice({ invite, email, studentId }: { invite: InviteOutcome; email?: string; studentId?: string }) {
   const [copied, setCopied] = useState(false)
   if (invite.sent) {
     return (
-      <p className="text-sm text-emerald-700">
-        Invitation sent{email ? <> to <b>{email}</b></> : null}. The student signs in with a code from the email.
-      </p>
+      <div className="space-y-1">
+        <p className="text-sm text-emerald-700">
+          Invitation sent{email ? <> to <b>{email}</b></> : null}. The student signs in with a code from the email.
+        </p>
+        <p className="text-xs text-slate-500">
+          {invite.from ? <>From {invite.from}. </> : null}No letter within a few minutes? Ask the student to check Spam, or send the text below in a messenger.
+        </p>
+        <MessengerText message={invite.message} />
+      </div>
     )
   }
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-amber-700">Email not sent. Send this invitation in a messenger:</p>
+      <p className="text-sm font-medium text-amber-700">Email not sent.</p>
+      {invite.reason && (
+        <p className="text-xs text-slate-600 rounded-lg bg-amber-50 px-3 py-2">
+          Reason: {invite.reason}
+          {invite.from ? <> · from {invite.from}</> : null}
+        </p>
+      )}
+      {studentId && <ResendInviteButton studentId={studentId} label="Try sending again" />}
+      <p className="text-sm text-slate-700">Or send this invitation in a messenger:</p>
       <textarea readOnly value={invite.message} rows={6} className={`${inputClass} font-mono text-xs text-slate-700`} />
-      <button
-        type="button"
-        onClick={async () => {
-          await navigator.clipboard.writeText(invite.message).catch(() => undefined)
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        }}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-      >
-        {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-        {copied ? 'Copied' : 'Copy'}
-      </button>
+      <CopyButton text={invite.message} copied={copied} setCopied={setCopied} />
     </div>
   )
 }
 
+function CopyButton({ text, copied, setCopied }: { text: string; copied: boolean; setCopied: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard.writeText(text).catch(() => undefined)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      }}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+    >
+      {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  )
+}
+
+/** The messenger text folded away, for when the letter went but may not arrive. */
+function MessengerText({ message }: { message: string }) {
+  const [copied, setCopied] = useState(false)
+  if (!message) return null
+  return (
+    <details className="text-xs">
+      <summary className="cursor-pointer text-violet-700">Invitation text for a messenger</summary>
+      <div className="mt-2 space-y-2">
+        <textarea readOnly value={message} rows={6} className={`${inputClass} font-mono text-xs text-slate-700`} />
+        <CopyButton text={message} copied={copied} setCopied={setCopied} />
+      </div>
+    </details>
+  )
+}
+
 /** «Send invitation again» (at most every 2 minutes; the action checks). */
-export function ResendInviteButton({ studentId, compact = false }: { studentId: string; compact?: boolean }) {
+export function ResendInviteButton({ studentId, compact = false, label = 'Send invitation again' }: { studentId: string; compact?: boolean; label?: string }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [invite, setInvite] = useState<InviteOutcome | null>(null)
@@ -76,7 +112,7 @@ export function ResendInviteButton({ studentId, compact = false }: { studentId: 
             : 'rounded-lg border border-violet-300 bg-white px-3 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50'
         }
       >
-        {pending ? 'Sending…' : 'Send invitation again'}
+        {pending ? 'Sending…' : label}
       </button>
       {error && <p className="text-xs text-rose-600">{error}</p>}
       {invite && <InviteNotice invite={invite} />}
@@ -140,7 +176,7 @@ export function AddStudent() {
             <Link href={`/school/students/${res.studentId}`} className="font-medium text-violet-700 hover:underline">{name.trim()}</Link>{' '}
             is added as a student.
           </p>
-          <InviteNotice invite={res.invite} email={result?.email} />
+          <InviteNotice invite={res.invite} email={result?.email} studentId={res.studentId} />
           <button type="button" onClick={reset} className="text-sm font-medium text-violet-700 hover:underline">
             Add another student
           </button>
