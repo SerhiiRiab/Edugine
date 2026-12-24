@@ -867,6 +867,28 @@ the trial card (`#trial`) while there is no request.
 - Student: card on `/student/map` (`#trial`) and status on `/student`
   (`components/student/trial-request.tsx`). School: «Trial lesson
   requests» on `/school` (`app/school/trial-requests-table.tsx`).
+- **Result after the trial lesson (stage 4б / 4в, 135; user stories У10 /
+  В7):** on the staff student pages («Trial lesson result»,
+  `components/tutor/trial-result-section.tsx` + `trial-result-form.tsx`;
+  the student's tutors and coordinators / admins — `canTeachStudent`) the
+  tutor sends a result: level (suggested from the map: `suggestLevel`, the
+  highest level ≥ 80 % known), up to 3 gaps (map topics, pre-filled from the
+  map's next steps), a school program (owned by coordinators / admins) and
+  a package → `sendTrialResult` (`lib/actions/trial-results.ts`) inserts a
+  `trial_results` row (service role only) and emails the student
+  (`resultLetter`, Ukrainian, link `/student/result`). The tutor marks the
+  map itself with the lesson form first (4а = stage 3a). The student sees a
+  card on `/student` and `/student/result` (level, «Що варто підтягнути
+  насамперед» with `CLUSTER_SKILLS`, program, package, «Записатися» /
+  «Хочу дзвінок» → `respondToResult`); opening it counts views
+  (`markResultViewed` in `after()`). No tutor comment (plan: «не робимо»).
+  The school: «Trial lesson results» on `/school` (`trial-results-table.tsx`,
+  `loadSchoolResults`: latest per student, «Wants a call» / «Wants to
+  enroll» first with the trial request's contact, «Mark handled»), and three
+  funnel steps (got a result, opened, want to enroll or a call). Packages:
+  `/school/packages` (admins only, `school_packages`: name, lessons, price
+  text, description, offered now); payment stays outside Edugine. Pure
+  rules `lib/trial/result-core.ts` (tested).
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

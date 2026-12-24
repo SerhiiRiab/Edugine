@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { canUseSchoolCabinet, canManageSchoolTutors, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
 import { UsersTable, type SchoolUserRow } from './users-table'
 import { TrialRequestsTable } from './trial-requests-table'
+import { TrialResultsTable } from './trial-results-table'
+import { loadSchoolResults } from '@/lib/trial/result-server'
 import { loadTrialRequests } from '@/lib/trial/server'
 import { staffList } from '@/lib/tutor/access'
 import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
@@ -53,11 +55,13 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
     : { data: [] as { lesson_id: string; status: string }[] }
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.edugine.app'
-  const [trials, { data: clusterRows }, funnel] = await Promise.all([
+  const [trials, { data: clusterRows }, funnel, results] = await Promise.all([
     loadTrialRequests(),
     admin.from('map_clusters').select('code, name'),
     loadStudentFunnel(days || null),
+    loadSchoolResults(),
   ])
+  const waiting = (results ?? []).filter(r => r.stage === 'call' || r.stage === 'enroll').length
   const staff = await staffList((trials ?? []).map(t => t.tutorId))
   const clusterNames = Object.fromEntries((clusterRows ?? []).map(c => [c.code, c.name]))
   const newTrials = (trials ?? []).filter(t => t.status === 'new').length
@@ -75,6 +79,17 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
           <TrialRequestsTable rows={trials} clusterNames={clusterNames} staff={staff} />
         )}
       </section>
+
+      {results !== null && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-800">
+            Trial lesson results
+            {waiting > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-600 text-white">{waiting} waiting</span>}
+          </h2>
+          <p className="text-sm text-slate-500">Who opened their result and what they pressed: «Wants a call» — call them; «Wants to enroll» — arrange the schedule. Then mark it handled.</p>
+          <TrialResultsTable rows={results} />
+        </section>
+      )}
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

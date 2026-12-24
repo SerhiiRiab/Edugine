@@ -13,6 +13,7 @@ import { typedAnswerText } from '@/lib/map/report-core'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
+import { TrialResultSection } from '@/components/tutor/trial-result-section'
 import { StudentAssignment } from '@/components/school/student-assignment'
 import { CallLinkField } from '@/components/tutor/call-link-field'
 import { loadStudentCallLink } from '@/lib/call-links-server'
@@ -172,6 +173,7 @@ export default async function SchoolStudentPage({ params }: Props) {
         </>
       )}
 
+      <TrialResultSection studentId={id} map={map} />
       <StudentWishes wishes={wishes} />
       <LessonWorkspace studentId={id} />
 
