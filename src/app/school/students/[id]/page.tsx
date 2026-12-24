@@ -14,6 +14,7 @@ import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/compet
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
 import { TrialResultSection } from '@/components/tutor/trial-result-section'
+import { StudentNotesSection } from '@/components/tutor/student-notes-section'
 import { StudentAssignment } from '@/components/school/student-assignment'
 import { CallLinkField } from '@/components/tutor/call-link-field'
 import { loadStudentCallLink } from '@/lib/call-links-server'
@@ -173,6 +174,7 @@ export default async function SchoolStudentPage({ params }: Props) {
         </>
       )}
 
+      <StudentNotesSection studentId={id} />
       <TrialResultSection studentId={id} map={map} />
       <StudentWishes wishes={wishes} />
       <LessonWorkspace studentId={id} />

@@ -889,6 +889,20 @@ the trial card (`#trial`) while there is no request.
   `/school/packages` (admins only, `school_packages`: name, lessons, price
   text, description, offered now); payment stays outside Edugine. Pure
   rules `lib/trial/result-core.ts` (tested).
+- **One main action on `/student` (user story У2):** a gradient card at the
+  top (`components/student/next-action-card.tsx`) picked by `nextAction`
+  (`lib/student/next-action.ts`, pure, tested): a live lesson (its own
+  LiveLessons card) → an unanswered trial result → a test in progress → no
+  map: take the test → trial scheduled (date, Kyiv time) → trial request
+  waiting → book a trial → «Далі: <first next step>». Empty «Мої уроки»
+  says the button «Увійти на урок» will appear when a tutor invites them.
+- **Staff notes on a student (В9, 136):** «Notes» on `/school/students/<id>`
+  and `/tutor/students/<id>` (`components/tutor/student-notes*.tsx`,
+  `lib/actions/student-notes.ts`, loader `lib/student-notes.ts`;
+  `student_notes`, service role only): the student's tutors and coordinators
+  / admins (`canTeachStudent`) add notes; the author edits / deletes their
+  own, an admin any. The student never sees them; they stay when the tutor
+  changes.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

@@ -13,6 +13,7 @@ import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/compet
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
 import { TrialResultSection } from '@/components/tutor/trial-result-section'
+import { StudentNotesSection } from '@/components/tutor/student-notes-section'
 import { CallLinkField } from '@/components/tutor/call-link-field'
 import { loadStudentCallLink } from '@/lib/call-links-server'
 import { CONTACT_LABELS, TIME_LABELS_EN, cleanTimes, isContactMethod } from '@/lib/trial/types'
@@ -72,6 +73,7 @@ export default async function TutorStudentPage({ params }: Props) {
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
+          <StudentNotesSection studentId={id} />
           <TrialResultSection studentId={id} map={map} />
           <StudentWishes wishes={wishes} />
           <LessonWorkspace studentId={id} />
