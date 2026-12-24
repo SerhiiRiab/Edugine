@@ -5,6 +5,8 @@ import { loadSchoolStudents } from '@/lib/school/students'
 import { filterStudents, MAP_STATES, type StudentListRow } from '@/lib/school/students-core'
 import { isTrialStatus, STATUS_LABELS_EN } from '@/lib/trial/types'
 import type { MapState } from '@/lib/map/engine'
+import { AddStudent, ResendInviteButton } from '@/components/school/add-student'
+import { inviteStatus } from '@/lib/school/add-student-core'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +20,31 @@ const STATE_EN: Record<MapState, { label: string; bar: string }> = {
 }
 
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
+
+/** Students the school added: who, invitation, signed in yet. */
+function AddedBy({ row }: { row: StudentListRow }) {
+  const school = row.school
+  if (!school) return <span className="text-slate-400">—</span>
+  const status = inviteStatus(school.lastSignInAt)
+  return (
+    <div className="space-y-1 min-w-44">
+      <div className="text-slate-600">
+        {school.addedBy ?? 'Staff'} <span className="text-xs text-slate-400">· {fmtDate(school.addedAt)}</span>
+      </div>
+      {status.kind === 'signed_in' ? (
+        <div className="text-xs text-emerald-700">Signed in {fmtDate(status.at)}</div>
+      ) : (
+        <>
+          <div className="text-xs text-amber-700">Invited, not signed in yet</div>
+          <div className="text-xs text-slate-500">
+            {school.inviteSentAt ? <>Invitation sent {fmtDate(school.inviteSentAt)}</> : 'Invitation email not sent'}
+          </div>
+          <ResendInviteButton studentId={row.id} compact />
+        </>
+      )}
+    </div>
+  )
+}
 
 function MapBar({ row }: { row: StudentListRow }) {
   if (!row.counts) return <span className="text-xs text-slate-400">No map yet</span>
@@ -48,12 +75,15 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 className="text-xl font-semibold text-slate-800">Students</h1>
         <p className="text-sm text-slate-500 mt-1">
           {all.length} student{all.length === 1 ? '' : 's'}, {withMap} with a competency map. Open a student to see the full map,
           next steps, test answers and record a lesson.
         </p>
+      </div>
+      <AddStudent />
       </div>
 
       <form className="flex flex-wrap items-center gap-3 text-sm" method="get">
@@ -96,6 +126,7 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
                 <th className="px-4 py-3 font-medium">Trial lesson</th>
                 <th className="px-4 py-3 font-medium">Tutor</th>
                 <th className="px-4 py-3 font-medium">Registered</th>
+                <th className="px-4 py-3 font-medium">Added by</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -116,6 +147,7 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
                   </td>
                   <td className="px-4 py-3 text-slate-600">{r.tutor ?? '—'}</td>
                   <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{fmtDate(r.registeredAt)}</td>
+                  <td className="px-4 py-3"><AddedBy row={r} /></td>
                 </tr>
               ))}
             </tbody>

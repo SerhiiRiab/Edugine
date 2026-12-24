@@ -16,19 +16,21 @@ const buttonClass =
  * Coming back to the map: a one-time code by email (default, works for
  * everyone) or a password, for students who set one in their cabinet.
  */
-export function StudentLoginForm() {
+export function StudentLoginForm({ defaultEmail = '' }: { defaultEmail?: string }) {
   const router = useRouter()
   const [mode, setMode] = useState<'code' | 'password'>('code')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(defaultEmail)
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
   const [error, setError] = useState('')
 
-  // Open on the way this device signed in last time (after hydration).
+  // Open on the way this device signed in last time (after hydration). An
+  // invitation link (email filled in) always opens on the code: there is no
+  // password yet.
   useEffect(() => {
-    if (readLoginMethod() === 'password') setMode('password')
-  }, [])
+    if (!defaultEmail && readLoginMethod() === 'password') setMode('password')
+  }, [defaultEmail])
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault()

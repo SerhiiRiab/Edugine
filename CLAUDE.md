@@ -273,6 +273,30 @@ so Supabase sends «Magic Link» with the code, never «Confirm signup» — tha
 template stays link-only for tutor sign-ups). `registerStudent` refuses an email that belongs to another profile.
 Supabase needs: anonymous sign-ins on, custom SMTP (Resend), redirect URLs.
 
+**Students added by the school (stage 1a, 132):** a coordinator / admin
+presses «Add student» on `/school/students` (name + email;
+`components/school/add-student.tsx` → `addStudentByStaff` in
+`lib/actions/school-students.ts`, role checked on the server, can only make
+students). Pure rules `lib/school/add-student-core.ts` (tested): an email
+that is already a student's → «Already a student» + their card, a staff
+account's → refused, role untouched; new → `auth.admin.createUser`
+(email confirmed, no password) + the profile set to `student`,
+`signup_source = 'school'`, `added_by`, `added_at` (the auth user is deleted
+if the profile write fails). The invitation (Ukrainian, from EnGlobal,
+Resend, `INVITE_FROM_EMAIL` else `CONTACT_FROM_EMAIL`, the address only —
+the name is always «EnGlobal») links to `/start/login?email=…` (fills the
+field in, sends nothing; no token, no password); the student signs in with
+the code. Not `inviteUserByEmail`: its link carries a hash token our
+`/api/auth/callback` (`?code=`) can't read. If the letter didn't go, the
+coordinator gets the same text to copy into a messenger. `invite_sent_at`
+after a letter went; «Send invitation again» (any student, once per 2
+minutes) in the list row and on the card. The list's «Added by» column and
+the card show «Invited, not signed in yet» / «Signed in <date>»
+(`last_sign_in_at`, one `listUsers` walk per page, `loadLastSignIns`). The
+three columns are hidden from anon / authenticated like `profiles.email`
+(132 redefines `regrant_profiles_select()` to leave them out) and guarded by
+`protect_profile_school_added`.
+
 **Landing pages (2026-12-19, owner: separate landings for students and
 teachers):** `/` (`src/app/page.tsx`) is the **student** landing, Ukrainian:
 hero «Англійська за картою знань» with one door «Отримати свою карту» (→

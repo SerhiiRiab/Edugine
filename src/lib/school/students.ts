@@ -17,8 +17,16 @@ export async function loadSchoolStudents(): Promise<StudentListRow[]> {
   }
 
   const [profiles, states, sessions, trials, staff] = await Promise.all([
-    safe('profiles', () => all<{ id: string; full_name: string | null; email: string | null; created_at: string }>((f, t) =>
-      admin.from('profiles').select('id, full_name, email, created_at').eq('role', 'student').range(f, t))),
+    safe('profiles', async () => {
+      type P = { id: string; full_name: string | null; email: string | null; created_at: string; added_by?: string | null; added_at?: string | null; invite_sent_at?: string | null }
+      try {
+        return await all<P>((f, t) =>
+          admin.from('profiles').select('id, full_name, email, created_at, added_by, added_at, invite_sent_at').eq('role', 'student').range(f, t))
+      } catch {
+        // Before 132 there are no added_by / added_at / invite_sent_at.
+        return await all<P>((f, t) => admin.from('profiles').select('id, full_name, email, created_at').eq('role', 'student').range(f, t))
+      }
+    }),
     safe('states', () => all<{ student_id: string; cluster_code: string; state: string; provisional: boolean; updated_at: string }>((f, t) =>
       admin.from('student_cluster_states').select('student_id, cluster_code, state, provisional, updated_at').range(f, t))),
     safe('sessions', () => all<{ student_id: string; status: string; finished_at: string | null; created_at: string }>((f, t) =>
@@ -38,11 +46,33 @@ export async function loadSchoolStudents(): Promise<StudentListRow[]> {
       admin.from('profiles').select('id, full_name, email').in('role', ['tutor', 'coordinator', 'admin']).range(f, t))),
   ])
 
+  // Sign-in dates only matter for students the school added (invited, not
+  // signed in yet). One listUsers walk per page, never a call per row.
+  const lastSignIn = profiles.some(p => p.added_at || p.added_by) ? await loadLastSignIns(admin) : undefined
+
   return buildStudentRows({
     profiles,
+    lastSignIn,
     states,
     sessions,
     trials,
     staffNames: new Map(staff.map(s => [s.id, s.full_name || s.email || s.id])),
   })
+}
+
+/** auth user id → last_sign_in_at, every page of the auth admin API. */
+export async function loadLastSignIns(admin: ReturnType<typeof createAdminClient>): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>()
+  const perPage = 1000
+  try {
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage })
+      if (error) throw error
+      for (const u of data.users) out.set(u.id, u.last_sign_in_at ?? null)
+      if (data.users.length < perPage) break
+    }
+  } catch (e) {
+    console.error('[loadLastSignIns]', e instanceof Error ? e.message : e)
+  }
+  return out
 }
