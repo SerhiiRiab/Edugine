@@ -14,6 +14,8 @@ export interface StudentGroup {
   id: string
   name: string
   tutorId: string | null
+  /** 134: the group's call link; undefined before the migration. */
+  callLink?: string | null
   members: GroupMember[]
 }
 
@@ -25,7 +27,7 @@ export async function isSchoolStaffMember(id: string): Promise<boolean> {
   return data.role === 'coordinator' || data.role === 'admin' || (data.role === 'tutor' && data.school_tutor === true)
 }
 
-type Row = { id: string; name: string; tutor_id: string | null; student_group_members: { student_id: string }[] }
+type Row = { id: string; name: string; tutor_id: string | null; call_link?: string | null; student_group_members: { student_id: string }[] }
 
 async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
   const ids = [...new Set(rows.flatMap(g => g.student_group_members.map(m => m.student_id)))]
@@ -34,6 +36,7 @@ async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
     id: g.id,
     name: g.name,
     tutorId: g.tutor_id,
+    callLink: g.call_link,
     members: g.student_group_members
       .map(m => people.get(m.student_id))
       .filter((p): p is GroupMember => !!p)
@@ -41,12 +44,23 @@ async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
   }))
 }
 
+const GROUP_COLS = 'id, name, tutor_id, call_link, student_group_members(student_id)'
+const GROUP_COLS_OLD = 'id, name, tutor_id, student_group_members(student_id)'
+
+/** Groups (all, or one tutor's) with the call link; without it before 134. */
+async function selectGroups(tutorId?: string) {
+  const admin = createAdminClient()
+  const q = (cols: string) => {
+    const base = admin.from('student_groups').select(cols).order('name', { ascending: true })
+    return tutorId ? base.eq('tutor_id', tutorId) : base
+  }
+  const first = await q(GROUP_COLS)
+  return first.error ? q(GROUP_COLS_OLD) : first
+}
+
 /** Every group, for /school/groups. [] before 109. */
 export async function loadAllGroups(): Promise<StudentGroup[]> {
-  const { data, error } = await createAdminClient()
-    .from('student_groups')
-    .select('id, name, tutor_id, student_group_members(student_id)')
-    .order('name', { ascending: true })
+  const { data, error } = await selectGroups()
   if (error || !data?.length) return []
   return withMembers(data as unknown as Row[])
 }
@@ -56,11 +70,7 @@ export async function loadAllGroups(): Promise<StudentGroup[]> {
 export async function loadTutorGroups(tutorId: string): Promise<StudentGroup[]> {
   if (!(await isSchoolStaffMember(tutorId))) return []
   const admin = createAdminClient()
-  const { data, error } = await admin
-    .from('student_groups')
-    .select('id, name, tutor_id, student_group_members(student_id)')
-    .eq('tutor_id', tutorId)
-    .order('name', { ascending: true })
+  const { data, error } = await selectGroups(tutorId)
   if (error || !data?.length) return []
   const groups = await withMembers(data as unknown as Row[])
   const ids = [...new Set(groups.flatMap(g => g.members.map(m => m.id)))]

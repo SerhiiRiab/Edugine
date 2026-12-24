@@ -993,6 +993,23 @@ the trial card (`#trial`) while there is no request.
   (`student_groups.tutor_id`) read-only on `/tutor/students` and invite them
   from the waiting room. Group members count as that tutor's students
   (`canTeachStudent`, `isOwnStudent`, the tutor's Students link).
+- **Call links (134, user stories У4 / В4 / В3):** Zoom / Meet / Teams link
+  kept for a student (`profiles.call_link`, hidden like `email`, guard
+  trigger; set on `/school/students/<id>` and `/tutor/students/<id>` by
+  coordinators / admins and the student's tutors — `canTeachStudent`) and
+  for a group (`student_groups.call_link`; `/school/groups` and the group
+  card on `/tutor/students`, coordinators / admins and the group's tutor);
+  `components/tutor/call-link-field.tsx` → `lib/actions/call-links.ts`.
+  The host can set a **one-off link for one lesson** in the waiting room
+  («Change for this lesson»; `session_call_links`, CASCADE with the session,
+  service role only). The student's «Урок іде зараз» card gets «Увійти на
+  урок» + «Відкрити дзвінок (Zoom)»: `resolveCallLink` (pure
+  `lib/call-links.ts`, tested: one-off → the student's own → the host's
+  group the student is in), `studentCallLinkForSession`. Links are https
+  only (`cleanCallLink`). The invite panel glows («Invite first») until
+  someone is invited, then shows «N invited · M joined» and «Joined / Not
+  joined yet» per student (`sessionJoinedStudents`, by
+  `session_participants.user_id`, re-read every 8 s).
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅

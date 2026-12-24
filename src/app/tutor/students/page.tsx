@@ -5,6 +5,7 @@ import { Users } from 'lucide-react'
 import { canManageStudentGroups, canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadTutorGroups } from '@/lib/student-groups/server'
 import { assignedStudents } from '@/lib/tutor/access'
+import { CallLinkField } from '@/components/tutor/call-link-field'
 import { STATUS_LABELS_EN, isTrialStatus } from '@/lib/trial/types'
 
 export const dynamic = 'force-dynamic'
@@ -76,6 +77,9 @@ export default async function TutorStudentsPage() {
                     {g.members.length} {g.members.length === 1 ? 'student' : 'students'}
                   </span>
                 </p>
+                {g.callLink !== undefined && (
+                  <div className="mt-2"><CallLinkField kind="group" id={g.id} initial={g.callLink ?? null} compact /></div>
+                )}
                 {g.members.length > 0 && (
                   <ul className="flex flex-wrap gap-2 mt-3">
                     {g.members.map(m => (
