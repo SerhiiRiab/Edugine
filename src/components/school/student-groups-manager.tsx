@@ -1,5 +1,6 @@
 'use client'
 
+import { CallLinkField } from '@/components/tutor/call-link-field'
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
@@ -143,6 +144,7 @@ function GroupCard({ group, tutors }: { group: StudentGroup; tutors: Tutor[] }) 
           </>
         )}
       </div>
+      {group.callLink !== undefined && <CallLinkField kind="group" id={group.id} initial={group.callLink ?? null} compact />}
 
       {group.members.length > 0 && (
         <ul className="flex flex-wrap gap-2">

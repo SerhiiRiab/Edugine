@@ -9,6 +9,7 @@ import { canInviteStudentsToSession, canUseSchoolCabinet } from '@/lib/auth/role
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { loadInviteOptions, loadSessionInvites } from '@/lib/session-invites/server'
 import { SessionInvitePanel } from '@/components/tutor/session-invite-panel'
+import { loadSessionCallLink } from '@/lib/call-links-server'
 
 type RawActivity = {
   id: string
@@ -240,9 +241,13 @@ async function buildInvitePanel(sessionId: string, status: string) {
   if (status === 'finished') return null
   const me = await getCurrentProfile()
   if (!me || !canInviteStudentsToSession(me.role)) return null
-  const [{ groups, students }, invited] = await Promise.all([loadInviteOptions(me), loadSessionInvites(sessionId)])
+  const [{ groups, students }, invited, sessionLink] = await Promise.all([
+    loadInviteOptions(me),
+    loadSessionInvites(sessionId),
+    loadSessionCallLink(sessionId),
+  ])
   // A tutor with no students from the school (most self-signed-up tutors)
   // doesn't get the panel at all; school staff always do.
   if (!canUseSchoolCabinet(me.role) && groups.length === 0 && students.length === 0) return null
-  return <SessionInvitePanel sessionId={sessionId} groups={groups} students={students} initialInvited={invited} />
+  return <SessionInvitePanel sessionId={sessionId} groups={groups} students={students} initialInvited={invited} sessionLink={sessionLink} />
 }

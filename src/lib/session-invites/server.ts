@@ -2,6 +2,7 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { assignedStudents, studentAssignment } from '@/lib/tutor/access'
 import { tutorMaySee } from '@/lib/school/student-status'
+import { studentCallLinkForSession } from '@/lib/call-links-server'
 import { isInTutorGroup, isSchoolStaffMember, loadTutorGroups, studentNames } from '@/lib/student-groups/server'
 
 // Live lesson for chosen students (107). Reads with the service role; every
@@ -63,6 +64,8 @@ export interface LiveInvite {
   title: string
   hostName: string | null
   status: 'waiting' | 'active' | 'paused'
+  /** Zoom / Meet link for this lesson (134), null when none. */
+  callLink: string | null
 }
 
 /** Live sessions a student is invited to and that are still running. [] before 107. */
@@ -70,13 +73,14 @@ export async function loadLiveInvites(studentId: string): Promise<LiveInvite[]> 
   const admin = createAdminClient()
   const { data, error } = await admin
     .from('session_invites')
-    .select('created_at, sessions(code, status, host_id, lessons(title), content_sets(title))')
+    .select('created_at, sessions(id, code, status, host_id, lessons(title), content_sets(title))')
     .eq('student_id', studentId)
     .order('created_at', { ascending: false })
     .limit(20)
   if (error || !data?.length) return []
   type Row = {
     sessions: {
+      id: string
       code: string
       status: string
       host_id: string
@@ -90,11 +94,13 @@ export async function loadLiveInvites(studentId: string): Promise<LiveInvite[]> 
   if (!live.length) return []
   const { data: hosts } = await admin.from('profiles').select('id, full_name').in('id', [...new Set(live.map(s => s.host_id))])
   const hostName = new Map((hosts ?? []).map(h => [h.id, (h.full_name as string | null) ?? null]))
-  return live.map(s => ({
+  const links = await Promise.all(live.map(s => studentCallLinkForSession(s.id, s.host_id, studentId).catch(() => null)))
+  return live.map((s, i) => ({
     code: s.code,
     title: s.lessons?.title ?? s.content_sets?.title ?? 'Урок',
     hostName: hostName.get(s.host_id) ?? null,
     status: s.status as LiveInvite['status'],
+    callLink: links[i],
   }))
 }
 

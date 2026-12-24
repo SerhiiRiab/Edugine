@@ -14,6 +14,8 @@ import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/compet
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
 import { StudentAssignment } from '@/components/school/student-assignment'
+import { CallLinkField } from '@/components/tutor/call-link-field'
+import { loadStudentCallLink } from '@/lib/call-links-server'
 import { loadStudentAssignment } from '@/lib/school/assignment-server'
 import { readStudentStatus } from '@/lib/school/student-status'
 import { staffList } from '@/lib/tutor/access'
@@ -70,7 +72,7 @@ export default async function SchoolStudentPage({ params }: Props) {
 
   const { data: p } = await admin.from('profiles').select('id, full_name, email, role, goals, goal_note, created_at').eq('id', id).maybeSingle()
   if (!p || toRole(p.role) !== 'student') notFound()
-  const [school, assignment] = await Promise.all([loadSchoolAdded(id), loadStudentAssignment(id)])
+  const [school, assignment, callLink] = await Promise.all([loadSchoolAdded(id), loadStudentAssignment(id), loadStudentCallLink(id)])
   const tutors = assignment ? await staffList([assignment.tutorId]) : []
   const goals = cleanGoals(p.goals)
 
@@ -111,8 +113,9 @@ export default async function SchoolStudentPage({ params }: Props) {
               status={readStudentStatus(assignment.status)}
               tutors={tutors.map(t => ({ id: t.id, name: t.name }))}
             />
+            {callLink !== undefined && <CallLinkField kind="student" id={id} initial={callLink} />}
             <p className="text-xs text-slate-500">
-              The main tutor sees this student in their Students list, can update the map and invite them to live lessons.
+              The main tutor sees this student in their Students list, can update the map and invite them to live lessons. The call link goes with every live-lesson invitation.
               «Left» hides the student from tutors; their data stays and they can still sign in.
             </p>
             {assignment.changes.length > 0 && (

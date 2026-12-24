@@ -12,6 +12,8 @@ import { StudentWishes } from '@/components/tutor/student-wishes'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
+import { CallLinkField } from '@/components/tutor/call-link-field'
+import { loadStudentCallLink } from '@/lib/call-links-server'
 import { CONTACT_LABELS, TIME_LABELS_EN, cleanTimes, isContactMethod } from '@/lib/trial/types'
 
 export const dynamic = 'force-dynamic'
@@ -37,7 +39,11 @@ export default async function TutorStudentPage({ params }: Props) {
       .select('contact_method, contact, preferred_times, note, scheduled_at, status')
       .eq('student_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ])
-  const [lessons, wishes] = await Promise.all([map ? loadRecommendedLessons(map) : Promise.resolve({}), loadStudentWishes(id)])
+  const [lessons, wishes, callLink] = await Promise.all([
+    map ? loadRecommendedLessons(map) : Promise.resolve({}),
+    loadStudentWishes(id),
+    loadStudentCallLink(id),
+  ])
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
@@ -53,6 +59,7 @@ export default async function TutorStudentPage({ params }: Props) {
           {trial && cleanTimes(trial.preferred_times).length > 0 && <span>Prefers: {cleanTimes(trial.preferred_times).map(t => TIME_LABELS_EN[t]).join(', ')}</span>}
         </div>
         {trial?.note && <p className="text-sm text-slate-600 italic">“{trial.note}”</p>}
+        {callLink !== undefined && <CallLinkField kind="student" id={id} initial={callLink} />}
       </div>
 
       {map && (

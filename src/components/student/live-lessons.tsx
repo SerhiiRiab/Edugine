@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Radio } from 'lucide-react'
+import { Radio, Video } from 'lucide-react'
+import { callLinkLabel } from '@/lib/call-links'
 import type { LiveInvite } from '@/lib/session-invites/server'
 
 // «Урок іде зараз»: live lessons a tutor invited this student to (107).
@@ -37,13 +38,26 @@ export function LiveLessons({ invites }: { invites: LiveInvite[] }) {
             <h2 className="text-lg font-semibold text-slate-800 mt-1">{inv.title}</h2>
             {inv.hostName && <p className="text-slate-500 text-sm mt-0.5">Викладач: {inv.hostName}</p>}
           </div>
-          <Link
-            href={`/play/${encodeURIComponent(inv.code)}`}
-            className="shrink-0 inline-flex items-center justify-center gap-2 py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-colors"
-          >
-            <Radio className="w-4 h-4" />
-            Приєднатися
-          </Link>
+          <div className="shrink-0 flex flex-col gap-2 sm:items-stretch">
+            <Link
+              href={`/play/${encodeURIComponent(inv.code)}`}
+              className="inline-flex items-center justify-center gap-2 py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-colors"
+            >
+              <Radio className="w-4 h-4" />
+              Увійти на урок
+            </Link>
+            {inv.callLink && (
+              <a
+                href={inv.callLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 py-3 px-6 bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-semibold rounded-xl transition-colors"
+              >
+                <Video className="w-4 h-4" />
+                Відкрити дзвінок ({callLinkLabel(inv.callLink)})
+              </a>
+            )}
+          </div>
         </section>
       ))}
     </div>
