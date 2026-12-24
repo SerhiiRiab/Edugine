@@ -19,6 +19,11 @@ describe('next action on /student (У2)', () => {
     expect(nextAction({ ...base, result: { viewed: false, answered: false } })).toEqual({ kind: 'result', isNew: true })
     expect(nextAction({ ...base, result: { viewed: true, answered: true }, tests: [{ slug: 't', state: 'in_progress', answered: 3, total: 20 }] }).kind).toBe('continue_test')
   })
+  it('open homework comes after the result, before tests', () => {
+    const homework = [{ id: 'h1', title: 'Travel', dueAt: null, started: false }, { id: 'h2', title: 'Food', dueAt: null, started: true }]
+    expect(nextAction({ ...base, homework, tests: [{ slug: 't', state: 'in_progress', answered: 3, total: 20 }] })).toMatchObject({ kind: 'homework', id: 'h1', more: 1 })
+    expect(nextAction({ ...base, homework, result: { viewed: false, answered: false } }).kind).toBe('result')
+  })
   it('no map: take the test', () => {
     expect(nextAction({ ...base, hasMap: false, tests: [{ slug: 't', state: 'new', answered: 0, total: 20 }] })).toEqual({ kind: 'take_test', slug: 't' })
     expect(nextAction({ ...base, hasMap: false }).kind).toBe('none')

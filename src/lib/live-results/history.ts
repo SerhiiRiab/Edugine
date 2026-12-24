@@ -14,12 +14,13 @@ const COLUMNS = 'session_id, lesson_id, activity_index, activity_title, mechanic
 /** Recent rows (enough for the latest lessons), grouped into sessions. */
 export async function loadHistory(hostId: string, maxSessions = 50) {
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('live_lesson_results')
-    .select(COLUMNS)
-    .eq('host_id', hostId)
-    .order('recorded_at', { ascending: false })
-    .limit(3000)
+  // Homework results (137, homework_id set) are not live lessons: left out (before 137 the filter fails → read all).
+  const q = (live: boolean) => {
+    const base = supabase.from('live_lesson_results').select(COLUMNS).eq('host_id', hostId)
+    return (live ? base.is('homework_id', null) : base).order('recorded_at', { ascending: false }).limit(3000)
+  }
+  const first = await q(true)
+  const { data, error } = first.error ? await q(false) : first
   if (error) return { sessions: [], titles: new Map<string, string>() }
   const rows = (data ?? []) as ResultRow[]
   const sessions = groupSessions(rows).slice(0, maxSessions)

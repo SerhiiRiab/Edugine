@@ -15,12 +15,13 @@ export interface StudentLessonView extends StudentLesson {
 
 export async function loadStudentLessons(studentId: string, max = 100): Promise<StudentLessonView[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('live_lesson_results')
-    .select(COLUMNS)
-    .eq('student_id', studentId)
-    .order('recorded_at', { ascending: false })
-    .limit(3000)
+  // Homework (137) has its own page: left out here (before 137 the filter fails → read all).
+  const q = (live: boolean) => {
+    const base = supabase.from('live_lesson_results').select(COLUMNS).eq('student_id', studentId)
+    return (live ? base.is('homework_id', null) : base).order('recorded_at', { ascending: false }).limit(3000)
+  }
+  const first = await q(true)
+  const { data, error } = first.error ? await q(false) : first
   if (error) return []
   const lessons = studentLessons((data ?? []) as ResultRow[]).slice(0, max)
 

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react'
 import { recordItemResponse, advanceSelfTest, finishSelfTest, nextAdaptiveStep } from '@/lib/actions/self-test'
+import { finishHomework } from '@/lib/actions/homework'
 import type { AdaptiveStep } from '@/lib/self-test/adaptive'
 import type { ItemAnswer } from '@/lib/self-test/grading'
 import type { SelfTestActivity, SelfTestItem, SelfTestText } from '@/lib/self-test/safe-items'
@@ -28,6 +29,8 @@ interface Props {
   startIndex: number
   /** Items already answered in this session — skipped on resume. */
   answeredItemIds: string[]
+  /** Homework (137): Finish saves the homework and opens its result page. */
+  homeworkId?: string
 }
 
 const NOOP_INPUT = {
@@ -57,7 +60,7 @@ function instructionFor(mechanicId: string, item: SelfTestItem | undefined): str
   return base
 }
 
-export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds }: Props) {
+export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds, homeworkId }: Props) {
   const router = useRouter()
   const [index, setIndex] = useState(Math.min(Math.max(startIndex, 0), Math.max(activities.length - 1, 0)))
   const [pos, setPos] = useState(0)
@@ -153,13 +156,13 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
   async function finish() {
     setBusy(true)
     setError('')
-    const res = await finishSelfTest(sessionId)
+    const res = homeworkId ? await finishHomework(sessionId) : await finishSelfTest(sessionId)
     if (!res.ok) {
       setBusy(false)
-      setError('Не вдалося завершити тест. Перевірте інтернет і спробуйте ще раз.')
+      setError(homeworkId ? 'Не вдалося завершити домашнє. Перевірте інтернет і спробуйте ще раз.' : 'Не вдалося завершити тест. Перевірте інтернет і спробуйте ще раз.')
       return
     }
-    router.push('/student?test=done')
+    router.push(homeworkId ? `/student/homework/${homeworkId}` : '/student?test=done')
     router.refresh()
   }
 
@@ -188,8 +191,8 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
             <div className="text-center space-y-5 w-full max-w-sm">
               <CheckCircle2 className="w-12 h-12 text-emerald-400 inline" />
               <h2 className="text-2xl font-bold">Усі завдання пройдено</h2>
-              <p className="text-slate-400 text-sm">Натисніть «Завершити тест», щоб зберегти результат.</p>
-              <PrimaryButton onClick={finish} busy={busy}>Завершити тест</PrimaryButton>
+              <p className="text-slate-400 text-sm">{homeworkId ? 'Натисніть «Завершити домашнє»: побачите свій результат і правильні відповіді.' : 'Натисніть «Завершити тест», щоб зберегти результат.'}</p>
+              <PrimaryButton onClick={finish} busy={busy}>{homeworkId ? 'Завершити домашнє' : 'Завершити тест'}</PrimaryButton>
             </div>
           </div>
         ) : !activity || isEmptyHere ? (
