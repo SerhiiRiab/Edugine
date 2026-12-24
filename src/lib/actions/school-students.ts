@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSchoolStaffId } from '@/lib/tutor/access'
+import { writeMainTutor } from '@/lib/school/assignment-server'
 import {
   cleanStudentInput,
   decideAddStudent,
@@ -94,12 +96,15 @@ async function inviteAndMark(studentId: string, fullName: string, email: string)
   return { sent, reason, from, message: inviteMessage(fullName, email), link: inviteLink(email) }
 }
 
-export async function addStudentByStaff(input: { fullName: string; email: string }): Promise<AddStudentResult> {
+export async function addStudentByStaff(input: { fullName: string; email: string; tutorId?: string | null }): Promise<AddStudentResult> {
   const me = await getCurrentProfile()
   if (!me || !canUseSchoolCabinet(me.role)) return { ok: false, kind: 'error', error: 'Only coordinators and admins can add students.' }
   const clean = cleanStudentInput(input?.fullName, input?.email)
   if ('error' in clean) return { ok: false, kind: 'error', error: clean.error }
   const { fullName, email } = clean
+  // Optional main tutor (1b): only one of the school's staff.
+  const tutorId = input?.tutorId || null
+  if (tutorId && !(await isSchoolStaffId(tutorId))) return { ok: false, kind: 'error', error: 'Pick one of the school’s tutors.' }
 
   const admin = createAdminClient()
   const { data: existing, error: lookupError } = await admin
@@ -139,10 +144,15 @@ export async function addStudentByStaff(input: { fullName: string; email: string
 
   const now = new Date().toISOString()
   const base = { id: studentId, role: 'student', full_name: fullName, email, signup_source: 'school' }
+  const added = { ...base, added_by: me.user.id, added_at: now }
+  // Learning from day one (1b, 133); the main tutor is logged separately.
   let { error: profileError } = await admin
     .from('profiles')
-    .upsert({ ...base, added_by: me.user.id, added_at: now }, { onConflict: 'id' })
-  // Before migration 132 (no added_by / added_at): still make the student.
+    .upsert({ ...added, student_status: 'learning' }, { onConflict: 'id' })
+  // Before migrations 133 / 132: still make the student.
+  if (profileError && /student_status|column/i.test(profileError.message)) {
+    ;({ error: profileError } = await admin.from('profiles').upsert(added, { onConflict: 'id' }))
+  }
   if (profileError && /added_by|added_at|column/i.test(profileError.message)) {
     ;({ error: profileError } = await admin.from('profiles').upsert(base, { onConflict: 'id' }))
   }
@@ -152,6 +162,11 @@ export async function addStudentByStaff(input: { fullName: string; email: string
     const { error: delError } = await admin.auth.admin.deleteUser(studentId)
     if (delError) console.error('[addStudentByStaff] could not delete', studentId, delError.message)
     return { ok: false, kind: 'error', error: 'Could not save the student. Nothing was created; try again.' }
+  }
+
+  if (tutorId) {
+    const t = await writeMainTutor(studentId, tutorId, me.user.id)
+    if (!t.ok) console.error('[addStudentByStaff] main tutor not saved:', t.error)
   }
 
   const invite = await inviteAndMark(studentId, fullName, email)

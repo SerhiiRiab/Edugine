@@ -43,15 +43,23 @@ export async function loadAllGroups(): Promise<StudentGroup[]> {
   return withMembers(data as unknown as Row[])
 }
 
-/** The groups this tutor teaches. [] before 109. */
+/** The groups this tutor teaches, without students who left the school
+ *  (1b: hidden from tutors). [] before 109. */
 export async function loadTutorGroups(tutorId: string): Promise<StudentGroup[]> {
-  const { data, error } = await createAdminClient()
+  const admin = createAdminClient()
+  const { data, error } = await admin
     .from('student_groups')
     .select('id, name, tutor_id, student_group_members(student_id)')
     .eq('tutor_id', tutorId)
     .order('name', { ascending: true })
   if (error || !data?.length) return []
-  return withMembers(data as unknown as Row[])
+  const groups = await withMembers(data as unknown as Row[])
+  const ids = [...new Set(groups.flatMap(g => g.members.map(m => m.id)))]
+  if (!ids.length) return groups
+  // Before 133 there is no student_status: nobody has left.
+  const { data: left } = await admin.from('profiles').select('id').in('id', ids).eq('student_status', 'left')
+  const gone = new Set((left ?? []).map(p => p.id as string))
+  return gone.size ? groups.map(g => ({ ...g, members: g.members.filter(m => !gone.has(m.id)) })) : groups
 }
 
 /** Whether this tutor teaches a group the student is in. */

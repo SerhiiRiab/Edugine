@@ -13,6 +13,10 @@ import { typedAnswerText } from '@/lib/map/report-core'
 import { CompetencyMap, MapLegend, NextSteps } from '@/components/student/competency-map'
 import { StarMap } from '@/components/student/star-map'
 import { LessonWorkspace } from '@/components/tutor/lesson-workspace'
+import { StudentAssignment } from '@/components/school/student-assignment'
+import { loadStudentAssignment } from '@/lib/school/assignment-server'
+import { readStudentStatus } from '@/lib/school/student-status'
+import { staffList } from '@/lib/tutor/access'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,7 +70,8 @@ export default async function SchoolStudentPage({ params }: Props) {
 
   const { data: p } = await admin.from('profiles').select('id, full_name, email, role, goals, goal_note, created_at').eq('id', id).maybeSingle()
   if (!p || toRole(p.role) !== 'student') notFound()
-  const school = await loadSchoolAdded(id)
+  const [school, assignment] = await Promise.all([loadSchoolAdded(id), loadStudentAssignment(id)])
+  const tutors = assignment ? await staffList([assignment.tutorId]) : []
   const goals = cleanGoals(p.goals)
 
   const [map, { data: responses }] = await Promise.all([
@@ -93,6 +98,39 @@ export default async function SchoolStudentPage({ params }: Props) {
           {' · '}joined {new Date(p.created_at).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
         </p>
       </div>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-sm">
+        <h2 className="font-semibold text-slate-800">Tutor and status</h2>
+        {!assignment ? (
+          <p className="text-slate-500">Available once migration 133 has been run.</p>
+        ) : (
+          <>
+            <StudentAssignment
+              studentId={id}
+              tutorId={assignment.tutorId}
+              status={readStudentStatus(assignment.status)}
+              tutors={tutors.map(t => ({ id: t.id, name: t.name }))}
+            />
+            <p className="text-xs text-slate-500">
+              The main tutor sees this student in their Students list, can update the map and invite them to live lessons.
+              «Left» hides the student from tutors; their data stays and they can still sign in.
+            </p>
+            {assignment.changes.length > 0 && (
+              <details className="text-slate-600">
+                <summary className="cursor-pointer text-slate-700">Tutor history ({assignment.changes.length})</summary>
+                <ul className="mt-2 space-y-1">
+                  {assignment.changes.map(c => (
+                    <li key={c.id}>
+                      {fmtDay(c.at)}: {c.from ?? 'no tutor'} → <span className="font-medium">{c.to ?? 'no tutor'}</span>
+                      {c.by && <span className="text-slate-400"> · by {c.by}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+      </section>
 
       {school && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 text-sm">

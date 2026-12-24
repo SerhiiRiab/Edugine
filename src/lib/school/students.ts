@@ -18,7 +18,17 @@ export async function loadSchoolStudents(): Promise<StudentListRow[]> {
 
   const [profiles, states, sessions, trials, staff] = await Promise.all([
     safe('profiles', async () => {
-      type P = { id: string; full_name: string | null; email: string | null; created_at: string; added_by?: string | null; added_at?: string | null; invite_sent_at?: string | null }
+      type P = {
+        id: string; full_name: string | null; email: string | null; created_at: string
+        added_by?: string | null; added_at?: string | null; invite_sent_at?: string | null
+        tutor_id?: string | null; student_status?: string | null
+      }
+      try {
+        return await all<P>((f, t) =>
+          admin.from('profiles').select('id, full_name, email, created_at, added_by, added_at, invite_sent_at, tutor_id, student_status').eq('role', 'student').range(f, t))
+      } catch {
+        // Before 133: no tutor_id / student_status.
+      }
       try {
         return await all<P>((f, t) =>
           admin.from('profiles').select('id, full_name, email, created_at, added_by, added_at, invite_sent_at').eq('role', 'student').range(f, t))
