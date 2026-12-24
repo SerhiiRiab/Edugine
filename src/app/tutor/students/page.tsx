@@ -24,13 +24,13 @@ export default async function TutorStudentsPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Students</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Students whose trial lesson you teach. Open one to see their competency map and record the lesson.
+          Your students (you are their main tutor) and students whose trial lesson you teach. Open one to see their competency map and record the lesson.
           {canUseSchoolCabinet(me.role) && <> All students are in the <Link href="/school/students" className="text-violet-600 hover:underline">school cabinet</Link>.</>}
         </p>
       </div>
       {students.length === 0 ? (
         <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 p-6">
-          No students yet. A coordinator assigns you in a trial lesson request.
+          No students yet. A coordinator names you as a student’s tutor or in a trial lesson request.
         </p>
       ) : (
         <ul className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
@@ -38,9 +38,15 @@ export default async function TutorStudentsPage() {
             <li key={s.studentId}>
               <Link href={`/tutor/students/${s.studentId}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50">
                 <span className="font-medium text-slate-800 flex-1">{s.name ?? 'Student'}</span>
-                <span className="text-xs text-slate-500">{isTrialStatus(s.status) ? STATUS_LABELS_EN[s.status] : s.status}</span>
+                {s.studentStatus === 'paused' && (
+                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Paused</span>
+                )}
+                {s.main && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">Your student</span>}
+                {s.status && (
+                  <span className="text-xs text-slate-500">Trial: {isTrialStatus(s.status) ? STATUS_LABELS_EN[s.status] : s.status}</span>
+                )}
                 <span className="text-sm text-slate-600 w-48 text-right">
-                  {s.scheduledAt ? new Date(s.scheduledAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
+                  {!s.status ? '' : s.scheduledAt ? new Date(s.scheduledAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
                 </span>
               </Link>
             </li>

@@ -7,6 +7,21 @@ import { isTrialStatus, STATUS_LABELS_EN } from '@/lib/trial/types'
 import type { MapState } from '@/lib/map/engine'
 import { AddStudent, ResendInviteButton } from '@/components/school/add-student'
 import { inviteStatus } from '@/lib/school/add-student-core'
+import { staffList } from '@/lib/tutor/access'
+import {
+  matchesTutorStatus,
+  readStatusFilter,
+  STUDENT_STATUSES,
+  STUDENT_STATUS_LABELS,
+  type StudentStatus,
+} from '@/lib/school/student-status'
+
+const STATUS_BADGE: Record<StudentStatus, string> = {
+  not_enrolled: 'bg-slate-100 text-slate-600',
+  learning: 'bg-emerald-50 text-emerald-700',
+  paused: 'bg-amber-50 text-amber-700',
+  left: 'bg-rose-50 text-rose-700',
+}
 
 export const dynamic = 'force-dynamic'
 
@@ -65,12 +80,21 @@ function MapBar({ row }: { row: StudentListRow }) {
   )
 }
 
-export default async function SchoolStudentsPage({ searchParams }: { searchParams: Promise<{ q?: string; map?: string }> }) {
+export default async function SchoolStudentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; map?: string; tutor?: string; status?: string }>
+}) {
   await requireRole(canUseSchoolCabinet)
-  const { q = '', map } = await searchParams
+  const { q = '', map, tutor = 'all', status: statusParam } = await searchParams
   const withMapOnly = map === '1'
-  const all = await loadSchoolStudents()
-  const rows = filterStudents(all, q, withMapOnly)
+  const status = readStatusFilter(statusParam)
+  const [all, staff] = await Promise.all([loadSchoolStudents(), staffList()])
+  const rows = filterStudents(all, q, withMapOnly).filter(r => matchesTutorStatus(r, tutor, status))
+  // The tutor filter lists school staff plus anyone already named on a row.
+  const tutorOptions = new Map(staff.map(t => [t.id, t.name]))
+  for (const r of all) if (r.tutorId && r.tutor && !tutorOptions.has(r.tutorId)) tutorOptions.set(r.tutorId, r.tutor)
+  const filtered = q || withMapOnly || tutor !== 'all' || status !== 'active'
   const withMap = all.filter(r => r.counts).length
 
   return (
@@ -83,7 +107,7 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
           next steps, test answers and record a lesson.
         </p>
       </div>
-      <AddStudent />
+      <AddStudent tutors={staff.map(t => ({ id: t.id, name: t.name }))} />
       </div>
 
       <form className="flex flex-wrap items-center gap-3 text-sm" method="get">
@@ -94,12 +118,26 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
           placeholder="Name or email"
           className="w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-300"
         />
+        <select name="tutor" defaultValue={tutor} aria-label="Tutor" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+          <option value="all">All tutors</option>
+          <option value="none">No tutor</option>
+          {[...tutorOptions].map(([id, name]) => (
+            <option key={id} value={id}>{name}</option>
+          ))}
+        </select>
+        <select name="status" defaultValue={status} aria-label="Status" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+          <option value="active">All but left</option>
+          {STUDENT_STATUSES.map(s => (
+            <option key={s} value={s}>{STUDENT_STATUS_LABELS[s]}</option>
+          ))}
+          <option value="all">Everyone</option>
+        </select>
         <label className="inline-flex items-center gap-2 text-slate-600">
           <input type="checkbox" name="map" value="1" defaultChecked={withMapOnly} className="rounded border-slate-300" />
           With a map only
         </label>
         <button type="submit" className="rounded-lg bg-violet-600 px-3 py-1.5 font-medium text-white hover:bg-violet-700">Show</button>
-        {(q || withMapOnly) && <Link href="/school/students" className="text-slate-500 hover:text-slate-800">Reset</Link>}
+        {filtered && <Link href="/school/students" className="text-slate-500 hover:text-slate-800">Reset</Link>}
       </form>
 
       <div className="flex flex-wrap gap-3 text-xs text-slate-500">
@@ -124,6 +162,7 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
                 <th className="px-4 py-3 font-medium">Map</th>
                 <th className="px-4 py-3 font-medium">Test</th>
                 <th className="px-4 py-3 font-medium">Trial lesson</th>
+                <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Tutor</th>
                 <th className="px-4 py-3 font-medium">Registered</th>
                 <th className="px-4 py-3 font-medium">Added by</th>
@@ -145,7 +184,13 @@ export default async function SchoolStudentsPage({ searchParams }: { searchParam
                   <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
                     {r.trialStatus ? (isTrialStatus(r.trialStatus) ? STATUS_LABELS_EN[r.trialStatus] : r.trialStatus) : '—'}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{r.tutor ?? '—'}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[r.status]}`}>{STUDENT_STATUS_LABELS[r.status]}</span>
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">
+                    {r.tutor ?? '—'}
+                    {r.tutorFromTrial && <div className="text-xs text-slate-400">trial lesson</div>}
+                  </td>
                   <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{fmtDate(r.registeredAt)}</td>
                   <td className="px-4 py-3"><AddedBy row={r} /></td>
                 </tr>

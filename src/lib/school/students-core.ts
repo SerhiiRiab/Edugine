@@ -1,4 +1,5 @@
 import type { MapState } from '@/lib/map/engine'
+import { readStudentStatus, type StudentStatus } from './student-status'
 
 // The coordinator's student list (/school/students): one row per student
 // profile with a summary of their map, test and trial request. Pure, so it
@@ -16,6 +17,9 @@ export interface StudentListInput {
     added_by?: string | null
     added_at?: string | null
     invite_sent_at?: string | null
+    /** 133: main tutor and status. */
+    tutor_id?: string | null
+    student_status?: string | null
   }[]
   /** student_cluster_states rows. */
   states: { student_id: string; cluster_code: string; state: string; provisional: boolean; updated_at: string }[]
@@ -40,7 +44,12 @@ export interface StudentListRow {
   test: 'finished' | 'in_progress' | 'none'
   testFinishedAt: string | null
   trialStatus: string | null
+  /** The main tutor (133), else the latest trial request's tutor. */
   tutor: string | null
+  tutorId: string | null
+  /** true when `tutor` comes from the trial request, not the main tutor. */
+  tutorFromTrial: boolean
+  status: StudentStatus
   lastActivity: string
   /** Added by the school (132): who and when, the invitation, first sign-in. */
   school: { addedBy: string | null; addedAt: string | null; inviteSentAt: string | null; lastSignInAt: string | null } | null
@@ -93,7 +102,13 @@ export function buildStudentRows(input: StudentListInput): StudentListRow[] {
         test,
         testFinishedAt,
         trialStatus: tr?.status ?? null,
-        tutor: tr?.tutor_id ? (input.staffNames.get(tr.tutor_id) ?? null) : null,
+        tutorId: p.tutor_id ?? tr?.tutor_id ?? null,
+        tutor: (() => {
+          const id = p.tutor_id ?? tr?.tutor_id ?? null
+          return id ? (input.staffNames.get(id) ?? null) : null
+        })(),
+        tutorFromTrial: !p.tutor_id && !!tr?.tutor_id,
+        status: readStudentStatus(p.student_status),
         lastActivity,
         school: p.added_at || p.added_by
           ? {

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { TutorShell } from '@/components/tutor/tutor-shell'
 import { hasTutorGroups } from '@/lib/student-groups/server'
+import { hasMainStudents } from '@/lib/tutor/access'
 import { toRole, canUseTutorCabinet, canUseSchoolCabinet, homePathForRole } from '@/lib/auth/roles'
 
 // Everything under /tutor is an authenticated dashboard — never search content.
@@ -33,7 +34,7 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   if (!showStudentsLink) {
     const { count, error } = await createAdminClient()
       .from('trial_requests').select('id', { count: 'exact', head: true }).eq('tutor_id', user.id)
-    showStudentsLink = (!error && (count ?? 0) > 0) || (await hasTutorGroups(user.id))
+    showStudentsLink = (!error && (count ?? 0) > 0) || (await hasTutorGroups(user.id)) || (await hasMainStudents(user.id))
   }
 
   return (

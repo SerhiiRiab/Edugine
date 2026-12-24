@@ -305,6 +305,29 @@ three columns are hidden from anon / authenticated like `profiles.email`
 (132 redefines `regrant_profiles_select()` to leave them out) and guarded by
 `protect_profile_school_added`.
 
+**Main tutor and status (stage 1b, 133):** on `/school/students/<id>`
+«Tutor and status» (`components/school/student-assignment.tsx` →
+`setStudentTutor` / `setStudentStatus` in `lib/actions/student-assignment.ts`,
+coordinator / admin only, checked on the server; the tutor must be school
+staff, `isSchoolStaffId`). `profiles.tutor_id` = the **main tutor** (one;
+changing it = picking another; every change is a row in
+`student_tutor_changes`, shown as «Tutor history» on the card; written by
+`writeMainTutor`, `lib/school/assignment-server.ts`). `profiles.student_status`
+= learning / paused / left, NULL = «Not enrolled yet» (pure
+`lib/school/student-status.ts`, tested). School-added students start
+«Learning» (also the optional «Main tutor» in the Add student form). The main
+tutor counts like a trial / group tutor: `canTeachStudent`,
+`assignedStudents` (main first, «Your student» on `/tutor/students`),
+`isOwnStudent` (invites), `studentLinks`, the Students menu link
+(`hasMainStudents`), `wishModeFor`. **«Left» hides the student from tutors**
+(their list, groups as the tutor sees them, invitations, their pages); the
+data stays and the student still signs in; «Paused» shows a badge. The
+school list: Status column, Tutor = main tutor else the trial tutor
+(«trial lesson» under it), filters by tutor (incl. «No tutor») and status
+(default «All but left»). Both columns hidden from anon / authenticated
+(133 redefines `regrant_profiles_select()` again) and guarded by
+`protect_profile_student_assignment`.
+
 **Landing pages (2026-12-19, owner: separate landings for students and
 teachers):** `/` (`src/app/page.tsx`) is the **student** landing, Ukrainian:
 hero «Англійська за картою знань» with one door «Отримати свою карту» (→

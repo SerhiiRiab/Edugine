@@ -34,6 +34,16 @@ describe('school student list', () => {
     expect(rows.find(r => r.id === 'a')!.school).toBeNull()
   })
 
+  it('main tutor wins over the trial tutor; status from the profile (133)', () => {
+    const base = input()
+    base.profiles[0] = { ...base.profiles[0], tutor_id: 'c1', student_status: 'paused' } as never
+    const rows = buildStudentRows({ ...base, staffNames: new Map([['t1', 'Olena'], ['c1', 'Iryna']]) })
+    const a = rows.find(r => r.id === 'a')!
+    expect([a.tutor, a.tutorId, a.tutorFromTrial, a.status]).toEqual(['Iryna', 'c1', false, 'paused'])
+    const b = rows.find(r => r.id === 'b')!
+    expect([b.tutor, b.tutorFromTrial, b.status]).toEqual([null, false, 'not_enrolled'])
+  })
+
   it('summarises map, test and latest trial request', () => {
     const rows = buildStudentRows(input())
     const a = rows.find(r => r.id === 'a')!

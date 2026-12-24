@@ -19,11 +19,13 @@ export async function loadOpenWishes(studentId: string): Promise<{ codes: string
 }
 
 /**
- * 'plan' when the student has a tutor — a trial request naming one (093) or
- * a group with a tutor (110); otherwise 'trial'.
+ * 'plan' when the student has a tutor — a main tutor (133), a trial request
+ * naming one (093) or a group with a tutor (110); otherwise 'trial'.
  */
 export async function wishModeFor(studentId: string): Promise<WishMode> {
   const admin = createAdminClient()
+  const main = await admin.from('profiles').select('tutor_id').eq('id', studentId).maybeSingle()
+  if (!main.error && main.data?.tutor_id) return 'plan'
   const [trial, group] = await Promise.all([
     admin.from('trial_requests').select('id').eq('student_id', studentId).not('tutor_id', 'is', null).limit(1),
     admin.from('student_group_members').select('group_id, student_groups!inner(tutor_id)')

@@ -2,14 +2,31 @@ import 'server-only'
 import { canUseSchoolCabinet, isSchoolStaff, toRole, type Role } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isInTutorGroup } from '@/lib/student-groups/server'
+import { readStudentStatus, tutorMaySee, type StudentStatus } from '@/lib/school/student-status'
 
 // Stage 6: who may see a student's map and record a lesson. Coordinators and
-// admins: any student. A tutor: students whose trial request names them
-// (trial_requests.tutor_id, 093) or who are in a group they teach (110).
+// admins: any student. A tutor: their main tutor's students (133,
+// profiles.tutor_id), students whose trial request names them
+// (trial_requests.tutor_id, 093) or who are in a group they teach (110) —
+// never a student whose status is «left» (1b).
+
+/** A student's main tutor and status. Before 133: none / not enrolled. */
+export async function studentAssignment(studentId: string): Promise<{ tutorId: string | null; status: StudentStatus }> {
+  const { data, error } = await createAdminClient()
+    .from('profiles')
+    .select('tutor_id, student_status')
+    .eq('id', studentId)
+    .maybeSingle()
+  if (error || !data) return { tutorId: null, status: 'not_enrolled' }
+  return { tutorId: (data.tutor_id as string | null) ?? null, status: readStudentStatus(data.student_status) }
+}
 
 export async function canTeachStudent(me: { role: Role; user: { id: string } }, studentId: string): Promise<boolean> {
   if (canUseSchoolCabinet(me.role)) return true
   if (me.role !== 'tutor') return false
+  const a = await studentAssignment(studentId)
+  if (!tutorMaySee(a.status)) return false
+  if (a.tutorId === me.user.id) return true
   const { data, error } = await createAdminClient()
     .from('trial_requests')
     .select('id')
@@ -23,31 +40,66 @@ export async function canTeachStudent(me: { role: Role; user: { id: string } }, 
 export interface AssignedStudent {
   studentId: string
   name: string | null
+  /** The latest trial request's status; '' when they are only the main tutor's. */
   status: string
   scheduledAt: string | null
   createdAt: string
+  /** This tutor is the student's main tutor (133). */
+  main: boolean
+  studentStatus: StudentStatus
 }
 
-/** The tutor's students, latest request per student. [] before 093. */
+/**
+ * The tutor's students: their main tutor's students (133) and trial
+ * requests naming them (latest per student), without students who left.
+ * [] before 093.
+ */
 export async function assignedStudents(tutorId: string): Promise<AssignedStudent[]> {
   const admin = createAdminClient()
-  const { data, error } = await admin
-    .from('trial_requests')
-    .select('student_id, status, scheduled_at, created_at')
+  const [{ data: trials }, { data: mains, error: mainError }] = await Promise.all([
+    admin.from('trial_requests').select('student_id, status, scheduled_at, created_at').eq('tutor_id', tutorId).order('created_at', { ascending: false }),
+    admin.from('profiles').select('id').eq('tutor_id', tutorId).eq('role', 'student'),
+  ])
+  const latest = new Map<string, { status: string; scheduled_at: string | null; created_at: string }>()
+  for (const r of trials ?? []) if (!latest.has(r.student_id)) latest.set(r.student_id, r)
+  const mainIds = new Set(mainError ? [] : (mains ?? []).map(p => p.id as string))
+  const ids = [...new Set([...latest.keys(), ...mainIds])]
+  if (!ids.length) return []
+
+  let people: { id: string; full_name: string | null; student_status?: string | null }[] = []
+  const withStatus = await admin.from('profiles').select('id, full_name, student_status').in('id', ids)
+  if (withStatus.error) {
+    // Before 133: no student_status.
+    const plain = await admin.from('profiles').select('id, full_name').in('id', ids)
+    people = (plain.data ?? []) as typeof people
+  } else people = (withStatus.data ?? []) as typeof people
+  const byId = new Map(people.map(p => [p.id, p]))
+
+  const out: AssignedStudent[] = []
+  for (const id of ids) {
+    const studentStatus = readStudentStatus(byId.get(id)?.student_status)
+    if (!tutorMaySee(studentStatus)) continue
+    const t = latest.get(id)
+    out.push({
+      studentId: id,
+      name: byId.get(id)?.full_name ?? null,
+      status: t?.status ?? '',
+      scheduledAt: t?.scheduled_at ?? null,
+      createdAt: t?.created_at ?? '',
+      main: mainIds.has(id),
+      studentStatus,
+    })
+  }
+  return out.sort((a, b) => Number(b.main) - Number(a.main) || (a.name ?? '').localeCompare(b.name ?? ''))
+}
+
+/** Whether this tutor is anyone's main tutor (the Students link). */
+export async function hasMainStudents(tutorId: string): Promise<boolean> {
+  const { count, error } = await createAdminClient()
+    .from('profiles')
+    .select('id', { count: 'exact', head: true })
     .eq('tutor_id', tutorId)
-    .order('created_at', { ascending: false })
-  if (error || !data?.length) return []
-  const latest = new Map<string, (typeof data)[number]>()
-  for (const r of data) if (!latest.has(r.student_id)) latest.set(r.student_id, r)
-  const { data: people } = await admin.from('profiles').select('id, full_name').in('id', [...latest.keys()])
-  const name = new Map((people ?? []).map(p => [p.id, p.full_name as string | null]))
-  return [...latest.values()].map(r => ({
-    studentId: r.student_id,
-    name: name.get(r.student_id) ?? null,
-    status: r.status,
-    scheduledAt: r.scheduled_at,
-    createdAt: r.created_at,
-  }))
+  return !error && (count ?? 0) > 0
 }
 
 export interface StaffOption {

@@ -120,17 +120,19 @@ export function ResendInviteButton({ studentId, compact = false, label = 'Send i
   )
 }
 
-export function AddStudent() {
+export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: string }[] }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [tutorId, setTutorId] = useState('')
   const [pending, start] = useTransition()
   const [result, setResult] = useState<{ res: AddStudentResult; email: string } | null>(null)
 
   const reset = () => {
     setName('')
     setEmail('')
+    setTutorId('')
     setResult(null)
   }
 
@@ -188,7 +190,7 @@ export function AddStudent() {
             e.preventDefault()
             const typed = email.trim().toLowerCase()
             start(async () => {
-              const r = await addStudentByStaff({ fullName: name, email: typed })
+              const r = await addStudentByStaff({ fullName: name, email: typed, tutorId: tutorId || null })
               setResult({ res: r, email: typed })
               if (r.ok) router.refresh()
             })
@@ -204,6 +206,17 @@ export function AddStudent() {
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} className={inputClass} placeholder="student@example.com" />
             </label>
           </div>
+          {tutors.length > 0 && (
+            <label className="block space-y-1 text-sm">
+              <span className="text-slate-600">Main tutor <span className="text-slate-400">(optional, can be changed later)</span></span>
+              <select value={tutorId} onChange={e => setTutorId(e.target.value)} className={inputClass}>
+                <option value="">No tutor yet</option>
+                {tutors.map(t => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
 
           {res && !res.ok && res.kind === 'error' && <p className="text-sm text-rose-600">{res.error}</p>}
           {res && !res.ok && res.kind === 'already_student' && (
