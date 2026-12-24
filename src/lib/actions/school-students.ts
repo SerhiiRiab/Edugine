@@ -11,6 +11,8 @@ import {
   inviteFrom,
   inviteLetter,
   inviteLink,
+  inviteSignInLink,
+  SITE_URL,
   inviteMessage,
   resendWaitMs,
 } from '@/lib/school/add-student-core'
@@ -39,6 +41,23 @@ export type AddStudentResult =
 /** Escape LIKE wildcards so an email is matched literally by ilike. */
 const likeLiteral = (s: string) => s.replace(/[\\%_]/g, c => `\\${c}`)
 
+/** A one-time sign-in link for the letter (generateLink sends nothing by
+ *  itself). Null if Supabase refuses: the letter then links to the code page. */
+async function oneClickLink(email: string): Promise<string | undefined> {
+  try {
+    const { data, error } = await createAdminClient().auth.admin.generateLink({ type: 'magiclink', email })
+    const hash = data?.properties?.hashed_token
+    if (error || !hash) {
+      console.error('[school-students] generateLink failed:', error?.message)
+      return undefined
+    }
+    return inviteSignInLink(email, hash)
+  } catch (e) {
+    console.error('[school-students] generateLink failed:', e instanceof Error ? e.message : e)
+    return undefined
+  }
+}
+
 /** Send the letter; never throws. */
 async function sendInvite(fullName: string, email: string): Promise<{ sent: boolean; reason?: string; from: string }> {
   const from = inviteFrom(process.env.INVITE_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL)
@@ -48,7 +67,7 @@ async function sendInvite(fullName: string, email: string): Promise<{ sent: bool
     return { sent: false, reason: 'RESEND_API_KEY is not set on the server.', from }
   }
   try {
-    const letter = inviteLetter(fullName, email)
+    const letter = inviteLetter(fullName, email, SITE_URL, await oneClickLink(email))
     const { error } = await new Resend(key).emails.send({ from, to: email, subject: letter.subject, text: letter.text, html: letter.html })
     if (error) {
       console.error('[school-students] Resend error:', error)
