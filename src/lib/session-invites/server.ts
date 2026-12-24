@@ -2,7 +2,7 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { assignedStudents, studentAssignment } from '@/lib/tutor/access'
 import { tutorMaySee } from '@/lib/school/student-status'
-import { isInTutorGroup, loadTutorGroups, studentNames } from '@/lib/student-groups/server'
+import { isInTutorGroup, isSchoolStaffMember, loadTutorGroups, studentNames } from '@/lib/student-groups/server'
 
 // Live lesson for chosen students (107). Reads with the service role; every
 // caller checks who is asking first.
@@ -39,6 +39,7 @@ export async function loadInviteOptions(me: { user: { id: string } }): Promise<{
 /** Whether the student is one of this host's own (main tutor, trial request
  *  or a group they teach), and hasn't left the school. */
 export async function isOwnStudent(hostId: string, studentId: string): Promise<boolean> {
+  if (!(await isSchoolStaffMember(hostId))) return false
   const a = await studentAssignment(studentId)
   if (!tutorMaySee(a.status)) return false
   if (a.tutorId === hostId) return true

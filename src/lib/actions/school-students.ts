@@ -1,16 +1,15 @@
 'use server'
 
-import { Resend } from 'resend'
 import { revalidatePath } from 'next/cache'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSchoolStaffId } from '@/lib/tutor/access'
 import { writeMainTutor } from '@/lib/school/assignment-server'
+import { oneTimeTokenHash, sendLetter } from '@/lib/school/invite-server'
 import {
   cleanStudentInput,
   decideAddStudent,
-  inviteFrom,
   inviteLetter,
   inviteLink,
   inviteSignInLink,
@@ -43,44 +42,10 @@ export type AddStudentResult =
 /** Escape LIKE wildcards so an email is matched literally by ilike. */
 const likeLiteral = (s: string) => s.replace(/[\\%_]/g, c => `\\${c}`)
 
-/** A one-time sign-in link for the letter (generateLink sends nothing by
- *  itself). Null if Supabase refuses: the letter then links to the code page. */
-async function oneClickLink(email: string): Promise<string | undefined> {
-  try {
-    const { data, error } = await createAdminClient().auth.admin.generateLink({ type: 'magiclink', email })
-    const hash = data?.properties?.hashed_token
-    if (error || !hash) {
-      console.error('[school-students] generateLink failed:', error?.message)
-      return undefined
-    }
-    return inviteSignInLink(email, hash)
-  } catch (e) {
-    console.error('[school-students] generateLink failed:', e instanceof Error ? e.message : e)
-    return undefined
-  }
-}
-
 /** Send the letter; never throws. */
 async function sendInvite(fullName: string, email: string): Promise<{ sent: boolean; reason?: string; from: string }> {
-  const from = inviteFrom(process.env.INVITE_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL)
-  const key = process.env.RESEND_API_KEY
-  if (!key) {
-    console.error('[school-students] RESEND_API_KEY is not set: invitation not sent')
-    return { sent: false, reason: 'RESEND_API_KEY is not set on the server.', from }
-  }
-  try {
-    const letter = inviteLetter(fullName, email, SITE_URL, await oneClickLink(email))
-    const { error } = await new Resend(key).emails.send({ from, to: email, subject: letter.subject, text: letter.text, html: letter.html })
-    if (error) {
-      console.error('[school-students] Resend error:', error)
-      return { sent: false, reason: `Resend: ${error.message || error.name || 'unknown error'}`, from }
-    }
-    return { sent: true, from }
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e)
-    console.error('[school-students] invitation failed:', msg)
-    return { sent: false, reason: msg, from }
-  }
+  const hash = await oneTimeTokenHash(email)
+  return sendLetter(email, inviteLetter(fullName, email, SITE_URL, hash ? inviteSignInLink(email, hash) : undefined))
 }
 
 async function inviteAndMark(studentId: string, fullName: string, email: string): Promise<InviteOutcome> {
