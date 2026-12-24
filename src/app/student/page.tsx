@@ -13,6 +13,7 @@ import { loadLiveInvites } from '@/lib/session-invites/server'
 import { loadStudentLessons } from '@/lib/live-results/student'
 import { MyLessonsList } from '@/components/student/my-lessons'
 import { countMyWords } from '@/lib/my-words'
+import { latestResultRow } from '@/lib/trial/result-server'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -25,13 +26,14 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial, liveInvites, lessons, wordCount] = await Promise.all([
+  const [tests, map, trial, liveInvites, lessons, wordCount, result] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
     loadLiveInvites(profile.user.id),
     loadStudentLessons(profile.user.id, 6),
     countMyWords(profile.user.id),
+    latestResultRow(profile.user.id),
   ])
 
   return (
@@ -55,6 +57,20 @@ export default async function StudentHomePage({ searchParams }: Props) {
       </div>
 
       <LiveLessons invites={liveInvites} />
+
+      {result && (
+        <Link
+          href="/student/result"
+          className="block rounded-3xl border border-violet-200 bg-violet-50 p-6 hover:bg-violet-100 transition-colors"
+        >
+          <p className="text-sm font-semibold text-violet-700">{result.first_viewed_at ? 'Результат пробного уроку' : 'Новий результат пробного уроку'}</p>
+          <p className="text-slate-700 mt-1">
+            {result.response
+              ? 'Ми отримали вашу відповідь. Переглянути результат →'
+              : 'Ваш рівень, що підтягнути насамперед і з чим продовжити. Переглянути →'}
+          </p>
+        </Link>
+      )}
 
       {!emailLinked && (
         <div className="text-sm rounded-2xl border px-4 py-3 bg-amber-50 border-amber-200 text-slate-700">
