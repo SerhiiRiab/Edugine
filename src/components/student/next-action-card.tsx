@@ -27,6 +27,20 @@ export function NextActionCard({ action }: { action: NextAction }) {
   switch (action.kind) {
     case 'result':
       return <Card label="Зараз" title={action.isNew ? 'Ваш результат пробного уроку готовий' : 'Результат пробного уроку'} text="Ваш рівень, що підтягнути насамперед і з чим продовжити." href="/student/result" button="Переглянути" />
+    case 'homework':
+      return (
+        <Card
+          label="Домашнє"
+          title={action.title}
+          text={[
+            action.dueAt ? `До ${new Date(action.dueAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })}` : null,
+            action.started ? 'Розпочато, можна продовжити з того самого місця.' : 'Завдання від викладача на 10–15 хвилин.',
+            action.more > 0 ? `І ще ${action.more} в «Домашньому».` : null,
+          ].filter(Boolean).join(' ')}
+          href={`/student/homework/${action.id}`}
+          button={action.started ? 'Продовжити' : 'Почати'}
+        />
+      )
     case 'continue_test':
       return <Card label="Зараз" title="Продовжіть тест" text={`Виконано ${action.answered} з ${action.total}. Можна продовжити з того самого місця.`} href={`/test/${encodeURIComponent(action.slug)}/start`} button="Продовжити" />
     case 'take_test':

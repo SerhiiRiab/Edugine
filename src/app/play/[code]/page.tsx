@@ -313,7 +313,10 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
       </main>
     )
   }
-  if (session.status === 'finished' || !session.lesson_id) redirect('/student?test=done')
+  // Homework (137): read on its own so /play works before 137.
+  const { data: hw } = await createAdminClient().from('sessions').select('homework_id').eq('id', session.id).maybeSingle()
+  const homeworkId = (hw?.homework_id as string | null | undefined) ?? null
+  if (session.status === 'finished' || !session.lesson_id) redirect(homeworkId ? `/student/homework/${homeworkId}` : '/student?test=done')
 
   // Service role, scoped to this session's lesson — the student owns the
   // session (checked above). Item codes (item_code/cluster_code) are not
@@ -323,7 +326,7 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
 
   // Adaptive (the item bank lesson, docs/karta/adaptive.md): one item at a
   // time, picked on the server from the answers so far.
-  const adaptive = await loadAdaptiveLesson(admin, session.lesson_id)
+  const adaptive = homeworkId ? null : await loadAdaptiveLesson(admin, session.lesson_id)
   if (adaptive) {
     const [{ data: lessonRow }, { count }, firstStep, { data: topic }] = await Promise.all([
       admin.from('lessons').select('title').eq('id', session.lesson_id).single(),
@@ -370,6 +373,7 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
       activities={activities}
       startIndex={session.current_activity_index ?? 0}
       answeredItemIds={(answered ?? []).map(r => r.item_id as string).filter(Boolean)}
+      homeworkId={homeworkId ?? undefined}
     />
   )
 }

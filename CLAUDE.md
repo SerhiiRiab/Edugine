@@ -904,6 +904,36 @@ the trial card (`#trial`) while there is no request.
   own, an admin any. The student never sees them; they stay when the tutor
   changes.
 
+## Homework (plan stage 5а / 5б, 137; user stories У7 / В8)
+- `homework` (lesson, `created_by`, `student_id` XOR `group_id`, note ≤ 500,
+  `due_at`, `cancelled_at`; service role only). Assigned on `/tutor/homework`
+  («Homework» in the tutor menu next to Students; a group or a student) and
+  in «Homework» on the staff student pages (`components/tutor/assign-homework.tsx`,
+  `homework-list.tsx`, `student-homework-section.tsx` → `assignHomework` in
+  `lib/actions/homework.ts`). Who: a student — `canTeachStudent`; a group —
+  its tutor or coordinators / admins. Lessons (`homeworkLessonOptions` /
+  `mayAssignLesson`, `lib/homework/server.ts`): own, shared school programs,
+  coordinators / admins every school lesson; never student tests; refused
+  when the lesson has no scored activity. «Remove» (`cancelHomework`): the
+  person who set it or a coordinator / admin.
+- The student: «Домашнє» card on `/student` + the main-action card
+  (`nextAction` kind `homework`, after an unanswered trial result, before
+  tests), `/student/homework` (open first by due date) and
+  `/student/homework/<id>`: «Почати» / «Продовжити» → `startHomework` makes
+  (or resumes) a session with `student_id` + `homework_id` (one per student
+  and homework, unique index) → `/play/<code>` renders `SelfTestPlayer`
+  with `homeworkId` (never adaptive): same safe items, answers graded on the
+  server into `item_responses`; «Завершити домашнє» → `finishHomework`
+  closes it and writes one `live_lesson_results` row per scored activity
+  (`homework_id` set), so the map counts it (stage 8). Those rows are left
+  out of the tutor's Lesson history and «Мої уроки» (`.is('homework_id',
+  null)`, fallback before 137). Only after finishing the result page shows
+  the score and every item with «Правильно: …» (`loadHomeworkReview`,
+  `components/homework-review.tsx`; pure texts `lib/homework/core.ts`,
+  tested). Staff see «Done N of M», each student's score and «Answers»
+  (`/tutor/homework/<id>?student=…`). Group homework reaches the group's
+  current members (students who left are hidden). Reminders (5в) not yet.
+
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,
   tutor disagreeing = `student_map_history` rows from lesson/tutor that

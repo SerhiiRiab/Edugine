@@ -15,6 +15,7 @@ import { MyLessonsList } from '@/components/student/my-lessons'
 import { countMyWords } from '@/lib/my-words'
 import { latestResultRow } from '@/lib/trial/result-server'
 import { nextAction } from '@/lib/student/next-action'
+import { loadMyHomework } from '@/lib/homework/server'
 import { NextActionCard } from '@/components/student/next-action-card'
 
 interface Props {
@@ -28,7 +29,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial, liveInvites, lessons, wordCount, result] = await Promise.all([
+  const [tests, map, trial, liveInvites, lessons, wordCount, result, homework] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
@@ -36,9 +37,12 @@ export default async function StudentHomePage({ searchParams }: Props) {
     loadStudentLessons(profile.user.id, 6),
     countMyWords(profile.user.id),
     latestResultRow(profile.user.id),
+    loadMyHomework(profile.user.id),
   ])
 
+  const openHomework = (homework ?? []).filter(h => h.state !== 'done').sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
   const action = nextAction({
+    homework: openHomework.map(h => ({ id: h.id, title: h.lessonTitle, dueAt: h.dueAt, started: h.state === 'started' })),
     liveLessons: liveInvites.length,
     result: result ? { viewed: !!result.first_viewed_at, answered: !!result.response } : null,
     tests,
@@ -173,6 +177,20 @@ export default async function StudentHomePage({ searchParams }: Props) {
             )}
           </div>
           <MyLessonsList lessons={lessons.slice(0, 5)} />
+        </section>
+      )}
+
+      {homework && homework.length > 0 && (
+        <section className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex-1">
+            <h2 className="text-lg font-semibold text-slate-800">Домашнє</h2>
+            <p className="text-slate-500 text-sm mt-1">
+              {openHomework.length > 0 ? `Чекає: ${openHomework.length}. Зроблено: ${homework.length - openHomework.length}.` : `Усе зроблено (${homework.length}).`}
+            </p>
+          </div>
+          <Link href="/student/homework" className="shrink-0 text-center py-3 px-6 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors">
+            Відкрити домашнє
+          </Link>
         </section>
       )}
 
