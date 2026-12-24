@@ -286,7 +286,15 @@ if the profile write fails). The invitation (Ukrainian, from EnGlobal,
 Resend, `INVITE_FROM_EMAIL` else `CONTACT_FROM_EMAIL`, the address only —
 the name is always «EnGlobal») links to `/start/login?email=…` (fills the
 field in, sends nothing; no token, no password); the student signs in with
-the code. Not `inviteUserByEmail`: its link carries a hash token our
+the code. **One click from the letter** (owner, 2026-12-24): the letter's
+button is `/start/invite?token_hash=…&email=…` (a one-time token from
+`auth.admin.generateLink({ type: 'magiclink' })`, which sends nothing
+itself; `inviteSignInLink`); the page (`components/student/invite-sign-in.tsx`)
+runs `verifyOtp({ token_hash, type: 'email' })` in the browser (JS, so mail
+scanners that only fetch it don't use it up) → `/go`; an old / used link →
+the code form with the email filled in. The token is only in the student's
+letter, never in the messenger text staff see. If generateLink fails the
+letter links to the code page. Not `inviteUserByEmail`: its link carries a hash token our
 `/api/auth/callback` (`?code=`) can't read. If the letter didn't go, the
 coordinator gets the same text to copy into a messenger. `invite_sent_at`
 after a letter went; «Send invitation again» (any student, once per 2

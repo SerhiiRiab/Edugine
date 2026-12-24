@@ -6,6 +6,7 @@ import {
   inviteLetter,
   inviteLink,
   inviteMessage,
+  inviteSignInLink,
   inviteStatus,
   resendWaitMs,
   INVITE_RESEND_MS,
@@ -60,6 +61,16 @@ describe('invitation', () => {
 
   it('escapes the name in the HTML letter', () => {
     expect(inviteLetter('<b>Ivan</b>', email).html).not.toContain('<b>Ivan')
+  })
+
+  it('one click: the letter button carries the one-time link, the messenger text never does', () => {
+    const one = inviteSignInLink(email, 'pkce_abc123')
+    expect(one).toBe('https://www.edugine.app/start/invite?token_hash=pkce_abc123&email=olena%2Beng%40mail.com')
+    const l = inviteLetter('Olena Kovalenko', email, undefined, one)
+    expect(l.html).toContain(`href="${one.replace(/&/g, '&amp;')}"`)
+    expect(l.text).toContain(one)
+    expect(l.text).toContain('одразу потрапите в кабінет')
+    expect(inviteMessage('Olena Kovalenko', email)).not.toContain('token_hash')
   })
 
   it('the messenger text has the same link', () => {

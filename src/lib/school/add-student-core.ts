@@ -44,6 +44,19 @@ export function decideAddStudent(existing: { id: string; role: string | null }[]
   return { kind: 'staff' }
 }
 
+/**
+ * One click from the letter (owner, 2026-12-24: going back to the mailbox for
+ * a code was awkward): /start/invite with a one-time token from
+ * auth.admin.generateLink. The page signs in in the browser (verifyOtp with
+ * the token_hash, run by JS, so mail scanners that only fetch the page don't
+ * use it up) and falls back to the code form with the email filled in when
+ * the token is old or used. Only ever in the letter to the student's own
+ * mailbox, never shown to staff (the messenger text uses inviteLink).
+ */
+export function inviteSignInLink(email: string, tokenHash: string, base = SITE_URL): string {
+  return `${base}/start/invite?token_hash=${encodeURIComponent(tokenHash)}&email=${encodeURIComponent(email)}`
+}
+
 /** The sign-in page with the email filled in. No token, no password. */
 export function inviteLink(email: string, base = SITE_URL): string {
   return `${base}/start/login?email=${encodeURIComponent(email)}`
@@ -60,10 +73,14 @@ export interface InviteLetter {
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** The invitation letter, Ukrainian, from the school. */
-export function inviteLetter(fullName: string, email: string, base = SITE_URL): InviteLetter {
-  const link = inviteLink(email, base)
+/** The invitation letter, Ukrainian, from the school. With `signInLink`
+ *  (one click) the button signs the student in; without it, the code page. */
+export function inviteLetter(fullName: string, email: string, base = SITE_URL, signInLink?: string): InviteLetter {
+  const link = signInLink ?? inviteLink(email, base)
   const name = firstName(fullName)
+  const how = signInLink
+    ? `Натисніть «Увійти», і ви одразу потрапите в кабінет. Якщо посилання вже застаріло, на сторінці можна отримати код для входу на ${email}. У кабінеті можна встановити пароль, щоб далі входити ним.`
+    : `На сторінці вже стоїть ваш email (${email}). Натисніть «Надіслати код», і ми пришлемо код для входу на цю пошту. Після входу можна встановити пароль.`
   const lines = [
     `Вітаємо, ${name}!`,
     '',
@@ -71,7 +88,7 @@ export function inviteLetter(fullName: string, email: string, base = SITE_URL): 
     '',
     `Увійти: ${link}`,
     '',
-    `На сторінці вже стоїть ваш email (${email}). Натисніть «Надіслати код», і ми пришлемо код для входу на цю пошту. Після входу можна встановити пароль.`,
+    how,
     '',
     `Школа ${SCHOOL_NAME}`,
   ]
@@ -80,7 +97,7 @@ export function inviteLetter(fullName: string, email: string, base = SITE_URL): 
 <p style="font-size:16px;margin:0 0 16px">Вітаємо, ${esc(name)}!</p>
 <p style="font-size:15px;line-height:1.5;margin:0 0 20px">Вас додали в кабінет школи ${SCHOOL_NAME}. Тут будуть ваші уроки і карта вашої англійської.</p>
 <p style="margin:0 0 24px"><a href="${esc(link)}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:10px">Увійти</a></p>
-<p style="font-size:14px;line-height:1.5;color:#475569;margin:0 0 20px">На сторінці вже стоїть ваш email (${esc(email)}). Натисніть «Надіслати код», і ми пришлемо код для входу на цю пошту. Після входу можна встановити пароль.</p>
+<p style="font-size:14px;line-height:1.5;color:#475569;margin:0 0 20px">${esc(how)}</p>
 <p style="font-size:14px;color:#475569;margin:0">Школа ${SCHOOL_NAME}</p>
 </div></body></html>`
   return { subject: `Ваш кабінет ${SCHOOL_NAME}`, text: lines.join('\n'), html }
