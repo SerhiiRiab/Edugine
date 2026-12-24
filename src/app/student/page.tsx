@@ -14,6 +14,8 @@ import { loadStudentLessons } from '@/lib/live-results/student'
 import { MyLessonsList } from '@/components/student/my-lessons'
 import { countMyWords } from '@/lib/my-words'
 import { latestResultRow } from '@/lib/trial/result-server'
+import { nextAction } from '@/lib/student/next-action'
+import { NextActionCard } from '@/components/student/next-action-card'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -35,6 +37,16 @@ export default async function StudentHomePage({ searchParams }: Props) {
     countMyWords(profile.user.id),
     latestResultRow(profile.user.id),
   ])
+
+  const action = nextAction({
+    liveLessons: liveInvites.length,
+    result: result ? { viewed: !!result.first_viewed_at, answered: !!result.response } : null,
+    tests,
+    hasMap: !!map,
+    firstStepSkill: map?.steps[0]?.skill ?? null,
+    trial: trial ? { status: trial.status, scheduledAt: trial.scheduledAt } : null,
+    now: Date.now(),
+  })
 
   return (
     <div className="space-y-6">
@@ -58,17 +70,11 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
       <LiveLessons invites={liveInvites} />
 
-      {result && (
-        <Link
-          href="/student/result"
-          className="block rounded-3xl border border-violet-200 bg-violet-50 p-6 hover:bg-violet-100 transition-colors"
-        >
-          <p className="text-sm font-semibold text-violet-700">{result.first_viewed_at ? 'Результат пробного уроку' : 'Новий результат пробного уроку'}</p>
-          <p className="text-slate-700 mt-1">
-            {result.response
-              ? 'Ми отримали вашу відповідь. Переглянути результат →'
-              : 'Ваш рівень, що підтягнути насамперед і з чим продовжити. Переглянути →'}
-          </p>
+      <NextActionCard action={action} />
+
+      {result?.response && (
+        <Link href="/student/result" className="block text-sm rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-violet-800 hover:bg-violet-100">
+          Результат пробного уроку: ми отримали вашу відповідь. Переглянути →
         </Link>
       )}
 
@@ -149,6 +155,13 @@ export default async function StudentHomePage({ searchParams }: Props) {
             )}
           </section>
         ))
+      )}
+
+      {lessons.length === 0 && map && (
+        <section className="bg-white rounded-3xl border border-slate-200 p-6">
+          <h2 className="text-lg font-semibold text-slate-800">Мої уроки</h2>
+          <p className="text-slate-500 text-sm mt-1">Уроків ще не було. Коли викладач запросить вас на урок, угорі з’явиться кнопка «Увійти на урок».</p>
+        </section>
       )}
 
       {lessons.length > 0 && (
