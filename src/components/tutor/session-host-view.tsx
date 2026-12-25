@@ -5100,8 +5100,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {/* ── LISTENING QUIZ — the option each student picked ───────── */}
             {(currentMechanicId === 'listen_quiz' || currentMechanicId === 'listen_choose') && (
               <ListenQuizHostPanel
+                kind={currentMechanicId === 'listen_choose' ? 'listen_choose' : 'listen_quiz'}
                 participants={participants}
-                items={currentActivityItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, script: currentMechanicId === 'listen_choose' ? i.text : i.script }))}
+                items={currentActivityItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, image_url: i.image_url, script: currentMechanicId === 'listen_choose' ? i.text : i.script }))}
                 isLastActivity={isLastActivity}
                 isAdvancing={isAdvancing}
                 isLesson={isLesson}
@@ -5114,6 +5115,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {/* ── LISTEN & MATCH — the word each student matched ─────────── */}
             {currentMechanicId === 'listen_match' && (
               <ListenQuizHostPanel
+                kind="listen_match"
                 participants={participants}
                 items={currentActivityItems.map((i, n) => ({
                   id: i.id, question: `Recording ${n + 1}`, script: i.text ?? '', audio_url: i.audio_url,
