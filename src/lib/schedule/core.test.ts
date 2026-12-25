@@ -36,3 +36,13 @@ describe('schedule core', () => {
     expect(occurrences([one], '2026-12-28', 14).map(o => o.date)).toEqual(['2026-12-29'])
   })
 })
+
+describe('«Перенесено»', () => {
+  it('marks one date, keeps the rest and offers no Start', async () => {
+    const { markMoved, upcoming: up } = await import('./core')
+    const now = new Date('2026-12-27T10:00:00Z')
+    const occ = markMoved(up([slot()], now, 14), new Set(['s:2026-12-28']))
+    expect(occ.map(o => [o.date, !!o.cancelled])).toEqual([['2026-12-28', true], ['2027-01-04', false]])
+    expect(canStartNow(occ[0], new Date('2026-12-28T13:10:00Z'))).toBe(false)
+  })
+})

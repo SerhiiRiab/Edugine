@@ -4,7 +4,7 @@ import { isLessonSharedWith, loadSharedLessons } from '@/lib/programs/shared'
 import { loadSchoolLessons } from '@/lib/map/school-lessons'
 import { isSchoolStaffMember, studentNames } from '@/lib/student-groups/server'
 import type { Role } from '@/lib/auth/roles'
-import type { Slot } from './core'
+import { markMoved, upcoming, type Occurrence, type Slot } from './core'
 
 // Weekly timetable (146). Service role; callers check who is asking.
 
@@ -110,4 +110,19 @@ export async function mayStartLesson(me: Me, lessonId: string): Promise<boolean>
   if (await isLessonSharedWith(me.user.id, lessonId)) return true
   if (data.is_copy || data.homework_for) return false
   return (await isSchoolStaffMember(me.user.id)) && (await isSchoolStaffMember(data.owner_id as string))
+}
+
+/** The lessons of these slots for the coming days, dates marked «Перенесено» flagged (146 `cancelled`). */
+export async function loadOccurrences(slots: Slot[], now = new Date(), days = 14): Promise<Occurrence[]> {
+  const real = slots.filter(s => /^[0-9a-f-]{36}$/i.test(s.id))
+  const occ = upcoming(real, now, days)
+  if (!occ.length) return occ
+  const { data, error } = await createAdminClient()
+    .from('schedule_lessons')
+    .select('slot_id, occurs_on')
+    .in('slot_id', [...new Set(occ.map(o => o.slotId))])
+    .in('occurs_on', [...new Set(occ.map(o => o.date))])
+    .eq('cancelled', true)
+  if (error || !data?.length) return occ
+  return markMoved(occ, new Set(data.map(r => `${r.slot_id}:${r.occurs_on}`)))
 }

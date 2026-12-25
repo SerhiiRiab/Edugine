@@ -16,9 +16,13 @@ export interface Slot {
 
 export interface Occurrence {
   slotId: string
-  date: string // Kyiv date 'YYYY-MM-DD'
+  /** The slot's own Kyiv date 'YYYY-MM-DD' — the key of the date, also when moved. */
+  date: string
   start: string // ISO instant
   end: string
+  /** «Перенесено» (owner, 2026-12-25): this time the lesson won't happen; the
+   *  timetable goes on as usual. Still listed; no Start. */
+  cancelled?: boolean
 }
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/
@@ -82,8 +86,15 @@ export function upcoming(slots: Slot[], now: Date, days = 14): Occurrence[] {
   return occurrences(slots, kyivDate(now), days).filter(o => o.end > now.toISOString())
 }
 
+
+/** Mark the dates marked «Перенесено» (`schedule_lessons.cancelled`, keys `slotId:date`). */
+export function markMoved(occ: Occurrence[], moved: Set<string>): Occurrence[] {
+  return occ.map(o => (moved.has(`${o.slotId}:${o.date}`) ? { ...o, cancelled: true } : o))
+}
+
 /** «Start» is offered from 30 minutes before until the end. */
 export function canStartNow(o: Occurrence, now: Date): boolean {
+  if (o.cancelled) return false
   const t = now.getTime()
   return t >= new Date(o.start).getTime() - 30 * 60000 && t <= new Date(o.end).getTime()
 }

@@ -4,8 +4,7 @@ import { canManageStudentGroups } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadAllGroups } from '@/lib/student-groups/server'
 import { staffList } from '@/lib/tutor/access'
-import { loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
-import { upcoming } from '@/lib/schedule/core'
+import { loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
 import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { loadSchoolProgramOptions } from '@/lib/trial/result-server'
 import { loadTrialLessons } from '@/lib/schedule/trials'
@@ -24,7 +23,7 @@ export default async function SchoolSchedulePage() {
     loadAllGroups(),
     createAdminClient().from('profiles').select('id, full_name, email, student_status').eq('role', 'student').order('full_name').limit(2000),
   ])
-  const occ = slots ? upcoming(slots, new Date(), 14) : []
+  const occ = slots ? await loadOccurrences(slots) : []
   const [{ plans, planned }, programs, lessons] = await Promise.all([
     loadPlans(slots ?? [], occ, { suggestions: false }),
     loadSchoolProgramOptions(),
@@ -47,10 +46,10 @@ export default async function SchoolSchedulePage() {
   const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
   const dates: PlanDateRow[] = occ.map(o => {
     const s = byId.get(o.slotId)!
-    return { slotId: o.slotId, date: o.date, at: o.start, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, plannedId: planned.get(occKey(o.slotId, o.date))?.id ?? null, programNext: plans.get(targetKey(s))?.program?.nextTitle ?? null }
+    return { slotId: o.slotId, date: o.date, at: o.start, end: o.end, moved: !!o.cancelled, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, plannedId: planned.get(occKey(o.slotId, o.date))?.id ?? null, programNext: plans.get(targetKey(s))?.program?.nextTitle ?? null }
   })
   for (const t of await loadTrialLessons({})) {
-    dates.push({ slotId: `trial-${t.id}`, date: '', at: t.start, when: when(t.start), name: t.studentName, group: false, tutor: t.tutorName, plannedId: null, programNext: null, trial: true })
+    dates.push({ slotId: `trial-${t.id}`, date: '', at: t.start, end: t.end, when: when(t.start), name: t.studentName, group: false, tutor: t.tutorName, plannedId: null, programNext: null, trial: true })
   }
   dates.sort((a, b) => a.at.localeCompare(b.at))
   const tutors = await staffList([...(slots ?? []).map(s => s.tutorId), ...groups.map(g => g.tutorId)])

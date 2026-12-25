@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canUseTutorCabinet } from '@/lib/auth/roles'
-import { loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
-import { upcoming } from '@/lib/schedule/core'
+import { loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
 import { studentNames } from '@/lib/student-groups/server'
 import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { loadTrialLessons } from '@/lib/schedule/trials'
@@ -27,7 +26,7 @@ export default async function TutorSchedulePage() {
   }))
   const slots = realSlots === null && !trials.length ? null : [...(realSlots ?? []), ...trialSlots]
   const list = [
-    ...(realSlots ? upcoming(realSlots, now, 14) : []),
+    ...(realSlots ? await loadOccurrences(realSlots, now) : []),
     ...trials.map(t => ({ slotId: `trial-${t.id}`, date: kyivDate(new Date(t.start)), start: t.start, end: t.end })),
   ].sort((a, b) => a.start.localeCompare(b.start))
   const [options, names, { plans, planned, info }] = await Promise.all([
@@ -43,7 +42,7 @@ export default async function TutorSchedulePage() {
     return { ...o, trialId, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plan && trialId ? { ...plan, program: null } : plan, planned: planned.get(occKey(o.slotId, o.date)) ?? null, info: Object.fromEntries(info) }
   })
   const days = new Map<string, ScheduleCardData[]>()
-  for (const c of cards) days.set(c.date, [...(days.get(c.date) ?? []), c])
+  for (const c of cards) { const d = kyivDate(new Date(c.start)); days.set(d, [...(days.get(d) ?? []), c]) }
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -63,7 +62,7 @@ export default async function TutorSchedulePage() {
         [...days].map(([d, list]) => (
           <section key={d} className="space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{dayLabel(d)}</h2>
-            {list.map(c => <ScheduleLessonCard key={`${c.slotId}-${c.date}-${c.plan?.program?.step.nextId ?? ''}-${c.planned?.id ?? ''}`} card={c} options={options} />)}
+            {list.map(c => <ScheduleLessonCard key={`${c.slotId}-${c.date}-${c.start}-${c.cancelled ? 'x' : ''}-${c.plan?.program?.step.nextId ?? ''}-${c.planned?.id ?? ''}`} card={c} options={options} />)}
           </section>
         ))
       )}

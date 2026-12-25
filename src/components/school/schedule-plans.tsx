@@ -4,12 +4,13 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { BookMarked, User, Users } from 'lucide-react'
 import { assignScheduleProgram, setPlannedLesson } from '@/lib/actions/schedule'
+import { MoveLesson } from '@/components/schedule/move-lesson'
 
 // Coordinator (147): the program of each group / student in the timetable,
 // and the lesson for a date of the next two weeks.
 
 export interface PlanTargetRow { key: string; target: 'group' | 'student'; targetId: string; name: string; programId: string | null; progress: string | null }
-export interface PlanDateRow { slotId: string; date: string; at: string; trial?: boolean; when: string; name: string; group: boolean; tutor: string | null; plannedId: string | null; programNext: string | null }
+export interface PlanDateRow { slotId: string; date: string; at: string; end: string; moved?: boolean; trial?: boolean; when: string; name: string; group: boolean; tutor: string | null; plannedId: string | null; programNext: string | null }
 type Opt = { id: string; title: string; group?: string }
 
 const select = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
@@ -52,11 +53,15 @@ export function SchedulePlans({ targets, dates, programs, lessons }: { targets: 
           <div className="divide-y divide-slate-100">
             {dates.map(d => (
               <div key={`${d.slotId}-${d.date}`} className="flex flex-wrap items-center gap-3 py-3">
-                <p className="w-40 text-sm font-semibold tabular-nums text-violet-800">{d.when}</p>
+                <div className="w-40">
+                  <p className={`text-sm font-semibold tabular-nums ${d.moved ? 'text-slate-400 line-through' : 'text-violet-800'}`}>{d.when}</p>
+                  {d.moved && <p className="text-[11px] font-medium text-slate-500">Moved — won’t take place</p>}
+                </div>
                 <div className="min-w-40 flex-1">
                   <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800">{d.group ? <Users className="w-3.5 h-3.5 text-slate-400" /> : <User className="w-3.5 h-3.5 text-slate-400" />}{d.name}</p>
                   <p className="text-xs text-slate-400">{d.tutor ?? 'No teacher'}{d.programNext && !d.plannedId ? ` · program: ${d.programNext}` : ''}</p>
                 </div>
+                {!d.trial && <MoveLesson slotId={d.slotId} date={d.date} moved={!!d.moved} />}
                 {d.trial ? (
                   <p className="w-72 max-w-full text-xs text-amber-800"><span className="mr-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold">Trial lesson</span>set in Trial lesson requests</p>
                 ) : (

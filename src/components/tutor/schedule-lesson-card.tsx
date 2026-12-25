@@ -7,6 +7,7 @@ import { skipProgramLesson, startScheduledLesson, startTrialLesson } from '@/lib
 import type { LessonInfo, TargetPlan } from '@/lib/schedule/plan'
 import { canStartNow, type Occurrence } from '@/lib/schedule/core'
 import type { LessonOption } from '@/lib/schedule/server'
+import { MoveLesson } from '@/components/schedule/move-lesson'
 
 // One timetable lesson for the teacher (owner, 2026-12-25): the MAIN lesson
 // on top with Start — the coordinator's planned lesson, else the program's
@@ -71,7 +72,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
   const go = () => { if (!chosen) return; setError(null); start(async () => { const r = card.trialId ? await startTrialLesson(card.trialId, chosen.id) : await startScheduledLesson(card.slotId, card.date, chosen.id); if (r && !r.ok) setError(r.error) }) }
 
   return (
-    <div className={`rounded-3xl bg-white p-5 ring-1 shadow-sm ${open ? 'ring-violet-300 shadow-violet-100' : 'ring-slate-200/80'}`}>
+    <div className={`rounded-3xl p-5 ring-1 shadow-sm ${card.cancelled ? 'bg-slate-50/70 opacity-80' : 'bg-white'} ${open ? 'ring-violet-300 shadow-violet-100' : 'ring-slate-200/80'}`}>
       {/* When and who */}
       <div className="flex flex-wrap items-start gap-4">
         <div className={`rounded-2xl px-3 py-2 text-center ${open ? 'bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
@@ -84,6 +85,8 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
             {card.target}
             {card.trialId && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Trial lesson</span>}
             {open && <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{live ? 'Now' : 'Soon'}</span>}
+            {card.cancelled && <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Moved</span>}
+            {!card.trialId && <span className="ml-auto"><MoveLesson slotId={card.slotId} date={card.date} moved={!!card.cancelled} /></span>}
           </p>
           <p className="text-sm text-slate-500 mt-0.5 line-clamp-2">{card.members.length ? card.members.join(', ') : 'No students yet'}</p>
           {card.plan?.previous && (
@@ -97,6 +100,11 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
         </div>
       </div>
 
+      {card.cancelled ? (
+        <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
+          Moved — this lesson won’t take place; the schedule goes on as usual. To make it up, the school adds a one-off lesson.
+        </p>
+      ) : <>
       {/* The lesson to teach */}
       <div className={`mt-4 rounded-2xl p-4 ring-1 ${chosen ? 'bg-gradient-to-br from-violet-50 via-white to-indigo-50 ring-violet-200' : 'bg-slate-50 ring-slate-200'}`}>
         {chosen ? (
@@ -188,6 +196,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
           </label>
         </div>
       </div>
+      </>}
       {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
     </div>
   )

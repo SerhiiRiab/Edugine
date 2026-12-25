@@ -1161,7 +1161,17 @@ the trial card (`#trial`) while there is no request.
   (`components/student/student-schedule.tsx`, `loadStudentSchedule`):
   «Щотижня: Пн 15:00–16:00 · група» and the next two weeks, the trial lesson
   marked «Пробний урок»; the home's «Наступний урок» card links there.
-- Next: cancel / move one date (`schedule_lessons.cancelled`), reminders.
+- **«Перенесено» (owner, 2026-12-25: no «cancel», no new dates):** «Moved»
+  on the teacher's card and the coordinator's «Next two weeks»
+  (`components/schedule/move-lesson.tsx` → `setLessonMoved`; the
+  coordinator or the lesson's teacher; «Not moved» undoes) = this time the
+  lesson won't take place, the timetable goes on as usual. Stored as
+  `schedule_lessons.cancelled` (146, no extra migration); `loadOccurrences`
+  (`server.ts`, pure `markMoved`) flags it everywhere: struck through for
+  staff, «Перенесено» in the student's «Розклад», no Start, skipped by the
+  «Next lesson» cards. It never happened, so the program's lesson stays
+  next. To make it up the coordinator adds a one-off lesson.
+- Next: reminders.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,
