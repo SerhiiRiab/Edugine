@@ -1116,10 +1116,28 @@ the trial card (`#trial`) while there is no request.
   school staff). Dashboard: «Next lesson» card above the three cards.
 - **The student:** «Наступний урок: <день>, 15:00–16:00» on `/student` under
   the live lessons (hidden while a lesson is live).
-- Next stages: the group's / student's program (coordinator assigns it) and
-  the next lesson of it, recommended lessons by the map, students' wishes,
-  a lesson planned by the coordinator for a date (`schedule_lessons`);
-  cancel / move one date.
+- **Programs and what to teach (147, owner 2026-12-25):** the coordinator
+  gives a group or a student a school program («Programs» on
+  `/school/schedule` → `assignScheduleProgram`; `schedule_programs`, one
+  per group / student). **Group lessons always follow the group's
+  program**; a student's own lessons are their own slots. A program lesson
+  **counts as done once it happened**: a session of it where at least half
+  of the current members (≥ 1) have results (`doneLessons`,
+  `lib/schedule/plan-core.ts`, tested) — a lesson that didn't happen
+  (holiday, break) stays next. The teacher can **Skip** the next lesson
+  (`skipProgramLesson`, `program_skips`; «Undo the last skip»). Order:
+  modules by position, then lessons in no module (`programOrder`).
+  «Next two weeks» on `/school/schedule`: the coordinator may pick the
+  lesson for a date (`setPlannedLesson` → `schedule_lessons.lesson_id`),
+  else «Teacher chooses».
+- The teacher's lesson card (`loadPlans`, `lib/schedule/plan.ts`) suggests,
+  in order: «Planned by the school», the program's next lesson («lesson N of
+  M», picked in advance, Skip), students' wishes (open `learning_wishes`:
+  the wished lesson, or a school lesson coded with the wished topic), «From
+  the map» (the topics most members have border / fading →
+  school lessons coded with them, `weakTopics` / `lessonsForTopic`, not done
+  yet); then any lesson in the picker.
+- Next: cancel / move one date (`schedule_lessons.cancelled`), reminders.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

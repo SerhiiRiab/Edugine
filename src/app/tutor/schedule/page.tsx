@@ -4,6 +4,7 @@ import { canUseTutorCabinet } from '@/lib/auth/roles'
 import { loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
 import { upcoming } from '@/lib/schedule/core'
 import { studentNames } from '@/lib/student-groups/server'
+import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { ScheduleLessonCard, type ScheduleCardData } from '@/components/tutor/schedule-lesson-card'
 
 export const dynamic = 'force-dynamic'
@@ -16,14 +17,15 @@ export default async function TutorSchedulePage() {
   const slots = await loadSlots({ tutorId: me.user.id })
   const now = new Date()
   const list = slots ? upcoming(slots, now, 14) : []
-  const [options, names] = await Promise.all([
+  const [options, names, { plans, planned }] = await Promise.all([
     list.length ? scheduleLessonOptions(me) : Promise.resolve([]),
     studentNames([...new Set((slots ?? []).flatMap(s => s.memberIds))]),
+    loadPlans(slots ?? [], list),
   ])
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
   const cards: ScheduleCardData[] = list.map(o => {
     const s = byId.get(o.slotId)!
-    return { ...o, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student') }
+    return { ...o, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plans.get(targetKey(s)) ?? null, planned: planned.get(occKey(o.slotId, o.date)) ?? null }
   })
   const days = new Map<string, ScheduleCardData[]>()
   for (const c of cards) days.set(c.date, [...(days.get(c.date) ?? []), c])
@@ -46,7 +48,7 @@ export default async function TutorSchedulePage() {
         [...days].map(([d, list]) => (
           <section key={d} className="space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{dayLabel(d)}</h2>
-            {list.map(c => <ScheduleLessonCard key={`${c.slotId}-${c.date}`} card={c} options={options} />)}
+            {list.map(c => <ScheduleLessonCard key={`${c.slotId}-${c.date}-${c.plan?.program?.step.nextId ?? ''}-${c.planned?.id ?? ''}`} card={c} options={options} />)}
           </section>
         ))
       )}
