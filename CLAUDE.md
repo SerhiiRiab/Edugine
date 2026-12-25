@@ -1198,20 +1198,16 @@ the trial card (`#trial`) while there is no request.
   cabinet's (drawer on phones) — Today (Home, Schedule, Trial lessons with
   the new-requests badge), People (Students, Groups, Companies, Users),
   Teaching (Programs, Report, and the tutor cabinet's Dashboard, My Lessons,
-  Activities) and, for admins,
-  **Admin** (Control room, Teachers, Packages, Map coverage, API keys; the
-  owner's account also Platform `/admin` and Lesson generator). Badge count
-  read in the layout.
-- **Admin's Control room** (owner, 2026-12-25: «окремий кабінет адміну» with
-  buttons to the pages only they use): `/school/admin` (admins only,
-  `canManageSchoolTutors`): dark header with counts (students, Englobal
-  teachers, coordinators & admins, new tutors this week → Users, to mark
-  «Englobal»), tiles School (Teachers, Users & roles, Packages, Map coverage,
-  Map report), Content (API keys → `/tutor/settings#api-keys`, Dashboard,
-  Activities, Import a lesson, Student tests & map codes) and Platform (only for the owner's
-  email, `isPlatformOwner`, `lib/auth/owner.ts` — the address `/admin` and
-  `/studio` check: Platform analytics, Lesson generator, Studio). The home
-  shows admins a «Control room →» strip.
+  Activities) and, for admins, **Admin** (below). Badge count read in the
+  layout.
+- **The admin's cabinet** (owner, 2026-12-25, simplified the same day: «no
+  tiles that lead to ordinary pages, no duplicates»): the sidebar's **Admin**
+  group, admins only, lists only the pages nobody else can open — Teachers,
+  Packages, Map coverage, API keys (`/tutor/settings#api-keys`); the owner's
+  account (`isPlatformOwner`, `lib/auth/owner.ts`, the address `/admin` and
+  `/studio` check) also Platform (`/admin`), Lesson generator, Studio. No
+  separate hub page. The school home shows admins one line when tutors
+  signed up this week and aren't marked «Englobal» → Users.
 - `/school` is a «today» home: greeting, four stat cards (lessons today,
   didn't take place, new trial requests, waiting for a call), today's
   lessons (timetable + trial lessons; moved ones struck through), the trial
