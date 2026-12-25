@@ -1138,7 +1138,10 @@ the trial card (`#trial`) while there is no request.
   school lessons coded with them, `weakTopics` / `lessonsForTopic`, not done
   yet); then any lesson in the picker. The chosen suggested lesson shows its
   cover (or «No photo»), its module of the program, level and up to three
-  map skills it trains — names only, never codes (`LessonInfo`).
+  map skills it trains — names only, never codes (`LessonInfo`). Above the
+  suggestions: «Previous lesson: <title> · date» — the latest lesson that
+  happened with them (`lastLesson`, same half-the-group rule), «Results →»
+  when the viewer hosted it.
 - Next: cancel / move one date (`schedule_lessons.cancelled`), reminders.
 
 ## Coordinator report and student view (stage 5c)

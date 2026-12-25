@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { BookMarked, CalendarCheck, Clock, Heart, Map as MapIcon, Play, SkipForward, Undo2, User, Users } from 'lucide-react'
+import Link from 'next/link'
+import { BookMarked, History, CalendarCheck, Clock, Heart, Map as MapIcon, Play, SkipForward, Undo2, User, Users } from 'lucide-react'
 import { skipProgramLesson, startScheduledLesson } from '@/lib/actions/schedule'
 import type { LessonInfo, TargetPlan } from '@/lib/schedule/plan'
 import { canStartNow, type Occurrence } from '@/lib/schedule/core'
@@ -53,6 +54,14 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
           <p className="text-sm text-slate-500 mt-0.5 line-clamp-2">{card.members.length ? card.members.join(', ') : 'No students yet'}</p>
         </div>
       </div>
+      {card.plan?.previous && (
+        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <History className="w-3.5 h-3.5 text-slate-400" />
+          Previous lesson: <span className="font-medium text-slate-700">{card.plan.previous.title}</span>
+          {card.plan.previous.at && <span>· {new Date(card.plan.previous.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Kyiv' })}</span>}
+          {card.plan.previous.sessionId && <Link href={`/tutor/history/${card.plan.previous.sessionId}`} className="font-semibold text-violet-700 hover:underline">Results →</Link>}
+        </p>
+      )}
       {(card.planned || card.plan?.program || card.plan?.wishes.length || card.plan?.map.length) ? (
         <div className="mt-4 space-y-1.5">
           {card.planned && <Pick icon={<CalendarCheck className="w-4 h-4" />} tone="violet" label="Planned by the school" title={card.planned.title} active={lessonId === card.planned.id} onPick={() => setLessonId(card.planned!.id)} />}

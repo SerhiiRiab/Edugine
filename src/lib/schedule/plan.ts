@@ -1,7 +1,7 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadSchoolLessons } from '@/lib/map/school-lessons'
-import { doneLessons, lessonsForTopic, programOrder, programStep, weakTopics, type ProgramStep, type ResultHit } from './plan-core'
+import { doneLessons, lastLesson, lessonsForTopic, programOrder, programStep, weakTopics, type ProgramStep, type ResultHit } from './plan-core'
 import type { SlotView } from './server'
 import type { Occurrence } from './core'
 
@@ -16,12 +16,14 @@ export interface TargetPlan {
   program: { id: string; title: string; step: ProgramStep; nextTitle: string | null; lastSkippedId: string | null } | null
   wishes: Suggestion[]
   map: Suggestion[]
+  /** The latest lesson that happened with them; `sessionId` set only when the viewer hosted it (history link). */
+  previous: { title: string; at: string; sessionId: string | null } | null
 }
 
 export const targetKey = (s: Pick<SlotView, 'groupId' | 'studentId'>) => s.groupId ?? s.studentId ?? ''
 export const occKey = (slotId: string, date: string) => `${slotId}:${date}`
 
-export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { suggestions?: boolean } = {}): Promise<{ plans: Map<string, TargetPlan>; planned: Map<string, { id: string; title: string }>; info: Map<string, LessonInfo> }> {
+export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { suggestions?: boolean; viewerId?: string } = {}): Promise<{ plans: Map<string, TargetPlan>; planned: Map<string, { id: string; title: string }>; info: Map<string, LessonInfo> }> {
   const admin = createAdminClient()
   const plans = new Map<string, TargetPlan>()
   const planned = new Map<string, { id: string; title: string }>()
@@ -40,10 +42,10 @@ export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { su
   const [progRes, skipRes, hitsRes, plannedRes] = await Promise.all([
     or ? admin.from('schedule_programs').select('group_id, student_id, program_id, programs(title)').or(or) : Promise.resolve({ data: [], error: null }),
     or ? admin.from('program_skips').select('group_id, student_id, program_id, lesson_id, skipped_at').or(or).order('skipped_at') : Promise.resolve({ data: [], error: null }),
-    members.length ? admin.from('live_lesson_results').select('session_id, lesson_id, student_id').in('student_id', members).is('homework_id', null).not('lesson_id', 'is', null).limit(10000) : Promise.resolve({ data: [], error: null }),
+    members.length ? admin.from('live_lesson_results').select('session_id, lesson_id, student_id, host_id, session_started_at, recorded_at').in('student_id', members).is('homework_id', null).not('lesson_id', 'is', null).limit(10000) : Promise.resolve({ data: [], error: null }),
     slotIds.length ? admin.from('schedule_lessons').select('slot_id, occurs_on, lesson_id, cancelled').in('slot_id', slotIds).in('occurs_on', dates) : Promise.resolve({ data: [], error: null }),
   ])
-  const hits: ResultHit[] = (hitsRes.data ?? []).map(r => ({ sessionId: r.session_id as string, lessonId: r.lesson_id as string, studentId: r.student_id as string }))
+  const hits: ResultHit[] = (hitsRes.data ?? []).map(r => ({ sessionId: r.session_id as string, lessonId: r.lesson_id as string, studentId: r.student_id as string, at: ((r.session_started_at ?? r.recorded_at) as string | null) ?? '', hostId: (r.host_id as string | null) ?? null }))
   const progRows = (progRes.error ? [] : progRes.data ?? []) as unknown as { group_id: string | null; student_id: string | null; program_id: string; programs: { title: string } | null }[]
   const skipRows = (skipRes.error ? [] : skipRes.data ?? []) as { group_id: string | null; student_id: string | null; program_id: string; lesson_id: string }[]
 
@@ -81,6 +83,8 @@ export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { su
   const lessonIds = new Set<string>([...order.values()].flat())
   for (const r of plannedRes.data ?? []) if (r.lesson_id) lessonIds.add(r.lesson_id as string)
   for (const r of wishRows) if (r.lesson_id) lessonIds.add(r.lesson_id)
+  const lastByTarget = new Map([...targets].map(([k, s]) => [k, lastLesson(hits, s.memberIds)]))
+  for (const l of lastByTarget.values()) if (l) lessonIds.add(l.lessonId)
   const known = new Map(schoolLessons.map(l => [l.id, l.title]))
   const missing = [...lessonIds].filter(id => !known.has(id))
   if (missing.length) {
@@ -112,7 +116,9 @@ export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { su
         push(map, l.id, l.title, `${clusterNames.get(t.cluster) ?? t.cluster}${s.groupId ? ` · ${t.students} of ${members.size} working on it` : ''}`)
       }
     }
-    plans.set(key, { program, wishes: wishes.slice(0, 3), map: map.slice(0, 3) })
+    const last = lastByTarget.get(key)
+    const previous = last ? { title: known.get(last.lessonId) ?? 'Lesson', at: last.at, sessionId: last.hostId && last.hostId === opts.viewerId ? last.sessionId : null } : null
+    plans.set(key, { program, wishes: wishes.slice(0, 3), map: map.slice(0, 3), previous })
   }
 
   for (const r of plannedRes.data ?? []) {

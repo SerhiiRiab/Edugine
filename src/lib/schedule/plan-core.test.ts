@@ -39,3 +39,18 @@ describe('suggestions', () => {
     ])).toEqual([{ cluster: 'G3', students: 2 }, { cluster: 'G5', students: 1 }])
   })
 })
+
+describe('previous lesson', () => {
+  it('is the latest session that happened for the group', async () => {
+    const { lastLesson } = await import('./plan-core')
+    const hits = [
+      { sessionId: 's1', lessonId: 'L1', studentId: 'a', at: '2026-12-20T10:00:00Z', hostId: 't' },
+      { sessionId: 's1', lessonId: 'L1', studentId: 'b', at: '2026-12-20T10:05:00Z', hostId: 't' },
+      { sessionId: 's2', lessonId: 'L2', studentId: 'a', at: '2026-12-22T10:00:00Z', hostId: 't' }, // alone: not the group's
+      { sessionId: 's3', lessonId: 'L3', studentId: 'b', at: '2026-12-21T10:00:00Z', hostId: 't' },
+      { sessionId: 's3', lessonId: 'L3', studentId: 'c', at: '2026-12-21T10:00:00Z', hostId: 't' },
+    ]
+    expect(lastLesson(hits, ['a', 'b', 'c', 'd'])).toMatchObject({ sessionId: 's3', lessonId: 'L3' })
+    expect(lastLesson([], ['a'])).toBeNull()
+  })
+})

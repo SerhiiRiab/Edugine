@@ -20,7 +20,7 @@ export default async function TutorSchedulePage() {
   const [options, names, { plans, planned, info }] = await Promise.all([
     list.length ? scheduleLessonOptions(me) : Promise.resolve([]),
     studentNames([...new Set((slots ?? []).flatMap(s => s.memberIds))]),
-    loadPlans(slots ?? [], list),
+    loadPlans(slots ?? [], list, { viewerId: me.user.id }),
   ])
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
   const cards: ScheduleCardData[] = list.map(o => {

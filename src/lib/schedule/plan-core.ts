@@ -1,6 +1,6 @@
 // Schedule stage 2 (147): the program's next lesson. Pure.
 
-export interface ResultHit { sessionId: string; lessonId: string; studentId: string }
+export interface ResultHit { sessionId: string; lessonId: string; studentId: string; at?: string; hostId?: string | null }
 
 /**
  * Program lessons that happened for this group / student: a session of the
@@ -20,6 +20,26 @@ export function doneLessons(hits: ResultHit[], memberIds: string[]): Set<string>
   const done = new Set<string>()
   for (const s of bySession.values()) if (s.people.size >= need) done.add(s.lessonId)
   return done
+}
+
+/** The latest lesson that happened for them (same rule as doneLessons), or null. */
+export function lastLesson(hits: ResultHit[], memberIds: string[]): { sessionId: string; lessonId: string; at: string; hostId: string | null } | null {
+  const members = new Set(memberIds)
+  const need = Math.max(1, Math.ceil(members.size / 2))
+  const bySession = new Map<string, { lessonId: string; at: string; hostId: string | null; people: Set<string> }>()
+  for (const h of hits) {
+    if (!members.has(h.studentId)) continue
+    const s = bySession.get(h.sessionId) ?? { lessonId: h.lessonId, at: h.at ?? '', hostId: h.hostId ?? null, people: new Set<string>() }
+    if ((h.at ?? '') < s.at || !s.at) s.at = h.at ?? s.at
+    s.people.add(h.studentId)
+    bySession.set(h.sessionId, s)
+  }
+  let best: { sessionId: string; lessonId: string; at: string; hostId: string | null } | null = null
+  for (const [sessionId, s] of bySession) {
+    if (s.people.size < need) continue
+    if (!best || s.at > best.at) best = { sessionId, lessonId: s.lessonId, at: s.at, hostId: s.hostId }
+  }
+  return best
 }
 
 export interface ProgramStep {
