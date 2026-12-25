@@ -1197,7 +1197,8 @@ the trial card (`#trial`) while there is no request.
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
   cabinet's (drawer on phones) — Today (Home, Schedule, Trial lessons with
   the new-requests badge), People (Students, Groups, Companies, Users),
-  Teaching (Programs, Report, Lessons → the tutor cabinet) and, for admins,
+  Teaching (Programs, Report, and the tutor cabinet's Dashboard, My Lessons,
+  Activities) and, for admins,
   **Admin** (Control room, Teachers, Packages, Map coverage, API keys; the
   owner's account also Platform `/admin` and Lesson generator). Badge count
   read in the layout.
@@ -1206,8 +1207,8 @@ the trial card (`#trial`) while there is no request.
   `canManageSchoolTutors`): dark header with counts (students, Englobal
   teachers, coordinators & admins, new tutors this week → Users, to mark
   «Englobal»), tiles School (Teachers, Users & roles, Packages, Map coverage,
-  Map report), Content (API keys → `/tutor/settings#api-keys`, Import a
-  lesson, Student tests & map codes) and Platform (only for the owner's
+  Map report), Content (API keys → `/tutor/settings#api-keys`, Dashboard,
+  Activities, Import a lesson, Student tests & map codes) and Platform (only for the owner's
   email, `isPlatformOwner`, `lib/auth/owner.ts` — the address `/admin` and
   `/studio` check: Platform analytics, Lesson generator, Studio). The home
   shows admins a «Control room →» strip.

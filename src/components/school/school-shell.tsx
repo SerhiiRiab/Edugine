@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookOpen, Briefcase, Building2, Globe, KeyRound, ShieldCheck, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookOpen, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, ShieldCheck, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -38,7 +38,10 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     { title: 'Teaching', items: [
       { href: '/school/programs', label: 'Programs', icon: BookOpen },
       { href: '/school/report', label: 'Report', icon: BarChart3 },
-      { href: '/tutor/dashboard', label: 'Lessons', icon: Users },
+      // The tutor cabinet's own pages (owner, 2026-12-25: «а активності? та дашборд?»).
+      { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/tutor/lessons', label: 'My Lessons', icon: GraduationCap },
+      { href: '/tutor/content-sets', label: 'Activities', icon: Library },
     ] },
     // Admin only (owner, 2026-12-25): the admin's own pages in one group.
     ...(admin ? [{ title: 'Admin', items: [

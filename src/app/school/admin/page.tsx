@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import {
-  ArrowRight, BarChart3, Briefcase, FileUp, KeyRound, Map as MapIcon, Package, Settings2, ShieldCheck, Sparkles, UserCog, UserPlus, Wand2,
+  ArrowRight, BarChart3, Briefcase, FileUp, KeyRound, LayoutDashboard, Library, Map as MapIcon, Package, Settings2, ShieldCheck, Sparkles, UserCog, UserPlus, Wand2,
 } from 'lucide-react'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageSchoolTutors } from '@/lib/auth/roles'
@@ -40,6 +40,8 @@ export default async function SchoolAdminPage() {
   ]
   const content: Tile[] = [
     { href: '/tutor/settings#api-keys', title: 'API keys', text: 'Keys for importing and editing lessons by script or an assistant.', icon: KeyRound, badge: keys !== null ? `${keys} active` : undefined },
+    { href: '/tutor/dashboard', title: 'Dashboard', text: 'The teacher cabinet: start a live lesson, recent lessons, programs.', icon: LayoutDashboard },
+    { href: '/tutor/content-sets', title: 'Activities', text: 'Every activity set: open, edit, reuse in lessons.', icon: Library },
     { href: '/tutor/lessons', title: 'Import a lesson', text: '«Import lesson (JSON)» on My Lessons: checked first, saved as a private draft.', icon: FileUp },
     { href: '/tutor/lessons', title: 'Student tests & map codes', text: 'In the lesson editor: the Student test switch, Map codes, «+ map» on activities.', icon: Settings2 },
   ]
