@@ -1228,7 +1228,13 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
     : activityScores.map((s, i) => ({
         activityIndex: i, score: s, correct: 0, incorrect: 0, totalCards: 0,
       }))
-  const completionTotal = completionEntries.reduce((sum, d) => sum + d.score, 0)
+  // Only activities with right / wrong answers, shown as «N of M» (owner,
+  // 2026-12-25: points meant nothing to students). Reading, the board and
+  // speaking activities are left out; no such activity → no block.
+  const answerEntries = completionEntries.filter(e => e.totalCards > 0 || e.correct + e.incorrect > 0)
+  const answersCorrect = answerEntries.reduce((n, e) => n + e.correct, 0)
+  const answersTotal = answerEntries.reduce((n, e) => n + Math.max(e.totalCards, e.correct + e.incorrect), 0)
+  const completionTotal = answersTotal ? Math.round((answersCorrect / answersTotal) * 100) : 0
 
   const displayParticipants: Array<WaitingParticipant & { isSelf: boolean }> =
     waitingParticipants.map((p, i) => ({
@@ -2243,24 +2249,24 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
                   <h2 className="text-2xl font-black">Lesson complete!</h2>
                 </div>
 
-                {completionEntries.length > 0 && (
-                  <div className="bg-slate-800 rounded-2xl p-4 space-y-2">
-                    <p className="flex items-center gap-1 text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">
-                      <User className="w-3 h-3" />Your Scores
-                    </p>
-                    {completionEntries.map((entry, i) => {
-                      const act = lesson.activities[entry.activityIndex]
-                      const label = act?.content_set_title ?? `Activity ${entry.activityIndex + 1}`
-                      return (
-                        <div key={i} className="flex items-center justify-between text-sm">
-                          <span className="text-slate-400">{label}</span>
-                          <span className="text-violet-400 font-bold tabular-nums">{entry.score} pts</span>
-                        </div>
-                      )
-                    })}
-                    <div className="border-t border-slate-700 pt-2 flex items-center justify-between text-sm font-bold">
-                      <span className="text-slate-300">Total</span>
-                      <span className="text-violet-400 tabular-nums">{completionTotal} pts</span>
+                {answerEntries.length > 0 && (
+                  <div className="bg-slate-800 rounded-2xl p-4 space-y-3">
+                    <div className="text-center">
+                      <p className="text-3xl font-black text-emerald-400 tabular-nums">{answersCorrect} <span className="text-slate-500 text-xl font-bold">of {answersTotal}</span></p>
+                      <p className="text-xs text-slate-400 mt-0.5">correct answers</p>
+                    </div>
+                    <div className="border-t border-slate-700 pt-2 space-y-1.5">
+                      {answerEntries.map((entry) => {
+                        const act = lesson.activities[entry.activityIndex]
+                        const label = act?.content_set_title ?? `Activity ${entry.activityIndex + 1}`
+                        const total = Math.max(entry.totalCards, entry.correct + entry.incorrect)
+                        return (
+                          <div key={entry.activityIndex} className="flex items-start justify-between gap-3 text-sm">
+                            <span className="text-slate-400 min-w-0">{label}</span>
+                            <span className="shrink-0 text-slate-200 font-semibold tabular-nums whitespace-nowrap">{entry.correct} / {total}</span>
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
                 )}
