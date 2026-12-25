@@ -53,7 +53,6 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       { href: '/school/programs', label: 'Programs', icon: BookOpen },
       { href: '/tutor/content-sets', label: 'Activities', icon: Library },
       ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
-      ...(admin ? [{ href: '/school/api-keys', label: 'API keys', icon: KeyRound }] : []),
       ...(owner ? [
         { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
         { href: '/studio', label: 'Studio', icon: Palette },
@@ -62,6 +61,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ...(admin ? [{ title: 'Admin', items: [
       { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
       { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
+      { href: '/school/api-keys', label: 'API keys', icon: KeyRound },
       ...(owner ? [{ href: '/admin', label: 'Platform', icon: Globe }] : []),
     ] }] : []),
   ]
