@@ -9,8 +9,8 @@ export const listenQuizDefinition: MechanicDefinition<ListenQuizConfig, ListenQu
   id: 'listen_quiz',
   name: 'Listening Quiz',
   description: 'Students listen to a short dialogue or announcement and answer questions about it.',
-  skill_category: 'knowledge-check',
-  skill_categories: ['knowledge-check'],
+  skill_category: 'listening',
+  skill_categories: ['listening'],
 
   // Live sessions render ListenQuizPlayerPanel (player-view.tsx) and
   // ListenQuizHostPanel (session-host-view.tsx); these slots are unused.

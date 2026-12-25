@@ -63,6 +63,7 @@ const CATEGORY_TILE: Record<string, { badge: string; dot: string }> = {
   simulations:          { badge: 'border-rose-300 bg-rose-50',       dot: 'border-rose-500 bg-rose-500' },
   'discussion-speaking': { badge: 'border-emerald-300 bg-emerald-50', dot: 'border-emerald-500 bg-emerald-500' },
   'knowledge-check':     { badge: 'border-sky-300 bg-sky-50',         dot: 'border-sky-500 bg-sky-500' },
+  listening:             { badge: 'border-cyan-300 bg-cyan-50',       dot: 'border-cyan-500 bg-cyan-500' },
   'interactive-blocks':  { badge: 'border-violet-300 bg-violet-50',   dot: 'border-violet-500 bg-violet-500' },
   'text-reading':        { badge: 'border-teal-300 bg-teal-50',       dot: 'border-teal-500 bg-teal-500' },
   workspace:            { badge: 'border-indigo-300 bg-indigo-50',   dot: 'border-indigo-500 bg-indigo-500' },
