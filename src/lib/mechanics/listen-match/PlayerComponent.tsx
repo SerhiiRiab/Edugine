@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { matchPool } from './core'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Ear, X } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
@@ -11,23 +12,25 @@ import { Stats } from '@/lib/mechanics/sentence-builder/PlayerComponent'
 export interface ListenMatchLiveItem { id: string; target: string; audio_url?: string }
 
 /** Live Listen & Match: recordings one by one; for each pick its word among
- *  those not used yet (the pool shrinks as on a matching sheet). */
+ *  those whose recording hasn't come yet (the pool shrinks as on a matching
+ *  sheet), topped up with earlier ones so there is always a real choice. */
 export function ListenMatchPlayerPanel(props: IndividualQuizPanelProps<ListenMatchLiveItem>) {
   const { items, activityIndex } = props
   const quiz = useIndividualQuiz(props)
   const item = items[quiz.currentIndex]
   const targets = useMemo(() => shuffled(items.map((it, i) => ({ i, text: it.target })), `${props.participantId}:${items[0]?.id ?? ''}`), [items, props.participantId])
-  const used = useRef<Set<number>>(new Set())
   const [picked, setPicked] = useState<number | null>(null)
   useEffect(() => { setPicked(null) }, [quiz.currentIndex])
 
   const audio = item && isLessonAudioUrl(item.audio_url) ? item.audio_url : null
   const checked = quiz.lastResult !== null
-  const pool = targets.filter(t => !used.current.has(t.i) || t.i === picked)
+  const pool = useMemo(() => {
+    const keep = new Set(matchPool(items.length, quiz.currentIndex, `${props.participantId}:${quiz.currentIndex}`))
+    return targets.filter(t => keep.has(t.i))
+  }, [targets, items.length, quiz.currentIndex, props.participantId])
 
   function choose(i: number) {
     if (!item || checked) return
-    used.current.add(i)
     setPicked(i)
     quiz.answer(items[i].target === item.target, { choice: i })
   }

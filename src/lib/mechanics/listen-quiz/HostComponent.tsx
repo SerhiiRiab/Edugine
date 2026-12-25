@@ -3,8 +3,10 @@
 import { Ear, Volume2 } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
+import type { SheetBlock } from './listening-sheet'
+import { matchPool } from '@/lib/mechanics/listen-match/core'
 
-export interface ListenQuizHostItem { id: string; question: string; options: string[]; correctIndex: number; audio_url?: string; script?: string }
+export interface ListenQuizHostItem { id: string; question: string; options: string[]; correctIndex: number; audio_url?: string; script?: string; image_url?: string }
 
 interface Props {
   participants: QuizHostParticipant[]
@@ -54,4 +56,33 @@ export function ListenQuizHostPanel(props: Props) {
       />
     </div>
   )
+}
+
+/** The host's Student view: Listening Quiz one block per clip (its questions under
+ *  it), Listen & Choose one per phrase, Listen & Match one per recording. */
+export function sheetBlocks(kind: 'listen_quiz' | 'listen_choose' | 'listen_match', items: ListenQuizHostItem[]): SheetBlock[] {
+  if (kind === 'listen_match') {
+    // The options of recording n as a student gets them (matchPool), in editor order.
+    return items.map((it, n) => {
+      const pool = matchPool(items.length, n, `preview:${n}`)
+      return {
+        key: it.id, label: `Recording ${n + 1}`, audio_url: it.audio_url, script: it.script,
+        questions: [{ question: 'Which one is it?', options: pool.map(i => it.options[i]), correctIndex: pool.indexOf(n) }],
+      }
+    })
+  }
+  const q = (it: ListenQuizHostItem) => ({ question: it.question || 'What did you hear?', options: it.options, correctIndex: it.correctIndex })
+  if (kind === 'listen_choose') {
+    return items.map((it, n) => ({ key: it.id, label: `Phrase ${n + 1}`, audio_url: it.audio_url, image_url: it.image_url, script: it.script, questions: [q(it)] }))
+  }
+  const blocks: SheetBlock[] = []
+  items.forEach((it, n) => {
+    const last = blocks[blocks.length - 1]
+    if (!last || it.script?.trim() || (n > 0 && it.audio_url !== items[n - 1].audio_url)) {
+      blocks.push({ key: it.id, label: `Recording ${blocks.length + 1}`, audio_url: it.audio_url, image_url: it.image_url, script: it.script, questions: [q(it)] })
+    } else {
+      last.questions!.push(q(it))
+    }
+  })
+  return blocks
 }

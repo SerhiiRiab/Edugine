@@ -120,7 +120,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
   },
   'listen_match:individual': {
     title: 'Listen & Match',
-    students: 'Students play the recordings one by one on their own device and pick each one\'s word or phrase; the choice gets smaller as they go.',
+    students: 'Students play the recordings one by one on their own device and pick each one\'s word or phrase; the choice gets smaller as they go, but never below 3.',
     you: 'The recording each student is on, what they picked, green / red. Recordings that are missing are listed on top — read those aloud.',
     next: 'Ask students to use headphones. Play pairs many mixed up again together. Move on when most say "Done": "Next activity →".',
     buttons: [

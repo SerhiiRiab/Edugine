@@ -1010,8 +1010,15 @@ the trial card (`#trial`) while there is no request.
   `mechanic="listen_match"`, graded with the Speed Match HMAC tokens
   (`matchToken`; at least 2 recorded items, else skipped). Live:
   `ListenMatchPlayerPanel` — recordings one by one, the pool of words
-  shrinks; host `ListenQuizHostPanel` (options = every target, choice =
+  shrinks but never below 3 (`matchPool`: words still to come + earlier
+  ones; owner, 2026-12-25: the last one must still be a choice); host `ListenQuizHostPanel` (options = every target, choice =
   item index).
+- **Student view for listening (owner, 2026-12-25):** the host's «Student
+  view» phone shows Listen & Type / Listening Quiz / Listen & Choose /
+  Listen & Match as the student's screen (`ListeningStudentPreview`,
+  `listen-quiz/listening-sheet.tsx`; blocks from `sheetBlocks`): ‹ › through
+  the tasks, recordings playable (the phone is interactive only for these),
+  the right option marked, the script under it for the host.
 - **Pictures for listening (no migration):** `image_url` (lesson-images
   bucket, `isLessonImageUrl`) on a Listen & Choose item or on a Listening
   Quiz clip's first question (shown with all its questions — the live panel
