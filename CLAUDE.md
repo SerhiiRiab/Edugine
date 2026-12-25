@@ -1202,27 +1202,24 @@ the trial card (`#trial`) while there is no request.
 
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
-  cabinet's (drawer on phones), grouped by the kind of work (owner,
-  2026-12-25) — **Coordination** (Home, Schedule, Students, Groups,
-  Companies, Report, Teacher programs, Users), **Sales** (Trial lessons with the new-requests
-  badge; Packages — admins), **Teaching** (their own lessons: Dashboard,
-  My schedule `/tutor/schedule`, Lesson history), **Content** (My Lessons,
-  Programs, Activities; Map coverage — admins; Lesson
-  generator, Studio — the owner's account) and, for admins, **Admin**
-  (Control room, Teachers, API keys `/school/api-keys`; Platform `/admin` —
-  the owner's account). An item
-  sits in its topic's group; admin-only ones just appear there for admins.
-  Settings sits by the name. **One menu for staff** (owner, 2026-12-25: the
-  sections «disappeared» on Dashboard / My Lessons): `StaffShell`
-  (`components/school/staff-shell.tsx`, role check + badge count) wraps
-  `/school` and, for coordinators / admins, every `/tutor/*` page too (the
-  tutor layout returns it early), so they never switch to the tutor
-  sidebar. Tutors keep `TutorShell`. `/admin` and `/studio` (the owner's)
-  have no shell. **Groups fold** (owner, 2026-12-25): they start folded; the open
-  page's group opens by itself; a click on any group's title (that one too)
-  folds / opens it; opened groups are remembered on the device (localStorage
-  `school-menu-open`; the tutor sidebar likewise, `tutor-menu-open`); a
-  folded group shows its badges' sum.
+  cabinet's (drawer on phones). **Two menus** (owner, 2026-12-25: «ми мали
+  зробити меню тільки адміну» — coordinators and tutors keep theirs):
+  **coordinators** — Today (Home, Schedule, Trial lessons with the
+  new-requests badge), People (Students, Groups, Companies, Users), Teaching
+  (Programs → `/school/programs` Teacher programs, Report, Map coverage when
+  allowed, Lessons → the tutor cabinet), plain headings, no folding; on
+  `/tutor/*` they get the tutor menu (with «School»). **The admin** —
+  Coordination (Home, Schedule, Students, Groups, Companies, Report, Teacher
+  programs, Users), Sales (Trial lessons, Packages), Teaching (Dashboard, My
+  schedule, Lesson history), Content (My Lessons, Programs, Activities, Map
+  coverage; Lesson generator, Studio — the owner's account), Admin (Control
+  room, Teachers, API keys; Platform — the owner's account); Settings by the
+  name; groups start folded, the open page's group opens by itself, any
+  folds on a click, opened ones remembered (localStorage
+  `school-menu-open`); the same menu on `/tutor/*` (`StaffShell bare` from
+  the tutor layout, admins only). Badge count read in `StaffShell`
+  (`components/school/staff-shell.tsx`). The tutor sidebar is unchanged
+  (no folding).
 - **The admin's cabinet** (owner, 2026-12-25): the sidebar's **Admin** group
   (Control room, Teachers, API keys, Platform for the owner) plus the admin-only items
   in Sales / Content (above). The owner's account is `isPlatformOwner`,
