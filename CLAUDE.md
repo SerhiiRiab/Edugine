@@ -1114,12 +1114,12 @@ the trial card (`#trial`) while there is no request.
   joined yet» per student (`sessionJoinedStudents`, by
   `session_participants.user_id`, re-read every 8 s).
   **The host's side** (owner, 2026-12-25: «в кабінеті вчителя його нема»):
-  the live lesson's top bar has «Zoom ↗» (`HostCallButton`,
+  the live lesson's top bar has «Join call ↗» (never a platform name: it may be Meet or Teams; `HostCallButton`,
   `sessionCallLinksForHost`: the one-off link, else the distinct links the
   invited students see, «Calls (N)» with names when they differ; re-read
   every 20 s; pure `hostCallLinks`), and `/tutor/students` shows each
   student's own link next to their row (`loadStudentCallLinks`). The host
-  top bar is `z-40`, above the panels' overlays.
+  top bar is `z-40`. **No «Disconnected» anywhere** (owner, 2026-12-25: presence drops while students are still there): panels show «Live» or nothing, no overlay, no toast.
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅

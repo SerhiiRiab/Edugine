@@ -1125,7 +1125,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
 
         for (const p of players) {
           if (!p.participantId) continue
-          toast.warning(`${p.nickname ?? 'Student'} disconnected`)
           setParticipants(prev =>
             prev.map(x => x.id === p.participantId ? { ...x, online: false } : x)
           )

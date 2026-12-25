@@ -290,14 +290,14 @@ function StudentCard({ p, index, text, blanks }: {
         <div className={`relative w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm text-white shrink-0 ${avatarBg(index)}`}>
           {p.nickname[0].toUpperCase()}
           <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${p.online ? 'bg-emerald-400' : 'bg-slate-300'}`}
-            title={p.online ? 'Live' : 'Disconnected'} />
+            title={p.online ? 'Live' : ''} />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-bold text-slate-800 truncate text-sm">{p.nickname}</p>
           <p className="text-xs mt-0.5">
             {submitted
               ? <span className="text-emerald-600 font-semibold inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Submitted · {right}/{total} right</span>
-              : <span className="text-slate-400">{placed === 0 ? 'Not started' : `Placed ${placed}/${total}`}{!p.online && ' · disconnected'}</span>}
+              : <span className="text-slate-400">{placed === 0 ? 'Not started' : `Placed ${placed}/${total}`}</span>}
           </p>
         </div>
         <div className="text-right shrink-0">

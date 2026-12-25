@@ -7,7 +7,7 @@ import type { HostCallLink } from '@/lib/call-links'
 
 const BUTTON = 'flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg border transition-colors shrink-0 border-sky-200 bg-sky-50 text-sky-700 hover:border-sky-400'
 
-/** «Zoom ↗» in the live lesson's top bar: the call the host joins — this
+/** «Join call ↗» in the live lesson's top bar: the call the host joins — this
  *  lesson's one-off link, else the invited students' / groups' links (one
  *  button, or a list when they differ). Re-read every 20 s: invites change
  *  in the waiting room. Nothing when there is no link. */
@@ -26,8 +26,8 @@ export function HostCallButton({ sessionId }: { sessionId: string }) {
   if (links.length === 0) return null
   if (links.length === 1) {
     return (
-      <a href={links[0].url} target="_blank" rel="noopener noreferrer" className={BUTTON} title="Open the call for this lesson">
-        <Video className="w-3.5 h-3.5" /> {links[0].label} <ExternalLink className="w-3 h-3" />
+      <a href={links[0].url} target="_blank" rel="noopener noreferrer" className={BUTTON} title={`Open the call for this lesson (${links[0].label})`}>
+        <Video className="w-3.5 h-3.5" /> Join call <ExternalLink className="w-3 h-3" />
       </a>
     )
   }

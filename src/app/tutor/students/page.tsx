@@ -55,9 +55,9 @@ export default async function TutorStudentsPage() {
               </Link>
               {callLinks.get(s.studentId) && (
                 <a href={callLinks.get(s.studentId)} target="_blank" rel="noopener noreferrer"
-                  title="Open this student's call link"
+                  title={`Open this student's call link (${callLinkLabel(callLinks.get(s.studentId)!)})`}
                   className="mr-4 shrink-0 inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:border-sky-400">
-                  <Video className="w-3.5 h-3.5" /> {callLinkLabel(callLinks.get(s.studentId)!)} <ExternalLink className="w-3 h-3" />
+                  <Video className="w-3.5 h-3.5" /> Call <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </li>
