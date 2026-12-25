@@ -3,8 +3,8 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadSchoolStudents } from '@/lib/school/students'
 import { filterStudents, MAP_STATES, type StudentListRow } from '@/lib/school/students-core'
-import { companyOptions, loadStudentCompanies } from '@/lib/school/companies'
-import { matchesCompany } from '@/lib/school/companies-core'
+import { companyOptions, loadCompanyLinks } from '@/lib/school/companies'
+import { companiesOf, matchesCompanies } from '@/lib/school/companies-core'
 import { isTrialStatus, STATUS_LABELS_EN } from '@/lib/trial/types'
 import type { MapState } from '@/lib/map/engine'
 import { AddStudent, ResendInviteButton } from '@/components/school/add-student'
@@ -91,9 +91,9 @@ export default async function SchoolStudentsPage({
   const { q = '', map, tutor = 'all', status: statusParam, company = 'all' } = await searchParams
   const withMapOnly = map === '1'
   const status = readStatusFilter(statusParam)
-  const [all, staff, companyOf, companies] = await Promise.all([loadSchoolStudents(), staffList(), loadStudentCompanies(), companyOptions()])
+  const [all, staff, links, companies] = await Promise.all([loadSchoolStudents(), staffList(), loadCompanyLinks(), companyOptions()])
   const companyName = new Map(companies.map(c => [c.id, c.name]))
-  const rows = filterStudents(all, q, withMapOnly).filter(r => matchesTutorStatus(r, tutor, status) && matchesCompany(companyOf.get(r.id)?.companyId ?? null, company))
+  const rows = filterStudents(all, q, withMapOnly).filter(r => matchesTutorStatus(r, tutor, status) && matchesCompanies(companiesOf(links, r.id), company))
   // The tutor filter lists school staff plus anyone already named on a row.
   const tutorOptions = new Map(staff.map(t => [t.id, t.name]))
   for (const r of all) if (r.tutorId && r.tutor && !tutorOptions.has(r.tutorId)) tutorOptions.set(r.tutorId, r.tutor)
@@ -186,7 +186,7 @@ export default async function SchoolStudentsPage({
                       {r.name || 'Student'}
                     </Link>
                     {r.email && <div className="text-xs text-slate-500">{r.email}</div>}
-                    {companyOf.get(r.id) && <div className="mt-0.5 inline-block rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">{companyName.get(companyOf.get(r.id)!.companyId) ?? 'Company'}</div>}
+                    {companiesOf(links, r.id).map(c => <Link key={c} href={`/school/companies/${c}`} className="mr-1 mt-0.5 inline-block rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700 hover:bg-violet-100">{companyName.get(c) ?? 'Company'}</Link>)}
                   </td>
                   <td className="px-4 py-3"><MapBar row={r} /></td>
                   <td className="px-4 py-3 text-slate-600 whitespace-nowrap">

@@ -16,7 +16,9 @@ async function staff() {
 }
 
 function refresh(studentId?: string) {
-  revalidatePath('/school/companies')
+  revalidatePath('/school/companies', 'layout')
+  revalidatePath('/school/groups')
+  revalidatePath('/school/schedule')
   revalidatePath('/school/students')
   if (studentId) revalidatePath(`/school/students/${studentId}`)
 }
@@ -65,5 +67,15 @@ export async function setStudentCompany(studentId: string, companyId: string | n
   const { error } = await admin.from('profiles').update({ company_id: companyId }).eq('id', studentId)
   if (error) return { ok: false, error: MISSING.test(error.message) ? 'Run migration 149 first.' : 'Could not save.' }
   refresh(studentId)
+  return { ok: true }
+}
+
+/** Put a group in a company (null = none): the company's group lessons. */
+export async function setGroupCompany(groupId: string, companyId: string | null): Promise<Result> {
+  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
+  if (!UUID_RE.test(groupId) || (companyId && !UUID_RE.test(companyId))) return { ok: false, error: 'Unknown group or company.' }
+  const { error } = await createAdminClient().from('student_groups').update({ company_id: companyId }).eq('id', groupId)
+  if (error) return { ok: false, error: MISSING.test(error.message) ? 'Run migration 150 first.' : 'Could not save.' }
+  refresh()
   return { ok: true }
 }

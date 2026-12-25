@@ -1217,21 +1217,30 @@ the trial card (`#trial`) while there is no request.
   teacher filter, compact rows that open into the full card. The home lists
   8 of today's lessons + «All N lessons today →».
 
-## Companies (149, owner 2026-12-25)
+## Companies (149 + 150, owner 2026-12-25)
 - Corporate clients: «Companies» in the school sidebar → `/school/companies`
   (`components/school/companies-manager.tsx`; coordinators / admins,
   `canManageStudentGroups`, checked in `lib/actions/companies.ts`): add /
-  edit (name, contact person, contact email, note) / delete (its students
-  stay, with no company), search, «N students · M learning» → the Students
-  list filtered by it. `companies` (unique name, case ignored; service role
-  only). `profiles.company_id` (hidden from anon / authenticated like email:
-  149 redefines `regrant_profiles_select()`; guard trigger
-  `protect_profile_company`) — set on `/school/students/<id>` («Tutor,
-  status and company», `StudentCompany` → `setStudentCompany`, students
-  only; «— Private client —» = none). The Students list: a company chip
-  under the name and the filter «All companies / Private clients / <name>».
-  Pure `lib/school/companies-core.ts` (tested), loaders
-  `lib/school/companies.ts` (soft before 149). Next: reports per company.
+  edit (name, contact person, contact email, note) / delete (its groups and
+  students stay, with no company), search, «N groups · M individual · K
+  students» → the company's card. `companies` (unique name, case ignored;
+  service role only).
+- **A company has groups and / or individual students** (owner, 2026-12-25):
+  a group gets a company (`student_groups.company_id`, 150 — picker in the
+  open group card on `/school/groups`, filter «All companies / No company /
+  <name>», chip on the row), a student learning one to one gets one
+  (`profiles.company_id`, 149 — hidden like email, guard trigger
+  `protect_profile_company`; set on `/school/students/<id>`, «— Private
+  client —» = none). Members of a company's group count for it.
+  `/school/companies/<id>` (`components/school/company-people.tsx`): stats,
+  Groups (add a group with no company, take one out, link to it on Groups via
+  `?q=`), Individual students (search to add, take out), «Everyone in its
+  groups». Pure `companyPeople` / `companiesOf` / `matchesCompanies`
+  (`lib/school/companies-core.ts`, tested), `loadCompanyLinks`
+  (`lib/school/companies.ts`, soft before 149 / 150). The Students list
+  shows every company a student learns for (own + groups') as chips and
+  filters by it; the schedule's company filter matches a group by its own
+  company, else its members'. Next: reports per company.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

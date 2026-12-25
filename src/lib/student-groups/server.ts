@@ -16,6 +16,8 @@ export interface StudentGroup {
   tutorId: string | null
   /** 134: the group's call link; undefined before the migration. */
   callLink?: string | null
+  /** 150: the company the group belongs to; null = none / before 150. */
+  companyId?: string | null
   members: GroupMember[]
 }
 
@@ -27,7 +29,7 @@ export async function isSchoolStaffMember(id: string): Promise<boolean> {
   return data.role === 'coordinator' || data.role === 'admin' || (data.role === 'tutor' && data.school_tutor === true)
 }
 
-type Row = { id: string; name: string; tutor_id: string | null; call_link?: string | null; student_group_members: { student_id: string }[] }
+type Row = { id: string; name: string; tutor_id: string | null; call_link?: string | null; company_id?: string | null; student_group_members: { student_id: string }[] }
 
 async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
   const ids = [...new Set(rows.flatMap(g => g.student_group_members.map(m => m.student_id)))]
@@ -36,6 +38,7 @@ async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
     id: g.id,
     name: g.name,
     tutorId: g.tutor_id,
+    companyId: g.company_id ?? null,
     callLink: g.call_link,
     members: g.student_group_members
       .map(m => people.get(m.student_id))
@@ -44,6 +47,7 @@ async function withMembers(rows: Row[]): Promise<StudentGroup[]> {
   }))
 }
 
+const GROUP_COLS_150 = 'id, name, tutor_id, call_link, company_id, student_group_members(student_id)'
 const GROUP_COLS = 'id, name, tutor_id, call_link, student_group_members(student_id)'
 const GROUP_COLS_OLD = 'id, name, tutor_id, student_group_members(student_id)'
 
@@ -54,6 +58,8 @@ async function selectGroups(tutorId?: string) {
     const base = admin.from('student_groups').select(cols).order('name', { ascending: true })
     return tutorId ? base.eq('tutor_id', tutorId) : base
   }
+  const newest = await q(GROUP_COLS_150)
+  if (!newest.error) return newest
   const first = await q(GROUP_COLS)
   return first.error ? q(GROUP_COLS_OLD) : first
 }

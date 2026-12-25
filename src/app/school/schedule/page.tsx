@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageStudentGroups } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { companyOptions, loadStudentCompanies } from '@/lib/school/companies'
+import { companyOptions, loadCompanyLinks } from '@/lib/school/companies'
+import { companiesOf, matchesCompanies } from '@/lib/school/companies-core'
 import { loadAllGroups } from '@/lib/student-groups/server'
 import { staffList } from '@/lib/tutor/access'
 import { loadNotHeld, loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
@@ -36,19 +37,24 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
   const q = (sp.q ?? '').trim().toLowerCase()
   const tutorF = sp.tutor ?? 'all'
   const companyF = sp.company ?? 'all'
-  const [allSlots, groups, { data: students }, companyOf, companies] = await Promise.all([
+  const [allSlots, groups, { data: students }, companies] = await Promise.all([
     loadSlots({ all: true }),
     loadAllGroups(),
     createAdminClient().from('profiles').select('id, full_name, email, student_status').eq('role', 'student').order('full_name').limit(2000),
-    loadStudentCompanies(),
     companyOptions(),
   ])
-  const companyMatch = (ids: string[]) => companyF === 'all' || (companyF === 'none' ? ids.every(id => !companyOf.has(id)) : ids.some(id => companyOf.get(id)?.companyId === companyF))
+  const links = await loadCompanyLinks(groups)
+  const groupCompany = new Map(groups.map(g => [g.id, g.companyId ?? null]))
+  // A group matches by its own company, else by its members'; a student by theirs.
+  const companyMatch = (ids: string[], groupId?: string | null) => {
+    const gc = groupId ? groupCompany.get(groupId) : null
+    return matchesCompanies(gc ? [gc] : [...new Set(ids.flatMap(id => companiesOf(links, id)))], companyF)
+  }
   const filtering = !!q || tutorF !== 'all' || companyF !== 'all'
   const slots = allSlots && allSlots.filter(s =>
     (!q || `${s.target} ${s.tutorName ?? ''}`.toLowerCase().includes(q)) &&
     (tutorF === 'all' || (tutorF === 'none' ? !s.tutorId : s.tutorId === tutorF)) &&
-    companyMatch(s.groupId ? s.memberIds : s.studentId ? [s.studentId] : []))
+    companyMatch(s.groupId ? s.memberIds : s.studentId ? [s.studentId] : [], s.groupId))
   const occ = slots ? await loadOccurrences(slots) : []
   const [{ plans, planned }, programs, lessons, notHeld] = await Promise.all([
     loadPlans(slots ?? [], occ, { suggestions: false }),
