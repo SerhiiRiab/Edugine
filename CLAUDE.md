@@ -1193,6 +1193,11 @@ the trial card (`#trial`) while there is no request.
   with no heading, only the students in none of those groups. Rows in
   `session_invites` (session + student, CASCADE with the session; service
   role writes; RLS: the student and the host read).
+- **End of the lesson → back to the cabinet** (owner, 2026-12-25): a
+  signed-in student (`joinAs`) on «Lesson complete!» (`lesson_complete`) or
+  after the host ends the session (`game_ended`) gets «До мого кабінету» and
+  goes to `/student` by themselves after 10 s («Залишитися тут» stops it;
+  `components/play/back-to-cabinet.tsx`). Guests stay on the page.
 - The student sees «Урок іде зараз → Приєднатися» on `/student`
   (`components/student/live-lessons.tsx`, re-reads every 15 s) → `/play/<code>`:
   a signed-in student's name is filled in; an invited one joins at once

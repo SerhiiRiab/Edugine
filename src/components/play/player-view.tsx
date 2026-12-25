@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import type { VocabEntry } from '@/lib/lesson-vocabulary'
 import { addLessonWords, myWordsAmong } from '@/lib/actions/my-words'
+import { BackToCabinet } from './back-to-cabinet'
 import { useMutation, useOthers, useSelf, useStorage } from '@liveblocks/react/suspense'
 import type { Json } from '@liveblocks/client'
 import { BookOpen, Target, Rocket, BookText, Star, Trophy, PartyPopper, Dumbbell, User, XCircle, X } from 'lucide-react'
@@ -2366,11 +2367,14 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
               </div>
             )}
 
-            {hostEnded && (
+            {hostEnded && !joinAs && (
               <p className="text-center text-slate-500 text-sm">
                 Teacher ended the session. Wait for a new round!
               </p>
             )}
+
+            {/* A signed-in student goes back to their cabinet (owner, 2026-12-25). */}
+            {joinAs && ((isLesson && lessonComplete) || hostEnded) && <BackToCabinet />}
           </div>
         </div>
       )}
