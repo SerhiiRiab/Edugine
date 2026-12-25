@@ -17,9 +17,9 @@ export default async function StudentHomeworkListPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Домашнє</h1>
-        <p className="text-slate-500 text-sm mt-1">Завдання від викладача. Робіть у своєму темпі, можна з телефона; після завершення побачите результат і правильні відповіді.</p>
+        <p className="text-slate-500 text-sm mt-1">Після уроку з викладачем тут з’являється домашнє до нього. Робіть у своєму темпі, можна з телефона; після завершення побачите результат і правильні відповіді.</p>
       </div>
-      {list.length === 0 && <p className="text-slate-600 bg-white rounded-3xl border border-slate-200 p-6">Домашнього поки немає. Коли викладач його задасть, воно з’явиться тут і в кабінеті.</p>}
+      {list.length === 0 && <p className="text-slate-600 bg-white rounded-3xl border border-slate-200 p-6">Домашнього поки немає. Воно з’явиться тут після уроку з викладачем.</p>}
       {[...open, ...done].map(h => (
         <Link key={h.id} href={`/student/homework/${h.id}`} className="block bg-white rounded-3xl border border-slate-200 p-5 hover:border-violet-300">
           <div className="flex items-start gap-3">

@@ -1,4 +1,5 @@
 import { formatWhenUk } from '@/lib/live-results/history-core'
+import Link from 'next/link'
 import type { StudentLessonView } from '@/lib/live-results/student'
 
 // «Мої уроки»: the live lessons this student took part in (2c) — date, title,
@@ -17,7 +18,19 @@ export function MyLessonsList({ lessons }: { lessons: StudentLessonView[] }) {
             <summary className="flex items-center gap-3 cursor-pointer list-none">
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-slate-800 truncate">{l.title}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{formatWhenUk(l.at)}</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {formatWhenUk(l.at)}
+                  {l.homework && (
+                    <>
+                      {' · '}
+                      <Link href={`/student/homework/${l.homework.id}`} className={l.homework.state === 'done' ? 'text-emerald-700 hover:underline' : 'font-medium text-amber-700 hover:underline'}>
+                        {l.homework.state === 'done'
+                          ? `Домашнє виконано${l.homework.score !== null ? ` · ${l.homework.score}%` : ''}`
+                          : l.homework.state === 'started' ? 'Домашнє: продовжити →' : 'Домашнє: зробити →'}
+                      </Link>
+                    </>
+                  )}
+                </p>
               </div>
               {l.total > 0 && (
                 <span className="shrink-0 text-sm font-semibold text-violet-700 bg-violet-50 rounded-lg px-2.5 py-1">

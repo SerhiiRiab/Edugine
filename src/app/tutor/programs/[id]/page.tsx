@@ -66,6 +66,7 @@ export default async function ProgramDetailPage({
     .from('lessons')
     .select('id, title, cover_image_url, lesson_activities(id)')
     .eq('owner_id', user!.id)
+    .is('homework_for', null)
     .order('updated_at', { ascending: false })
 
   const allLessons = (rawAllLessons ?? []).map(l => ({

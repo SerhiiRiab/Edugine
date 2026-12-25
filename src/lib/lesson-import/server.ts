@@ -1,5 +1,7 @@
 import { readPitch, type Pitch } from '@/lib/lesson-pitch'
 import 'server-only'
+import { RECORDED_MECHANICS } from '@/lib/self-test/grading'
+import { homeworkTargetProblem } from '@/lib/homework/lesson-link'
 import { after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { MECHANICS } from '@/lib/mechanics/registry'
@@ -62,7 +64,15 @@ export async function importLesson(
   const result = validateLessonImport(body, { mechanics: MECHANICS, canSetMapCodes, knownMapCodes })
   if (!result.ok) return { status: 400, body: { ok: false, errors: result.errors, warnings: result.warnings } }
   // Plan К5: an admin's lesson should carry map codes; say so, don't refuse.
-  if (canSetMapCodes && !result.plan.map_codes?.length) result.warnings.push(NO_MAP_CODES_WARNING)
+  // Per-lesson homework (144): "homework_for" = the lesson it belongs to.
+  const homeworkFor = (body as { homework_for?: unknown } | null)?.homework_for
+  if (homeworkFor !== undefined && homeworkFor !== null) {
+    const problem = await homeworkTargetProblem(owner.id, homeworkFor)
+    if (problem) return { status: 400, body: { ok: false, errors: [{ message: problem }], warnings: result.warnings } }
+    if (!result.plan.activities.some(a => RECORDED_MECHANICS.has(a.mechanic_id))) {
+      result.warnings.push('Homework: no activity a student can do alone (Fill the Gap, Word Choice, …), so there is nothing to score.')
+    }
+  } else if (canSetMapCodes && !result.plan.map_codes?.length) result.warnings.push(NO_MAP_CODES_WARNING)
 
   if (dryRun) {
     return { status: 200, body: { ok: true, dry_run: true, lesson: summarizePlan(result.plan), warnings: result.warnings } }
@@ -79,6 +89,10 @@ export async function importLesson(
   const lessonId = data as string
   await saveVocabularyAfter(lessonId, result.plan.vocabulary_after)
   if (!(await saveStudentPitch(lessonId, result.plan.student_pitch))) result.warnings.push(PITCH_NOT_SAVED)
+  if (homeworkFor) {
+    const { error: linkErr } = await admin.from('lessons').update({ homework_for: homeworkFor }).eq('id', lessonId)
+    if (linkErr) result.warnings.push('"homework_for" was not saved (has migration 144 run?); the lesson was saved as an ordinary lesson.')
+  }
   after(() => trackEvent(owner.id, 'lesson_created', { lesson_id: lessonId, source: 'import' }))
   return {
     status: 201,
@@ -95,7 +109,7 @@ const notFound = { status: 404 as const, body: { ok: false as const, errors: [{ 
 export async function listLessons(owner: Owner) {
   const { data, error } = await createAdminClient()
     .from('lessons')
-    .select('id, title, level, visibility, self_serve, cover_image_url, updated_at')
+    .select('id, title, level, visibility, self_serve, cover_image_url, updated_at, homework_for')
     .eq('owner_id', owner.id)
     .order('updated_at', { ascending: false })
     .limit(500)
@@ -107,6 +121,7 @@ export async function listLessons(owner: Owner) {
       lessons: (data ?? []).map(l => ({
         id: l.id, title: l.title, level: l.level, visibility: l.visibility,
         student_test: !!l.self_serve, cover_image_url: l.cover_image_url ?? null, updated_at: l.updated_at,
+        homework_for: (l as { homework_for?: string | null }).homework_for ?? null,
       })),
     },
   }
@@ -159,6 +174,11 @@ export async function exportLesson(owner: Owner, lessonId: string) {
   // The student pitch (123); left out of the export before that migration.
   const { data: pitchRow, error: pitchErr } = await createAdminClient()
     .from('lessons').select('student_pitch').eq('id', lessonId).maybeSingle()
+  // Per-lesson homework (144), read-only here; left out before the migration.
+  const { data: hwRow, error: hwErr } = await createAdminClient()
+    .from('lessons').select('homework_for').eq('id', lessonId).maybeSingle()
+  const { data: hwChild } = hwErr ? { data: null } : await createAdminClient()
+    .from('lessons').select('id').eq('homework_for', lessonId).maybeSingle()
 
   const acts = ((lesson.lesson_activities ?? []) as unknown as ActivityRow[]).sort((a, b) => a.position - b.position)
   // Activity map codes (127): admins only, read-only here (set them with
@@ -188,6 +208,7 @@ export async function exportLesson(owner: Owner, lessonId: string) {
       ok: true as const,
       lesson_id: lesson.id,
       student_test: !!lesson.self_serve,
+      ...(hwErr ? {} : { homework_for: (hwRow?.homework_for as string | null) ?? null, homework_lesson_id: (hwChild?.id as string | undefined) ?? null }),
       lesson: {
         title: lesson.title,
         description: lesson.description ?? '',

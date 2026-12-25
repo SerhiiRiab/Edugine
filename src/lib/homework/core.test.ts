@@ -32,3 +32,17 @@ describe('homework rules', () => {
     expect(correctText('true_false', { statement: 'x', isTrue: false })).toBe('False')
   })
 })
+
+import { autoHomeworkToCreate } from './core'
+
+describe('autoHomeworkToCreate', () => {
+  const hw = [{ id: 'H1', homework_for: 'L1', created_at: '2026-12-20T00:00:00Z' }, { id: 'H2', homework_for: 'L2', created_at: '2026-12-20T00:00:00Z' }]
+  it('gives the homework of a lesson the student was in, from its host', () => {
+    const r = [{ lesson_id: 'L1', host_id: 'T2', recorded_at: '2026-12-22T10:00:00Z' }, { lesson_id: 'L1', host_id: 'T1', recorded_at: '2026-12-21T10:00:00Z' }]
+    expect(autoHomeworkToCreate(r, hw, new Set())).toEqual([{ lesson_id: 'H1', created_by: 'T1' }])
+  })
+  it('skips homework given before (also removed) and lessons from before the homework existed', () => {
+    const r = [{ lesson_id: 'L1', host_id: 'T1', recorded_at: '2026-12-22T10:00:00Z' }, { lesson_id: 'L2', host_id: 'T1', recorded_at: '2026-12-01T10:00:00Z' }]
+    expect(autoHomeworkToCreate(r, hw, new Set(['H1']))).toEqual([])
+  })
+})

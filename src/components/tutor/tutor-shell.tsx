@@ -18,7 +18,6 @@ import {
   Newspaper,
   Building2,
   Users,
-  ClipboardList,
   History,
 } from 'lucide-react'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
@@ -54,7 +53,7 @@ interface Props {
 
 export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, autoStartTour, showSchoolLink = false, showStudentsLink = false, children }: Props) {
   const withStudents = showStudentsLink
-    ? [NAV_ITEMS[0], { href: '/tutor/students', label: 'Students', icon: Users }, { href: '/tutor/homework', label: 'Homework', icon: ClipboardList }, ...NAV_ITEMS.slice(1)]
+    ? [NAV_ITEMS[0], { href: '/tutor/students', label: 'Students', icon: Users }, ...NAV_ITEMS.slice(1)]
     : NAV_ITEMS
   const navItems = showSchoolLink
     ? [{ href: '/school', label: 'School', icon: Building2 }, ...withStudents]

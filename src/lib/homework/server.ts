@@ -1,51 +1,14 @@
 import 'server-only'
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isLessonSharedWith, loadSharedLessons } from '@/lib/programs/shared'
-import { loadSchoolLessons } from '@/lib/map/school-lessons'
-import { isSchoolStaffMember, studentNames } from '@/lib/student-groups/server'
+import { studentNames } from '@/lib/student-groups/server'
 import { matchToken } from '@/lib/self-test/match-token'
 import type { ItemAnswer } from '@/lib/self-test/grading'
-import type { Role } from '@/lib/auth/roles'
-import { correctText, countsForScore, itemCountsForScore, givenText, homeworkState, promptText, scorePercent, type HomeworkState } from './core'
+import { autoHomeworkToCreate, correctText, countsForScore, itemCountsForScore, givenText, homeworkState, promptText, scorePercent, type HomeworkState } from './core'
 
 // Homework (137). Service role; callers check who is asking.
 
 type Admin = ReturnType<typeof createAdminClient>
-type Me = { role: Role; user: { id: string } }
-
-export interface LessonOption { id: string; title: string; group: string }
-
-/** Lessons this person may assign: their own, lessons of programs shared
- *  with them, and for coordinators / admins every school lesson. No tests. */
-export async function homeworkLessonOptions(me: Me): Promise<LessonOption[]> {
-  const admin = createAdminClient()
-  const [own, shared, school] = await Promise.all([
-    admin.from('lessons').select('id, title').eq('owner_id', me.user.id).eq('self_serve', false).order('title'),
-    loadSharedLessons(me.user.id),
-    me.role === 'coordinator' || me.role === 'admin'
-      ? loadSchoolLessons<{ id: string; title: string }>(admin, 'id, title')
-      : Promise.resolve([] as { id: string; title: string }[]),
-  ])
-  const out: LessonOption[] = []
-  const seen = new Set<string>()
-  const add = (id: string, title: string, group: string) => { if (!seen.has(id)) { seen.add(id); out.push({ id, title, group }) } }
-  for (const l of own.data ?? []) add(l.id as string, l.title as string, 'My lessons')
-  for (const l of shared) add(l.id, l.title, l.programTitle || 'Shared by the school')
-  for (const l of [...(school ?? [])].sort((a, b) => a.title.localeCompare(b.title))) add(l.id, l.title, 'School lessons')
-  return out
-}
-
-/** May this person assign this lesson? (same rule as the options) */
-export async function mayAssignLesson(me: Me, lessonId: string): Promise<boolean> {
-  const admin = createAdminClient()
-  const { data } = await admin.from('lessons').select('owner_id, self_serve, is_copy').eq('id', lessonId).maybeSingle()
-  if (!data || data.self_serve) return false
-  if (data.owner_id === me.user.id) return true
-  if (await isLessonSharedWith(me.user.id, lessonId)) return true
-  if ((me.role === 'coordinator' || me.role === 'admin') && !data.is_copy) return isSchoolStaffMember(data.owner_id as string)
-  return false
-}
 
 export interface HomeworkRow {
   id: string
@@ -161,6 +124,7 @@ export interface StaffHomework extends HomeworkRow {
 export async function loadStaffHomework(opts: { createdBy?: string; studentId?: string }): Promise<StaffHomework[] | null> {
   const admin = createAdminClient()
   let rows: HomeworkRow[] = []
+  if (opts.studentId) await syncAutoHomework(opts.studentId)
   if (opts.studentId) {
     const { data: groups } = await admin.from('student_group_members').select('group_id').eq('student_id', opts.studentId)
     const gids = (groups ?? []).map(g => g.group_id as string)
@@ -199,6 +163,32 @@ export async function loadStaffHomework(opts: { createdBy?: string; studentId?: 
       })).sort((a, b) => a.name.localeCompare(b.name)),
     }
   })
+}
+
+/**
+ * Per-lesson homework (144): give the student the homework of every lesson
+ * they were in that has one (once each; a removed one stays removed). Runs
+ * before the student's and staff's homework lists are read. Quiet before 144.
+ */
+export async function syncAutoHomework(studentId: string): Promise<void> {
+  const admin = createAdminClient()
+  const { data: results } = await admin.from('live_lesson_results')
+    .select('lesson_id, host_id, recorded_at').eq('student_id', studentId).is('homework_id', null).limit(5000)
+  const lessonIds = [...new Set((results ?? []).map(r => r.lesson_id as string).filter(Boolean))]
+  if (!lessonIds.length) return
+  const { data: hwLessons, error } = await admin.from('lessons').select('id, homework_for, created_at').in('homework_for', lessonIds)
+  if (error || !hwLessons?.length) return
+  const { data: given } = await admin.from('homework').select('lesson_id')
+    .eq('student_id', studentId).eq('auto', true).in('lesson_id', hwLessons.map(h => h.id as string))
+  const rows = autoHomeworkToCreate(
+    (results ?? []) as { lesson_id: string; host_id: string | null; recorded_at: string }[],
+    hwLessons as { id: string; homework_for: string; created_at: string }[],
+    new Set((given ?? []).map(g => g.lesson_id as string)),
+  )
+  for (const r of rows) {
+    // The unique index (lesson, student) keeps a second run from duplicating it.
+    await admin.from('homework').insert({ lesson_id: r.lesson_id, created_by: r.created_by, student_id: studentId, auto: true })
+  }
 }
 
 export interface MyHomework extends HomeworkRow {
@@ -253,4 +243,35 @@ export async function loadHomeworkReview(homeworkId: string, studentId: string):
     activities.push({ title: a.content_sets?.title || `Вправа ${a.position + 1}`, items: out })
   }
   return { state, correct, total, activities }
+}
+
+/** The homework lesson of each of these lessons (144), for «Мої уроки». */
+export async function homeworkLessonsOf(lessonIds: string[]): Promise<Map<string, string>> {
+  if (!lessonIds.length) return new Map()
+  const { data, error } = await createAdminClient().from('lessons').select('id, homework_for').in('homework_for', lessonIds)
+  if (error) return new Map()
+  return new Map((data ?? []).map(l => [l.homework_for as string, l.id as string]))
+}
+
+export interface LessonHomeworkStatus { id: string; state: HomeworkState; score: number | null }
+
+/** «Мої уроки» (144): the student's homework for each of these lessons. */
+export async function lessonHomeworkStatus(studentId: string, lessonIds: string[]): Promise<Map<string, LessonHomeworkStatus>> {
+  const out = new Map<string, LessonHomeworkStatus>()
+  const hwOf = await homeworkLessonsOf(lessonIds)
+  if (!hwOf.size) return out
+  await syncAutoHomework(studentId)
+  const admin = createAdminClient()
+  const { data, error } = await admin.from('homework').select(HW_COLS)
+    .eq('student_id', studentId).eq('auto', true).is('cancelled_at', null).in('lesson_id', [...hwOf.values()])
+  if (error || !data?.length) return out
+  const rows = data.map(toRow)
+  const progress = await progressFor(admin, rows)
+  const parentOf = new Map([...hwOf].map(([parent, hw]) => [hw, parent]))
+  for (const r of rows) {
+    const p = progress.get(`${r.id}:${studentId}`)
+    const parent = parentOf.get(r.lessonId)
+    if (parent) out.set(parent, { id: r.id, state: p?.state ?? 'new', score: p?.score ?? null })
+  }
+  return out
 }

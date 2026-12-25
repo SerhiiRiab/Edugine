@@ -146,3 +146,24 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
       return answer.choice === null ? '—' : String((Array.isArray(data.options) ? data.options : [])[answer.choice] ?? '—')
   }
 }
+
+// ── Per-lesson homework (144) ────────────────────────────────────────────────
+
+export interface LiveResultRef { lesson_id: string; host_id: string | null; recorded_at: string }
+export interface HomeworkLessonRef { id: string; homework_for: string; created_at: string }
+
+/** Homework to give a student automatically: for each lesson they were in
+ *  (a live result) that has a homework lesson written before that result,
+ *  one row — unless they already got it (also a removed one). `created_by`
+ *  is the host of their first such lesson. */
+export function autoHomeworkToCreate(results: LiveResultRef[], homeworkLessons: HomeworkLessonRef[], alreadyGiven: Set<string>): { lesson_id: string; created_by: string | null }[] {
+  const out: { lesson_id: string; created_by: string | null }[] = []
+  for (const hw of homeworkLessons) {
+    if (alreadyGiven.has(hw.id)) continue
+    const first = results
+      .filter(r => r.lesson_id === hw.homework_for && r.recorded_at >= hw.created_at)
+      .sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))[0]
+    if (first) out.push({ lesson_id: hw.id, created_by: first.host_id })
+  }
+  return out
+}
