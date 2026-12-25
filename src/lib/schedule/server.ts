@@ -4,7 +4,7 @@ import { isLessonSharedWith, loadSharedLessons } from '@/lib/programs/shared'
 import { loadSchoolLessons } from '@/lib/map/school-lessons'
 import { isSchoolStaffMember, studentNames } from '@/lib/student-groups/server'
 import type { Role } from '@/lib/auth/roles'
-import { markMoved, upcoming, type Occurrence, type Slot } from './core'
+import { markMoved, notHeld, pastOccurrences, pausedOn, upcoming, type Occurrence, type Pause, type Slot } from './core'
 
 // Weekly timetable (146). Service role; callers check who is asking.
 
@@ -17,6 +17,8 @@ export interface SlotView extends Slot {
   tutorName: string | null
   /** Students it reaches now (the group's current members, or the student). */
   memberIds: string[]
+  /** 148: the group's / student's pause (a one-student slot whose student is «Paused» / «Left» counts as paused for good). */
+  pause: Pause | null
 }
 
 const COLS = 'id, group_id, student_id, tutor_id, weekday, start_time, end_time, starts_on, ends_on'
@@ -45,15 +47,22 @@ export async function loadSlots(filter: { tutorId?: string; studentId?: string; 
     groupIds.length ? admin.from('student_groups').select('id, name').in('id', groupIds) : Promise.resolve({ data: [] as { id: string; name: string }[] }),
     groupIds.length ? admin.from('student_group_members').select('group_id, student_id').in('group_id', groupIds) : Promise.resolve({ data: [] as { group_id: string; student_id: string }[] }),
   ])
-  const memberIdsAll = [...new Set((members ?? []).map(m => m.student_id as string))]
-  const { data: left } = memberIdsAll.length ? await admin.from('profiles').select('id').in('id', memberIdsAll).eq('student_status', 'left') : { data: [] }
-  const gone = new Set((left ?? []).map(p => p.id as string))
+  const soloIds = rows.map(r => r.student_id as string | null).filter((x): x is string => !!x)
+  const memberIdsAll = [...new Set([...(members ?? []).map(m => m.student_id as string), ...soloIds])]
+  // «Left» and «Paused» students are out of lessons (148).
+  const { data: away } = memberIdsAll.length ? await admin.from('profiles').select('id, student_status').in('id', memberIdsAll).in('student_status', ['left', 'paused']) : { data: [] }
+  const gone = new Set((away ?? []).map(p => p.id as string))
   const byGroup = new Map<string, string[]>()
   for (const m of members ?? []) {
     if (gone.has(m.student_id as string)) continue
     byGroup.set(m.group_id as string, [...(byGroup.get(m.group_id as string) ?? []), m.student_id as string])
   }
   const gname = new Map((groups ?? []).map(g => [g.id as string, g.name as string]))
+  // Pauses (148); none before the migration.
+  const soloTargets = [...new Set(soloIds)]
+  const or = [groupIds.length ? `group_id.in.(${groupIds.join(',')})` : '', soloTargets.length ? `student_id.in.(${soloTargets.join(',')})` : ''].filter(Boolean).join(',')
+  const { data: pauseRows } = or ? await admin.from('schedule_pauses').select('group_id, student_id, paused_from, paused_until').or(or) : { data: [] }
+  const pauseOf = new Map<string, Pause>((pauseRows ?? []).map(p => [(p.group_id ?? p.student_id) as string, { from: p.paused_from as string, until: (p.paused_until as string | null) ?? null }]))
   const people = await studentNames([...new Set(rows.flatMap(r => [r.student_id as string | null, r.tutor_id as string | null]).filter((x): x is string => !!x))])
   return rows.map(r => {
     const groupId = (r.group_id as string | null) ?? null
@@ -69,7 +78,8 @@ export async function loadSlots(filter: { tutorId?: string; studentId?: string; 
       groupId, studentId, tutorId,
       target: groupId ? `Group «${gname.get(groupId) ?? '—'}»` : (people.get(studentId ?? '')?.name ?? 'Student'),
       tutorName: tutorId ? (people.get(tutorId)?.name ?? null) : null,
-      memberIds: groupId ? (byGroup.get(groupId) ?? []) : studentId ? [studentId] : [],
+      memberIds: groupId ? (byGroup.get(groupId) ?? []) : studentId && !gone.has(studentId) ? [studentId] : [],
+      pause: groupId ? pauseOf.get(groupId) ?? null : studentId && gone.has(studentId) ? { from: '0000-01-01', until: null } : studentId ? pauseOf.get(studentId) ?? null : null,
     }
   })
 }
@@ -115,7 +125,8 @@ export async function mayStartLesson(me: Me, lessonId: string): Promise<boolean>
 /** The lessons of these slots for the coming days, dates marked «Перенесено» flagged (146 `cancelled`). */
 export async function loadOccurrences(slots: Slot[], now = new Date(), days = 14): Promise<Occurrence[]> {
   const real = slots.filter(s => /^[0-9a-f-]{36}$/i.test(s.id))
-  const occ = upcoming(real, now, days)
+  const pauses = new Map(real.map(s => [s.id, (s as Partial<SlotView>).pause ?? null]))
+  const occ = upcoming(real, now, days).filter(o => !pausedOn(o.date, pauses.get(o.slotId)))
   if (!occ.length) return occ
   const { data, error } = await createAdminClient()
     .from('schedule_lessons')
@@ -125,4 +136,26 @@ export async function loadOccurrences(slots: Slot[], now = new Date(), days = 14
     .eq('cancelled', true)
   if (error || !data?.length) return occ
   return markMoved(occ, new Set(data.map(r => `${r.slot_id}:${r.occurs_on}`)))
+}
+
+/** Lessons of the last 7 days that didn't take place (no member had a live result in their time), not marked «Перенесено». */
+export async function loadNotHeld(slots: SlotView[], now = new Date()): Promise<Occurrence[]> {
+  const real = slots.filter(s => /^[0-9a-f-]{36}$/i.test(s.id))
+  const pauses = new Map(real.map(s => [s.id, s.pause]))
+  const past = pastOccurrences(real, now, 7).filter(o => !pausedOn(o.date, pauses.get(o.slotId)))
+  if (!past.length) return []
+  const admin = createAdminClient()
+  const members = [...new Set(real.flatMap(s => s.memberIds))]
+  const [{ data: moved }, { data: results }] = await Promise.all([
+    admin.from('schedule_lessons').select('slot_id, occurs_on').in('slot_id', [...new Set(past.map(o => o.slotId))]).in('occurs_on', [...new Set(past.map(o => o.date))]).eq('cancelled', true),
+    members.length
+      ? admin.from('live_lesson_results').select('student_id, session_started_at, recorded_at').in('student_id', members).gte('recorded_at', new Date(now.getTime() - 9 * 86400000).toISOString()).limit(10000)
+      : Promise.resolve({ data: [] as { student_id: string; session_started_at: string | null; recorded_at: string }[] }),
+  ])
+  const marked = markMoved(past, new Set((moved ?? []).map(r => `${r.slot_id}:${r.occurs_on}`)))
+  return notHeld(
+    marked,
+    new Map(real.map(s => [s.id, s.memberIds])),
+    (results ?? []).map(r => ({ studentId: r.student_id as string, at: ((r.session_started_at ?? r.recorded_at) as string) })),
+  ).sort((a, b) => b.start.localeCompare(a.start))
 }

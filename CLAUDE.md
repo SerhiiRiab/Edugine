@@ -1171,6 +1171,26 @@ the trial card (`#trial`) while there is no request.
   staff, «Перенесено» in the student's «Розклад», no Start, skipped by the
   «Next lesson» cards. It never happened, so the program's lesson stays
   next. To make it up the coordinator adds a one-off lesson.
+- **«Didn't take place» (owner, 2026-12-25):** timetable lessons of the last
+  7 days, not marked «Перенесено», where no student of theirs has a live
+  result in a session that started within the lesson's time (30 min before
+  → end; any host counts) — `pastOccurrences` / `notHeld` (`core.ts`,
+  tested), `loadNotHeld` (`server.ts`). Amber block on top of
+  `/school/schedule` (with the teacher; «Moved» — coordinators / admins
+  only for past dates) and of the teacher's `/tutor/schedule` (no button:
+  the teacher can't hide it). Such a lesson never happened, so the
+  program's lesson stays next; a make-up = a one-off lesson.
+- **Pause (148, owner 2026-12-25):** on `/school/schedule` «Groups and
+  students» each row has Pause (optional «Until» date, inclusive — lessons
+  come back by themselves after it; no date = until «Resume») / Resume
+  (`setSchedulePaused`, coordinators / admins; `schedule_pauses`, one per
+  group / student, from today, service role only). `SlotView.pause`; a
+  one-student slot whose student is «Paused» / «Left» (133 status) counts as
+  paused for good. `pausedOn` / `pauseActive` (`core.ts`, tested);
+  `loadOccurrences` / `loadNotHeld` skip paused dates, so those lessons show
+  nowhere and never count as «didn't take place». «Paused» / «Left»
+  students are left out of group lessons (members, invites). The weekly grid
+  dims paused slots («Paused» / «Paused till …»).
 - Next: reminders.
 
 ## Coordinator report and student view (stage 5c)

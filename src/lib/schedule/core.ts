@@ -125,3 +125,33 @@ export function lengthLabel(startTime: string, endTime: string): string {
   const m = mins % 60
   return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ')
 }
+
+/**
+ * Lessons of the last `days` days (over by `now`, not «Перенесено») that
+ * didn't take place: no member of theirs has a live result in a session
+ * that started within the lesson's time (from 30 min before to its end).
+ */
+export function notHeld(past: Occurrence[], members: Map<string, string[]>, results: { studentId: string; at: string }[]): Occurrence[] {
+  return past.filter(o => {
+    if (o.cancelled) return false
+    const who = new Set(members.get(o.slotId) ?? [])
+    if (!who.size) return false
+    const from = new Date(o.start).getTime() - 30 * 60000
+    const to = new Date(o.end).getTime()
+    return !results.some(r => who.has(r.studentId) && new Date(r.at).getTime() >= from && new Date(r.at).getTime() <= to)
+  })
+}
+
+/** Lessons of the last `days` days that are over (dates before today and today's finished ones). */
+export function pastOccurrences(slots: Slot[], now: Date, days = 7): Occurrence[] {
+  return occurrences(slots, addDays(kyivDate(now), -days), days + 1).filter(o => o.end <= now.toISOString())
+}
+
+/** A pause of a group / student (148): from a Kyiv date, until one (inclusive) or open-ended. */
+export interface Pause { from: string; until: string | null }
+
+/** Is this Kyiv date inside the pause? */
+export const pausedOn = (date: string, p: Pause | null | undefined) => !!p && date >= p.from && (!p.until || date <= p.until)
+
+/** The pause still matters today or later (an «until» in the past = over). */
+export const pauseActive = (p: Pause | null | undefined, today: string) => !!p && (!p.until || p.until >= today)

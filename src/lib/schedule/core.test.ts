@@ -46,3 +46,30 @@ describe('«Перенесено»', () => {
     expect(canStartNow(occ[0], new Date('2026-12-28T13:10:00Z'))).toBe(false)
   })
 })
+
+describe('didn’t take place', () => {
+  it('lists past lessons with no member result in their time', async () => {
+    const { notHeld, pastOccurrences, markMoved } = await import('./core')
+    const now = new Date('2027-01-05T10:00:00Z') // Tuesday
+    const past = pastOccurrences([slot()], now, 7) // Mon 4 Jan 15:00–16:00 (13:00–14:00 UTC)
+    expect(past.map(o => o.date)).toEqual(['2027-01-04'])
+    const members = new Map([['s', ['a', 'b']]])
+    expect(notHeld(past, members, [])).toHaveLength(1)
+    expect(notHeld(past, members, [{ studentId: 'b', at: '2027-01-04T13:05:00Z' }])).toHaveLength(0)
+    expect(notHeld(past, members, [{ studentId: 'x', at: '2027-01-04T13:05:00Z' }])).toHaveLength(1)
+    expect(notHeld(past, members, [{ studentId: 'a', at: '2027-01-03T13:05:00Z' }])).toHaveLength(1)
+    expect(notHeld(markMoved(past, new Set(['s:2027-01-04'])), members, [])).toHaveLength(0)
+  })
+})
+
+describe('pause', () => {
+  it('covers dates from its start to its end, or on and on', async () => {
+    const { pausedOn, pauseActive } = await import('./core')
+    expect(pausedOn('2027-01-04', { from: '2027-01-01', until: '2027-01-10' })).toBe(true)
+    expect(pausedOn('2027-01-11', { from: '2027-01-01', until: '2027-01-10' })).toBe(false)
+    expect(pausedOn('2026-12-30', { from: '2027-01-01', until: null })).toBe(false)
+    expect(pausedOn('2027-06-01', { from: '2027-01-01', until: null })).toBe(true)
+    expect(pauseActive({ from: '2027-01-01', until: '2027-01-10' }, '2027-01-11')).toBe(false)
+    expect(pauseActive(null, '2027-01-11')).toBe(false)
+  })
+})
