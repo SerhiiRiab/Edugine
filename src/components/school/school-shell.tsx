@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookOpen, Briefcase, Building2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookOpen, Briefcase, Building2, Globe, KeyRound, ShieldCheck, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -15,8 +15,11 @@ import { SignOutButton } from '@/components/student/sign-out-button'
 
 type Item = { href: string; label: string; icon: typeof Home; badge?: number }
 
-export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, children }: {
-  name: string; roleLabel: string; admin: boolean; mapCodes: boolean; newTrials: number; children: React.ReactNode
+export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner = false, children }: {
+  name: string; roleLabel: string; admin: boolean; mapCodes: boolean; newTrials: number
+  /** The platform owner's account: /admin, the lesson generator, Studio. */
+  owner?: boolean
+  children: React.ReactNode
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -30,16 +33,25 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, child
       { href: '/school/students', label: 'Students', icon: GraduationCap },
       { href: '/school/groups', label: 'Groups', icon: UsersRound },
       { href: '/school/companies', label: 'Companies', icon: Building2 },
-      ...(admin ? [{ href: '/school/teachers', label: 'Teachers', icon: Briefcase }] : []),
       { href: '/school/users', label: 'Users', icon: UserCog },
     ] },
     { title: 'Teaching', items: [
       { href: '/school/programs', label: 'Programs', icon: BookOpen },
-      ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
       { href: '/school/report', label: 'Report', icon: BarChart3 },
-      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
       { href: '/tutor/dashboard', label: 'Lessons', icon: Users },
     ] },
+    // Admin only (owner, 2026-12-25): the admin's own pages in one group.
+    ...(admin ? [{ title: 'Admin', items: [
+      { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
+      { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
+      { href: '/school/packages', label: 'Packages', icon: Package },
+      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
+      { href: '/tutor/settings#api-keys', label: 'API keys', icon: KeyRound },
+      ...(owner ? [
+        { href: '/admin', label: 'Platform', icon: Globe },
+        { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
+      ] : []),
+    ] }] : []),
   ]
   const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
 
