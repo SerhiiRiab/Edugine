@@ -1195,22 +1195,23 @@ the trial card (`#trial`) while there is no request.
 
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
-  cabinet's (drawer on phones) — Today (Home, Schedule, Trial lessons with
-  the new-requests badge), People (Students, Groups, Companies, Users),
-  Teaching (Programs, Report, and the tutor cabinet's Dashboard, My Lessons,
-  Activities) and, for admins, **Admin** (below). Badge count read in the
-  layout. **Groups fold** (owner, 2026-12-25): a click on a group's title
+  cabinet's (drawer on phones), grouped by the kind of work (owner,
+  2026-12-25) — **Coordination** (Home, Schedule, Students, Groups,
+  Companies, Report, Users), **Sales** (Trial lessons with the new-requests
+  badge; Packages — admins), **Content** (the tutor cabinet's Dashboard, My
+  Lessons; Programs, Activities; Map coverage and API keys — admins; Lesson
+  generator, Studio — the owner's account) and, for admins, **Admin**
+  (Control room, Teachers; Platform `/admin` — the owner's account). An item
+  sits in its topic's group; admin-only ones just appear there for admins.
+  Badge count read in the layout. **Groups fold** (owner, 2026-12-25): a click on a group's title
   folds / opens it, remembered on the device (localStorage
   `school-menu-collapsed`; the tutor sidebar likewise, `tutor-menu-collapsed`);
   the group of the open page always stays open; a folded group shows its
   badges' sum.
-- **The admin's cabinet** (owner, 2026-12-25, reworked the same day: «no
-  empty things, no tiles that lead to ordinary pages, no duplicates»): the
-  sidebar's **Admin** group, admins only — Control room, then only the pages
-  nobody else can open: Teachers, Packages, Map coverage, API keys
-  (`/tutor/settings#api-keys`); the owner's account (`isPlatformOwner`,
-  `lib/auth/owner.ts`, the address `/admin` and `/studio` check) also
-  Platform (`/admin`), Lesson generator, Studio.
+- **The admin's cabinet** (owner, 2026-12-25): the sidebar's **Admin** group
+  (Control room, Teachers, Platform for the owner) plus the admin-only items
+  in Sales / Content (above). The owner's account is `isPlatformOwner`,
+  `lib/auth/owner.ts` (the address `/admin` and `/studio` check).
   **Control room** `/school/admin` (`canManageSchoolTutors`) = what an admin
   has to do now; a section shows only when it has rows, else «All clear»:
   new tutors (14 days, not Englobal) → Users; school teachers added but never

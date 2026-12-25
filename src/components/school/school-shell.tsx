@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookOpen, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookMarked, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -26,38 +26,38 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const groups: { title: string; items: Item[] }[] = [
-    { title: 'Today', items: [
+    // Grouped by the kind of work (owner, 2026-12-25): coordination, sales,
+    // content, admin. An item sits where it belongs by topic; admin-only ones
+    // just appear for admins inside that group.
+    { title: 'Coordination', items: [
       { href: '/school', label: 'Home', icon: Home },
       { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
-      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
-    ] },
-    { title: 'People', items: [
       { href: '/school/students', label: 'Students', icon: GraduationCap },
       { href: '/school/groups', label: 'Groups', icon: UsersRound },
       { href: '/school/companies', label: 'Companies', icon: Building2 },
+      { href: '/school/report', label: 'Report', icon: BarChart3 },
       { href: '/school/users', label: 'Users', icon: UserCog },
     ] },
-    { title: 'Teaching', items: [
-      { href: '/school/programs', label: 'Programs', icon: BookOpen },
-      { href: '/school/report', label: 'Report', icon: BarChart3 },
-      // The tutor cabinet's own pages (owner, 2026-12-25: «а активності? та дашборд?»).
-      { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/tutor/lessons', label: 'My Lessons', icon: GraduationCap },
-      { href: '/tutor/content-sets', label: 'Activities', icon: Library },
+    { title: 'Sales', items: [
+      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
+      ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
     ] },
-    // The admin's cabinet (owner, 2026-12-25): only the pages nobody else can
-    // open, nothing that is elsewhere in the menu.
+    { title: 'Content', items: [
+      { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
+      { href: '/school/programs', label: 'Programs', icon: BookOpen },
+      { href: '/tutor/content-sets', label: 'Activities', icon: Library },
+      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
+      ...(admin ? [{ href: '/tutor/settings#api-keys', label: 'API keys', icon: KeyRound }] : []),
+      ...(owner ? [
+        { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
+        { href: '/studio', label: 'Studio', icon: Palette },
+      ] : []),
+    ] },
     ...(admin ? [{ title: 'Admin', items: [
       { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
       { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
-      { href: '/school/packages', label: 'Packages', icon: Package },
-      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
-      { href: '/tutor/settings#api-keys', label: 'API keys', icon: KeyRound },
-      ...(owner ? [
-        { href: '/admin', label: 'Platform', icon: Globe },
-        { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
-        { href: '/studio', label: 'Studio', icon: Sparkles },
-      ] : []),
+      ...(owner ? [{ href: '/admin', label: 'Platform', icon: Globe }] : []),
     ] }] : []),
   ]
   // Collapsible groups (owner, 2026-12-25): a click on a group's title folds
