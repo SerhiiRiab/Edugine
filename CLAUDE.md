@@ -1203,11 +1203,11 @@ the trial card (`#trial`) while there is no request.
   generator, Studio — the owner's account) and, for admins, **Admin**
   (Control room, Teachers; Platform `/admin` — the owner's account). An item
   sits in its topic's group; admin-only ones just appear there for admins.
-  Badge count read in the layout. **Groups fold** (owner, 2026-12-25): a click on a group's title
-  folds / opens it, remembered on the device (localStorage
-  `school-menu-collapsed`; the tutor sidebar likewise, `tutor-menu-collapsed`);
-  the group of the open page always stays open; a folded group shows its
-  badges' sum.
+  Badge count read in the layout. **Groups fold** (owner, 2026-12-25): they start folded; the open
+  page's group opens by itself; a click on any group's title (that one too)
+  folds / opens it; opened groups are remembered on the device (localStorage
+  `school-menu-open`; the tutor sidebar likewise, `tutor-menu-open`); a
+  folded group shows its badges' sum.
 - **The admin's cabinet** (owner, 2026-12-25): the sidebar's **Admin** group
   (Control room, Teachers, Platform for the owner) plus the admin-only items
   in Sales / Content (above). The owner's account is `isPlatformOwner`,

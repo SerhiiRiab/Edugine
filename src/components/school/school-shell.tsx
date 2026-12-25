@@ -13,8 +13,6 @@ import { SignOutButton } from '@/components/student/sign-out-button'
 // intuitive, stylish, modern): a grouped sidebar like the tutor cabinet's,
 // a drawer on phones.
 
-const MENU_KEY = 'school-menu-collapsed'
-
 type Item = { href: string; label: string; icon: typeof Home; badge?: number }
 
 export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner = false, children }: {
@@ -62,15 +60,23 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   ]
   // Collapsible groups (owner, 2026-12-25): a click on a group's title folds
   // it; remembered on this device. The group of the open page stays open.
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  // Groups start folded (owner, 2026-12-25); the open page's group opens
+  // by itself, and any group — that one too — folds on a click. Groups the
+  // person opened are remembered on this device.
+  const [opened, setOpened] = useState<string[]>([])
+  const [foldedHere, setFoldedHere] = useState<string | null>(null)
   useEffect(() => {
-    try { setCollapsed(JSON.parse(localStorage.getItem(MENU_KEY) ?? '[]')) } catch { /* ignore */ }
+    try { setOpened(JSON.parse(localStorage.getItem('school-menu-open') ?? '[]')) } catch { /* ignore */ }
   }, [])
-  const toggle = (title: string) => setCollapsed(prev => {
-    const next = prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title]
-    try { localStorage.setItem(MENU_KEY, JSON.stringify(next)) } catch { /* ignore */ }
-    return next
-  })
+  useEffect(() => { setFoldedHere(null) }, [pathname])
+  const isOpen = (title: string, hasActive: boolean) => opened.includes(title) || (hasActive && foldedHere !== title)
+  const toggle = (title: string, hasActive: boolean) => {
+    const nowOpen = isOpen(title, hasActive)
+    const next = nowOpen ? opened.filter(t => t !== title) : [...opened, title]
+    setOpened(next)
+    setFoldedHere(nowOpen && hasActive ? title : null)
+    try { localStorage.setItem('school-menu-open', JSON.stringify(next)) } catch { /* ignore */ }
+  }
   const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
 
   const nav = (
@@ -85,11 +91,11 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <nav className="nav-scroll flex-1 space-y-3 overflow-y-auto px-3 py-4">
         {groups.map(g => {
           const hasActive = g.items.some(i => isActive(i.href))
-          const shut = !hasActive && collapsed.includes(g.title)
+          const shut = !isOpen(g.title, hasActive)
           const badges = g.items.reduce((n, i) => n + (i.badge ?? 0), 0)
           return (
             <div key={g.title}>
-              <button type="button" onClick={() => toggle(g.title)} aria-expanded={!shut}
+              <button type="button" onClick={() => toggle(g.title, hasActive)} aria-expanded={!shut}
                 className="mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70 hover:text-violet-200">
                 <span className="flex-1 text-left">{g.title}</span>
                 {shut && badges > 0 && <span className="rounded-full bg-fuchsia-500 px-1.5 py-0.5 text-[10px] font-bold normal-case tracking-normal text-white">{badges}</span>}

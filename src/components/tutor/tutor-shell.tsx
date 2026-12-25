@@ -78,15 +78,23 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
   const router = useRouter()
   // Collapsible groups (owner, 2026-12-25), remembered on this device; the
   // group of the open page stays open.
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  // Groups start folded (owner, 2026-12-25); the open page's group opens
+  // by itself, and any group — that one too — folds on a click. Groups the
+  // person opened are remembered on this device.
+  const [opened, setOpened] = useState<string[]>([])
+  const [foldedHere, setFoldedHere] = useState<string | null>(null)
   useEffect(() => {
-    try { setCollapsed(JSON.parse(localStorage.getItem('tutor-menu-collapsed') ?? '[]')) } catch { /* ignore */ }
+    try { setOpened(JSON.parse(localStorage.getItem('tutor-menu-open') ?? '[]')) } catch { /* ignore */ }
   }, [])
-  const toggleGroup = (title: string) => setCollapsed(prev => {
-    const next = prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title]
-    try { localStorage.setItem('tutor-menu-collapsed', JSON.stringify(next)) } catch { /* ignore */ }
-    return next
-  })
+  useEffect(() => { setFoldedHere(null) }, [pathname])
+  const isOpen = (title: string, hasActive: boolean) => opened.includes(title) || (hasActive && foldedHere !== title)
+  const toggleGroup = (title: string, hasActive: boolean) => {
+    const nowOpen = isOpen(title, hasActive)
+    const next = nowOpen ? opened.filter(t => t !== title) : [...opened, title]
+    setOpened(next)
+    setFoldedHere(nowOpen && hasActive ? title : null)
+    try { localStorage.setItem('tutor-menu-open', JSON.stringify(next)) } catch { /* ignore */ }
+  }
   const [mobileOpen, setMobileOpen] = useState(false)
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
 
@@ -120,10 +128,10 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
       <nav className="flex-1 px-3 py-4 space-y-5">
         {groups.map(group => {
           const hasActive = group.items.some(i => pathname === i.href || pathname.startsWith(i.href + '/'))
-          const shut = !hasActive && collapsed.includes(group.title)
+          const shut = !isOpen(group.title, hasActive)
           return (
           <div key={group.title}>
-            <button type="button" onClick={() => toggleGroup(group.title)} aria-expanded={!shut}
+            <button type="button" onClick={() => toggleGroup(group.title, hasActive)} aria-expanded={!shut}
               className="mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70 hover:text-violet-200">
               <span className="flex-1 text-left">{group.title}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${shut ? '-rotate-90' : ''}`} />
