@@ -455,6 +455,9 @@ the trial card (`#trial`) while there is no request.
   **One activity in place (101):** `GET` / `PUT /api/sets/<id>` →
   `update_set()`: title + items replaced, no copy — every lesson using it
   changes (`used_in` in the response); refused if one is a student test.
+  `DELETE /api/sets/<id>` (2026-12-25) removes a set no lesson uses (409
+  with `used_in` otherwise; `?dry_run=true`) — clean up sets a lesson PUT
+  unlinked.
   Since 102 also `description` (the set's own text: shared useful phrases,
   scenario, questions — per mechanic, see the doc); any part left out is
   kept.

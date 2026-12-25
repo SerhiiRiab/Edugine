@@ -420,6 +420,33 @@ export async function exportSet(owner: Owner, setId: string) {
 }
 
 /**
+ * Delete one activity (content set) of the key owner — only when no lesson
+ * uses it any more (an unlinked set left in My Activities). Admin key only;
+ * `dryRun` checks and deletes nothing. Items go with it (ON DELETE CASCADE).
+ */
+export async function deleteSetFromApi(owner: Owner, setId: string, dryRun: boolean) {
+  if (!canManageApiKeys(owner.role)) {
+    return { status: 403 as const, body: { ok: false as const, errors: [{ message: 'Admins only.' }] } }
+  }
+  const set = await loadSet(setId)
+  if (!set || set.owner_id !== owner.id) return setNotFound
+  const lessons = usedIn(set)
+  if (lessons.length > 0) {
+    return { status: 409 as const, body: { ok: false as const, used_in: lessons, errors: [{ message: `Used in ${lessons.length} lesson(s): remove it from them first.` }] } }
+  }
+  const db = createAdminClient()
+  const { count } = await db.from('sessions').select('id', { count: 'exact', head: true }).eq('set_id', setId)
+  if (count && count > 0) {
+    return { status: 409 as const, body: { ok: false as const, errors: [{ message: `Still referenced by ${count} session(s); try again later.` }] } }
+  }
+  const summary = { set_id: set.id, title: set.title, mechanic: set.mechanic_id }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true, ...summary } }
+  const { error } = await db.from('content_sets').delete().eq('id', setId).eq('owner_id', owner.id)
+  if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: error.message }] } }
+  return { status: 200 as const, body: { ok: true as const, deleted: true, ...summary } }
+}
+
+/**
  * Replace one activity's title, items and/or description in place (update_set,
  * 101 + 102; items or description left out = kept). The set
  * is NOT copied: every lesson that uses it gets the change (listed in
