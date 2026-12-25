@@ -933,6 +933,24 @@ the trial card (`#trial`) while there is no request.
   tutors, the host, coordinators / admins). «Homework» left the tutor menu;
   `/tutor/homework` redirects to Students; the old assign form is gone.
   Content: Claude writes homework for lessons in waves (B1 first).
+- **Missed lessons and lesson materials (145, owner 2026-12-25):**
+  `session_attendance` keeps who was invited to a live lesson **that
+  happened** (owner: only then): the BEFORE DELETE trigger
+  `sessions_store_attendance_before_delete` copies the session's
+  `session_invites` when the live session is deleted (End, the host's
+  cleanup, the stale-session cron) and someone has a result in it; no FK to
+  sessions, service role only. So «Пропущено» appears once the session is
+  gone, not while it is still open. A student invited to a lesson that happened (someone
+  has a result) but who has no result of their own **missed** it
+  (`loadMissedLessons`, `lib/live-results/attendance.ts`, pure
+  `missedSessions`, tested): they still get its homework
+  (`syncAutoHomework`), «Мої уроки» lists it «Пропущено», staff see «Missed
+  live lessons» in the Homework block on the student page. Every lesson in
+  «Мої уроки» links «Матеріали уроку» → `/student/lessons/<session>`: the
+  lesson words with «＋ Add to My Vocabulary» (`LessonWordsList`), the
+  Lesson Board **as the teacher prepared it** (`BoardPicture`, exportToSvg,
+  tap = full screen; the class's drawing is still never saved — owner chose
+  the prepared board) and the homework.
 - `homework` (lesson, `created_by`, `student_id` XOR `group_id`, note ≤ 500,
   `due_at`, `cancelled_at`, `auto` (144); service role only). Old manual rows
   (137, groups too) still show and work.

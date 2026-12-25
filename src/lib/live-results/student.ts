@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { studentLessons, type ResultRow, type StudentLesson } from './history-core'
 import { lessonHomeworkStatus, type LessonHomeworkStatus } from '@/lib/homework/server'
+import { loadMissedLessons } from './attendance'
 
 // Live lessons a signed-in student took part in (2c), from
 // live_lesson_results (106). Read with the student's own client — RLS lets a
@@ -14,6 +15,8 @@ export interface StudentLessonView extends StudentLesson {
   title: string
   /** This lesson's homework for the student (144), if it has one. */
   homework?: LessonHomeworkStatus
+  /** Invited, but didn't join (145). */
+  missed?: boolean
 }
 
 export async function loadStudentLessons(studentId: string, max = 100): Promise<StudentLessonView[]> {
@@ -26,7 +29,11 @@ export async function loadStudentLessons(studentId: string, max = 100): Promise<
   const first = await q(true)
   const { data, error } = first.error ? await q(false) : first
   if (error) return []
-  const lessons = studentLessons((data ?? []) as ResultRow[]).slice(0, max)
+  const missed = (await loadMissedLessons(studentId)) ?? []
+  const lessons: (StudentLesson & { missed?: boolean })[] = [
+    ...studentLessons((data ?? []) as ResultRow[]),
+    ...missed.map(m => ({ sessionId: m.sessionId, at: m.at, lessonId: m.lessonId, activities: [], correct: 0, total: 0, missed: true })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, max)
 
   // A tutor's lesson is usually private, so the student can't read its row:
   // titles come with the service role, only for these lessons' ids.
