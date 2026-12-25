@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, CalendarDays, AlertTriangle, Sparkles, PhoneCall, ShieldCheck, User, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, AlertTriangle, Sparkles, PhoneCall, User, UserPlus, Users } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { canManageSchoolTutors, canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
 import { loadTrialRequests } from '@/lib/trial/server'
@@ -40,6 +41,11 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     slots ? loadNotHeld(slots, now) : Promise.resolve([]),
   ])
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
+  // Admins: tutors who signed up this week and aren't marked «Englobal» yet.
+  const newTutors = canManageSchoolTutors(me.role)
+    ? (await createAdminClient().from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'tutor')
+        .or('school_tutor.is.null,school_tutor.eq.false').gte('created_at', new Date(now.getTime() - 7 * 86400000).toISOString())).count ?? 0
+    : 0
   const todayLessons = [
     ...occ.filter(o => kyivDate(new Date(o.start)) === today).map(o => {
       const s = byId.get(o.slotId)!
@@ -68,11 +74,11 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         <p className="text-sm text-slate-500 mt-1">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })} · EnGlobal</p>
       </div>
 
-      {canManageSchoolTutors(me.role) && (
-        <Link href="/school/admin" className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-slate-900 via-violet-950 to-indigo-950 px-4 py-3 text-white shadow-lg">
-          <ShieldCheck className="w-5 h-5 text-fuchsia-300" />
-          <span className="flex-1 text-sm"><b>Control room</b><span className="text-violet-200/80"> · teachers, roles, packages, map coverage, API keys</span></span>
-          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+      {!!newTutors && (
+        <Link href="/school/admin" className="flex items-center gap-3 rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm ring-1 ring-fuchsia-200 hover:bg-fuchsia-100">
+          <UserPlus className="w-4 h-4 text-fuchsia-600" />
+          <span className="flex-1 text-fuchsia-900"><b>{newTutors}</b> new tutor{newTutors === 1 ? '' : 's'} this week. Check them in the Control room.</span>
+          <ArrowRight className="w-4 h-4 text-fuchsia-600" />
         </Link>
       )}
 
