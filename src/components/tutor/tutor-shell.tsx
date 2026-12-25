@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -20,6 +20,7 @@ import {
   Building2,
   Users,
   History,
+  ChevronDown,
 } from 'lucide-react'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
@@ -75,6 +76,17 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
   ]
   const pathname = usePathname()
   const router = useRouter()
+  // Collapsible groups (owner, 2026-12-25), remembered on this device; the
+  // group of the open page stays open.
+  const [collapsed, setCollapsed] = useState<string[]>([])
+  useEffect(() => {
+    try { setCollapsed(JSON.parse(localStorage.getItem('tutor-menu-collapsed') ?? '[]')) } catch { /* ignore */ }
+  }, [])
+  const toggleGroup = (title: string) => setCollapsed(prev => {
+    const next = prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title]
+    try { localStorage.setItem('tutor-menu-collapsed', JSON.stringify(next)) } catch { /* ignore */ }
+    return next
+  })
   const [mobileOpen, setMobileOpen] = useState(false)
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
 
@@ -106,10 +118,17 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-5">
-        {groups.map(group => (
+        {groups.map(group => {
+          const hasActive = group.items.some(i => pathname === i.href || pathname.startsWith(i.href + '/'))
+          const shut = !hasActive && collapsed.includes(group.title)
+          return (
           <div key={group.title}>
-            <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{group.title}</p>
-            <div className="space-y-0.5">
+            <button type="button" onClick={() => toggleGroup(group.title)} aria-expanded={!shut}
+              className="mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70 hover:text-violet-200">
+              <span className="flex-1 text-left">{group.title}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${shut ? '-rotate-90' : ''}`} />
+            </button>
+            {!shut && <div className="space-y-0.5">
               {group.items.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href || pathname.startsWith(href + '/')
                 return (
@@ -132,9 +151,10 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
                   </Link>
                 )
               })}
-            </div>
+            </div>}
           </div>
-        ))}
+          )
+        })}
       </nav>
 
       {/* User footer */}

@@ -1199,7 +1199,11 @@ the trial card (`#trial`) while there is no request.
   the new-requests badge), People (Students, Groups, Companies, Users),
   Teaching (Programs, Report, and the tutor cabinet's Dashboard, My Lessons,
   Activities) and, for admins, **Admin** (below). Badge count read in the
-  layout.
+  layout. **Groups fold** (owner, 2026-12-25): a click on a group's title
+  folds / opens it, remembered on the device (localStorage
+  `school-menu-collapsed`; the tutor sidebar likewise, `tutor-menu-collapsed`);
+  the group of the open page always stays open; a folded group shows its
+  badges' sum.
 - **The admin's cabinet** (owner, 2026-12-25, reworked the same day: «no
   empty things, no tiles that lead to ordinary pages, no duplicates»): the
   sidebar's **Admin** group, admins only — Control room, then only the pages
