@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -970,6 +970,20 @@ the trial card (`#trial`) while there is no request.
   never the phrase; items with no recording are left out
   (`itemCountsForScore` in `lib/homework/core.ts` keeps homework totals in
   step). Next exercises: plan stage 12.
+- **Listening Quiz (`listen_quiz`, 139):** a recording (dialogue,
+  announcement) + questions. Item `{ question, options (2–6), correctIndex,
+  audio_url?, script? }`; the item with `script` starts a recording, the
+  next ones up to the next `script` are its questions and carry the same
+  `audio_url` (the editor and `PUT …/audio` set it on the whole clip —
+  `clipItemIndexes`, `lib/mechanics/listen-quiz/core.ts`, tested). Line
+  `script: A: … / B: … | Question? | *right | wrong`, then `Question? | …`.
+  `script` never reaches students (the play page doesn't map it; host page
+  does: shown to read aloud when there is no recording). Options shuffled
+  per student (live: seeded; tests: `choices` with stored index). Graded
+  `choice === correctIndex`, recognition evidence, in `RECORDED_MECHANICS`
+  and `PRACTICE_KIND`. Tests / homework: the clip plays by itself only on its
+  first question (`clip_first`). Dialogues: one ElevenLabs call per line
+  with each speaker's voice, joined with ffmpeg.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

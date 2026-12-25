@@ -196,7 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
-  'listen_type',
+  'listen_type', 'listen_quiz',
 ])
 
 /**
@@ -213,6 +213,7 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   find_the_mistake: 'recognition',
   speed_match: 'recognition',
   true_false: 'recognition',
+  listen_quiz: 'recognition',
 }
 
 /** Shown on its own screen in a self-paced test (instructions, a text). */
@@ -229,6 +230,8 @@ export type ItemAnswer =
   /** The opaque token of the chosen meaning (see matchToken in self-test actions). */
   | { mechanic: 'speed_match'; choice: string | null }
   | { mechanic: 'true_false'; value: boolean | null }
+  /** Stored index of the chosen option. */
+  | { mechanic: 'listen_quiz'; choice: number | null }
 
 /** Nothing answered at all: every blank "?"/empty, nothing chosen. */
 export function isSkippedAnswer(answer: ItemAnswer): boolean {
@@ -247,6 +250,8 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
       return answer.choice === null
     case 'true_false':
       return answer.value === null
+    case 'listen_quiz':
+      return answer.choice === null
   }
 }
 
@@ -278,5 +283,7 @@ export function gradeItemAnswer(
       return !!ctx.expectedMatchToken && answer.choice === ctx.expectedMatchToken
     case 'true_false':
       return answer.value === (data.isTrue === true)
+    case 'listen_quiz':
+      return answer.choice === data.correctIndex
   }
 }

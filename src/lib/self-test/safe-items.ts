@@ -30,6 +30,11 @@ export interface SelfTestItem {
   front?: string
   /** True / False: the statement. */
   statement?: string
+  /** Listening Quiz: the question and its options, shuffled, each with its stored index. */
+  question?: string
+  choices?: Array<{ index: number; text: string }>
+  /** Listening Quiz: the first question of its recording (it plays by itself only then). */
+  clip_first?: boolean
 }
 
 export interface SelfTestText {
@@ -104,6 +109,23 @@ export function toSelfTestActivity(
           ? { id, audio_url, tiles: shuffled([...sentenceTiles(String(data.text ?? '')), ...strings(data.extras)]) }
           : { id, audio_url }
       }),
+    }
+  }
+
+  if (mechanicId === 'listen_quiz') {
+    // Questions of a recording carry its URL; no recording, nothing to hear.
+    const playable = items.filter(i => isLessonAudioUrl(i.data.audio_url))
+    if (playable.length === 0) return { kind: 'skip', mechanic_id: mechanicId }
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: playable.map(({ id, data }, n) => ({
+        id,
+        audio_url: data.audio_url as string,
+        clip_first: n === 0 || playable[n - 1].data.audio_url !== data.audio_url,
+        question: String(data.question ?? ''),
+        choices: shuffled(strings(data.options).map((text, index) => ({ index, text }))),
+      })),
     }
   }
 

@@ -18,6 +18,8 @@ import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
 import type { ListenTypeItem } from '@/lib/mechanics/listen-type/types'
+import type { ListenQuizItem } from '@/lib/mechanics/listen-quiz/types'
+import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { displayAnswer, findTheMistakeWords, mistakeWordIndexes, sentenceTiles } from '@/lib/self-test/grading'
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
@@ -426,6 +428,43 @@ function ListenType({ items, hideAnswers }: RendererProps) {
   )
 }
 
+function ListenQuiz({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as ListenQuizItem)
+  if (!rows.length) return <EmptyNote />
+  const starts = clipStarts(rows)
+  return (
+    <div className="space-y-4">
+      {[...new Set(starts)].map((s, c) => {
+        const head = rows[s]
+        const audio = isLessonAudioUrl(head.audio_url) ? head.audio_url : null
+        return (
+          <div key={s} className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm space-y-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-slate-400">Recording {c + 1}</span>
+              {audio
+                ? <audio controls preload="none" src={audio} className="h-8 max-w-full" />
+                : <span className="text-xs text-slate-400 italic">{hideAnswers ? 'The teacher reads it aloud' : 'No recording yet — the teacher reads the script aloud'}</span>}
+            </div>
+            {!hideAnswers && head.script && <p className="whitespace-pre-line text-xs text-slate-500 border-l-2 border-slate-200 pl-2">{head.script}</p>}
+            <ol className="space-y-1.5 list-decimal pl-5">
+              {rows.map((r, i) => starts[i] !== s ? null : (
+                <li key={i}>
+                  <span className="text-slate-700">{r.question}</span>
+                  <span className="block text-xs text-slate-500">
+                    {(hideAnswers ? [...(r.options ?? [])].map((o, k) => ({ o, k })).sort((a, b) => a.o.localeCompare(b.o)) : (r.options ?? []).map((o, k) => ({ o, k }))).map(({ o, k }, n) => (
+                      <span key={k} className={!hideAnswers && k === r.correctIndex ? 'text-emerald-700 font-semibold' : ''}>{n > 0 ? ' · ' : ''}{o}</span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function SentenceBuilder({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
   if (!rows.length) return <EmptyNote />
@@ -793,6 +832,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   find_the_mistake: FindTheMistake,
   sentence_builder: SentenceBuilder,
   listen_type: ListenType,
+  listen_quiz: ListenQuiz,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
   elevator_pitch: ElevatorPitch,

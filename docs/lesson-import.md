@@ -134,6 +134,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `find_the_mistake` | `sentence with the mistake \| corrected sentence` (the mistake must be a word in the first sentence; a missing word is refused) | pipe | individual |
 | `sentence_builder` | `correct sentence (/ alternatives) \| extra words, comma-separated \| prompt` | pipe | individual |
 | `listen_type` | `phrase as heard (/ alternatives) \| tiles: extra, words (optional) \| note for the recording (optional)` — recordings: see «Recordings» | pipe | individual |
+| `listen_quiz` | `question \| *right \| wrong \| wrong` (2–6 options, the right one marked `*`); a line that starts a new recording begins with `script: Name: line / Name: line \|` — the next lines are questions about the same recording. Recordings: see «Recordings» | pipe | individual |
 | `true_false` | `statement \| T` or `statement \| F` | dash | individual / vote |
 | `swipe_battle` | `word \| translation` or a single statement | pipe | individual |
 | `speed_match` | `front, back` | comma | individual |
@@ -160,6 +161,7 @@ The first mode listed is the default.
 | `content_block:reading` | `{ "text": "…", "discussionQuestions": ["…"], "trueFalseCards": [{ "statement": "…", "isTrue": true }] }`. Fields you leave out get the editor's empty values. | individual / shared |
 | `content_block:video` | `{ "videoUrl": "https://youtube.com/…", "videoStart": "0:30", "videoEnd": "", "discussionQuestions": [] }` | individual / shared |
 | `multiple_choice` | `{ "question": "…", "options": ["a", "b", "c"], "correctIndex": 1 }` (2–6 options, index from 0) | individual / vote |
+| `listen_quiz` | `{ "question": "…", "options": ["a", "b"], "correctIndex": 0, "script": "Assistant: …\nCustomer: …" }` — `script` (≤ 3000) only on the first question of each recording | individual |
 | `word_bank` | `{ "text": "I ___ tea and ___ coffee.", "blanks": [{ "answer": "like" }, { "answer": "hate" }], "wordBank": ["like", "hate", "love"] }` | individual / shared |
 | `sorting` | one item per category: `{ "name": "Verbs", "blocks": ["run", "eat"] }` | individual / shared |
 | `sequence` | one item per step, in the right order: `{ "text": "First, …" }` | individual / shared |
@@ -283,7 +285,7 @@ As with import, everything is checked first. The change is one transaction
 
 ### Recordings (admin key, 138)
 
-A Listen & Type item's recording: `PUT /api/lessons/<id>/audio` with
+A Listen & Type or Listening Quiz item's recording: `PUT /api/lessons/<id>/audio` with
 `{ "activity": "<activity id>", "item": 3, … }` (`item` counts from 1, in
 the activity's order) and one of:
 
@@ -298,6 +300,11 @@ Each call stores a new file in the `lesson-audio` bucket and sets the
 item's `audio_url` in place: every lesson using the activity gets it
 (`used_in`). Allowed on student tests too (a recording doesn't change the
 answer). `"dry_run": true` checks the request without downloading.
+**Listening Quiz:** name any question of the recording (usually its first,
+the one with the script): the URL is set on every question of that
+recording (`items_set` in the answer). Claude voices the script with
+ElevenLabs, one call per line with each speaker's voice, joins the lines
+with ffmpeg (0.4 s pause) and sends the MP3 as `"audio"`.
 `audio_url` is part of the item, so an export → PUT with `items` keeps it;
 **a PUT with `lines` drops the recordings** — send them again.
 

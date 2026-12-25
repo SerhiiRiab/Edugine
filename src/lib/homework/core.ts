@@ -53,7 +53,7 @@ export function countsForScore(mechanicId: string): boolean {
  *  its recording (the self-paced player leaves the others out). */
 export function itemCountsForScore(mechanicId: string, data: Record<string, unknown> | null | undefined): boolean {
   if (!countsForScore(mechanicId)) return false
-  return mechanicId !== 'listen_type' || isLessonAudioUrl(data?.audio_url)
+  return (mechanicId !== 'listen_type' && mechanicId !== 'listen_quiz') || isLessonAudioUrl(data?.audio_url)
 }
 
 const blanksOf = (data: Record<string, unknown>) =>
@@ -74,6 +74,8 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return String(data.prompt ?? '') || 'Складіть речення'
     case 'listen_type':
       return 'Прослухайте й запишіть'
+    case 'listen_quiz':
+      return String(data.question ?? '')
     case 'true_false':
       return String(data.statement ?? '')
     case 'speed_match':
@@ -96,6 +98,8 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
       return displayAnswer(String(data.sentence ?? ''))
     case 'listen_type':
       return displayAnswer(String(data.text ?? ''))
+    case 'listen_quiz':
+      return String((Array.isArray(data.options) ? data.options : [])[Number(data.correctIndex)] ?? '')
     case 'find_the_mistake': {
       const words = findTheMistakeWords(String(data.incorrect ?? ''))
       const wrong = mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).map(i => words[i]).join(' ')
@@ -128,5 +132,7 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
       return answer.value === null ? '—' : answer.value ? 'True' : 'False'
     case 'speed_match':
       return chosenMeaning ?? (answer.choice ? '?' : '—')
+    case 'listen_quiz':
+      return answer.choice === null ? '—' : String((Array.isArray(data.options) ? data.options : [])[answer.choice] ?? '—')
   }
 }

@@ -94,6 +94,22 @@ Let's grab a coffee. | woman, friendly, a bit fast
 Розділові знаки й великі літери не враховуються, скорочення зараховуються
 (`I've` = `I have`), а одна описка в довгій фразі (12+ символів) прощається.
 
+## Listening Quiz
+
+```
+script: Assistant: Have you got the receipt? / Customer: No, I think I lost it. | What has the customer lost? | *the receipt | the bag | the card
+What will the shop give instead? | a refund | *store credit | a discount
+script: Announcer: The 9:15 train to Leeds will leave from platform 4. | Where is the train going? | *Leeds | London
+```
+
+запитання | варіанти, правильний позначено `*` (2–6). Рядок, з якого
+починається новий запис, спершу має `script:` — що каже запис, репліки
+через ` / ` («Ім'я: репліка»); наступні рядки — запитання до того самого
+запису. Скрипт учні не бачать: він для голосів і для викладача (без запису
+викладач читає його вголос на живому уроці). Роздільник — Pipe. Запис —
+один на всі запитання: «Upload recording» у редакторі або API. Варіанти
+учні бачать у перемішаному порядку.
+
 ## Find the Mistake
 
 Формат той самий, що в Correct the Mistake:

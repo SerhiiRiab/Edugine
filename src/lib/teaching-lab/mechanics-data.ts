@@ -258,6 +258,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Phrase as heard | tiles: extra, words (optional) | note for the recording (optional)'],
   },
   {
+    slug: 'listening-quiz',
+    name: 'Listening Quiz',
+    description: 'Students listen to a short dialogue, announcement or voicemail and answer questions about it — real listening comprehension on every student\'s own device.',
+    category: 'reading-listening',
+    emoji: '🎧',
+    howItWorks: [
+      'Each student plays the recording on their own device — again or slower as often as they need',
+      'Questions about it come one by one, each with 2–6 options',
+      'Right / wrong is shown after each answer; one activity can hold several recordings',
+      'No recording yet? the teacher reads the script aloud',
+    ],
+    bestFor: ['Listening for gist and detail', 'Real-life dialogues and announcements', 'Homework listening', 'B1–C1 comprehension'],
+    example: 'Hear a returns-desk dialogue → "What will the shop give instead?" a refund · store credit · a discount',
+    bulkFormat: ['script: Name: line / Name: line | Question? | *right | wrong | wrong', 'Next question about the same recording? | *right | wrong'],
+  },
+  {
     slug: 'speed-match',
     name: 'Speed Match',
     description: 'Race against time to match terms with definitions. The faster and more accurate, the better.',
