@@ -210,3 +210,27 @@ export function sessionSummary(detail: SessionDetail, threshold = 60): SessionSu
       .slice(0, 3),
   }
 }
+
+/**
+ * «Мої уроки» (owner, 2026-12-25): one row per lesson. Entries are newest
+ * first; the newest one the student was in wins over a missed one, and
+ * `times` counts how often they were in it.
+ */
+export function onePerLesson<T extends { lessonId: string | null; missed?: boolean }>(entries: T[]): (T & { times: number })[] {
+  const out: (T & { times: number })[] = []
+  const byLesson = new Map<string, number>()
+  for (const e of entries) {
+    if (!e.lessonId) { out.push({ ...e, times: e.missed ? 0 : 1 }); continue }
+    const at = byLesson.get(e.lessonId)
+    if (at === undefined) {
+      byLesson.set(e.lessonId, out.length)
+      out.push({ ...e, times: e.missed ? 0 : 1 })
+      continue
+    }
+    const kept = out[at]
+    if (e.missed) continue
+    if (kept.missed) out[at] = { ...e, times: 1 }
+    else kept.times++
+  }
+  return out
+}
