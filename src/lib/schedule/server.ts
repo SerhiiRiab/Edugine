@@ -4,7 +4,7 @@ import { isLessonSharedWith, loadSharedLessons } from '@/lib/programs/shared'
 import { loadSchoolLessons } from '@/lib/map/school-lessons'
 import { isSchoolStaffMember, studentNames } from '@/lib/student-groups/server'
 import type { Role } from '@/lib/auth/roles'
-import { addDays, applyChanges, kyivDate, upcoming, type DateChange, type Occurrence, type Slot } from './core'
+import { markMoved, upcoming, type Occurrence, type Slot } from './core'
 
 // Weekly timetable (146). Service role; callers check who is asking.
 
@@ -112,27 +112,17 @@ export async function mayStartLesson(me: Me, lessonId: string): Promise<boolean>
   return (await isSchoolStaffMember(me.user.id)) && (await isSchoolStaffMember(data.owner_id as string))
 }
 
-/**
- * The lessons of these slots for the coming days with cancellations and
- * moves applied (148). Before 148 (no move columns) only plain lessons.
- */
+/** The lessons of these slots for the coming days, dates marked «Перенесено» flagged (146 `cancelled`). */
 export async function loadOccurrences(slots: Slot[], now = new Date(), days = 14): Promise<Occurrence[]> {
   const real = slots.filter(s => /^[0-9a-f-]{36}$/i.test(s.id))
   const occ = upcoming(real, now, days)
-  if (!real.length) return occ
+  if (!occ.length) return occ
   const { data, error } = await createAdminClient()
     .from('schedule_lessons')
-    .select('slot_id, occurs_on, cancelled, moved_on, moved_start, moved_end, reason')
-    .in('slot_id', real.map(s => s.id))
-    .gte('occurs_on', addDays(kyivDate(now), -60))
-    .or('cancelled.eq.true,moved_on.not.is.null')
+    .select('slot_id, occurs_on')
+    .in('slot_id', [...new Set(occ.map(o => o.slotId))])
+    .in('occurs_on', [...new Set(occ.map(o => o.date))])
+    .eq('cancelled', true)
   if (error || !data?.length) return occ
-  const changes: DateChange[] = data.map(r => ({
-    slotId: r.slot_id as string, date: r.occurs_on as string, cancelled: !!r.cancelled,
-    movedOn: (r.moved_on as string | null) ?? null,
-    movedStart: r.moved_start ? String(r.moved_start).slice(0, 5) : null,
-    movedEnd: r.moved_end ? String(r.moved_end).slice(0, 5) : null,
-    reason: (r.reason as string | null) ?? null,
-  }))
-  return applyChanges(real, occ, changes, now, days)
+  return markMoved(occ, new Set(data.map(r => `${r.slot_id}:${r.occurs_on}`)))
 }

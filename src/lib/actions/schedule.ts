@@ -9,7 +9,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { isSchoolStaffId } from '@/lib/tutor/access'
 import { trackEvent } from '@/lib/analytics/track'
 import { loadOccurrences, loadSlot, mayStartLesson } from '@/lib/schedule/server'
-import { addDays, canStartNow, kyivDate, moveProblem, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
+import { canStartNow, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
 import { TRIAL_MINUTES } from '@/lib/schedule/trials'
 import { isSchoolProgram } from '@/lib/trial/result-server'
 
@@ -189,38 +189,21 @@ export async function startTrialLesson(trialId: string, lessonId: string): Promi
   redirect(`/tutor/sessions/${session.id}/host`)
 }
 
-// ── 148: move one lesson (owner: no «cancel», only «moved») ─────────────
+// ── «Перенесено» (owner, 2026-12-25): this time the lesson won't happen ──
 
-export type DateMove = { kind: 'move'; date: string; startTime: string; endTime: string } | { kind: 'later' } | { kind: 'usual' }
-
-/** The coordinator or the lesson's teacher moves one date: to a new date / time, to «later» (date not known yet), or back to the usual time. */
-export async function moveScheduledLesson(slotId: string, date: string, move: DateMove, reason?: string | null): Promise<Result> {
+/** The coordinator or the lesson's teacher marks one date «Перенесено» (or undoes it). The timetable goes on as usual. */
+export async function setLessonMoved(slotId: string, date: string, moved: boolean): Promise<Result> {
   const me = await getCurrentProfile()
   if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Not allowed.' }
   const slot = await loadSlot(slotId)
   if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
   if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
-  const admin = createAdminClient()
-  const { data: existing } = await admin.from('schedule_lessons').select('slot_id').eq('slot_id', slotId).eq('occurs_on', date).maybeSingle()
-  const inTimetable = upcoming([slot], new Date(), 60).some(o => o.date === date) || (date >= addDays(kyivDate(new Date()), -60) && !!existing)
-  if (!inTimetable) return { ok: false, error: 'This date is not in the timetable.' }
-  if (move.kind === 'move') {
-    const problem = moveProblem(move, new Date())
-    if (problem) return { ok: false, error: problem }
-  }
-  const note = (reason ?? '').trim().slice(0, 200) || null
-  const row = {
-    slot_id: slotId, occurs_on: date,
-    cancelled: move.kind === 'later',
-    moved_on: move.kind === 'move' ? move.date : null,
-    moved_start: move.kind === 'move' ? move.startTime : null,
-    moved_end: move.kind === 'move' ? move.endTime : null,
-    reason: move.kind === 'usual' ? null : note,
-    changed_by: me.user.id,
-    updated_at: new Date().toISOString(),
-  }
-  const { error } = await admin.from('schedule_lessons').upsert(row, { onConflict: 'slot_id,occurs_on' })
-  if (error) return { ok: false, error: /moved_on|column/i.test(error.message) ? 'Run migration 148 first.' : 'Could not save.' }
+  if (!upcoming([slot], new Date(), 60).some(o => o.date === date)) return { ok: false, error: 'This date is not in the timetable.' }
+  const { error } = await createAdminClient().from('schedule_lessons').upsert(
+    { slot_id: slotId, occurs_on: date, cancelled: moved, assigned_by: me.user.id, updated_at: new Date().toISOString() },
+    { onConflict: 'slot_id,occurs_on' },
+  )
+  if (error) return { ok: false, error: 'Could not save.' }
   revalidatePath('/tutor/schedule')
   revalidatePath('/school/schedule')
   revalidatePath('/student')

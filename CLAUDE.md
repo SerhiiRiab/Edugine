@@ -1161,19 +1161,16 @@ the trial card (`#trial`) while there is no request.
   (`components/student/student-schedule.tsx`, `loadStudentSchedule`):
   «Щотижня: Пн 15:00–16:00 · група» and the next two weeks, the trial lesson
   marked «Пробний урок»; the home's «Наступний урок» card links there.
-- **Moving one lesson (148; owner, 2026-12-25: no «cancel», only «moved»):**
-  «Move» on the teacher's card and on the coordinator's «Next two weeks»
-  (`components/schedule/move-lesson.tsx` → `moveScheduledLesson`; the
-  coordinator or the lesson's teacher): «New date» (date + time, Kyiv) or
-  «Date later» (`cancelled = true`: students see «Перенесено, нову дату
-  повідомимо», no Start), «Back to the usual time», an optional note for the
-  school. Stored on `schedule_lessons` (`moved_on` / `moved_start` /
-  `moved_end`, `reason`), keyed by the original date (the planned lesson
-  stays with it). `applyChanges` (`core.ts`, tested) / `loadOccurrences`
-  (`server.ts`) apply them everywhere: the teacher's schedule (listed by the
-  new day, «Moved from …»), the dashboard / student «Next lesson», the
-  student's «Розклад» («перенесено з …»), Start (checks the moved time).
-  A lesson moved «later» never happened, so the program's lesson stays next.
+- **«Перенесено» (owner, 2026-12-25: no «cancel», no new dates):** «Moved»
+  on the teacher's card and the coordinator's «Next two weeks»
+  (`components/schedule/move-lesson.tsx` → `setLessonMoved`; the
+  coordinator or the lesson's teacher; «Not moved» undoes) = this time the
+  lesson won't take place, the timetable goes on as usual. Stored as
+  `schedule_lessons.cancelled` (146, no extra migration); `loadOccurrences`
+  (`server.ts`, pure `markMoved`) flags it everywhere: struck through for
+  staff, «Перенесено» in the student's «Розклад», no Start, skipped by the
+  «Next lesson» cards. It never happened, so the program's lesson stays
+  next. To make it up the coordinator adds a one-off lesson.
 - Next: reminders.
 
 ## Coordinator report and student view (stage 5c)

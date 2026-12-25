@@ -4,7 +4,7 @@ import { WEEKDAYS_UK, WEEKDAYS_UK_LONG, isOneOff, kyivDate, weekdayOf, type Slot
 // The student's timetable (146), Ukrainian: «Щотижня» (the weekly slots)
 // and the lessons of the next two weeks, the trial lesson included.
 
-export interface StudentScheduleItem { key: string; start: string; end: string; trial: boolean; group: string | null; cancelled?: boolean; movedFrom?: string | null }
+export interface StudentScheduleItem { key: string; start: string; end: string; trial: boolean; group: string | null; cancelled?: boolean }
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 
@@ -43,11 +43,10 @@ export function StudentSchedule({ weekly, items }: { weekly: (Slot & { group: st
             <li key={i.key} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2.5">
               <span className="w-40 shrink-0 text-sm text-slate-500">{dayLabel(i.start)}</span>
               {i.cancelled ? (
-                <span className="text-sm text-slate-500"><span className="tabular-nums line-through decoration-slate-300">{time(i.start)}–{time(i.end)}</span> · <span className="font-medium text-sky-700">Перенесено, нову дату повідомимо</span></span>
+                <span className="text-sm text-slate-500"><span className="tabular-nums line-through decoration-slate-300">{time(i.start)}–{time(i.end)}</span> · <span className="font-medium text-slate-600">Перенесено</span></span>
               ) : (
                 <span className="font-semibold tabular-nums text-slate-900">{time(i.start)}–{time(i.end)}</span>
               )}
-              {i.movedFrom && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 ring-1 ring-sky-100">перенесено з {dayLabel(i.movedFrom).toLowerCase()}, {time(i.movedFrom)}</span>}
               {i.trial
                 ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"><Sparkles className="w-3 h-3" />Пробний урок</span>
                 : i.group && <span className="truncate text-sm text-slate-500">{i.group}</span>}

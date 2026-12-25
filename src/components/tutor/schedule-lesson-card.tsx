@@ -31,7 +31,6 @@ interface Choice { id: string; title: string; source: Source; label: string }
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Kyiv' })
-const dayTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 
 const SOURCE_UI: Record<Source, { icon: typeof BookMarked; tone: string }> = {
   planned: { icon: CalendarCheck, tone: 'bg-violet-100 text-violet-700' },
@@ -86,8 +85,8 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
             {card.target}
             {card.trialId && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Trial lesson</span>}
             {open && <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{live ? 'Now' : 'Soon'}</span>}
-            {card.movedFrom && <span className="ml-1 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-800">Moved from {dayTime(card.movedFrom)}</span>}
-            {!card.trialId && <span className="ml-auto"><MoveLesson slotId={card.slotId} date={card.date} start={card.start} end={card.end} changed={!!card.movedFrom || !!card.cancelled} /></span>}
+            {card.cancelled && <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Moved</span>}
+            {!card.trialId && <span className="ml-auto"><MoveLesson slotId={card.slotId} date={card.date} moved={!!card.cancelled} /></span>}
           </p>
           <p className="text-sm text-slate-500 mt-0.5 line-clamp-2">{card.members.length ? card.members.join(', ') : 'No students yet'}</p>
           {card.plan?.previous && (
@@ -103,7 +102,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
 
       {card.cancelled ? (
         <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
-          Moved — the new date is not set yet{card.reason ? ` · ${card.reason}` : ''}. Use «Move» to set it.
+          Moved — this lesson won’t take place; the schedule goes on as usual. To make it up, the school adds a one-off lesson.
         </p>
       ) : <>
       {/* The lesson to teach */}
