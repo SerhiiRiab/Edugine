@@ -27,7 +27,8 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
   const [q, setQ] = useState(initialQuery)
   const [tutorFilter, setTutorFilter] = useState('all')
   const [companyFilter, setCompanyFilter] = useState('all')
-  const [open, setOpen] = useState<string | null>(null)
+  // From a company card («Add students →», `?q=<name>`): open that group at once.
+  const [open, setOpen] = useState<string | null>(() => groups.find(g => initialQuery && g.name.toLowerCase() === initialQuery.toLowerCase())?.id ?? null)
   const needle = q.trim().toLowerCase()
   const shown = groups.filter(g =>
     (tutorFilter === 'all' || (tutorFilter === 'none' ? !g.tutorId : g.tutorId === tutorFilter)) &&

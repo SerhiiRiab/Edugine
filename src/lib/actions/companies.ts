@@ -5,6 +5,7 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageStudentGroups, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { cleanCompany, type CompanyInput } from '@/lib/school/companies-core'
+import { createStudentGroup } from '@/lib/actions/student-groups'
 
 type Result = { ok: true; id?: string } | { ok: false; error: string }
 const UUID_RE = /^[0-9a-f-]{36}$/i
@@ -78,4 +79,19 @@ export async function setGroupCompany(groupId: string, companyId: string | null)
   if (error) return { ok: false, error: MISSING.test(error.message) ? 'Run migration 150 first.' : 'Could not save.' }
   refresh()
   return { ok: true }
+}
+
+/** A new group for this company (name + teacher), straight from its card. */
+export async function createCompanyGroup(companyId: string, name: string, tutorId: string | null): Promise<Result> {
+  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
+  if (!UUID_RE.test(companyId)) return { ok: false, error: 'Unknown company.' }
+  const made = await createStudentGroup(name, tutorId)
+  if (!made.ok) return made
+  const linked = await setGroupCompany(made.id, companyId)
+  if (!linked.ok) {
+    // Don't leave a group with no company behind.
+    await createAdminClient().from('student_groups').delete().eq('id', made.id)
+    return linked
+  }
+  return { ok: true, id: made.id }
 }

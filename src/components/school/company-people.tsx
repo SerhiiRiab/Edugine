@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Plus, Search, User, Users, X } from 'lucide-react'
-import { setGroupCompany, setStudentCompany } from '@/lib/actions/companies'
+import { createCompanyGroup, setGroupCompany, setStudentCompany } from '@/lib/actions/companies'
 import { searchStudents } from '@/lib/actions/student-groups'
 
 export interface CompanyGroupRow { id: string; name: string; tutor: string | null; members: number }
@@ -12,8 +12,10 @@ export interface CompanyStudentRow { id: string; name: string; email: string | n
 
 // A company's card (149): its groups and its individual students — a
 // company can have both. Add an existing group / student, take one out.
-export function CompanyPeople({ companyId, groups, freeGroups, individual, inGroups }: {
+export function CompanyPeople({ companyId, groups, freeGroups, individual, inGroups, tutors }: {
   companyId: string
+  /** Englobal teachers, for a new group. */
+  tutors: { id: string; name: string }[]
   groups: CompanyGroupRow[]
   /** Groups with no company, to add. */
   freeGroups: { id: string; name: string }[]
@@ -24,6 +26,8 @@ export function CompanyPeople({ companyId, groups, freeGroups, individual, inGro
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [pick, setPick] = useState('')
+  const [newName, setNewName] = useState('')
+  const [newTutor, setNewTutor] = useState('')
   const [q, setQ] = useState('')
   const [found, setFound] = useState<{ id: string; name: string; email: string | null }[]>([])
 
@@ -57,19 +61,33 @@ export function CompanyPeople({ companyId, groups, freeGroups, individual, inGro
                   <Link href={`/school/groups?q=${encodeURIComponent(g.name)}`} className="block truncate text-sm font-medium text-slate-800 hover:text-violet-700">{g.name}</Link>
                   <span className="block text-xs text-slate-500">{g.tutor ?? 'No teacher'} · {g.members} student{g.members === 1 ? '' : 's'}</span>
                 </span>
+                <Link href={`/school/groups?q=${encodeURIComponent(g.name)}`} className="rounded-lg px-2 py-1 text-xs font-medium text-violet-700 hover:bg-violet-50">{g.members ? 'Students →' : 'Add students →'}</Link>
                 <button type="button" title="Take out of the company" disabled={pending} onClick={() => run(() => setGroupCompany(g.id, null))} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><X className="w-4 h-4" /></button>
               </li>
             ))}
             {groups.length === 0 && <li className="py-2 text-sm text-slate-400">No groups yet.</li>}
           </ul>
-          <div className="mt-3 flex gap-2">
-            <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-              <option value="">Add a group (groups with no company)…</option>
-              {freeGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-            </select>
-            <button type="button" disabled={!pick || pending} onClick={() => run(() => setGroupCompany(pick, companyId), () => setPick(''))} className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"><Plus className="w-4 h-4" />Add</button>
-          </div>
-          <p className="mt-2 text-xs text-slate-400">A new group: create it on <Link href="/school/groups" className="text-violet-700 hover:underline">Groups</Link> and pick this company there.</p>
+          <form onSubmit={e => { e.preventDefault(); run(() => createCompanyGroup(companyId, newName, newTutor || null), () => { setNewName(''); setNewTutor('') }) }} className="mt-3 space-y-2 rounded-2xl bg-violet-50/60 p-3 ring-1 ring-violet-100">
+            <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">New group</p>
+            <div className="flex flex-wrap gap-2">
+              <input value={newName} onChange={e => setNewName(e.target.value)} maxLength={80} placeholder="e.g. B1 managers, Tue / Thu" className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
+              <select value={newTutor} onChange={e => setNewTutor(e.target.value)} aria-label="Teacher" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                <option value="">No teacher yet</option>
+                {tutors.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+              <button type="submit" disabled={!newName.trim() || pending} className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"><Plus className="w-4 h-4" />Create</button>
+            </div>
+            <p className="text-[11px] text-slate-500">Then «Add students →» on its row, and give it lessons in the Schedule.</p>
+          </form>
+          {freeGroups.length > 0 && (
+            <div className="mt-2 flex gap-2">
+              <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                <option value="">Or add an existing group with no company…</option>
+                {freeGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </select>
+              <button type="button" disabled={!pick || pending} onClick={() => run(() => setGroupCompany(pick, companyId), () => setPick(''))} className="rounded-xl px-3 py-2 text-sm font-semibold text-violet-700 ring-1 ring-violet-200 hover:bg-violet-50 disabled:opacity-50">Add</button>
+            </div>
+          )}
         </section>
 
         <section className={card}>

@@ -27,6 +27,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
   const people = companyPeople(links, id)
   const mine = groups.filter(g => g.companyId === id)
   const tutors = await staffList(mine.map(g => g.tutorId))
+  const schoolTutors = tutors.filter(t => t.school).map(t => ({ id: t.id, name: t.name }))
   const ids = [...new Set([...people.individual, ...people.inGroups])]
   const { data: profiles } = ids.length
     ? await createAdminClient().from('profiles').select('id, full_name, email, student_status').in('id', ids)
@@ -61,6 +62,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
       </div>
       <CompanyPeople
         companyId={id}
+        tutors={schoolTutors}
         groups={mine.map(g => ({ id: g.id, name: g.name, tutor: tutors.find(t => t.id === g.tutorId)?.name ?? null, members: g.members.filter(m => links.status.get(m.id) !== 'left').length }))}
         freeGroups={groups.filter(g => !g.companyId).map(g => ({ id: g.id, name: g.name }))}
         individual={people.individual.map(row).sort(byName)}
