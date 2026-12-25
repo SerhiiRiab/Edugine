@@ -13,6 +13,11 @@ import { MyFavouritesSection } from '@/components/tutor/my-favourites-section'
 import { expandCatalog, favoriteRowToCatalogId } from '@/lib/mechanics/content-block/display-type'
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
+import { DashboardToday, type LastLesson } from '@/components/tutor/dashboard-today'
+import { loadHistory } from '@/lib/live-results/history'
+import { assignedStudents } from '@/lib/tutor/access'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canUseSchoolCabinet } from '@/lib/auth/roles'
 
 const LEVEL_COLORS: Record<string, string> = {
   A1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -37,7 +42,27 @@ export default async function DashboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  const name = user?.email?.split('@')[0] ?? 'teacher'
+  const profile = await getCurrentProfile()
+  const name = (profile?.fullName ?? '').trim() || user?.email?.split('@')[0] || 'teacher'
+  const hour = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Kyiv' }))
+  const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const [history, myStudents] = await Promise.all([
+    user ? loadHistory(user.id, 1) : Promise.resolve({ sessions: [], titles: new Map<string, string>() }),
+    user ? assignedStudents(user.id) : Promise.resolve([]),
+  ])
+  const lastSession = history.sessions[0]
+  const last: LastLesson | null = lastSession ? (() => {
+    const correct = lastSession.participants.reduce((n, p) => n + p.correct, 0)
+    const total = lastSession.participants.reduce((n, p) => n + p.total, 0)
+    return {
+      sessionId: lastSession.sessionId,
+      title: history.titles.get(lastSession.sessionId) ?? '',
+      at: lastSession.at,
+      people: lastSession.participants.length,
+      percent: total ? Math.round((correct / total) * 100) : null,
+    }
+  })() : null
+  const studentsCount = myStudents.length > 0 || (profile && canUseSchoolCabinet(profile.role)) ? myStudents.length : null
 
   // Funnel: once per user per UTC day (unique index, 079).
   if (user) after(() => trackEvent(user.id, 'dashboard_viewed'))
@@ -114,95 +139,9 @@ export default async function DashboardPage() {
   }))
 
   return (
-    <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-10">
+    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-10">
 
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-800">
-            Ready to teach, <span className="text-violet-600">{name}</span>!
-          </h1>
-          <p className="text-slate-400 mt-1 text-sm">What are we learning today?</p>
-        </div>
-        <Link
-          href="/tutor/lessons/new"
-          className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2.5 rounded-xl transition-colors text-sm shrink-0"
-        >
-          <Plus className="w-4 h-4" />New Lesson
-        </Link>
-      </div>
-
-      {/* ── Section 1: Lesson Board ───────────────────────────────────────────── */}
-      <section>
-        <LessonBoardBanner lessons={allLessons} />
-      </section>
-
-      {/* ── Section 2: Discover Lessons ───────────────────────────────────────── */}
-      {discoverLessons.length > 0 && (
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-xl font-bold text-slate-800">Discover Lessons</h2>
-              <p className="text-sm text-slate-400 mt-0.5">Fresh public lessons from other tutors</p>
-            </div>
-            <Link
-              href="/public-lessons"
-              className="flex items-center gap-1 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors shrink-0"
-            >
-              See all <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {discoverLessons.map(lesson => {
-              const PlaceholderIcon = lessonIconFromTags(lesson.tags)
-              return (
-              <Link
-                key={lesson.id}
-                href={`/lessons/${lesson.slug}`}
-                className="group flex flex-col gap-2 bg-white border-2 border-slate-100 rounded-2xl p-4
-                  hover:border-violet-200 hover:shadow-md transition-all duration-150"
-              >
-                <LessonCover
-                  src={lesson.cover_image_url}
-                  icon={<PlaceholderIcon />}
-                  sizes="(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw"
-                  className="-mx-4 -mt-4 mb-2 rounded-t-[14px]"
-                />
-                <div className="flex items-center justify-between gap-2">
-                  {lesson.level ? (
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${LEVEL_COLORS[lesson.level] ?? 'bg-slate-50 text-slate-500 border-slate-200'}`}>
-                      {lesson.level}
-                    </span>
-                  ) : <span />}
-                  <span className="flex items-center gap-1 text-xs text-slate-400">
-                    <LayoutList className="w-3.5 h-3.5" />
-                    {lesson.activity_count} {lesson.activity_count === 1 ? 'activity' : 'activities'}
-                  </span>
-                </div>
-                <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-violet-700 transition-colors">
-                  {lesson.title}
-                </p>
-                {lesson.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {lesson.tags.slice(0, 3).map(tag => (
-                      <span key={tag} className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <div className="flex justify-end mt-1">
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
-                </div>
-              </Link>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* ── Section 3: My Favourites ──────────────────────────────────────────── */}
-      <MyFavouritesSection mechanics={mechanics} initialFavoriteIds={favoriteMechanicIds} />
+      <DashboardToday greeting={greeting} name={name} students={studentsCount} last={last} />
 
       {/* ── Section 4: My Programs + Recent Lessons ──────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -330,6 +269,79 @@ export default async function DashboardPage() {
           )}
         </section>
       </div>
+
+      {/* ── Section 1: Lesson Board ───────────────────────────────────────────── */}
+      <section>
+        <LessonBoardBanner lessons={allLessons} />
+      </section>
+
+      {/* ── Section 2: Discover Lessons ───────────────────────────────────────── */}
+      {discoverLessons.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-xl font-bold text-slate-800">Discover Lessons</h2>
+              <p className="text-sm text-slate-400 mt-0.5">Fresh public lessons from other tutors</p>
+            </div>
+            <Link
+              href="/public-lessons"
+              className="flex items-center gap-1 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors shrink-0"
+            >
+              See all <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {discoverLessons.map(lesson => {
+              const PlaceholderIcon = lessonIconFromTags(lesson.tags)
+              return (
+              <Link
+                key={lesson.id}
+                href={`/lessons/${lesson.slug}`}
+                className="group flex flex-col gap-2 bg-white border-2 border-slate-100 rounded-2xl p-4
+                  hover:border-violet-200 hover:shadow-md transition-all duration-150"
+              >
+                <LessonCover
+                  src={lesson.cover_image_url}
+                  icon={<PlaceholderIcon />}
+                  sizes="(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw"
+                  className="-mx-4 -mt-4 mb-2 rounded-t-[14px]"
+                />
+                <div className="flex items-center justify-between gap-2">
+                  {lesson.level ? (
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${LEVEL_COLORS[lesson.level] ?? 'bg-slate-50 text-slate-500 border-slate-200'}`}>
+                      {lesson.level}
+                    </span>
+                  ) : <span />}
+                  <span className="flex items-center gap-1 text-xs text-slate-400">
+                    <LayoutList className="w-3.5 h-3.5" />
+                    {lesson.activity_count} {lesson.activity_count === 1 ? 'activity' : 'activities'}
+                  </span>
+                </div>
+                <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-violet-700 transition-colors">
+                  {lesson.title}
+                </p>
+                {lesson.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {lesson.tags.slice(0, 3).map(tag => (
+                      <span key={tag} className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="flex justify-end mt-1">
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
+                </div>
+              </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── Section 3: My Favourites ──────────────────────────────────────────── */}
+      <MyFavouritesSection mechanics={mechanics} initialFavoriteIds={favoriteMechanicIds} />
+
     </div>
   )
 }

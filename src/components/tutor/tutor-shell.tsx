@@ -25,16 +25,22 @@ import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
 import { OnboardingTour } from '@/components/onboarding/onboarding-tour'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 
-const NAV_ITEMS = [
-  { href: '/tutor/dashboard',     label: 'Dashboard',    icon: LayoutDashboard },
-  { href: '/tutor/programs',      label: 'Programs',     icon: BookOpen },
-  { href: '/tutor/lessons',       label: 'My Lessons',   icon: GraduationCap },
-  { href: '/tutor/history',       label: 'Lesson history', icon: History },
-  { href: '/tutor/content-sets',  label: 'Activities',   icon: Library },
-  { href: '/public-lessons',             label: 'Public Lessons', icon: Globe },
-  { href: '/blog',                label: 'Blog',          icon: Newspaper },
-  { href: '/teaching-lab',        label: 'Teaching Lab', icon: FlaskConical },
-  { href: '/tutor/settings',      label: 'Settings',     icon: Settings },
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard }
+
+// Grouped menu (2026-12-25 redesign): what a teacher does most comes first.
+const TEACH: NavItem[] = [
+  { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/tutor/history',   label: 'Lesson history', icon: History },
+]
+const CONTENT: NavItem[] = [
+  { href: '/tutor/lessons',      label: 'My Lessons', icon: GraduationCap },
+  { href: '/tutor/programs',     label: 'Programs',   icon: BookOpen },
+  { href: '/tutor/content-sets', label: 'Activities', icon: Library },
+]
+const EXPLORE: NavItem[] = [
+  { href: '/public-lessons', label: 'Public Lessons', icon: Globe },
+  { href: '/teaching-lab',   label: 'Teaching Lab',   icon: FlaskConical },
+  { href: '/blog',           label: 'Blog',           icon: Newspaper },
 ]
 
 interface Props {
@@ -52,12 +58,17 @@ interface Props {
 }
 
 export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, autoStartTour, showSchoolLink = false, showStudentsLink = false, children }: Props) {
-  const withStudents = showStudentsLink
-    ? [NAV_ITEMS[0], { href: '/tutor/students', label: 'Students', icon: Users }, ...NAV_ITEMS.slice(1)]
-    : NAV_ITEMS
-  const navItems = showSchoolLink
-    ? [{ href: '/school', label: 'School', icon: Building2 }, ...withStudents]
-    : withStudents
+  const teach: NavItem[] = [
+    ...(showSchoolLink ? [{ href: '/school', label: 'School', icon: Building2 }] : []),
+    TEACH[0],
+    ...(showStudentsLink ? [{ href: '/tutor/students', label: 'Students', icon: Users }] : []),
+    TEACH[1],
+  ]
+  const groups: { title: string; items: NavItem[] }[] = [
+    { title: 'Teach', items: teach },
+    { title: 'Content', items: CONTENT },
+    { title: 'Explore', items: EXPLORE },
+  ]
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -90,26 +101,36 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
-        {navItems.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + '/')
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={closeMobile}
-              data-tour={tourEnabled && href === '/public-lessons' ? 'nav-public-lessons' : undefined}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                active
-                  ? 'bg-violet-600 text-white'
-                  : 'text-violet-300 hover:bg-violet-800/60 hover:text-white'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              {label}
-            </Link>
-          )
-        })}
+      <nav className="flex-1 px-3 py-4 space-y-5">
+        {groups.map(group => (
+          <div key={group.title}>
+            <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{group.title}</p>
+            <div className="space-y-0.5">
+              {group.items.map(({ href, label, icon: Icon }) => {
+                const active = pathname === href || pathname.startsWith(href + '/')
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={closeMobile}
+                    data-tour={tourEnabled && href === '/public-lessons' ? 'nav-public-lessons' : undefined}
+                    className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      active
+                        ? 'bg-white/10 text-white'
+                        : 'text-violet-200/80 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-gradient-to-b from-fuchsia-400 to-violet-400" />}
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-900/40' : 'bg-white/5 text-violet-300 group-hover:text-white'}`}>
+                      <Icon className="w-4 h-4 shrink-0" />
+                    </span>
+                    {label}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* User footer */}
@@ -132,6 +153,14 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
             )}
           </div>
         </div>
+        <Link
+          href="/tutor/settings"
+          onClick={closeMobile}
+          className={`flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors ${pathname.startsWith('/tutor/settings') ? 'bg-white/10 text-white' : 'text-violet-200/80 hover:bg-white/5 hover:text-white'}`}
+        >
+          <Settings className="w-4 h-4 shrink-0" />
+          Settings
+        </Link>
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-violet-300 hover:bg-violet-800/60 hover:text-white transition-colors"
@@ -144,7 +173,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
   )
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 min-h-screen">
 
       {/* ── Desktop sidebar ───────────────────────────────────────────────────── */}
       {/* Fixed (not a flex sibling of main) so its height always spans the
@@ -152,7 +181,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
           shorter than the viewport (e.g. Settings) no longer forces the
           whole layout to stretch to fill it. Pages taller than the viewport
           scroll the document normally; this sidebar just stays pinned. */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-violet-950 text-white flex-col overflow-y-auto">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white flex-col overflow-y-auto">
         <SidebarContent tourEnabled />
       </aside>
 
