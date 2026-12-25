@@ -1,8 +1,10 @@
 'use client'
 
-import { Ear, Headphones } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, Ear } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { isLessonImageUrl } from '@/lib/lesson-images'
+import { AudioPlayButton } from '@/components/play/audio-play-button'
 
 export interface SheetQuestion { question: string; options: string[]; correctIndex: number }
 export interface SheetBlock {
@@ -10,62 +12,70 @@ export interface SheetBlock {
   label: string
   audio_url?: string
   image_url?: string
-  /** What the recording says — the host reads it aloud when there is none. */
+  /** What the recording says — shown to the host only, under the screen. */
   script?: string
   questions?: SheetQuestion[]
-  /** Answer when there are no options (Listen & Type, Listen & Match). */
-  answer?: string
+  /** Listen & Type: the phrase students type (or build from tiles). */
+  typed?: { answer: string; tiles?: boolean }
 }
 
-/** The host's copy of the listening task: every recording to play, the
- *  picture, and the questions / options as students get them (right one in
- *  green; students see the options in their own shuffled order). */
-export function ListeningSheet({ blocks, note }: { blocks: SheetBlock[]; note?: string }) {
-  if (blocks.length === 0) return null
+/** Listening tasks in the host's «Student view» phone: the student's screen
+ *  for one recording at a time (‹ › to browse — each student is on their own
+ *  one), the recording playable, the right option marked for the host. */
+export function ListeningStudentPreview({ blocks, activityKey }: { blocks: SheetBlock[]; activityKey: string }) {
+  const [n, setN] = useState(0)
+  useEffect(() => { setN(0) }, [activityKey])
+  const b = blocks[Math.min(n, blocks.length - 1)]
+  if (!b) return <p className="p-6 text-sm text-slate-400">No tasks in this activity.</p>
   return (
-    <details className="group rounded-2xl border border-slate-200 bg-white">
-      <summary className="flex items-center gap-2 px-4 py-3 cursor-pointer select-none text-sm font-semibold text-slate-700">
-        <Headphones className="w-4 h-4 text-sky-600" />
-        What students see · play the recordings
-        <span className="text-xs font-normal text-slate-400">({blocks.length})</span>
-        <span className="ml-auto text-xs font-normal text-slate-400 group-open:hidden">Show</span>
-        <span className="ml-auto text-xs font-normal text-slate-400 hidden group-open:inline">Hide</span>
-      </summary>
-      <div className="border-t border-slate-100 px-4 py-3 space-y-4">
-        {note && <p className="text-xs text-slate-500">{note}</p>}
-        {blocks.map(b => (
-          <div key={b.key} className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{b.label}</p>
-            <div className="flex flex-wrap items-start gap-3">
-              {isLessonImageUrl(b.image_url) && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.image_url} alt="" className="w-32 h-24 object-cover rounded-lg border border-slate-200" />
-              )}
-              <div className="flex-1 min-w-[14rem] space-y-2">
-                {isLessonAudioUrl(b.audio_url)
-                  ? <audio controls preload="none" src={b.audio_url} className="h-9 w-full max-w-md" />
-                  : <p className="flex items-center gap-1.5 text-xs font-semibold text-sky-700"><Ear className="w-3.5 h-3.5" /> No recording — you read it aloud</p>}
-                {b.script?.trim() && (
-                  <p className="whitespace-pre-line text-xs text-slate-500 border-l-2 border-slate-200 pl-2">{b.script}</p>
-                )}
-                {b.answer && <p className="text-sm">→ <span className="font-semibold text-emerald-700">{b.answer}</span></p>}
-              </div>
-            </div>
-            {b.questions?.map((q, n) => (
-              <div key={n} className="rounded-xl bg-slate-50 px-3 py-2 space-y-1.5">
-                <p className="text-sm font-medium text-slate-800">{q.question}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {q.options.map((o, k) => (
-                    <span key={k} className={`px-2.5 py-1 rounded-lg border text-sm ${
-                      k === q.correctIndex ? 'border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold' : 'border-slate-200 bg-white text-slate-600'
-                    }`}>{o}</span>
-                  ))}
+    <div className="flex-1 flex flex-col">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-slate-900">
+        <button type="button" onClick={() => setN(i => Math.max(0, i - 1))} disabled={n === 0} aria-label="Previous"
+          className="p-1 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-30"><ChevronLeft className="w-4 h-4" /></button>
+        <span className="text-xs font-semibold text-slate-300">{b.label} · {n + 1} of {blocks.length}</span>
+        <button type="button" onClick={() => setN(i => Math.min(blocks.length - 1, i + 1))} disabled={n >= blocks.length - 1} aria-label="Next"
+          className="p-1 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-30"><ChevronRight className="w-4 h-4" /></button>
+      </div>
+      <div key={b.key} className="flex-1 px-4 py-4 space-y-4">
+        {isLessonImageUrl(b.image_url) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={b.image_url} alt="" className="w-full max-h-40 object-cover rounded-2xl" />
+        )}
+        {isLessonAudioUrl(b.audio_url) ? (
+          <AudioPlayButton url={b.audio_url} lang="en" />
+        ) : (
+          <div className="flex items-center gap-2 rounded-2xl border border-sky-700 bg-sky-900/30 px-4 py-4 text-sky-200 text-sm font-semibold">
+            <Ear className="w-5 h-5 shrink-0" /> Listen to your teacher.
+          </div>
+        )}
+        {b.typed && (
+          <div className="space-y-2">
+            <p className="text-sm text-slate-400">{b.typed.tiles ? 'Build what you hear from the tiles.' : 'Type what you hear.'}</p>
+            <div className="rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-sm text-slate-500">…</div>
+            <p className="text-xs text-emerald-400">Answer: <span className="font-semibold">{b.typed.answer}</span></p>
+          </div>
+        )}
+        {b.questions?.map((q, k) => (
+          <div key={k} className="space-y-2">
+            <p className="text-base font-semibold text-white">{q.question}</p>
+            <div className="space-y-2">
+              {q.options.map((o, j) => (
+                <div key={j} className={`px-4 py-3 rounded-2xl border text-sm font-semibold ${
+                  j === q.correctIndex ? 'border-emerald-600 bg-slate-800 text-slate-100' : 'border-slate-600 bg-slate-800 text-slate-100'
+                }`}>
+                  {o}{j === q.correctIndex && <span className="ml-2 text-xs font-normal text-emerald-400">✓ right</span>}
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         ))}
+        {b.script?.trim() && (
+          <div className="rounded-xl border border-dashed border-slate-700 px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-slate-500 mb-1">Script · only you see this</p>
+            <p className="whitespace-pre-line text-xs text-slate-400">{b.script}</p>
+          </div>
+        )}
       </div>
-    </details>
+    </div>
   )
 }

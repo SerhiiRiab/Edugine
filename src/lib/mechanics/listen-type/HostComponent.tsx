@@ -4,7 +4,6 @@ import { Ear, Volume2 } from 'lucide-react'
 import { displayAnswer, primaryAnswer } from '@/lib/self-test/grading'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
-import { ListeningSheet } from '@/lib/mechanics/listen-quiz/listening-sheet'
 
 export interface ListenTypeHostItem { id: string; text: string; audio_url?: string; tiles?: boolean }
 
@@ -39,9 +38,6 @@ export function ListenTypeHostPanel(props: Props) {
           </ol>
         </div>
       )}
-      <ListeningSheet
-        note="Students hear each phrase and type it (or build it from tiles)."
-        blocks={props.items.map((it, n) => ({ key: it.id, label: `Phrase ${n + 1}${it.tiles ? ' · tiles' : ''}`, audio_url: it.audio_url, answer: displayAnswer(it.text) }))} />
       <QuizIndividualHostPanel
         {...props}
         renderTask={it => (

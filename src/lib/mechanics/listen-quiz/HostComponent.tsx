@@ -3,13 +3,12 @@
 import { Ear, Volume2 } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
-import { ListeningSheet, type SheetBlock } from './listening-sheet'
+import type { SheetBlock } from './listening-sheet'
+import { matchPool } from '@/lib/mechanics/listen-match/core'
 
 export interface ListenQuizHostItem { id: string; question: string; options: string[]; correctIndex: number; audio_url?: string; script?: string; image_url?: string }
 
 interface Props {
-  /** Shapes the host's «What students see» sheet; the live view is the same. */
-  kind: 'listen_quiz' | 'listen_choose' | 'listen_match'
   participants: QuizHostParticipant[]
   items: ListenQuizHostItem[]
   isLastActivity: boolean
@@ -25,7 +24,6 @@ interface Props {
  *  recording are shown on top as a script to read aloud. */
 export function ListenQuizHostPanel(props: Props) {
   const unrecorded = props.items.filter(it => it.script?.trim() && !isLessonAudioUrl(it.audio_url))
-  const { kind, ...panel } = props
   return (
     <div className="space-y-4">
       {unrecorded.length > 0 && (
@@ -38,12 +36,8 @@ export function ListenQuizHostPanel(props: Props) {
           ))}
         </div>
       )}
-      <ListeningSheet blocks={sheetBlocks(kind, props.items)}
-        note={kind === 'listen_match'
-          ? `Students hear the recordings one by one and pick from the words still left (always at least 3): ${props.items[0]?.options.join(' · ') ?? ''}`
-          : 'Options are shuffled for each student.'} />
       <QuizIndividualHostPanel
-        {...panel}
+        {...props}
         renderTask={it => (
           <span className="inline-flex items-center gap-2 text-slate-200">
             {isLessonAudioUrl(it.audio_url) ? <Volume2 className="w-4 h-4 shrink-0" /> : <Ear className="w-4 h-4 shrink-0" />}
@@ -64,11 +58,18 @@ export function ListenQuizHostPanel(props: Props) {
   )
 }
 
-/** The host's sheet: Listening Quiz one block per clip (its questions under
+/** The host's Student view: Listening Quiz one block per clip (its questions under
  *  it), Listen & Choose one per phrase, Listen & Match one per recording. */
-export function sheetBlocks(kind: Props['kind'], items: ListenQuizHostItem[]): SheetBlock[] {
+export function sheetBlocks(kind: 'listen_quiz' | 'listen_choose' | 'listen_match', items: ListenQuizHostItem[]): SheetBlock[] {
   if (kind === 'listen_match') {
-    return items.map((it, n) => ({ key: it.id, label: `Recording ${n + 1}`, audio_url: it.audio_url, script: it.script, answer: it.options[it.correctIndex] }))
+    // The options of recording n as a student gets them (matchPool), in editor order.
+    return items.map((it, n) => {
+      const pool = matchPool(items.length, n, `preview:${n}`)
+      return {
+        key: it.id, label: `Recording ${n + 1}`, audio_url: it.audio_url, script: it.script,
+        questions: [{ question: 'Which one is it?', options: pool.map(i => it.options[i]), correctIndex: pool.indexOf(n) }],
+      }
+    })
   }
   const q = (it: ListenQuizHostItem) => ({ question: it.question || 'What did you hear?', options: it.options, correctIndex: it.correctIndex })
   if (kind === 'listen_choose') {

@@ -52,7 +52,9 @@ import { MultipleChoiceVotePlayerPanel } from '@/lib/mechanics/multiple-choice/P
 import { FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
 import { SentenceBuilderHostPanel } from '@/lib/mechanics/sentence-builder/HostComponent'
 import { ListenTypeHostPanel } from '@/lib/mechanics/listen-type/HostComponent'
-import { ListenQuizHostPanel } from '@/lib/mechanics/listen-quiz/HostComponent'
+import { ListenQuizHostPanel, sheetBlocks } from '@/lib/mechanics/listen-quiz/HostComponent'
+import { ListeningStudentPreview } from '@/lib/mechanics/listen-quiz/listening-sheet'
+import { displayAnswer } from '@/lib/self-test/grading'
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { HostCallButton } from '@/components/tutor/host-call-button'
 import { FindTheMistakeHostPanel } from '@/lib/mechanics/find-the-mistake/HostComponent'
@@ -430,6 +432,9 @@ function activityMechanicName(activity: Pick<LessonActivity, 'mechanic_id' | 'di
     MECHANIC_NAMES[activity.mechanic_id] ?? activity.mechanic_id,
   )
 }
+
+/** Listening tasks: the Student view phone lets the host browse and play them. */
+const LISTENING = new Set(['listen_type', 'listen_quiz', 'listen_choose', 'listen_match'])
 
 export function SessionHostView({ session, lesson, invitePanel, vocabulary = [], vocabularyAfter = 1, hostTips }: Props) {
   const isLesson = !!lesson && !!lesson.id
@@ -4503,10 +4508,23 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             <div className="flex items-center gap-2 mb-3">
               <Eye className="w-4 h-4 text-slate-400" />
               <p className="text-sm font-semibold text-slate-500">What students see right now</p>
-              <span className="text-xs text-slate-400">(preview — not interactive)</span>
+              <span className="text-xs text-slate-400">{LISTENING.has(currentMechanicId ?? '') ? '(each student is on their own task: browse them with ‹ › and play the recordings)' : '(preview — not interactive)'}</span>
             </div>
             <div className="mx-auto w-full max-w-sm rounded-[2rem] border-8 border-slate-800 bg-slate-950 shadow-xl overflow-hidden">
-              <div className="h-[560px] overflow-y-auto flex flex-col pointer-events-none select-none">
+              <div className={`h-[560px] overflow-y-auto flex flex-col ${LISTENING.has(currentMechanicId ?? '') ? '' : 'pointer-events-none select-none'}`}>
+                {/* Listening: browse the tasks and play the recordings */}
+                {currentMechanicId === 'listen_type' && (
+                  <ListeningStudentPreview activityKey={`${currentActivityIndex}`}
+                    blocks={currentActivityItems.map((i, n) => ({ key: i.id, label: 'Phrase', audio_url: i.audio_url, typed: { answer: displayAnswer(i.text ?? ''), tiles: i.tiles } }))} />
+                )}
+                {(currentMechanicId === 'listen_quiz' || currentMechanicId === 'listen_choose') && (
+                  <ListeningStudentPreview activityKey={`${currentActivityIndex}`}
+                    blocks={sheetBlocks(currentMechanicId, currentActivityItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, image_url: i.image_url, script: currentMechanicId === 'listen_choose' ? i.text : i.script })))} />
+                )}
+                {currentMechanicId === 'listen_match' && (
+                  <ListeningStudentPreview activityKey={`${currentActivityIndex}`}
+                    blocks={sheetBlocks('listen_match', currentActivityItems.map((i, n) => ({ id: i.id, question: '', script: i.text ?? '', audio_url: i.audio_url, options: currentActivityItems.map(x => matchTarget(x)), correctIndex: n })))} />
+                )}
                 {isSceneImageVisible(currentMechanicId, 'student', sceneState) && (
                   <SceneImage src={sceneImageUrl} className="w-full max-w-64 mx-auto pt-4" />
                 )}
@@ -5100,7 +5118,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {/* ── LISTENING QUIZ — the option each student picked ───────── */}
             {(currentMechanicId === 'listen_quiz' || currentMechanicId === 'listen_choose') && (
               <ListenQuizHostPanel
-                kind={currentMechanicId === 'listen_choose' ? 'listen_choose' : 'listen_quiz'}
                 participants={participants}
                 items={currentActivityItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, image_url: i.image_url, script: currentMechanicId === 'listen_choose' ? i.text : i.script }))}
                 isLastActivity={isLastActivity}
@@ -5115,7 +5132,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {/* ── LISTEN & MATCH — the word each student matched ─────────── */}
             {currentMechanicId === 'listen_match' && (
               <ListenQuizHostPanel
-                kind="listen_match"
                 participants={participants}
                 items={currentActivityItems.map((i, n) => ({
                   id: i.id, question: `Recording ${n + 1}`, script: i.text ?? '', audio_url: i.audio_url,
