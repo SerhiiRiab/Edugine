@@ -15,11 +15,11 @@ export function sniffImage(bytes: Uint8Array): ImageKind | null {
 }
 
 export type ImageRequest =
-  | { ok: true; target: 'cover' | { activity: string }; bytes: Uint8Array; kind: ImageKind }
+  | { ok: true; target: 'cover' | { activity: string; item?: number }; bytes: Uint8Array; kind: ImageKind }
   | { ok: false; error: string }
 
 export function readImageRequest(body: unknown): ImageRequest {
-  const b = (body ?? {}) as { target?: unknown; image?: unknown }
+  const b = (body ?? {}) as { target?: unknown; image?: unknown; item?: unknown }
   if (typeof b.target !== 'string' || !b.target) return { ok: false, error: '"target" must be "cover" or an activity id.' }
   if (typeof b.image !== 'string' || !b.image) return { ok: false, error: '"image" must be the picture as base64 (WebP or JPEG).' }
   const raw = b.image.replace(/^data:image\/[a-z]+;base64,/, '')
@@ -28,5 +28,8 @@ export function readImageRequest(body: unknown): ImageRequest {
   if (bytes.length > IMAGE_API_MAX_BYTES) return { ok: false, error: `The image is ${Math.round(bytes.length / 1024)} KB; the maximum is ${IMAGE_API_MAX_BYTES / 1024} KB. Compress it first (WebP, 1280–1920 px).` }
   const kind = sniffImage(bytes)
   if (!kind) return { ok: false, error: 'Only WebP or JPEG images are accepted.' }
-  return { ok: true, target: b.target === 'cover' ? 'cover' : { activity: b.target }, bytes, kind }
+  if (b.item !== undefined && (!Number.isInteger(b.item) || (b.item as number) < 1 || b.target === 'cover')) {
+    return { ok: false, error: '"item" must be an item number (from 1) of an activity.' }
+  }
+  return { ok: true, target: b.target === 'cover' ? 'cover' : { activity: b.target, ...(b.item !== undefined ? { item: b.item as number } : {}) }, bytes, kind }
 }

@@ -39,7 +39,7 @@ export function ListenQuizHostPanel(props: Props) {
         renderTask={it => (
           <span className="inline-flex items-center gap-2 text-slate-200">
             {isLessonAudioUrl(it.audio_url) ? <Volume2 className="w-4 h-4 shrink-0" /> : <Ear className="w-4 h-4 shrink-0" />}
-            {it.question}
+            {it.question || 'What did you hear?'}
           </span>
         )}
         renderCorrect={it => it.options[it.correctIndex] ?? ''}

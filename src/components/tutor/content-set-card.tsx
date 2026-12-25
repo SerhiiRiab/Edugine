@@ -126,6 +126,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     Icon: Headphones,
     classes: 'bg-sky-100 text-sky-700 border-sky-200',
   },
+  listen_choose: {
+    label: 'Listen & Choose',
+    Icon: Headphones,
+    classes: 'bg-cyan-100 text-cyan-700 border-cyan-200',
+  },
   find_the_mistake: {
     label: 'Find the Mistake',
     Icon: MousePointerClick,

@@ -28,6 +28,7 @@ import { wordCardsDefinition } from './word-cards'
 import { sentenceBuilderDefinition } from './sentence-builder'
 import { listenTypeDefinition } from './listen-type'
 import { listenQuizDefinition } from './listen-quiz'
+import { listenChooseDefinition } from './listen-choose'
 import { findTheMistakeDefinition } from './find-the-mistake'
 
 // Central registry — add new mechanics here as they are implemented.
@@ -61,6 +62,7 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   sentence_builder:   sentenceBuilderDefinition   as MechanicDefinition,
   listen_type:        listenTypeDefinition        as MechanicDefinition,
   listen_quiz:        listenQuizDefinition        as MechanicDefinition,
+  listen_choose:      listenChooseDefinition      as MechanicDefinition,
   find_the_mistake:   findTheMistakeDefinition    as MechanicDefinition,
 }
 

@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/client'
 import { createSession } from '@/lib/actions/sessions'
 import { bulkCreateContentItems, createContentItem, deleteContentItem, updateContentItem } from '@/lib/actions/content-sets'
 import { BulkImportModal } from '@/components/tutor/bulk-import-modal'
+import { ImageUploadField } from '@/components/tutor/image-upload-field'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import { LESSON_AUDIO_ACCEPT, LESSON_AUDIO_BUCKET, LESSON_AUDIO_MAX_BYTES, isLessonAudioUrl, sniffAudio } from '@/lib/lesson-audio'
 import { listenQuizDefinition } from './index'
 import { clipStarts } from './core'
@@ -19,7 +21,7 @@ import { clipStarts } from './core'
 
 interface ContentSet { id: string; title: string; mechanic_id: string }
 interface RawItem { id: string; position: number; data: Record<string, unknown> }
-interface Row { id: string; question: string; options: string[]; correct: number; audio: string; script: string }
+interface Row { id: string; question: string; options: string[]; correct: number; audio: string; image: string; script: string }
 
 function toRow(i: RawItem): Row {
   const options = Array.isArray(i.data.options) ? (i.data.options as unknown[]).map(String) : ['', '']
@@ -29,6 +31,7 @@ function toRow(i: RawItem): Row {
     options,
     correct: Number.isInteger(i.data.correctIndex) ? (i.data.correctIndex as number) : 0,
     audio: isLessonAudioUrl(i.data.audio_url) ? i.data.audio_url : '',
+    image: isLessonImageUrl(i.data.image_url) ? i.data.image_url : '',
     script: typeof i.data.script === 'string' ? i.data.script : '',
   }
 }
@@ -37,6 +40,7 @@ function toData(r: Row, startsClip: boolean): Record<string, unknown> {
   const options = r.options.map(o => o.trim())
   const d: Record<string, unknown> = { question: r.question.trim(), options, correctIndex: Math.min(r.correct, options.length - 1) }
   if (r.audio) d.audio_url = r.audio
+  if (r.image) d.image_url = r.image
   if (startsClip) d.script = r.script.trim() || '…'
   return d
 }
@@ -201,6 +205,9 @@ export function ListenQuizContentEditor({ set, initialItems }: { set: ContentSet
                 )}
               </div>
             </div>
+
+            <ImageUploadField key={`img-${head.id}`} label="Picture for this recording" initialUrl={head.image || null}
+              onSave={async url => { await saveWith(head.id, { image: url ?? '' }); return {} }} />
 
             <ol className="space-y-3">
               {clip.rows.map(r => (

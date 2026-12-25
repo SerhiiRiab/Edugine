@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Ear, X } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
 import { QuizHeader, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import { Stats } from '@/lib/mechanics/sentence-builder/PlayerComponent'
@@ -14,9 +15,12 @@ export interface ListenQuizLiveItem {
   options: string[]
   correctIndex: number
   audio_url?: string
+  image_url?: string
+  /** First question of a recording (Listen & Choose: every item). */
+  clip_start?: boolean
 }
 
-/** Live Listening Quiz: the clip stays on top while its questions change
+/** Live Listening Quiz (and Listen & Choose, one recording per item, no question → «What did you hear?»): the clip stays on top while its questions change
  *  (it plays by itself once per clip); pick an option, see right / wrong. */
 export function ListenQuizPlayerPanel(props: IndividualQuizPanelProps<ListenQuizLiveItem>) {
   const { items, activityIndex } = props
@@ -31,6 +35,14 @@ export function ListenQuizPlayerPanel(props: IndividualQuizPanelProps<ListenQuiz
     [item, props.participantId],
   )
   const audio = item && isLessonAudioUrl(item.audio_url) ? item.audio_url : null
+  // The picture belongs to the recording: look back to its first question.
+  const image = useMemo(() => {
+    for (let i = quiz.currentIndex; i >= 0; i--) {
+      if (isLessonImageUrl(items[i]?.image_url)) return items[i].image_url as string
+      if (items[i]?.clip_start) return null
+    }
+    return null
+  }, [items, quiz.currentIndex])
   const checked = quiz.lastResult !== null
 
   function choose(i: number) {
@@ -44,6 +56,10 @@ export function ListenQuizPlayerPanel(props: IndividualQuizPanelProps<ListenQuiz
       <QuizHeader {...props} score={quiz.score} currentIndex={quiz.currentIndex} total={items.length} />
 
       <div className="flex-1 flex flex-col px-4 py-4 gap-5 overflow-y-auto">
+        {item && image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" className="w-full max-h-56 object-cover rounded-2xl border border-slate-700" />
+        )}
         {item && (audio ? (
           <AudioPlayButton key={audio} url={audio} lang="en" autoPlay />
         ) : (
@@ -57,7 +73,7 @@ export function ListenQuizPlayerPanel(props: IndividualQuizPanelProps<ListenQuiz
             <motion.div key={`${activityIndex}-${quiz.currentIndex}`}
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }} className="space-y-3">
-              <p className="text-lg font-semibold text-white">{item.question}</p>
+              <p className="text-lg font-semibold text-white">{item.question || 'What did you hear?'}</p>
               <div className="grid gap-2">
                 {order.map(i => {
                   const right = checked && i === item.correctIndex

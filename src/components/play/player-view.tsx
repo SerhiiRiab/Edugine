@@ -165,6 +165,9 @@ interface CardItem {
   // Listen & Type (text = the phrase)
   audio_url?: string
   tiles?: boolean
+  // Listening Quiz / Listen & Choose: a picture; clip_start = first question of a recording
+  image_url?: string
+  clip_start?: boolean
   // Debate Roulette
   topic?: string
   // Hidden Role
@@ -1612,7 +1615,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Listening Quiz */}
-          {currentMechanicId === 'listen_quiz' && participantId && (
+          {(currentMechanicId === 'listen_quiz' || currentMechanicId === 'listen_choose') && participantId && (
             <ListenQuizPlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}
@@ -1624,7 +1627,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
               accumulatedScore={totalScore}
               totalActivities={isLesson ? lesson.activities.length : 1}
               onComplete={handlePanelComplete}
-              items={currentItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url }))}
+              items={currentItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, image_url: i.image_url, clip_start: currentMechanicId === 'listen_choose' || i.clip_start }))}
             />
           )}
 
@@ -2113,7 +2116,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

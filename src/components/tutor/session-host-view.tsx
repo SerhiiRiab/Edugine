@@ -236,6 +236,7 @@ interface CardItem {
   // Listen & Type (text = the phrase)
   audio_url?: string
   tiles?: boolean
+  image_url?: string
   /** Listening Quiz: what the recording says (host only). */
   script?: string
   // Word Bank
@@ -402,6 +403,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   sentence_builder:   'Sentence Builder',
   listen_type:        'Listen & Type',
   listen_quiz:        'Listening Quiz',
+  listen_choose:      'Listen & Choose',
   find_the_mistake:   'Find the Mistake',
   debate_roulette:    'Debate Roulette',
   hidden_role:        'Hidden Role',
@@ -5093,10 +5095,10 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── LISTENING QUIZ — the option each student picked ───────── */}
-            {currentMechanicId === 'listen_quiz' && (
+            {(currentMechanicId === 'listen_quiz' || currentMechanicId === 'listen_choose') && (
               <ListenQuizHostPanel
                 participants={participants}
-                items={currentActivityItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, script: i.script }))}
+                items={currentActivityItems.map(i => ({ id: i.id, question: i.question ?? '', options: i.options ?? [], correctIndex: i.correctIndex ?? 0, audio_url: i.audio_url, script: currentMechanicId === 'listen_choose' ? i.text : i.script }))}
                 isLastActivity={isLastActivity}
                 isAdvancing={isAdvancing}
                 isLesson={isLesson}
@@ -5611,7 +5613,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

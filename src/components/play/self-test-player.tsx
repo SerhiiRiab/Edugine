@@ -51,6 +51,7 @@ const INSTRUCTIONS: Record<string, string> = {
   true_false: 'Правда чи неправда?',
   listen_type: 'Прослухайте й запишіть, що почули.',
   listen_quiz: 'Прослухайте запис і оберіть відповідь.',
+  listen_choose: 'Прослухайте фразу й оберіть відповідь.',
 }
 
 /** «У дужках — підказка» only when the sentence has a (hint): items that
@@ -472,7 +473,8 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
       case 'true_false':
         return { mechanic: 'true_false', value: skip ? null : verdict }
       case 'listen_quiz':
-        return { mechanic: 'listen_quiz', choice: skip ? null : choice }
+      case 'listen_choose':
+        return { mechanic: mechanicId, choice: skip ? null : choice }
       default:
         return { mechanic: 'correct_the_mistake', text: skip ? '' : fixed }
     }
@@ -487,8 +489,12 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 text-lg leading-relaxed">
-        {mechanicId === 'listen_quiz' && item.audio_url ? (
+        {(mechanicId === 'listen_quiz' || mechanicId === 'listen_choose') && item.audio_url ? (
           <div className="space-y-4">
+            {item.image_url && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.image_url} alt="" className="w-full max-h-56 object-cover rounded-xl border border-slate-700" />
+            )}
             <AudioPlayButton url={item.audio_url} lang="uk" autoPlay={item.clip_first === true} />
             <p>{item.question}</p>
             <div className="grid gap-2">

@@ -156,6 +156,7 @@ function validAnswer(a: ItemAnswer): boolean {
     case 'true_false':
       return a.value === null || typeof a.value === 'boolean'
     case 'listen_quiz':
+    case 'listen_choose':
       return a.choice === null || (Number.isInteger(a.choice) && a.choice >= 0 && a.choice < 6)
     default:
       return false
