@@ -120,6 +120,7 @@ import { SortingIndividualHostPanel, SortingSharedHostPanel } from '@/lib/mechan
 import type { SequenceSharedState } from '@/lib/mechanics/sequence/types'
 import { SequenceIndividualHostPanel, SequenceSharedHostPanel, type SequenceRuntimeItem } from '@/lib/mechanics/sequence/HostComponent'
 import { WordCardsHostPanel } from '@/lib/mechanics/word-cards/HostComponent'
+import { UseTheWordHostPanel } from '@/lib/mechanics/use-the-word/HostComponent'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { avatarBg } from '@/lib/avatar-colors'
 
@@ -241,6 +242,7 @@ interface CardItem {
   tiles?: boolean
   image_url?: string
   match?: string
+  task?: string
   /** Listening Quiz: what the recording says (host only). */
   script?: string
   // Word Bank
@@ -422,6 +424,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   sorting:            'Sorting',
   sequence:           'Sequence',
   word_cards:         'Word Cards',
+  use_the_word:       'Use the Word',
 }
 
 /** Mechanic name for an activity; Content Block shows as Reading or Video. */
@@ -5277,6 +5280,20 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               />
             )}
 
+            {/* ── USE THE WORD — individual, answered aloud ─────────────── */}
+            {currentMechanicId === 'use_the_word' && (
+              <UseTheWordHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({ id: i.id, word: i.word ?? '', task: i.task ?? '' }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
             {/* ── WORD CHOICE — individual mode ────────────────────────── */}
             {currentMechanicId === 'word_choice' && currentActivityMode !== 'shared' && (
               <WordChoiceIndividualHostPanel
@@ -5652,7 +5669,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

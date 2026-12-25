@@ -123,6 +123,17 @@ Could you give me a hand? | *Sure, what do you need? | Yes, here is my hand. | N
 значення чи відповіді (2–6). Роздільник — Pipe. Запис до кожної фрази;
 фото — за бажанням (редактор або API). Без запису фразу читає викладач.
 
+## Use the Word
+
+```
+these days | Tell your partner about something you're doing these days that you don't usually do.
+milk | Ask your partner a question about milk with "How much" or "How many".
+```
+
+слово чи фраза | завдання з ним. Учень бачить слово й завдання одразу,
+відповідає усно (напарнику чи викладачу) і тисне «Done». Без балів.
+Для карток «слово → переклад / пояснення» лишається Word Cards.
+
 ## Listen & Match
 
 ```

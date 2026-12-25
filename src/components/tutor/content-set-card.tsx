@@ -131,6 +131,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     Icon: Headphones,
     classes: 'bg-cyan-100 text-cyan-700 border-cyan-200',
   },
+  use_the_word: {
+    label: 'Use the Word',
+    Icon: MessageCircle,
+    classes: 'bg-amber-100 text-amber-700 border-amber-200',
+  },
   listen_match: {
     label: 'Listen & Match',
     Icon: Headphones,

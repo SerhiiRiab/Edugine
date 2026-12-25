@@ -1030,6 +1030,18 @@ the trial card (`#trial`) while there is no request.
   looks back to `clip_start`, tests use `clipStarts`). Editor
   `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
 
+## Use the Word (143, owner 2026-12-25)
+- Split off from Word Cards: Word Cards = flashcards (word → meaning, flip,
+  «Knew it / Didn't know»); **Use the Word** (`use_the_word`, Discussion &
+  Speaking) = a word / phrase + a speaking task, answered **aloud**, «Done
+  → Next», not scored, individual. Item `{ word, task }`, line `word | task`
+  (`lib/mechanics/use-the-word/core.ts`, tested; `fromWordCard` maps
+  `{front, back}`). Live: `UseTheWordPlayerPanel` (reuses the
+  `word_cards_progress` event for the host's «Student sees»),
+  `UseTheWordHostPanel`. Not in tests / homework (not in
+  `RECORDED_MECHANICS`). Write speaking tasks with a word as Use the Word,
+  never as Word Cards.
+
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,
   tutor disagreeing = `student_map_history` rows from lesson/tutor that

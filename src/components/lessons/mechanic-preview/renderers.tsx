@@ -499,6 +499,21 @@ function ListenMatch({ items, hideAnswers }: RendererProps) {
   )
 }
 
+function UseTheWord({ items }: RendererProps) {
+  const cards = items.map(i => i.data as { word?: string; task?: string })
+  if (!cards.length) return <EmptyNote />
+  return (
+    <ol className="space-y-2 text-sm">
+      {cards.map((c, i) => (
+        <li key={i} className="p-2 rounded-lg border border-slate-100 bg-slate-50/50">
+          <span className="font-semibold text-amber-700">{c.word}</span>
+          <span className="text-slate-600"> — {c.task}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function SentenceBuilder({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
   if (!rows.length) return <EmptyNote />
@@ -869,6 +884,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   listen_quiz: ListenQuiz,
   listen_choose: ListenChoose,
   listen_match: ListenMatch,
+  use_the_word: UseTheWord,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
   elevator_pitch: ElevatorPitch,

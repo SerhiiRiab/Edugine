@@ -30,6 +30,7 @@ import { listenTypeDefinition } from './listen-type'
 import { listenQuizDefinition } from './listen-quiz'
 import { listenChooseDefinition } from './listen-choose'
 import { listenMatchDefinition } from './listen-match'
+import { useTheWordDefinition } from './use-the-word'
 import { findTheMistakeDefinition } from './find-the-mistake'
 
 // Central registry — add new mechanics here as they are implemented.
@@ -65,6 +66,7 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   listen_quiz:        listenQuizDefinition        as MechanicDefinition,
   listen_choose:      listenChooseDefinition      as MechanicDefinition,
   listen_match:       listenMatchDefinition       as MechanicDefinition,
+  use_the_word:       useTheWordDefinition        as MechanicDefinition,
   find_the_mistake:   findTheMistakeDefinition    as MechanicDefinition,
 }
 
