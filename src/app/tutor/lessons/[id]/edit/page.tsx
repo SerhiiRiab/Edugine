@@ -5,6 +5,8 @@ import { LessonEditor } from '@/components/tutor/lesson-editor'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { LessonProgramsPanel } from '@/components/tutor/lesson-programs-panel'
+import { LessonHomeworkCard } from '@/components/tutor/lesson-homework-card'
+import { loadHomeworkLink } from '@/lib/homework/lesson-link'
 import { loadSetMapCodes } from '@/lib/map/activity-codes-server'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
@@ -127,8 +129,12 @@ export default async function LessonEditPage({
     ? await loadSetMapCodes(createAdminClient(), activities.map((a) => a.content_set_id))
     : null
 
+  // Per-lesson homework (144); not for student tests; hidden before 144.
+  const homeworkLink = lesson.self_serve ? null : await loadHomeworkLink(id)
+
   return (
     <>
+      {homeworkLink?.parent && <LessonHomeworkCard lessonId={id} link={homeworkLink} />}
       <LessonEditor
         lesson={{
           id: lesson.id,
@@ -156,11 +162,14 @@ export default async function LessonEditPage({
         initialActivities={activities}
         contentSets={contentSets}
       />
-      <LessonProgramsPanel
-        lessonId={id}
-        initialLinked={linkedPrograms}
-        allPrograms={allPrograms}
-      />
+      {homeworkLink && !homeworkLink.parent && <LessonHomeworkCard lessonId={id} link={homeworkLink} />}
+      {!homeworkLink?.parent && (
+        <LessonProgramsPanel
+          lessonId={id}
+          initialLinked={linkedPrograms}
+          allPrograms={allPrograms}
+        />
+      )}
     </>
   )
 }

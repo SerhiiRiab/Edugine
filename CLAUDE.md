@@ -907,18 +907,35 @@ the trial card (`#trial`) while there is no request.
   own, an admin any. The student never sees them; they stay when the tutor
   changes.
 
-## Homework (plan stage 5а / 5б, 137; user stories У7 / В8)
+## Homework (plan stage 5а / 5б, 137; per lesson since 144; user stories У7 / В8)
+- **Per lesson (144, owner 2026-12-25):** every lesson can have **one
+  homework** — a lesson of its own (short, only exercises a student can do
+  alone) with `lessons.homework_for` = the lesson (same owner; unique; not
+  for student tests). Made with «Create homework» in the lesson editor
+  (`components/tutor/lesson-homework-card.tsx` → `createHomeworkLesson`;
+  the homework's own editor shows «This is the homework for …») or the
+  import with `"homework_for": "<lesson id>"` (`homeworkTargetProblem`,
+  `lib/homework/lesson-link.ts`; the export shows `homework_for` /
+  `homework_lesson_id`; edit it with PUT like any lesson). Homework lessons
+  are hidden from lesson lists (tutor lessons, dashboard, program pickers,
+  school lessons → recommendations / coverage: `.is('homework_for', null)`).
+  **Nobody assigns by hand and there is no due date** (owner): every
+  signed-in student who was in a live lesson (a `live_lesson_results` row)
+  gets its homework by itself — `syncAutoHomework` (`lib/homework/server.ts`,
+  pure `autoHomeworkToCreate`, tested) runs when the student's or staff's
+  homework lists / «Мої уроки» load, inserts `homework` rows with
+  `auto = true`, `created_by` = the host of their first such lesson, once
+  per student and homework (unique index; a removed one stays removed;
+  lessons before the homework existed don't count). Guests get none.
+  «Мої уроки» shows «Домашнє: зробити → / продовжити → / виконано · N%»
+  under each lesson (`lessonHomeworkStatus`). Staff: «Homework» on the
+  student pages lists it with «Remove» (`cancelHomework`: the student's
+  tutors, the host, coordinators / admins). «Homework» left the tutor menu;
+  `/tutor/homework` redirects to Students; the old assign form is gone.
+  Content: Claude writes homework for lessons in waves (B1 first).
 - `homework` (lesson, `created_by`, `student_id` XOR `group_id`, note ≤ 500,
-  `due_at`, `cancelled_at`; service role only). Assigned on `/tutor/homework`
-  («Homework» in the tutor menu next to Students; a group or a student) and
-  in «Homework» on the staff student pages (`components/tutor/assign-homework.tsx`,
-  `homework-list.tsx`, `student-homework-section.tsx` → `assignHomework` in
-  `lib/actions/homework.ts`). Who: a student — `canTeachStudent`; a group —
-  its tutor or coordinators / admins. Lessons (`homeworkLessonOptions` /
-  `mayAssignLesson`, `lib/homework/server.ts`): own, shared school programs,
-  coordinators / admins every school lesson; never student tests; refused
-  when the lesson has no scored activity. «Remove» (`cancelHomework`): the
-  person who set it or a coordinator / admin.
+  `due_at`, `cancelled_at`, `auto` (144); service role only). Old manual rows
+  (137, groups too) still show and work.
 - The student: «Домашнє» card on `/student` + the main-action card
   (`nextAction` kind `homework`, after an unanswered trial result, before
   tests), `/student/homework` (open first by due date) and

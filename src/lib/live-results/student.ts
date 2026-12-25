@@ -2,6 +2,7 @@ import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { studentLessons, type ResultRow, type StudentLesson } from './history-core'
+import { lessonHomeworkStatus, type LessonHomeworkStatus } from '@/lib/homework/server'
 
 // Live lessons a signed-in student took part in (2c), from
 // live_lesson_results (106). Read with the student's own client — RLS lets a
@@ -11,6 +12,8 @@ const COLUMNS = 'session_id, lesson_id, activity_index, activity_title, mechanic
 
 export interface StudentLessonView extends StudentLesson {
   title: string
+  /** This lesson's homework for the student (144), if it has one. */
+  homework?: LessonHomeworkStatus
 }
 
 export async function loadStudentLessons(studentId: string, max = 100): Promise<StudentLessonView[]> {
@@ -33,8 +36,10 @@ export async function loadStudentLessons(studentId: string, max = 100): Promise<
     const { data: rows } = await createAdminClient().from('lessons').select('id, title').in('id', ids)
     for (const l of rows ?? []) titles.set(l.id as string, l.title as string)
   }
+  const homework = await lessonHomeworkStatus(studentId, ids)
   return lessons.map(l => ({
     ...l,
     title: (l.lessonId && titles.get(l.lessonId)) || l.activities[0]?.title || 'Урок',
+    ...(l.lessonId && homework.has(l.lessonId) ? { homework: homework.get(l.lessonId) } : {}),
   }))
 }

@@ -687,6 +687,7 @@ export async function fetchLessons({
     .from('lessons')
     .select('id, title, description, language, updated_at, visibility, level, slug, tags, cover_image_url, lesson_activities(id)')
     .eq('owner_id', user.id)
+    .is('homework_for', null) // homework lessons (144) live inside their lesson
     .order('updated_at', { ascending: false })
     .range(offset, offset + limit)
 

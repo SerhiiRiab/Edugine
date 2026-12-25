@@ -23,6 +23,7 @@ export async function loadSchoolLessons<T>(admin: Admin, columns: string): Promi
       .in('owner_id', owners)
       .eq('self_serve', false)
       .eq('is_copy', false)
+      .is('homework_for', null)
       .order('id')
       .range(from, from + PAGE - 1)
     if (error) return null

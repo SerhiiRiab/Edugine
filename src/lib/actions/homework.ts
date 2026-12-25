@@ -5,66 +5,16 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageStudentGroups, canUseTutorCabinet } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canTeachStudent } from '@/lib/tutor/access'
-import { isSchoolStaffMember } from '@/lib/student-groups/server'
-import { homeworkReaches, loadHomework, mayAssignLesson } from '@/lib/homework/server'
-import { cleanNote, dueFromInput, itemCountsForScore } from '@/lib/homework/core'
+import { homeworkReaches, loadHomework } from '@/lib/homework/server'
+import { homeworkTargetProblem } from '@/lib/homework/lesson-link'
+import { itemCountsForScore } from '@/lib/homework/core'
 
-// Homework (137). Staff assign (the student's tutors / coordinators /
-// admins; a group: its tutor or coordinators / admins); the student runs it
+// Homework (137; per lesson since 144): given automatically after a live
+// lesson (syncAutoHomework); staff can only remove it; the student runs it
 // in the self-paced player. Service-role writes after these checks.
 
 type Result = { ok: true } | { ok: false; error: string }
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-export interface AssignInput {
-  lessonId: string
-  target: 'student' | 'group'
-  targetId: string
-  due?: string
-  note?: string
-}
-
-async function mayAssignTo(me: NonNullable<Awaited<ReturnType<typeof getCurrentProfile>>>, target: 'student' | 'group', id: string) {
-  if (target === 'student') return canTeachStudent(me, id)
-  if (canManageStudentGroups(me.role)) return true
-  if (!(await isSchoolStaffMember(me.user.id))) return false
-  const { data } = await createAdminClient().from('student_groups').select('tutor_id').eq('id', id).maybeSingle()
-  return data?.tutor_id === me.user.id
-}
-
-export async function assignHomework(input: AssignInput): Promise<Result> {
-  const me = await getCurrentProfile()
-  if (!me || !canUseTutorCabinet(me.role)) return { ok: false, error: 'Not allowed.' }
-  if (!UUID_RE.test(input.lessonId) || !UUID_RE.test(input.targetId) || (input.target !== 'student' && input.target !== 'group')) {
-    return { ok: false, error: 'Pick a lesson and who it is for.' }
-  }
-  const due = dueFromInput(input.due)
-  if (due === 'invalid') return { ok: false, error: 'Pick a due date within a year.' }
-  if (!(await mayAssignTo(me, input.target, input.targetId))) return { ok: false, error: 'Not your student or group.' }
-  if (!(await mayAssignLesson(me, input.lessonId))) return { ok: false, error: 'You can’t assign this lesson.' }
-
-  const admin = createAdminClient()
-  const { data: acts } = await admin.from('lesson_activities').select('mechanic_id, content_sets(content_items(data))').eq('lesson_id', input.lessonId)
-  type Act = { mechanic_id: string; content_sets: { content_items: { data: Record<string, unknown> }[] } | null }
-  if (!((acts ?? []) as unknown as Act[]).some(a => (a.content_sets?.content_items ?? []).some(i => itemCountsForScore(a.mechanic_id, i.data)))) {
-    return { ok: false, error: 'This lesson has no exercises a student can do alone (Fill the Gap, Word Choice, Correct the Mistake, Sentence Builder, Find the Mistake, True/False, Speed Match, Listen & Type with recordings).' }
-  }
-  const { error } = await admin.from('homework').insert({
-    lesson_id: input.lessonId,
-    created_by: me.user.id,
-    student_id: input.target === 'student' ? input.targetId : null,
-    group_id: input.target === 'group' ? input.targetId : null,
-    due_at: due,
-    note: cleanNote(input.note),
-  })
-  if (error) return { ok: false, error: /homework|relation/i.test(error.message) ? 'Run migration 137 first.' : 'Could not save.' }
-  revalidatePath('/tutor/homework')
-  if (input.target === 'student') {
-    revalidatePath(`/tutor/students/${input.targetId}`)
-    revalidatePath(`/school/students/${input.targetId}`)
-  }
-  return { ok: true }
-}
 
 /** Take it back (the person who set it, or a coordinator / admin). Done work stays in results. */
 export async function cancelHomework(id: string): Promise<Result> {
@@ -72,10 +22,13 @@ export async function cancelHomework(id: string): Promise<Result> {
   if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(id)) return { ok: false, error: 'Not allowed.' }
   const hw = await loadHomework(id)
   if (!hw) return { ok: false, error: 'Not found.' }
-  if (hw.createdBy !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not allowed.' }
+  // The person who set it, coordinators / admins, and (per-lesson homework,
+  // 144) any of the student's tutors.
+  const mayRemove = hw.createdBy === me.user.id || canManageStudentGroups(me.role) || (!!hw.studentId && await canTeachStudent(me, hw.studentId))
+  if (!mayRemove) return { ok: false, error: 'Not allowed.' }
   const { error } = await createAdminClient().from('homework').update({ cancelled_at: new Date().toISOString() }).eq('id', id)
   if (error) return { ok: false, error: 'Could not save.' }
-  revalidatePath('/tutor/homework')
+  if (hw.studentId) { revalidatePath(`/tutor/students/${hw.studentId}`); revalidatePath(`/school/students/${hw.studentId}`) }
   return { ok: true }
 }
 
@@ -170,4 +123,30 @@ export async function finishHomework(sessionId: string): Promise<{ ok: boolean }
   revalidatePath('/student')
   revalidatePath(`/student/homework/${s.homework_id}`)
   return { ok: true }
+}
+
+/**
+ * Per-lesson homework (144): «Create homework» in the lesson editor. A new
+ * private lesson of the same owner, linked with homework_for; the author
+ * then adds exercises in its own editor.
+ */
+export async function createHomeworkLesson(lessonId: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const me = await getCurrentProfile()
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Not allowed.' }
+  const problem = await homeworkTargetProblem(me.user.id, lessonId)
+  if (problem) return { ok: false, error: problem.replace(/^"homework_for": /, '') }
+  const admin = createAdminClient()
+  const { data: parent } = await admin.from('lessons').select('title, language, level').eq('id', lessonId).maybeSingle()
+  if (!parent) return { ok: false, error: 'Not found.' }
+  const { data, error } = await admin.from('lessons').insert({
+    owner_id: me.user.id,
+    title: `${String(parent.title).slice(0, 88)} — Homework`,
+    language: parent.language ?? null,
+    level: parent.level ?? null,
+    visibility: 'private',
+    homework_for: lessonId,
+  }).select('id').single()
+  if (error || !data) return { ok: false, error: /homework_for/.test(error?.message ?? '') ? 'Run migration 144 first.' : 'Could not create.' }
+  revalidatePath(`/tutor/lessons/${lessonId}/edit`)
+  return { ok: true, id: data.id as string }
 }

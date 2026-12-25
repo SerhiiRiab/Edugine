@@ -59,6 +59,7 @@ export default async function DashboardPage() {
       .from('lessons')
       .select('id, title, updated_at, slug, cover_image_url, lesson_activities(id)')
       .eq('owner_id', user!.id)
+      .is('homework_for', null)
       .order('updated_at', { ascending: false })
       .limit(5),
 
@@ -73,6 +74,7 @@ export default async function DashboardPage() {
       .from('lessons')
       .select('id, title')
       .eq('owner_id', user!.id)
+      .is('homework_for', null)
       .order('updated_at', { ascending: false }),
 
     supabase

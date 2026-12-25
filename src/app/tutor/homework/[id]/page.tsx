@@ -24,7 +24,7 @@ export default async function HomeworkAnswersPage({ params, searchParams }: { pa
   const score = scorePercent(review.correct, review.total)
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
-      <Link href="/tutor/homework" className="text-sm text-violet-700 hover:underline">← Homework</Link>
+      <Link href={`/tutor/students/${student}`} className="text-sm text-violet-700 hover:underline">← Student</Link>
       <div>
         <h1 className="text-2xl font-bold text-slate-800">{hw.lessonTitle}</h1>
         <p className="text-sm text-slate-500 mt-1">
