@@ -1,10 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { BookOpen, LayoutList, Plus } from 'lucide-react'
+import { BookOpen, LayoutList, Plus, Users } from 'lucide-react'
 import { ProgramsPageClient } from './programs-page-client'
 import { ProgramCardMenu } from './program-card-menu'
 import { SharedProgramsSection } from '@/components/tutor/shared-programs'
-import { loadSharedPrograms } from '@/lib/programs/shared'
+import { loadProgramShares, loadSharedPrograms } from '@/lib/programs/shared'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canShareSchoolPrograms } from '@/lib/auth/roles'
 
 export default async function ProgramsPage() {
   const supabase = await createClient()
@@ -17,6 +19,10 @@ export default async function ProgramsPage() {
     .order('created_at', { ascending: false })
 
   const shared = await loadSharedPrograms(user!.id)
+
+  // Coordinators / admins: who each program is shared with (114).
+  const me = await getCurrentProfile()
+  const shares = me && canShareSchoolPrograms(me.role) ? await loadProgramShares((raw ?? []).map(p => p.id as string)) : null
 
   const programs = (raw ?? []).map(p => ({
     id: p.id,
@@ -66,6 +72,10 @@ export default async function ProgramsPage() {
               <div className="flex items-center gap-1.5 text-xs text-slate-400 pt-3 border-t border-slate-100 mt-3">
                 <LayoutList className="w-3.5 h-3.5" />
                 {program.lesson_count} {program.lesson_count === 1 ? 'lesson' : 'lessons'}
+                {shares && (() => {
+                  const n = shares.get(program.id)?.length ?? 0
+                  return <span className={`ml-auto inline-flex items-center gap-1 ${n ? 'text-violet-600' : ''}`}><Users className="w-3.5 h-3.5" />{n ? `${n} teacher${n === 1 ? '' : 's'}` : 'Not shared'}</span>
+                })()}
               </div>
             </Link>
             {/* Sibling of the Link (not inside it) so opening the menu never navigates */}

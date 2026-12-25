@@ -9,49 +9,25 @@ import { isSchoolStaff, toRole } from '@/lib/auth/roles'
 
 export interface SharedTutor { id: string; name: string }
 
-export interface SchoolProgram {
-  id: string
-  title: string
-  ownerName: string
-  lessonCount: number
-  sharedWith: SharedTutor[]
-}
-
 function personName(p: { full_name?: unknown; email?: unknown; id: unknown }): string {
   return (p.full_name as string | null) || (p.email as string | null) || (p.id as string)
 }
 
-/** Programs owned by coordinators / admins — the ones the school can share. */
-export async function loadSchoolPrograms(): Promise<SchoolProgram[] | null> {
+/** Who each of these programs is shared with (service role; callers check). Null before 114. */
+export async function loadProgramShares(programIds: string[]): Promise<Map<string, SharedTutor[]> | null> {
+  const out = new Map<string, SharedTutor[]>(programIds.map(id => [id, []]))
+  if (!programIds.length) return out
   const admin = createAdminClient()
-  const { data: owners } = await admin.from('profiles').select('id, full_name, email').in('role', ['coordinator', 'admin'])
-  const ownerName = new Map((owners ?? []).map(o => [o.id as string, personName(o)]))
-  if (ownerName.size === 0) return []
-  const { data: programs } = await admin
-    .from('programs')
-    .select('id, title, tutor_id, program_lessons(lesson_id)')
-    .in('tutor_id', [...ownerName.keys()])
-    .order('title', { ascending: true })
-  const ids = (programs ?? []).map(p => p.id as string)
-  const { data: shares, error } = ids.length
-    ? await admin.from('program_shares').select('program_id, tutor_id').in('program_id', ids)
-    : { data: [] as { program_id: string; tutor_id: string }[], error: null }
-  if (error) return null // before 114
+  const { data: shares, error } = await admin.from('program_shares').select('program_id, tutor_id').in('program_id', programIds)
+  if (error) return null
   const tutorIds = [...new Set((shares ?? []).map(s => s.tutor_id as string))]
   const { data: tutors } = tutorIds.length
     ? await admin.from('profiles').select('id, full_name, email').in('id', tutorIds)
     : { data: [] as { id: string; full_name: string | null; email: string | null }[] }
-  const tutorName = new Map((tutors ?? []).map(t => [t.id as string, personName(t)]))
-  return (programs ?? []).map(p => ({
-    id: p.id as string,
-    title: p.title as string,
-    ownerName: ownerName.get(p.tutor_id as string) ?? '',
-    lessonCount: ((p.program_lessons ?? []) as { lesson_id: string }[]).length,
-    sharedWith: (shares ?? [])
-      .filter(s => s.program_id === p.id)
-      .map(s => ({ id: s.tutor_id as string, name: tutorName.get(s.tutor_id as string) ?? '' }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
-  }))
+  const name = new Map((tutors ?? []).map(t => [t.id as string, personName(t)]))
+  for (const s of shares ?? []) out.get(s.program_id as string)?.push({ id: s.tutor_id as string, name: name.get(s.tutor_id as string) ?? '' })
+  for (const list of out.values()) list.sort((x, y) => x.name.localeCompare(y.name))
+  return out
 }
 
 /** Englobal tutors a program can be shared with (role tutor, marked). */

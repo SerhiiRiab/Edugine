@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookMarked, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -25,7 +25,9 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
-  const groups: { title: string; items: Item[] }[] = [
+  // The new grouped, folding menu is the admin's only (owner, 2026-12-25:
+  // «ми мали зробити меню тільки адміну»); coordinators keep their menu.
+  const adminGroups: { title: string; items: Item[] }[] = [
     // Grouped by the kind of work (owner, 2026-12-25): coordination, sales,
     // content, admin. An item sits where it belongs by topic; admin-only ones
     // just appear for admins inside that group.
@@ -36,6 +38,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       { href: '/school/groups', label: 'Groups', icon: UsersRound },
       { href: '/school/companies', label: 'Companies', icon: Building2 },
       { href: '/school/report', label: 'Report', icon: BarChart3 },
+      { href: '/school/programs', label: 'Teacher programs', icon: BookUser },
       { href: '/school/users', label: 'Users', icon: UserCog },
     ] },
     { title: 'Sales', items: [
@@ -50,7 +53,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ] },
     { title: 'Content', items: [
       { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
-      { href: '/school/programs', label: 'Programs', icon: BookOpen },
+      { href: '/tutor/programs', label: 'Programs', icon: BookOpen },
       { href: '/tutor/content-sets', label: 'Activities', icon: Library },
       ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
       ...(owner ? [
@@ -67,6 +70,26 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   ]
   // Collapsible groups (owner, 2026-12-25): a click on a group's title folds
   // it; remembered on this device. The group of the open page stays open.
+  const coordinatorGroups: { title: string; items: Item[] }[] = [
+    { title: 'Today', items: [
+      { href: '/school', label: 'Home', icon: Home },
+      { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
+      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
+    ] },
+    { title: 'People', items: [
+      { href: '/school/students', label: 'Students', icon: GraduationCap },
+      { href: '/school/groups', label: 'Groups', icon: UsersRound },
+      { href: '/school/companies', label: 'Companies', icon: Building2 },
+      { href: '/school/users', label: 'Users', icon: UserCog },
+    ] },
+    { title: 'Teaching', items: [
+      { href: '/school/programs', label: 'Programs', icon: BookOpen },
+      { href: '/school/report', label: 'Report', icon: BarChart3 },
+      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
+      { href: '/tutor/dashboard', label: 'Lessons', icon: Users },
+    ] },
+  ]
+  const groups = admin ? adminGroups : coordinatorGroups
   // Groups start folded (owner, 2026-12-25); the open page's group opens
   // by itself, and any group — that one too — folds on a click. Groups the
   // person opened are remembered on this device.
@@ -76,7 +99,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     try { setOpened(JSON.parse(localStorage.getItem('school-menu-open') ?? '[]')) } catch { /* ignore */ }
   }, [])
   useEffect(() => { setFoldedHere(null) }, [pathname])
-  const isOpen = (title: string, hasActive: boolean) => opened.includes(title) || (hasActive && foldedHere !== title)
+  const isOpen = (title: string, hasActive: boolean) => !admin || opened.includes(title) || (hasActive && foldedHere !== title)
   const toggle = (title: string, hasActive: boolean) => {
     const nowOpen = isOpen(title, hasActive)
     const next = nowOpen ? opened.filter(t => t !== title) : [...opened, title]
@@ -95,19 +118,23 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
           <span className="block text-[11px] text-violet-300/80">School cabinet</span>
         </span>
       </Link>
-      <nav className="nav-scroll flex-1 space-y-3 overflow-y-auto px-3 py-4">
+      <nav className={admin ? 'nav-scroll flex-1 space-y-3 overflow-y-auto px-3 py-4' : 'flex-1 space-y-5 overflow-y-auto px-3 py-4'}>
         {groups.map(g => {
           const hasActive = g.items.some(i => isActive(i.href))
           const shut = !isOpen(g.title, hasActive)
           const badges = g.items.reduce((n, i) => n + (i.badge ?? 0), 0)
           return (
             <div key={g.title}>
+              {!admin ? (
+                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{g.title}</p>
+              ) : (
               <button type="button" onClick={() => toggle(g.title, hasActive)} aria-expanded={!shut}
                 className="mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70 hover:text-violet-200">
                 <span className="flex-1 text-left">{g.title}</span>
                 {shut && badges > 0 && <span className="rounded-full bg-fuchsia-500 px-1.5 py-0.5 text-[10px] font-bold normal-case tracking-normal text-white">{badges}</span>}
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${shut ? '-rotate-90' : ''}`} />
               </button>
+              )}
               {!shut && (
                 <div className="space-y-0.5">
                   {g.items.map(({ href, label, icon: Icon, badge }) => {
@@ -133,8 +160,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <div className="border-t border-white/10 px-5 py-4">
         <p className="truncate text-sm font-semibold">{name}</p>
         <p className="text-xs text-violet-300/80">{roleLabel}</p>
-        <Link href="/tutor/settings" onClick={() => setOpen(false)} className="mt-3 block text-sm text-violet-300 hover:text-white">Settings</Link>
-        <SignOutButton className="mt-1 text-sm text-violet-300 hover:text-white" redirectTo="/login" label="Sign out" />
+        {admin && <Link href="/tutor/settings" onClick={() => setOpen(false)} className="mt-3 block text-sm text-violet-300 hover:text-white">Settings</Link>}
+        <SignOutButton className={`${admin ? 'mt-1' : 'mt-3'} text-sm text-violet-300 hover:text-white`} redirectTo="/login" label="Sign out" />
       </div>
     </div>
   )

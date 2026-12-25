@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -20,7 +20,6 @@ import {
   Building2,
   Users,
   History,
-  ChevronDown,
 } from 'lucide-react'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
@@ -76,25 +75,6 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
   ]
   const pathname = usePathname()
   const router = useRouter()
-  // Collapsible groups (owner, 2026-12-25), remembered on this device; the
-  // group of the open page stays open.
-  // Groups start folded (owner, 2026-12-25); the open page's group opens
-  // by itself, and any group — that one too — folds on a click. Groups the
-  // person opened are remembered on this device.
-  const [opened, setOpened] = useState<string[]>([])
-  const [foldedHere, setFoldedHere] = useState<string | null>(null)
-  useEffect(() => {
-    try { setOpened(JSON.parse(localStorage.getItem('tutor-menu-open') ?? '[]')) } catch { /* ignore */ }
-  }, [])
-  useEffect(() => { setFoldedHere(null) }, [pathname])
-  const isOpen = (title: string, hasActive: boolean) => opened.includes(title) || (hasActive && foldedHere !== title)
-  const toggleGroup = (title: string, hasActive: boolean) => {
-    const nowOpen = isOpen(title, hasActive)
-    const next = nowOpen ? opened.filter(t => t !== title) : [...opened, title]
-    setOpened(next)
-    setFoldedHere(nowOpen && hasActive ? title : null)
-    try { localStorage.setItem('tutor-menu-open', JSON.stringify(next)) } catch { /* ignore */ }
-  }
   const [mobileOpen, setMobileOpen] = useState(false)
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
 
@@ -126,17 +106,10 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-5">
-        {groups.map(group => {
-          const hasActive = group.items.some(i => pathname === i.href || pathname.startsWith(i.href + '/'))
-          const shut = !isOpen(group.title, hasActive)
-          return (
+        {groups.map(group => (
           <div key={group.title}>
-            <button type="button" onClick={() => toggleGroup(group.title, hasActive)} aria-expanded={!shut}
-              className="mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70 hover:text-violet-200">
-              <span className="flex-1 text-left">{group.title}</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${shut ? '-rotate-90' : ''}`} />
-            </button>
-            {!shut && <div className="space-y-0.5">
+            <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{group.title}</p>
+            <div className="space-y-0.5">
               {group.items.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href || pathname.startsWith(href + '/')
                 return (
@@ -159,10 +132,9 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
                   </Link>
                 )
               })}
-            </div>}
+            </div>
           </div>
-          )
-        })}
+        ))}
       </nav>
 
       {/* User footer */}
@@ -213,7 +185,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
           shorter than the viewport (e.g. Settings) no longer forces the
           whole layout to stretch to fill it. Pages taller than the viewport
           scroll the document normally; this sidebar just stays pinned. */}
-      <aside className="nav-scroll hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white flex-col overflow-y-auto">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white flex-col overflow-y-auto">
         <SidebarContent tourEnabled />
       </aside>
 
