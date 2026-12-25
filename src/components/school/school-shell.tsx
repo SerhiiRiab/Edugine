@@ -67,7 +67,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
           <span className="block text-[11px] text-violet-300/80">School cabinet</span>
         </span>
       </Link>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      <nav className="nav-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {groups.map(g => (
           <div key={g.title}>
             <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{g.title}</p>

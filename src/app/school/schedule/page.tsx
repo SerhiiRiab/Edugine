@@ -23,7 +23,7 @@ const VIEWS = [
   { id: 'days', label: 'Next two weeks' },
   { id: 'week', label: 'Every week' },
   { id: 'groups', label: 'Groups and students' },
-  { id: 'add', label: '+ Add lessons' },
+  { id: 'add', label: '+ Add to schedule' },
 ] as const
 type View = typeof VIEWS[number]['id']
 
