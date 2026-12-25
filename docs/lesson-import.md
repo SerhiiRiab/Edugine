@@ -335,6 +335,7 @@ only. The activity `"id"` is the one `GET /api/lessons/<id>` returns.
 |---|---|
 | `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `description`, `items`; simulations also `scene_image_url`) and `used_in`: every lesson that uses it |
 | `PUT /api/sets/<id>` | replaces its title, items and/or description **in place**; `dry_run` works as for import |
+| `DELETE /api/sets/<id>` | deletes an activity **no lesson uses any more** (e.g. one left in *My Activities* after a lesson PUT replaced it); used in a lesson → 409 with `used_in`; `?dry_run=true` checks only |
 
 ```bash
 curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/sets/<id> > set.json
