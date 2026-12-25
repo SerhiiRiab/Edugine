@@ -50,6 +50,7 @@ const INSTRUCTIONS: Record<string, string> = {
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
   listen_type: 'Прослухайте й запишіть, що почули.',
+  listen_quiz: 'Прослухайте запис і оберіть відповідь.',
 }
 
 /** «У дужках — підказка» only when the sentence has a (hint): items that
@@ -454,6 +455,7 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   const [built, setBuilt] = useState<number[]>([])
   const [tapped, setTapped] = useState<number | null>(null)
   const [verdict, setVerdict] = useState<boolean | null>(null)
+  const [choice, setChoice] = useState<number | null>(null)
 
   function answer(skip: boolean): ItemAnswer {
     switch (mechanicId) {
@@ -469,6 +471,8 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'find_the_mistake', word: skip ? null : tapped }
       case 'true_false':
         return { mechanic: 'true_false', value: skip ? null : verdict }
+      case 'listen_quiz':
+        return { mechanic: 'listen_quiz', choice: skip ? null : choice }
       default:
         return { mechanic: 'correct_the_mistake', text: skip ? '' : fixed }
     }
@@ -483,7 +487,22 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 text-lg leading-relaxed">
-        {mechanicId === 'listen_type' && item.audio_url ? (
+        {mechanicId === 'listen_quiz' && item.audio_url ? (
+          <div className="space-y-4">
+            <AudioPlayButton url={item.audio_url} lang="uk" autoPlay={item.clip_first === true} />
+            <p>{item.question}</p>
+            <div className="grid gap-2">
+              {(item.choices ?? []).map(c => (
+                <button key={c.index} type="button" onClick={() => setChoice(c.index)}
+                  className={`text-left rounded-xl border-2 px-4 py-3 text-base transition-colors ${
+                    choice === c.index ? 'border-violet-400 bg-violet-500/15 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
+                  }`}>
+                  {c.text}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : mechanicId === 'listen_type' && item.audio_url ? (
           <div className="space-y-4">
             <AudioPlayButton url={item.audio_url} lang="uk" autoPlay />
             {item.tiles ? (

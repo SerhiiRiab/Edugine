@@ -39,6 +39,7 @@ const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   correct_the_mistake: PencilRuler,
   sentence_builder: Blocks,
   listen_type: Headphones,
+  listen_quiz: Headphones,
   find_the_mistake: MousePointerClick,
   debate_roulette: Gamepad2,
   hidden_role:     Theater,

@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -955,12 +955,22 @@ the trial card (`#trial`) while there is no request.
   ElevenLabs** (owner, 2026-12-25; the Edugine environment carries the key as
   a network secret for `api.elevenlabs.io`, header `xi-api-key`, send
   `proxy-injected`): `POST /v1/text-to-speech/<voice>?output_format=mp3_44100_128`,
-  model `eleven_multilingual_v2`; the owner's voices: **Lily**
-  (`pFZP5JQG7iQjIQuC4Bku`, British, female roles) and **George**
-  (`JBFqnCBsd6RMkjVDRZzb`, British, male roles); `voice_settings.speed` 1.1
-  for «a bit fast». Then `audio` base64 (dry run first, re-read after). The
+  model `eleven_multilingual_v2`. **Vary the voices** (owner, 2026-12-25:
+  «щоб не було одноманітно»): per lesson pick 2–3 voices that fit the roles
+  and change them from lesson to lesson, mixing accents. The owner approved
+  this set: British — Lily `pFZP5JQG7iQjIQuC4Bku` (f), Alice
+  `Xb7hH8MSUJpSbSDYk0k2` (f), George `JBFqnCBsd6RMkjVDRZzb` (m), Daniel
+  `onwK4e9ZLuTAKqWW03F9` (m); American — Jessica `cgSgspJ2msm6clMCkdW9`,
+  Bella `hpp4J3VqNfWAUOO0d1Us`, Sarah `EXAVITQu4vr4xnSDxMaL`, Matilda
+  `XrExE9yKIg1WjnnlVkGX` (f), Chris `iP95p4xoKVk53GoZ742B`, Eric
+  `cjVigY5qzO86Huf0OWal`, Will `bIHbv24MWmeRgasZH58o` (m), River
+  `SAz9YHcvj6GT2YYXdXww` (neutral); Australian — Charlie
+  `IKne3meq5aSn9XLyUdCD` (m). The account is on the Free plan (owner,
+  2026-12-25: no commercial use yet; they move to Starter when it starts):
+  voice freely with these 13; library voices need a paid plan.
+  `voice_settings.speed` 1.1 for «a bit fast». Then `audio` base64 (dry run first, re-read after). The
   owner checks by ear: this session can't open the bucket. First lesson
-  voiced: «Shopping for Clothes» activity 6. The Drive route (owner records,
+  voiced: «Shopping for Clothes» activity 6 (Lily, George). The Drive route (owner records,
   files `A<activity>-<item>.mp3`) stays as a fallback. A PUT with `lines`
   drops recordings; `items` keeps them.
 - Live: `ListenTypePlayerPanel` (`AudioPlayButton`, «Listen» / «Slower»
@@ -970,6 +980,23 @@ the trial card (`#trial`) while there is no request.
   never the phrase; items with no recording are left out
   (`itemCountsForScore` in `lib/homework/core.ts` keeps homework totals in
   step). Next exercises: plan stage 12.
+- **Listening Quiz (`listen_quiz`, 139):** a recording (dialogue,
+  announcement) + questions. Item `{ question, options (2–6), correctIndex,
+  audio_url?, script? }`; the item with `script` starts a recording, the
+  next ones up to the next `script` are its questions and carry the same
+  `audio_url` (the editor and `PUT …/audio` set it on the whole clip —
+  `clipItemIndexes`, `lib/mechanics/listen-quiz/core.ts`, tested). Line
+  `script: A: … / B: … | Question? | *right | wrong`, then `Question? | …`.
+  `script` never reaches students (the play page doesn't map it; host page
+  does: shown to read aloud when there is no recording). Options shuffled
+  per student (live: seeded; tests: `choices` with stored index). Graded
+  `choice === correctIndex`, recognition evidence, in `RECORDED_MECHANICS`
+  and `PRACTICE_KIND`. Tests / homework: the clip plays by itself only on its
+  first question (`clip_first`). Dialogues (owner, 2026-12-25): **one voice
+  per character** for the whole dialogue (Assistant = Lily every line,
+  Customer = Eric every line); two characters never share a voice. Voiced
+  line by line (one ElevenLabs call per line, in that character's voice),
+  joined with ffmpeg.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

@@ -29,6 +29,7 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'correct_the_mistake',label: 'Correct the Mistake' },
   { id: 'sentence_builder',   label: 'Sentence Builder' },
   { id: 'listen_type',        label: 'Listen & Type' },
+  { id: 'listen_quiz',        label: 'Listening Quiz' },
   { id: 'find_the_mistake',   label: 'Find the Mistake' },
   { id: 'debate_roulette',    label: 'Debate Roulette' },
   { id: 'hidden_role',        label: 'Hidden Role' },
