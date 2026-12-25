@@ -5,6 +5,9 @@ import { loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
 import { upcoming } from '@/lib/schedule/core'
 import { studentNames } from '@/lib/student-groups/server'
 import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
+import { loadTrialLessons } from '@/lib/schedule/trials'
+import type { SlotView } from '@/lib/schedule/server'
+import { kyivDate } from '@/lib/schedule/core'
 import { ScheduleLessonCard, type ScheduleCardData } from '@/components/tutor/schedule-lesson-card'
 
 export const dynamic = 'force-dynamic'
@@ -14,9 +17,19 @@ export const dynamic = 'force-dynamic'
 export default async function TutorSchedulePage() {
   const me = await getCurrentProfile()
   if (!me || !canUseTutorCabinet(me.role)) redirect('/login')
-  const slots = await loadSlots({ tutorId: me.user.id })
   const now = new Date()
-  const list = slots ? upcoming(slots, now, 14) : []
+  const [realSlots, trials] = await Promise.all([loadSlots({ tutorId: me.user.id }), loadTrialLessons({ tutorId: me.user.id }, now)])
+  // Trial lessons ride along as one-off pseudo slots (id «trial-…»): same
+  // card, suggestions from the student's map; Start = startTrialLesson.
+  const trialSlots: SlotView[] = trials.map(t => ({
+    id: `trial-${t.id}`, weekday: 0, startTime: '', endTime: '', startsOn: null, endsOn: null,
+    groupId: null, studentId: t.studentId, tutorId: me.user.id, target: t.studentName, tutorName: null, memberIds: [t.studentId],
+  }))
+  const slots = realSlots === null && !trials.length ? null : [...(realSlots ?? []), ...trialSlots]
+  const list = [
+    ...(realSlots ? upcoming(realSlots, now, 14) : []),
+    ...trials.map(t => ({ slotId: `trial-${t.id}`, date: kyivDate(new Date(t.start)), start: t.start, end: t.end })),
+  ].sort((a, b) => a.start.localeCompare(b.start))
   const [options, names, { plans, planned, info }] = await Promise.all([
     list.length ? scheduleLessonOptions(me) : Promise.resolve([]),
     studentNames([...new Set((slots ?? []).flatMap(s => s.memberIds))]),
@@ -25,7 +38,9 @@ export default async function TutorSchedulePage() {
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
   const cards: ScheduleCardData[] = list.map(o => {
     const s = byId.get(o.slotId)!
-    return { ...o, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plans.get(targetKey(s)) ?? null, planned: planned.get(occKey(o.slotId, o.date)) ?? null, info: Object.fromEntries(info) }
+    const trialId = o.slotId.startsWith('trial-') ? o.slotId.slice(6) : null
+    const plan = plans.get(targetKey(s)) ?? null
+    return { ...o, trialId, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plan && trialId ? { ...plan, program: null } : plan, planned: planned.get(occKey(o.slotId, o.date)) ?? null, info: Object.fromEntries(info) }
   })
   const days = new Map<string, ScheduleCardData[]>()
   for (const c of cards) days.set(c.date, [...(days.get(c.date) ?? []), c])

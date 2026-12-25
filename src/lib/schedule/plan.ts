@@ -37,7 +37,7 @@ export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { su
   const members = [...new Set(slots.flatMap(s => s.memberIds))]
   const or = [groupIds.length ? `group_id.in.(${groupIds.join(',')})` : '', studentIds.length ? `student_id.in.(${studentIds.join(',')})` : ''].filter(Boolean).join(',')
 
-  const slotIds = [...new Set(occ.map(o => o.slotId))]
+  const slotIds = [...new Set(occ.map(o => o.slotId))].filter(id => /^[0-9a-f-]{36}$/i.test(id))
   const dates = [...new Set(occ.map(o => o.date))]
   const [progRes, skipRes, hitsRes, plannedRes] = await Promise.all([
     or ? admin.from('schedule_programs').select('group_id, student_id, program_id, programs(title)').or(or) : Promise.resolve({ data: [], error: null }),
