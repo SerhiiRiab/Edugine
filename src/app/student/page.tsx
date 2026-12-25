@@ -17,6 +17,7 @@ import { latestResultRow } from '@/lib/trial/result-server'
 import { nextAction } from '@/lib/student/next-action'
 import { loadMyHomework } from '@/lib/homework/server'
 import { NextActionCard } from '@/components/student/next-action-card'
+import { HomeworkTile, MapTileFrame, WordsTile } from '@/components/student/cabinet-tiles'
 
 interface Props {
   searchParams: Promise<{ email?: string; test?: string }>
@@ -52,11 +53,17 @@ export default async function StudentHomePage({ searchParams }: Props) {
     now: Date.now(),
   })
 
+  const doneHomework = (homework ?? []).length - openHomework.length
+  const openTests = tests.filter(t => t.state !== 'finished')
+  const hour = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Kyiv' }))
+  const hello = hour < 5 ? 'Доброї ночі' : hour < 12 ? 'Доброго ранку' : hour < 18 ? 'Добрий день' : 'Добрий вечір'
+  const firstName = (profile.fullName ?? '').split(/\s+/)[0]
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Вітаємо, {profile.fullName}!</h1>
-        <p className="text-slate-500 mt-1">
+        <h1 className="text-3xl font-black tracking-tight text-slate-900">{hello}, {firstName}!</h1>
+        <p className="text-slate-500 mt-1 text-sm">
           {profile.goals.length > 0 ? (
             <>
               Мета:{' '}
@@ -77,13 +84,13 @@ export default async function StudentHomePage({ searchParams }: Props) {
       <NextActionCard action={action} />
 
       {result?.response && (
-        <Link href="/student/result" className="block text-sm rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-violet-800 hover:bg-violet-100">
+        <Link href="/student/result" className="block text-sm rounded-2xl bg-violet-50 ring-1 ring-violet-200 px-4 py-3 text-violet-800 hover:bg-violet-100">
           Результат пробного уроку: ми отримали вашу відповідь. Переглянути →
         </Link>
       )}
 
       {!emailLinked && (
-        <div className="text-sm rounded-2xl border px-4 py-3 bg-amber-50 border-amber-200 text-slate-700">
+        <div className="text-sm rounded-2xl ring-1 px-4 py-3 bg-amber-50 ring-amber-200 text-slate-700">
           {emailNotice === 'existing' ? (
             <>Цей email уже є в нас. Ми надіслали на <b>{profile.email}</b> лист для входу в ваш акаунт.</>
           ) : emailNotice === 'not_sent' ? (
@@ -95,120 +102,59 @@ export default async function StudentHomePage({ searchParams }: Props) {
       )}
 
       {testNotice === 'done' && !map && (
-        <div className="text-sm rounded-2xl border px-4 py-3 bg-emerald-50 border-emerald-200 text-slate-700">
+        <div className="text-sm rounded-2xl ring-1 px-4 py-3 bg-emerald-50 ring-emerald-200 text-slate-700">
           Тест завершено, дякуємо! Відповіді збережені — ваша карта з’явиться тут.
         </div>
       )}
 
-      {map && (
-        <section className="bg-white rounded-3xl border border-violet-200 p-6 space-y-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-800">My English Map</h2>
-            {map.steps[0] && (
-              <p className="text-slate-500 text-sm mt-1">
-                Перший наступний крок: <span className="text-slate-700 font-medium">{map.steps[0].skill}</span>.
-              </p>
-            )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {map ? (
+          <div className="sm:col-span-2">
+            <MapTileFrame nextSkill={map.steps[0]?.skill ?? null}><MapStrip map={map} /></MapTileFrame>
           </div>
-          <MapStrip map={map} />
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/student/map"
-              className="inline-block text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors"
-            >
-              Відкрити карту
-            </Link>
-            {!trial && (
-              <Link
-                href="/student/map#trial"
-                className="inline-block text-center py-3 px-6 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors"
-              >
-                Записатися на пробний урок
-              </Link>
-            )}
-          </div>
-          {trial && <div className="pt-2 border-t border-slate-100"><TrialRequestStatus request={trial} /></div>}
-        </section>
-      )}
-
-      {tests.length === 0 ? (
-        <section className="bg-white rounded-3xl border border-slate-200 p-6">
-          <h2 className="text-lg font-semibold text-slate-800">My English Map</h2>
-          <p className="text-slate-500 text-sm mt-1">Тут з’явиться тест і ваша перша карта.</p>
-        </section>
-      ) : (
-        tests.map((t) => (
-          <section key={t.slug} className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+        ) : openTests.length === 0 && (
+          <section className="sm:col-span-2 rounded-3xl bg-white p-5 ring-1 ring-slate-200/80">
+            <h2 className="font-semibold text-slate-800">My English Map</h2>
+            <p className="text-slate-500 text-sm mt-1">Тут з’явиться тест і ваша перша карта.</p>
+          </section>
+        )}
+        {openTests.map((t) => (
+          <section key={t.slug} className="sm:col-span-2 rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex-1">
-              <h2 className="text-lg font-semibold text-slate-800">{t.title}</h2>
+              <h2 className="font-semibold text-slate-800">{t.title}</h2>
               <p className="text-slate-500 text-sm mt-1">
-                {t.state === 'finished'
-                  ? (map ? 'Пройдено. Карта — вище.' : 'Пройдено. Карта з’явиться тут.')
-                  : t.state === 'in_progress'
-                    ? `Розпочато: ${t.answered} з ${t.total} завдань. Можна продовжити з того самого місця.`
-                    : 'Короткий письмовий тест — відповіді зберігаються одразу, можна зробити паузу.'}
+                {t.state === 'in_progress'
+                  ? `Розпочато: ${t.answered} з ${t.total} завдань. Можна продовжити з того самого місця.`
+                  : 'Короткий письмовий тест — відповіді зберігаються одразу, можна зробити паузу.'}
               </p>
             </div>
-            {t.state !== 'finished' && (
-              <Link
-                href={`/test/${encodeURIComponent(t.slug)}/start`}
-                className="shrink-0 text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors"
-              >
-                {t.state === 'in_progress' ? 'Продовжити тест' : 'Пройти тест'}
-              </Link>
-            )}
+            <Link
+              href={`/test/${encodeURIComponent(t.slug)}/start`}
+              className="shrink-0 text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-2xl transition-colors"
+            >
+              {t.state === 'in_progress' ? 'Продовжити тест' : 'Пройти тест'}
+            </Link>
           </section>
-        ))
+        ))}
+        <HomeworkTile open={openHomework.length} done={doneHomework} />
+        {wordCount && <WordsTile total={wordCount.total} known={wordCount.known} />}
+      </div>
+
+      {trial && (
+        <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80"><TrialRequestStatus request={trial} /></section>
       )}
 
-      {lessons.length === 0 && map && (
-        <section className="bg-white rounded-3xl border border-slate-200 p-6">
-          <h2 className="text-lg font-semibold text-slate-800">Мої уроки</h2>
-          <p className="text-slate-500 text-sm mt-1">Уроків ще не було. Коли викладач запросить вас на урок, угорі з’явиться кнопка «Увійти на урок».</p>
-        </section>
-      )}
-
-      {lessons.length > 0 && (
-        <section className="bg-white rounded-3xl border border-slate-200 px-6 pt-5 pb-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg font-semibold text-slate-800">Мої уроки</h2>
-            {lessons.length > 5 && (
-              <Link href="/student/lessons" className="text-sm text-violet-600 hover:underline">Усі уроки</Link>
-            )}
-          </div>
-          <MyLessonsList lessons={lessons.slice(0, 5)} />
-        </section>
-      )}
-
-      {homework && homework.length > 0 && (
-        <section className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex-1">
-            <h2 className="text-lg font-semibold text-slate-800">Домашнє</h2>
-            <p className="text-slate-500 text-sm mt-1">
-              {openHomework.length > 0 ? `Чекає: ${openHomework.length}. Зроблено: ${homework.length - openHomework.length}.` : `Усе зроблено (${homework.length}).`}
-            </p>
-          </div>
-          <Link href="/student/homework" className="shrink-0 text-center py-3 px-6 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors">
-            Відкрити домашнє
-          </Link>
-        </section>
-      )}
-
-      {wordCount && (
-        <section className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex-1">
-            <h2 className="text-lg font-semibold text-slate-800">My Vocabulary</h2>
-            <p className="text-slate-500 text-sm mt-1">
-              {wordCount.total === 0
-                ? 'Зберігайте слова з уроків і додавайте свої.'
-                : `Слів: ${wordCount.total} · знаю: ${wordCount.known}`}
-            </p>
-          </div>
-          <Link href="/student/words" className="shrink-0 text-center py-3 px-6 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors">
-            Відкрити словник
-          </Link>
-        </section>
-      )}
+      <section className="rounded-3xl bg-white px-5 pt-5 pb-2 ring-1 ring-slate-200/80">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-semibold text-slate-800">Мої уроки</h2>
+          {lessons.length > 5 && (
+            <Link href="/student/lessons" className="text-sm font-medium text-violet-600 hover:underline">Усі уроки</Link>
+          )}
+        </div>
+        {lessons.length > 0
+          ? <MyLessonsList lessons={lessons.slice(0, 5)} />
+          : <p className="text-slate-500 text-sm py-3">Уроків ще не було. Коли викладач запросить вас на урок, угорі з’явиться кнопка «Увійти на урок».</p>}
+      </section>
 
       {emailLinked && <SetPasswordCard hasPassword={profile.user.user_metadata?.has_password === true} />}
     </div>

@@ -892,6 +892,14 @@ the trial card (`#trial`) while there is no request.
   `/school/packages` (admins only, `school_packages`: name, lessons, price
   text, description, offered now); payment stays outside Edugine. Pure
   rules `lib/trial/result-core.ts` (tested).
+- **Cabinet design (2026-12-25, owner: «інтуїтивно зрозумілі, стильні, сучасні»):**
+  sticky blurred header with tabs Головна / Карта / Уроки / Домашнє /
+  Словник on wide screens, a bottom tab bar on phones
+  (`components/student/student-nav.tsx`), initials avatar; the home is a
+  greeting by Kyiv time, the gradient main-action card, tiles
+  (`components/student/cabinet-tiles.tsx`: My English Map with `MapStrip`,
+  Домашнє with the open count, My Vocabulary with a known-words bar) and
+  «Мої уроки». Finished tests are no longer listed.
 - **One main action on `/student` (user story У2):** a gradient card at the
   top (`components/student/next-action-card.tsx`) picked by `nextAction`
   (`lib/student/next-action.ts`, pure, tested): a live lesson (its own
