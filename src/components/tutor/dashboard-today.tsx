@@ -1,14 +1,25 @@
 import Link from 'next/link'
-import { ArrowRight, History, Play, Plus, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, History, Play, Plus, Users } from 'lucide-react'
 
 // Top of the tutor dashboard (2026-12-25 redesign): the three things a
 // teacher comes for — start a lesson, their students, the last lesson.
 
+export interface NextLesson { start: string; end: string; target: string }
 export interface LastLesson { sessionId: string; title: string; at: string; people: number; percent: number | null }
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 
-export function DashboardToday({ greeting, name, students, last }: { greeting: string; name: string; students: number | null; last: LastLesson | null }) {
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+const fmtDay = (iso: string) => {
+  const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/Kyiv' })
+  const t = new Date(iso)
+  const today = new Date()
+  if (day(t) === day(today)) return 'Today'
+  if (day(t) === day(new Date(today.getTime() + 86400000))) return 'Tomorrow'
+  return t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Kyiv' })
+}
+
+export function DashboardToday({ greeting, name, students, last, next }: { greeting: string; name: string; students: number | null; last: LastLesson | null; next?: NextLesson | null }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -20,6 +31,17 @@ export function DashboardToday({ greeting, name, students, last }: { greeting: s
           <Plus className="w-4 h-4" />New lesson
         </Link>
       </div>
+
+      {next && (
+        <Link href="/tutor/schedule" className="group flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 ring-1 ring-violet-200 shadow-sm hover:shadow-md transition-all">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><CalendarDays className="w-5 h-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Next lesson</p>
+            <p className="font-semibold text-slate-900">{fmtDay(next.start)} · {fmtTime(next.start)}–{fmtTime(next.end)} · {next.target}</p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-violet-700">Schedule <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></span>
+        </Link>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Link href="/tutor/lessons" className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-600 p-5 text-white shadow-xl shadow-violet-300/40">

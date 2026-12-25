@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
+  CalendarDays,
   LayoutDashboard,
   BookOpen,
   GraduationCap,
@@ -54,13 +55,16 @@ interface Props {
   showSchoolLink?: boolean
   /** Tutors with assigned students (and coordinators): the Students page. */
   showStudentsLink?: boolean
+  /** 146: the teacher has lessons in the school timetable (or runs the school). */
+  showScheduleLink?: boolean
   children: React.ReactNode
 }
 
-export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, autoStartTour, showSchoolLink = false, showStudentsLink = false, children }: Props) {
+export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, autoStartTour, showSchoolLink = false, showStudentsLink = false, showScheduleLink = false, children }: Props) {
   const teach: NavItem[] = [
     ...(showSchoolLink ? [{ href: '/school', label: 'School', icon: Building2 }] : []),
     TEACH[0],
+    ...(showScheduleLink ? [{ href: '/tutor/schedule', label: 'Schedule', icon: CalendarDays }] : []),
     ...(showStudentsLink ? [{ href: '/tutor/students', label: 'Students', icon: Users }] : []),
     TEACH[1],
   ]

@@ -17,6 +17,9 @@ import { latestResultRow } from '@/lib/trial/result-server'
 import { nextAction } from '@/lib/student/next-action'
 import { loadMyHomework } from '@/lib/homework/server'
 import { NextActionCard } from '@/components/student/next-action-card'
+import { NextScheduledLesson } from '@/components/student/next-scheduled-lesson'
+import { loadSlots } from '@/lib/schedule/server'
+import { canStartNow, upcoming } from '@/lib/schedule/core'
 import { HomeworkTile, MapTileFrame, WordsTile } from '@/components/student/cabinet-tiles'
 
 interface Props {
@@ -30,7 +33,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial, liveInvites, lessons, wordCount, result, homework] = await Promise.all([
+  const [tests, map, trial, liveInvites, lessons, wordCount, result, homework, slots] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
@@ -39,7 +42,9 @@ export default async function StudentHomePage({ searchParams }: Props) {
     countMyWords(profile.user.id),
     latestResultRow(profile.user.id),
     loadMyHomework(profile.user.id),
+    loadSlots({ studentId: profile.user.id }),
   ])
+  const nextLesson = slots ? upcoming(slots, new Date(), 14)[0] : undefined
 
   const openHomework = (homework ?? []).filter(h => h.state !== 'done').sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
   const action = nextAction({
@@ -80,6 +85,8 @@ export default async function StudentHomePage({ searchParams }: Props) {
       </div>
 
       <LiveLessons invites={liveInvites} />
+
+      {nextLesson && liveInvites.length === 0 && <NextScheduledLesson next={nextLesson} soon={canStartNow(nextLesson, new Date())} />}
 
       <NextActionCard action={action} />
 
