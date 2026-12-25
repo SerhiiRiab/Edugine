@@ -1117,6 +1117,16 @@ the trial card (`#trial`) while there is no request.
   trial lessons scheduled (`lib/analytics/student-funnel.ts`).
 
 ## Tutor cabinet (stage 6, 093)
+- **Design (2026-12-25, owner: intuitive, stylish, modern):** the sidebar
+  (`components/tutor/tutor-shell.tsx`) is grouped — Teach (School for
+  coordinators / admins, Dashboard, Students, Lesson history), Content (My
+  Lessons, Programs, Activities), Explore (Public Lessons, Teaching Lab,
+  Blog); Settings sits by the profile. The dashboard opens with
+  `DashboardToday` (`components/tutor/dashboard-today.tsx`): a greeting by
+  Kyiv time with the teacher's name, «Start a live lesson», «N students»
+  (when they have school students or are school staff), «Last lesson» with
+  its % right → its history page; then Programs / Recent Lessons, the board
+  banner, favourites, Discover.
 - A coordinator picks the tutor in a trial request (`trial_requests.tutor_id`).
   That tutor gets **Students** in the tutor sidebar (`/tutor/students`,
   `/tutor/students/[id]`); coordinators see it too, and the same lesson
