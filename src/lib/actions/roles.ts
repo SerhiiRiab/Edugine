@@ -21,7 +21,7 @@ export async function setUserRole(targetId: string, role: string): Promise<{ err
     if (error.code === '42501') return { error: 'You are not allowed to make this change' }
     return { error: error.message }
   }
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   revalidatePath('/admin')
   return {}
 }
@@ -40,7 +40,7 @@ export async function setSchoolTutor(targetId: string, value: boolean): Promise<
     if (error.code === '22023') return { error: 'A student cannot be an Englobal tutor' }
     return { error: error.message }
   }
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   revalidatePath('/school/groups')
   return {}
 }

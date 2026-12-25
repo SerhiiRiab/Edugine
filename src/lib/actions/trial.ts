@@ -51,7 +51,7 @@ export async function requestTrialLesson(input: TrialRequestInput): Promise<{ er
   after(() => trackEvent(userId, 'trial_requested', { request_id: created.id }))
   revalidatePath('/student')
   revalidatePath('/student/map')
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   return {}
 }
 
@@ -105,6 +105,6 @@ export async function updateTrialRequest(id: string, input: TrialRequestUpdate):
     console.error('[updateTrialRequest]', error.message)
     return { error: 'Could not save.' }
   }
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   return {}
 }

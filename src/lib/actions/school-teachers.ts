@@ -23,7 +23,7 @@ async function requireAdmin() {
 
 const refresh = () => {
   revalidatePath('/school/teachers')
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   revalidatePath('/school/students')
   revalidatePath('/school/groups')
 }
