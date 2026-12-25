@@ -231,11 +231,15 @@ import text, a self-test, items for the bank — not only to the platform code.
   `updateTrialRequest` / `createStudentGroup` / `setGroupTutor` check it again
   (`isSchoolStaffId`). Other tutors keep the ordinary tutor product.
 - **School programs shared with Englobal tutors (114), read-only.**
-  Coordinators and admins (`canShareSchoolPrograms`) share a school program
-  (owned by a coordinator / admin) with chosen Englobal tutors on
-  `/school/programs` (`components/school/program-shares-manager.tsx`,
-  `lib/actions/program-shares.ts`; rows in `program_shares`, service-role
-  writes; a tutor reads only own rows). The tutor sees it under «Shared by
+  Coordinators and admins (`canShareSchoolPrograms`) share **their own**
+  programs with chosen Englobal tutors on the program's own page
+  (owner, 2026-12-25: one Programs page, no separate sharing page —
+  `/school/programs` redirects to `/tutor/programs`): the «Teachers» block
+  on `/tutor/programs/<id>` (`components/tutor/program-teachers.tsx`,
+  `lib/actions/program-shares.ts`, which refuses others' programs; rows in
+  `program_shares`, service-role writes; a tutor reads only own rows), and
+  «N teachers / Not shared» on each card of My Programs
+  (`loadProgramShares`). The tutor sees it under «Shared by
   the school» on `/tutor/programs` (read-only view on `/tutor/programs/<id>`:
   lessons, Preview, Launch) and its lessons under «From school programs» on
   `/tutor/lessons` (`components/tutor/shared-programs.tsx`, loaders

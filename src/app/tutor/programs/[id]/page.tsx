@@ -6,7 +6,10 @@ import { ProgramDetail } from '@/components/tutor/program-detail'
 import { DeleteProgramButton } from './delete-program-button'
 import { ProgramShareButton } from '@/components/tutor/program-share-button'
 import { SharedProgramView } from '@/components/tutor/shared-programs'
-import { isProgramSharedWith } from '@/lib/programs/shared'
+import { isProgramSharedWith, loadEnglobalTutors, loadProgramShares } from '@/lib/programs/shared'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canShareSchoolPrograms } from '@/lib/auth/roles'
+import { ProgramTeachers } from '@/components/tutor/program-teachers'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 export default async function ProgramDetailPage({
@@ -76,6 +79,13 @@ export default async function ProgramDetailPage({
     activity_count: ((l.lesson_activities ?? []) as { id: string }[]).length,
   }))
 
+  // Coordinators / admins share their programs with Englobal teachers here.
+  const me = await getCurrentProfile()
+  const sharing = me && canShareSchoolPrograms(me.role)
+    ? await Promise.all([loadProgramShares([id]), loadEnglobalTutors()])
+    : null
+  const sharedWith = sharing?.[0]?.get(id) ?? null
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Top bar */}
@@ -93,6 +103,12 @@ export default async function ProgramDetailPage({
           </div>
         </div>
       </div>
+
+      {sharing && sharedWith && (
+        <div className="max-w-3xl mx-auto px-6 pt-6">
+          <ProgramTeachers programId={id} initial={sharedWith} tutors={sharing[1]} />
+        </div>
+      )}
 
       <ProgramDetail
         program={program}

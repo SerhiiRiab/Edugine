@@ -50,7 +50,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ] },
     { title: 'Content', items: [
       { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
-      { href: '/school/programs', label: 'Programs', icon: BookOpen },
+      { href: '/tutor/programs', label: 'Programs', icon: BookOpen },
       { href: '/tutor/content-sets', label: 'Activities', icon: Library },
       ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
       ...(owner ? [
