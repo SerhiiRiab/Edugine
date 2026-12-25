@@ -5132,6 +5132,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {/* ── LISTEN & MATCH — the word each student matched ─────────── */}
             {currentMechanicId === 'listen_match' && (
               <ListenQuizHostPanel
+                match
                 participants={participants}
                 items={currentActivityItems.map((i, n) => ({
                   id: i.id, question: `Recording ${n + 1}`, script: i.text ?? '', audio_url: i.audio_url,

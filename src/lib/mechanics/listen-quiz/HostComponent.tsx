@@ -1,7 +1,9 @@
 'use client'
 
-import { Ear, Volume2 } from 'lucide-react'
+import { Ear } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { HostAudio } from '@/lib/mechanics/listen-type/HostComponent'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
 import type { SheetBlock } from './listening-sheet'
 import { matchPool } from '@/lib/mechanics/listen-match/core'
@@ -9,6 +11,8 @@ import { matchPool } from '@/lib/mechanics/listen-match/core'
 export interface ListenQuizHostItem { id: string; question: string; options: string[]; correctIndex: number; audio_url?: string; script?: string; image_url?: string }
 
 interface Props {
+  /** Listen & Match: each student gets only some of the words (matchPool). */
+  match?: boolean
   participants: QuizHostParticipant[]
   items: ListenQuizHostItem[]
   isLastActivity: boolean
@@ -38,12 +42,29 @@ export function ListenQuizHostPanel(props: Props) {
       )}
       <QuizIndividualHostPanel
         {...props}
-        renderTask={it => (
-          <span className="inline-flex items-center gap-2 text-slate-200">
-            {isLessonAudioUrl(it.audio_url) ? <Volume2 className="w-4 h-4 shrink-0" /> : <Ear className="w-4 h-4 shrink-0" />}
-            {it.question || 'What did you hear?'}
-          </span>
-        )}
+        renderTask={(it, { index, participantId }) => {
+          // The task as on the student's phone: recording, picture, question, options.
+          const offered = props.match
+            ? matchPool(props.items.length, index, `${participantId}:${index}`)
+            : it.options.map((_, k) => k)
+          return (
+            <div className="space-y-2 text-left">
+              {isLessonImageUrl(it.image_url) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={it.image_url} alt="" className="w-full max-h-28 object-cover rounded-lg" />
+              )}
+              <HostAudio url={it.audio_url} />
+              <p className="text-sm font-semibold text-white">{props.match ? `${it.question}: which one is it?` : it.question || 'What did you hear?'}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {offered.map(k => (
+                  <span key={k} className={`px-2 py-1 rounded-lg border text-xs ${k === it.correctIndex ? 'border-emerald-500 text-emerald-200' : 'border-slate-600 text-slate-200'}`}>
+                    {it.options[k]}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )
+        }}
         renderCorrect={it => it.options[it.correctIndex] ?? ''}
         renderAnswer={(it, answer, correct, dark) => {
           const c = typeof answer.choice === 'number' ? it.options[answer.choice] : undefined
