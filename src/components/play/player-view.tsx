@@ -7,6 +7,7 @@ import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import type { VocabEntry } from '@/lib/lesson-vocabulary'
 import { addLessonWords, myWordsAmong } from '@/lib/actions/my-words'
 import { BackToCabinet } from './back-to-cabinet'
+import { LessonComplete } from './lesson-complete'
 import { useMutation, useOthers, useSelf, useStorage } from '@liveblocks/react/suspense'
 import type { Json } from '@liveblocks/client'
 import { BookOpen, Target, Rocket, BookText, Star, Trophy, PartyPopper, Dumbbell, User, XCircle, X } from 'lucide-react'
@@ -2239,63 +2240,23 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       {/* ── FINISHED ─────────────────────────────────────────────────────────── */}
       {phase === 'finished' && (
         <div className="flex-1 flex flex-col items-center justify-center p-6">
-          <div className="w-full max-w-sm space-y-6">
+          <div className={`w-full ${isLesson && lessonComplete ? 'max-w-md' : 'max-w-sm'} space-y-6`}>
             {isLesson && lessonComplete ? (
-              <>
-                <div className="text-center space-y-2">
-                  <div className="text-amber-400">
-                    {completionTotal >= 80 ? <Trophy className="w-12 h-12 inline" /> : <PartyPopper className="w-12 h-12 inline text-violet-400" />}
-                  </div>
-                  <h2 className="text-2xl font-black">Lesson complete!</h2>
-                </div>
-
-                {answerEntries.length > 0 && (
-                  <div className="bg-slate-800 rounded-2xl p-4 space-y-3">
-                    <div className="text-center">
-                      <p className="text-3xl font-black text-emerald-400 tabular-nums">{answersCorrect} <span className="text-slate-500 text-xl font-bold">of {answersTotal}</span></p>
-                      <p className="text-xs text-slate-400 mt-0.5">correct answers</p>
-                    </div>
-                    <div className="border-t border-slate-700 pt-2 space-y-1.5">
-                      {answerEntries.map((entry) => {
-                        const act = lesson.activities[entry.activityIndex]
-                        const label = act?.content_set_title ?? `Activity ${entry.activityIndex + 1}`
-                        const total = Math.max(entry.totalCards, entry.correct + entry.incorrect)
-                        return (
-                          <div key={entry.activityIndex} className="flex items-start justify-between gap-3 text-sm">
-                            <span className="text-slate-400 min-w-0">{label}</span>
-                            <span className="shrink-0 text-slate-200 font-semibold tabular-nums whitespace-nowrap">{entry.correct} / {total}</span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {teamCompletionData.length > 0 && (
-                  <div className="bg-slate-800 rounded-2xl p-4 space-y-2">
-                    <p className="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">
-                      🤝 Team Activities
-                    </p>
-                    {teamCompletionData.map((r) => {
-                      const act = lesson.activities[r.activityIndex]
-                      const label = act?.content_set_title ?? `Activity ${r.activityIndex + 1}`
-                      return (
-                        <div key={r.activityIndex} className="flex items-center justify-between text-sm">
-                          <div>
-                            <span className="text-slate-400">{label}</span>
-                            {r.totalWords > 0 && (
-                              <span className="text-slate-600 text-xs ml-2">
-                                ({r.usedWordsCount}/{r.totalWords} words)
-                              </span>
-                            )}
-                          </div>
-                          <span className="inline-flex items-center gap-1 text-emerald-400 font-bold tabular-nums"><Trophy className="w-3.5 h-3.5" />{r.teamScore} pts</span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </>
+              <LessonComplete
+                student={!!joinAs}
+                rows={answerEntries.map(e => ({
+                  key: e.activityIndex,
+                  label: lesson.activities[e.activityIndex]?.content_set_title ?? `Activity ${e.activityIndex + 1}`,
+                  correct: e.correct,
+                  total: Math.max(e.totalCards, e.correct + e.incorrect),
+                }))}
+                team={teamCompletionData.map(r => ({
+                  key: r.activityIndex,
+                  label: lesson.activities[r.activityIndex]?.content_set_title ?? `Activity ${r.activityIndex + 1}`,
+                  used: r.usedWordsCount,
+                  total: r.totalWords,
+                }))}
+              />
             ) : lastActivityResult ? (
               <>
                 <div className="text-center space-y-2">
@@ -2380,7 +2341,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
             )}
 
             {/* A signed-in student goes back to their cabinet (owner, 2026-12-25). */}
-            {joinAs && ((isLesson && lessonComplete) || hostEnded) && <BackToCabinet />}
+            {joinAs && hostEnded && !(isLesson && lessonComplete) && <BackToCabinet />}
           </div>
         </div>
       )}
