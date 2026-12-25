@@ -4,7 +4,11 @@ import { canManageStudentGroups } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadAllGroups } from '@/lib/student-groups/server'
 import { staffList } from '@/lib/tutor/access'
-import { loadSlots } from '@/lib/schedule/server'
+import { loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
+import { upcoming } from '@/lib/schedule/core'
+import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
+import { loadSchoolProgramOptions } from '@/lib/trial/result-server'
+import { SchedulePlans, type PlanDateRow, type PlanTargetRow } from '@/components/school/schedule-plans'
 import { ScheduleManager } from '@/components/school/schedule-manager'
 
 export const dynamic = 'force-dynamic'
@@ -19,6 +23,31 @@ export default async function SchoolSchedulePage() {
     loadAllGroups(),
     createAdminClient().from('profiles').select('id, full_name, email, student_status').eq('role', 'student').order('full_name').limit(2000),
   ])
+  const occ = slots ? upcoming(slots, new Date(), 14) : []
+  const [{ plans, planned }, programs, lessons] = await Promise.all([
+    loadPlans(slots ?? [], occ, { suggestions: false }),
+    loadSchoolProgramOptions(),
+    occ.length ? scheduleLessonOptions(me) : Promise.resolve([]),
+  ])
+  const seen = new Set<string>()
+  const targets: PlanTargetRow[] = []
+  for (const s of slots ?? []) {
+    const key = targetKey(s)
+    if (seen.has(key)) continue
+    seen.add(key)
+    const p = plans.get(key)?.program
+    targets.push({
+      key, target: s.groupId ? 'group' : 'student', targetId: key, name: s.target.replace(/^Group «(.*)»$/, '$1'),
+      programId: p?.id ?? null,
+      progress: p ? (p.step.nextId ? `Next: lesson ${p.step.position} of ${p.step.total} — ${p.nextTitle ?? 'Lesson'} · ${p.step.done} done${p.step.skipped ? ` · ${p.step.skipped} skipped` : ''}` : `All ${p.step.total} lessons done`) : null,
+    })
+  }
+  const byId = new Map((slots ?? []).map(s => [s.id, s]))
+  const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+  const dates: PlanDateRow[] = occ.map(o => {
+    const s = byId.get(o.slotId)!
+    return { slotId: o.slotId, date: o.date, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, plannedId: planned.get(occKey(o.slotId, o.date))?.id ?? null, programNext: plans.get(targetKey(s))?.program?.nextTitle ?? null }
+  })
   const tutors = await staffList([...(slots ?? []).map(s => s.tutorId), ...groups.map(g => g.tutorId)])
   return (
     <div className="space-y-6">
@@ -37,6 +66,9 @@ export default async function SchoolSchedulePage() {
           students={(students ?? []).filter(s => s.student_status !== 'left').map(s => ({ id: s.id as string, name: (s.full_name as string | null) || (s.email as string | null) || 'Student' }))}
           tutors={tutors.filter(t => t.school).map(t => ({ id: t.id, name: t.name }))}
         />
+      )}
+      {slots !== null && (
+        <SchedulePlans targets={targets} dates={dates} programs={programs.map(p => ({ id: p.id, title: `${p.title} (${p.lessonCount})` }))} lessons={lessons} />
       )}
     </div>
   )
