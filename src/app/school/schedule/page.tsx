@@ -4,10 +4,12 @@ import { canManageStudentGroups } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { loadAllGroups } from '@/lib/student-groups/server'
 import { staffList } from '@/lib/tutor/access'
-import { loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
+import { loadNotHeld, loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
+import { NotHeld } from '@/components/schedule/not-held'
 import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { loadSchoolProgramOptions } from '@/lib/trial/result-server'
 import { loadTrialLessons } from '@/lib/schedule/trials'
+import { kyivDate, pauseActive } from '@/lib/schedule/core'
 import { SchedulePlans, type PlanDateRow, type PlanTargetRow } from '@/components/school/schedule-plans'
 import { ScheduleManager } from '@/components/school/schedule-manager'
 
@@ -24,10 +26,11 @@ export default async function SchoolSchedulePage() {
     createAdminClient().from('profiles').select('id, full_name, email, student_status').eq('role', 'student').order('full_name').limit(2000),
   ])
   const occ = slots ? await loadOccurrences(slots) : []
-  const [{ plans, planned }, programs, lessons] = await Promise.all([
+  const [{ plans, planned }, programs, lessons, notHeld] = await Promise.all([
     loadPlans(slots ?? [], occ, { suggestions: false }),
     loadSchoolProgramOptions(),
     occ.length ? scheduleLessonOptions(me) : Promise.resolve([]),
+    slots ? loadNotHeld(slots) : Promise.resolve([]),
   ])
   const seen = new Set<string>()
   const targets: PlanTargetRow[] = []
@@ -39,6 +42,8 @@ export default async function SchoolSchedulePage() {
     targets.push({
       key, target: s.groupId ? 'group' : 'student', targetId: key, name: s.target.replace(/^Group «(.*)»$/, '$1'),
       programId: p?.id ?? null,
+      paused: pauseActive(s.pause, kyivDate(new Date())) && !s.pause?.from.startsWith('0000'),
+      pausedUntil: s.pause?.until ?? null,
       progress: p ? (p.step.nextId ? `Next: lesson ${p.step.position} of ${p.step.total} — ${p.nextTitle ?? 'Lesson'} · ${p.step.done} done${p.step.skipped ? ` · ${p.step.skipped} skipped` : ''}` : `All ${p.step.total} lessons done`) : null,
     })
   }
@@ -61,6 +66,10 @@ export default async function SchoolSchedulePage() {
           Weekly lessons («Mon 15:00–16:00») or a one-off lesson for a group or a student. Kyiv time. The teacher sees them in their Schedule and starts the lesson there — the group or student is invited at once.
         </p>
       </div>
+      <NotHeld staff rows={notHeld.map(o => {
+        const sl = (slots ?? []).find(x => x.id === o.slotId)!
+        return { slotId: o.slotId, date: o.date, when: new Date(o.start).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }), name: sl.target.replace(/^Group «(.*)»$/, '$1'), group: !!sl.groupId, tutor: sl.tutorName }
+      })} />
       {slots === null ? (
         <p className="text-sm text-slate-500">Available once migration 146 has been run.</p>
       ) : (

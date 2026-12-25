@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { BookMarked, User, Users } from 'lucide-react'
-import { assignScheduleProgram, setPlannedLesson } from '@/lib/actions/schedule'
+import { BookMarked, Pause, Play, User, Users } from 'lucide-react'
+import { assignScheduleProgram, setPlannedLesson, setSchedulePaused } from '@/lib/actions/schedule'
 import { MoveLesson } from '@/components/schedule/move-lesson'
 
 // Coordinator (147): the program of each group / student in the timetable,
 // and the lesson for a date of the next two weeks.
 
-export interface PlanTargetRow { key: string; target: 'group' | 'student'; targetId: string; name: string; programId: string | null; progress: string | null }
+export interface PlanTargetRow { key: string; target: 'group' | 'student'; targetId: string; name: string; programId: string | null; progress: string | null; paused: boolean; pausedUntil: string | null }
 export interface PlanDateRow { slotId: string; date: string; at: string; end: string; moved?: boolean; trial?: boolean; when: string; name: string; group: boolean; tutor: string | null; plannedId: string | null; programNext: string | null }
 type Opt = { id: string; title: string; group?: string }
 
@@ -26,15 +26,17 @@ export function SchedulePlans({ targets, dates, programs, lessons }: { targets: 
     <div className="space-y-6">
       {error && <p className="text-sm text-rose-600">{error}</p>}
       <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
-        <h2 className="font-semibold text-slate-800">Programs</h2>
-        <p className="text-sm text-slate-500 mb-4">The program a group or student follows. The teacher sees its next lesson; a lesson counts once it happened, and the teacher can skip one.</p>
+        <h2 className="font-semibold text-slate-800">Groups and students</h2>
+        <p className="text-sm text-slate-500 mb-4">The program each follows (the teacher sees its next lesson; a lesson counts once it happened). «Pause» stops their lessons — until you resume or until a date; nothing shows in the schedules and nothing counts as missed.</p>
         {targets.length === 0 ? <p className="text-sm text-slate-400">Add lessons to the schedule first.</p> : (
           <div className="divide-y divide-slate-100">
             {targets.map(t => (
               <div key={t.key} className="flex flex-wrap items-center gap-3 py-3">
                 <p className="flex min-w-48 flex-1 items-center gap-1.5 font-medium text-slate-800">
                   {t.target === 'group' ? <Users className="w-4 h-4 text-slate-400" /> : <User className="w-4 h-4 text-slate-400" />}{t.name}
+                  {t.paused && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{t.pausedUntil ? `Paused till ${new Date(`${t.pausedUntil}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Paused'}</span>}
                 </p>
+                <PauseControl paused={t.paused} disabled={pending} onPause={until => run(() => setSchedulePaused(t.target, t.targetId, true, until))} onResume={() => run(() => setSchedulePaused(t.target, t.targetId, false))} />
                 <select disabled={pending} value={t.programId ?? ''} onChange={e => run(() => assignScheduleProgram(t.target, t.targetId, e.target.value || null))} className={`${select} w-72 max-w-full`}>
                   <option value="">No program</option>
                   {programs.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
@@ -76,5 +78,34 @@ export function SchedulePlans({ targets, dates, programs, lessons }: { targets: 
         )}
       </section>
     </div>
+  )
+}
+
+function PauseControl({ paused, disabled, onPause, onResume }: { paused: boolean; disabled: boolean; onPause: (until: string | null) => void; onResume: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [until, setUntil] = useState('')
+  if (paused) {
+    return (
+      <button type="button" disabled={disabled} onClick={onResume} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-50">
+        <Play className="w-3.5 h-3.5" />Resume
+      </button>
+    )
+  }
+  return (
+    <span className="relative inline-block">
+      <button type="button" disabled={disabled} onClick={() => setOpen(o => !o)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-50">
+        <Pause className="w-3.5 h-3.5" />Pause
+      </button>
+      {open && (
+        <span className="absolute right-0 z-20 mt-1 block w-64 space-y-2 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-slate-200">
+          <label className="block text-xs text-slate-600">
+            Until (optional, inclusive)
+            <input type="date" value={until} onChange={e => setUntil(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm" />
+          </label>
+          <span className="block text-[11px] text-slate-400">{until ? 'Lessons come back by themselves after this date.' : 'No date: paused until you press Resume.'}</span>
+          <button type="button" disabled={disabled} onClick={() => { setOpen(false); onPause(until || null) }} className="w-full rounded-xl bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-600">Pause</button>
+        </span>
+      )}
+    </span>
   )
 }

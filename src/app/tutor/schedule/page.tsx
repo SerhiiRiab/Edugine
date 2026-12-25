@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canUseTutorCabinet } from '@/lib/auth/roles'
-import { loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
+import { loadNotHeld, loadOccurrences, loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
+import { NotHeld } from '@/components/schedule/not-held'
 import { studentNames } from '@/lib/student-groups/server'
 import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { loadTrialLessons } from '@/lib/schedule/trials'
@@ -22,17 +23,18 @@ export default async function TutorSchedulePage() {
   // card, suggestions from the student's map; Start = startTrialLesson.
   const trialSlots: SlotView[] = trials.map(t => ({
     id: `trial-${t.id}`, weekday: 0, startTime: '', endTime: '', startsOn: null, endsOn: null,
-    groupId: null, studentId: t.studentId, tutorId: me.user.id, target: t.studentName, tutorName: null, memberIds: [t.studentId],
+    groupId: null, studentId: t.studentId, tutorId: me.user.id, target: t.studentName, tutorName: null, memberIds: [t.studentId], pause: null,
   }))
   const slots = realSlots === null && !trials.length ? null : [...(realSlots ?? []), ...trialSlots]
   const list = [
     ...(realSlots ? await loadOccurrences(realSlots, now) : []),
     ...trials.map(t => ({ slotId: `trial-${t.id}`, date: kyivDate(new Date(t.start)), start: t.start, end: t.end })),
   ].sort((a, b) => a.start.localeCompare(b.start))
-  const [options, names, { plans, planned, info }] = await Promise.all([
+  const [options, names, { plans, planned, info }, notHeld] = await Promise.all([
     list.length ? scheduleLessonOptions(me) : Promise.resolve([]),
     studentNames([...new Set((slots ?? []).flatMap(s => s.memberIds))]),
     loadPlans(slots ?? [], list, { viewerId: me.user.id }),
+    realSlots ? loadNotHeld(realSlots, now) : Promise.resolve([]),
   ])
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
   const cards: ScheduleCardData[] = list.map(o => {
@@ -51,6 +53,10 @@ export default async function TutorSchedulePage() {
         <h1 className="text-3xl font-black tracking-tight text-slate-900">Schedule</h1>
         <p className="text-sm text-slate-500 mt-1">Your lessons for the next two weeks (Kyiv time). The school sets the timetable. Pick a lesson and press Start — the students are invited at once.</p>
       </div>
+      <NotHeld staff={false} rows={notHeld.map(o => {
+        const sl = (realSlots ?? []).find(x => x.id === o.slotId)!
+        return { slotId: o.slotId, date: o.date, when: new Date(o.start).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }), name: sl.target, group: !!sl.groupId, tutor: null }
+      })} />
       {slots === null ? (
         <p className="text-sm text-slate-500">The schedule isn’t set up yet.</p>
       ) : cards.length === 0 ? (

@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { CalendarDays, Repeat, Trash2, Users, User } from 'lucide-react'
 import { createScheduleSlots, deleteScheduleSlot } from '@/lib/actions/schedule'
-import { WEEKDAYS, isOneOff, lengthLabel } from '@/lib/schedule/core'
+import { WEEKDAYS, isOneOff, kyivDate, lengthLabel, pauseActive } from '@/lib/schedule/core'
 import type { SlotView } from '@/lib/schedule/server'
 
 // Coordinator's timetable (146): the week as columns, and the form to add
@@ -142,14 +142,16 @@ export function ScheduleManager({ slots, groups, students, tutors }: {
 }
 
 function SlotCard({ s, date, onDelete }: { s: SlotView; date?: string | null; onDelete: () => void }) {
+  const paused = pauseActive(s.pause, kyivDate(new Date()))
   return (
-    <div className="group relative rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 ring-1 ring-violet-100 p-3">
+    <div className={`group relative rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 ring-1 ring-violet-100 p-3 ${paused ? 'opacity-50' : ''}`}>
       <p className="text-sm font-bold text-violet-800 tabular-nums">{date && `${fmtDate(date)} · `}{s.startTime}–{s.endTime}</p>
       <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-slate-800 leading-snug">
         {s.groupId ? <Users className="w-3.5 h-3.5 shrink-0 text-slate-400" /> : <User className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
         <span className="truncate">{s.target.replace(/^Group «(.*)»$/, '$1')}</span>
       </p>
       <p className="text-xs text-slate-500 truncate">{s.tutorName ?? 'No teacher'}</p>
+      {paused && <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">{s.pause?.until ? `Paused till ${fmtDate(s.pause.until)}` : 'Paused'}</p>}
       {s.startsOn && !date && <p className="text-[11px] text-slate-400">from {fmtDate(s.startsOn)}</p>}
       <button type="button" onClick={onDelete} title="Remove" className="absolute right-2 top-2 rounded-lg p-1 text-slate-400 opacity-0 group-hover:opacity-100 hover:bg-white hover:text-rose-600 transition">
         <Trash2 className="w-3.5 h-3.5" />

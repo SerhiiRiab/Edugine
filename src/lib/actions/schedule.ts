@@ -9,7 +9,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { isSchoolStaffId } from '@/lib/tutor/access'
 import { trackEvent } from '@/lib/analytics/track'
 import { loadOccurrences, loadSlot, mayStartLesson } from '@/lib/schedule/server'
-import { canStartNow, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
+import { canStartNow, kyivDate, pastOccurrences, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
 import { TRIAL_MINUTES } from '@/lib/schedule/trials'
 import { isSchoolProgram } from '@/lib/trial/result-server'
 
@@ -198,7 +198,10 @@ export async function setLessonMoved(slotId: string, date: string, moved: boolea
   const slot = await loadSlot(slotId)
   if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
   if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
-  if (!upcoming([slot], new Date(), 60).some(o => o.date === date)) return { ok: false, error: 'This date is not in the timetable.' }
+  // Coming dates; one of the last 7 days (a lesson that didn't take place) — coordinators / admins only.
+  const coming = upcoming([slot], new Date(), 60).some(o => o.date === date)
+  const past = canManageStudentGroups(me.role) && pastOccurrences([slot], new Date(), 7).some(o => o.date === date)
+  if (!coming && !past) return { ok: false, error: 'This date is not in the timetable.' }
   const { error } = await createAdminClient().from('schedule_lessons').upsert(
     { slot_id: slotId, occurs_on: date, cancelled: moved, assigned_by: me.user.id, updated_at: new Date().toISOString() },
     { onConflict: 'slot_id,occurs_on' },
@@ -206,6 +209,30 @@ export async function setLessonMoved(slotId: string, date: string, moved: boolea
   if (error) return { ok: false, error: 'Could not save.' }
   revalidatePath('/tutor/schedule')
   revalidatePath('/school/schedule')
+  revalidatePath('/student')
+  revalidatePath('/student/lessons')
+  return { ok: true }
+}
+
+// ── 148: pause a group / student (coordinator / admin) ──────────────────
+
+/** Pause a group or a student — until «Resume» (`until` null) or until a date (inclusive) — or resume them. */
+export async function setSchedulePaused(target: 'group' | 'student', targetId: string, paused: boolean, until: string | null = null): Promise<Result> {
+  const me = await getCurrentProfile()
+  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Not allowed.' }
+  if ((target !== 'group' && target !== 'student') || !UUID_RE.test(targetId)) return { ok: false, error: 'Pick a group or a student.' }
+  const today = kyivDate(new Date())
+  if (paused && until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < today)) return { ok: false, error: 'The end date must be today or later.' }
+  const admin = createAdminClient()
+  const col = target === 'group' ? 'group_id' : 'student_id'
+  const { error: delError } = await admin.from('schedule_pauses').delete().eq(col, targetId)
+  if (delError) return { ok: false, error: /schedule_pauses|relation/i.test(delError.message) ? 'Run migration 148 first.' : 'Could not save.' }
+  if (paused) {
+    const { error } = await admin.from('schedule_pauses').insert({ [col]: targetId, paused_from: today, paused_until: until || null, paused_by: me.user.id })
+    if (error) return { ok: false, error: 'Could not save.' }
+  }
+  revalidatePath('/school/schedule')
+  revalidatePath('/tutor/schedule')
   revalidatePath('/student')
   revalidatePath('/student/lessons')
   return { ok: true }
