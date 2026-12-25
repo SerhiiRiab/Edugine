@@ -3,7 +3,6 @@
 import { Ear } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { HostAudio } from '@/lib/mechanics/listen-type/HostComponent'
-import { isLessonImageUrl } from '@/lib/lesson-images'
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
 import type { SheetBlock } from './listening-sheet'
 import { matchPool } from '@/lib/mechanics/listen-match/core'
@@ -43,16 +42,12 @@ export function ListenQuizHostPanel(props: Props) {
       <QuizIndividualHostPanel
         {...props}
         renderTask={(it, { index, participantId }) => {
-          // The task as on the student's phone: recording, picture, question, options.
+          // The task as on the student's phone: recording, question, options (no picture, like other cards).
           const offered = props.match
             ? matchPool(props.items.length, index, `${participantId}:${index}`)
             : it.options.map((_, k) => k)
           return (
             <div className="space-y-2 text-left">
-              {isLessonImageUrl(it.image_url) && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={it.image_url} alt="" className="w-full max-h-28 object-cover rounded-lg" />
-              )}
               <HostAudio url={it.audio_url} />
               <p className="text-sm font-semibold text-white">{props.match ? `${it.question}: which one is it?` : it.question || 'What did you hear?'}</p>
               <div className="flex flex-wrap gap-1.5">
