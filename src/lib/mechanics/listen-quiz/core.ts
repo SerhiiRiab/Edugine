@@ -1,4 +1,5 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import type { ListenQuizItem } from './types'
 
 export const LISTEN_QUIZ_SCRIPT_MAX = 3000
@@ -13,6 +14,7 @@ export function isListenQuizItem(data: unknown): data is ListenQuizItem {
     && opts.every(o => typeof o === 'string' && o.trim() !== '' && o.length <= 200)
     && Number.isInteger(d.correctIndex) && (d.correctIndex as number) >= 0 && (d.correctIndex as number) < opts.length
     && (d.audio_url === undefined || d.audio_url === '' || isLessonAudioUrl(d.audio_url))
+    && (d.image_url === undefined || d.image_url === '' || isLessonImageUrl(d.image_url))
     && (d.script === undefined || (typeof d.script === 'string' && d.script.length <= LISTEN_QUIZ_SCRIPT_MAX))
 }
 

@@ -196,7 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
-  'listen_type', 'listen_quiz',
+  'listen_type', 'listen_quiz', 'listen_choose',
 ])
 
 /**
@@ -214,6 +214,7 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   speed_match: 'recognition',
   true_false: 'recognition',
   listen_quiz: 'recognition',
+  listen_choose: 'recognition',
 }
 
 /** Shown on its own screen in a self-paced test (instructions, a text). */
@@ -231,7 +232,7 @@ export type ItemAnswer =
   | { mechanic: 'speed_match'; choice: string | null }
   | { mechanic: 'true_false'; value: boolean | null }
   /** Stored index of the chosen option. */
-  | { mechanic: 'listen_quiz'; choice: number | null }
+  | { mechanic: 'listen_quiz' | 'listen_choose'; choice: number | null }
 
 /** Nothing answered at all: every blank "?"/empty, nothing chosen. */
 export function isSkippedAnswer(answer: ItemAnswer): boolean {
@@ -251,6 +252,7 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
     case 'true_false':
       return answer.value === null
     case 'listen_quiz':
+    case 'listen_choose':
       return answer.choice === null
   }
 }
@@ -284,6 +286,7 @@ export function gradeItemAnswer(
     case 'true_false':
       return answer.value === (data.isTrue === true)
     case 'listen_quiz':
+    case 'listen_choose':
       return answer.choice === data.correctIndex
   }
 }

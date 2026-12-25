@@ -1,4 +1,6 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { isLessonImageUrl } from '@/lib/lesson-images'
+import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
 import { RECORDED_MECHANICS, SELF_TEST_CONTENT_MECHANICS, sentenceTiles, findTheMistakeWords } from './grading'
 
 // What a self-paced test sends to the browser: the task, never its answer.
@@ -35,6 +37,8 @@ export interface SelfTestItem {
   choices?: Array<{ index: number; text: string }>
   /** Listening Quiz: the first question of its recording (it plays by itself only then). */
   clip_first?: boolean
+  /** Listening Quiz / Listen & Choose: the picture of the recording. */
+  image_url?: string
 }
 
 export interface SelfTestText {
@@ -112,18 +116,23 @@ export function toSelfTestActivity(
     }
   }
 
-  if (mechanicId === 'listen_quiz') {
+  if (mechanicId === 'listen_quiz' || mechanicId === 'listen_choose') {
     // Questions of a recording carry its URL; no recording, nothing to hear.
+    const starts = mechanicId === 'listen_quiz'
+      ? clipStarts(items.map(i => ({ script: typeof i.data.script === 'string' ? i.data.script : undefined })))
+      : items.map((_, n) => n)
+    const imageOf = new Map(items.map((it, n) => [it.id, items[starts[n]].data.image_url]))
     const playable = items.filter(i => isLessonAudioUrl(i.data.audio_url))
     if (playable.length === 0) return { kind: 'skip', mechanic_id: mechanicId }
     return {
       kind: 'items',
       mechanic_id: mechanicId,
       items: playable.map(({ id, data }, n) => ({
+        ...(isLessonImageUrl(imageOf.get(id)) ? { image_url: imageOf.get(id) as string } : {}),
         id,
         audio_url: data.audio_url as string,
         clip_first: n === 0 || playable[n - 1].data.audio_url !== data.audio_url,
-        question: String(data.question ?? ''),
+        question: String(data.question ?? '') || (mechanicId === 'listen_choose' ? 'What did you hear?' : ''),
         choices: shuffled(strings(data.options).map((text, index) => ({ index, text }))),
       })),
     }

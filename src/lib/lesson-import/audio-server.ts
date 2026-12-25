@@ -14,7 +14,7 @@ import { LESSON_AUDIO_BUCKET, checkAudioBytes, driveDownloadUrl, readAudioReques
 type Owner = { id: string; role: Role }
 type Result = { status: 200 | 400 | 403 | 404 | 500 | 502; body: Record<string, unknown> }
 
-const AUDIO_MECHANICS = new Set(['listen_type', 'listen_quiz'])
+const AUDIO_MECHANICS = new Set(['listen_type', 'listen_quiz', 'listen_choose'])
 const fail = (status: Result['status'], message: string): Result => ({ status, body: { ok: false, errors: [{ message }] } })
 
 async function fromDrive(id: string): Promise<{ bytes: Uint8Array; kind: AudioKind } | { error: string }> {

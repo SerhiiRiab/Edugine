@@ -12,8 +12,9 @@ import { trackEvent } from '@/lib/analytics/track'
 import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, type ImportError } from './core'
 import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
-import { LESSON_IMAGE_BUCKET, SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
-import { readImageRequest } from './image'
+import { ITEM_IMAGE_MECHANICS, LESSON_IMAGE_BUCKET, SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
+import { readImageRequest, type ImageKind } from './image'
+import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
 import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { validateTestAppend, type TestActivity } from './test-append'
 
@@ -595,6 +596,7 @@ export async function setLessonImage(owner: Owner, lessonId: string, body: unkno
     const activity = req.target.activity
     const act = acts.find(a => a.content_set_id === activity)
     if (!act) return { status: 400 as const, body: { ok: false as const, errors: [{ message: `${activity} is not an activity of this lesson.` }] } }
+    if (req.target.item !== undefined) return setItemImage(owner, act, req.target.item, req.bytes, req.kind, dryRun)
     if (!SCENE_IMAGE_MECHANICS.has(act.mechanic_id)) {
       return { status: 400 as const, body: { ok: false as const, errors: [{ message: `A scene image is only for ${[...SCENE_IMAGE_MECHANICS].join(', ')}.` }] } }
     }
@@ -613,6 +615,35 @@ export async function setLessonImage(owner: Owner, lessonId: string, body: unkno
   const { error } = setId
     ? await admin.from('content_sets').update({ scene_image_url: url }).eq('id', setId).eq('owner_id', owner.id)
     : await admin.from('lessons').update({ cover_image_url: url }).eq('id', lessonId).eq('owner_id', owner.id)
+  if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The image was uploaded but could not be saved.' }] } }
+  return { status: 200 as const, body: { ok: true as const, url, ...summary } }
+}
+
+/** A picture for one item of a listening activity (Listening Quiz: on the
+ *  first question of its recording, shown with all its questions). */
+async function setItemImage(
+  owner: Owner, act: { content_set_id: string; mechanic_id: string }, itemNo: number,
+  bytes: Uint8Array, kind: ImageKind, dryRun: boolean,
+) {
+  const bad = (message: string) => ({ status: 400 as const, body: { ok: false as const, errors: [{ message }] } })
+  if (!ITEM_IMAGE_MECHANICS.has(act.mechanic_id)) return bad(`Item pictures are only for ${[...ITEM_IMAGE_MECHANICS].join(', ')}.`)
+  const admin = createAdminClient()
+  const { data: items } = await admin.from('content_items').select('id, data').eq('set_id', act.content_set_id).order('position')
+  const all = (items ?? []) as { id: string; data: Record<string, unknown> }[]
+  if (!all[itemNo - 1]) return bad(`The activity has ${all.length} items; there is no item ${itemNo}.`)
+  const target = act.mechanic_id === 'listen_quiz'
+    ? all[clipStarts(all.map(i => ({ script: typeof i.data.script === 'string' ? i.data.script : undefined })))[itemNo - 1]]
+    : all[itemNo - 1]
+  const { data: rows } = await admin.from('lesson_activities').select('lessons(title)').eq('content_set_id', act.content_set_id)
+  const usedIn = (rows ?? []).map(r => (r.lessons as unknown as { title: string } | null)?.title ?? '').filter(Boolean)
+  const summary = { target: 'item', item: all.indexOf(target) + 1, kb: Math.round(bytes.length / 1024), type: kind.contentType, used_in: usedIn }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true, ...summary } }
+  const bucket = admin.storage.from(LESSON_IMAGE_BUCKET)
+  const path = `${owner.id}/${crypto.randomUUID()}.${kind.ext}`
+  const { error: upErr } = await bucket.upload(path, bytes, { contentType: kind.contentType, cacheControl: '31536000' })
+  if (upErr) return { status: 500 as const, body: { ok: false as const, errors: [{ message: `Upload failed: ${upErr.message}` }] } }
+  const url = bucket.getPublicUrl(path).data.publicUrl
+  const { error } = await admin.from('content_items').update({ data: { ...target.data, image_url: url } }).eq('id', target.id)
   if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The image was uploaded but could not be saved.' }] } }
   return { status: 200 as const, body: { ok: true as const, url, ...summary } }
 }

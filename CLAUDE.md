@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz, Listen & Choose) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -997,6 +997,18 @@ the trial card (`#trial`) while there is no request.
   Customer = Eric every line); two characters never share a voice. Voiced
   line by line (one ElevenLabs call per line, in that character's voice),
   joined with ffmpeg.
+- **Listen & Choose (`listen_choose`, 140):** a short phrase, pick what was
+  heard (look-alikes) or its meaning / reply. Item `{ text, options,
+  correctIndex, question?, audio_url?, image_url? }`; line `phrase | look-alike
+  | look-alike` (phrase = right) or `phrase | *right | wrong`. Shares the live
+  panels with Listening Quiz (`ListenQuizPlayerPanel` / `ListenQuizHostPanel`,
+  no question → «What did you hear?», `script` = `text` for the host), the
+  grading (`choice === correctIndex`) and the test / homework branch.
+- **Pictures for listening (no migration):** `image_url` (lesson-images
+  bucket, `isLessonImageUrl`) on a Listen & Choose item or on a Listening
+  Quiz clip's first question (shown with all its questions — the live panel
+  looks back to `clip_start`, tests use `clipStarts`). Editor
+  `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

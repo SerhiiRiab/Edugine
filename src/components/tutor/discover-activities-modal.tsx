@@ -43,6 +43,7 @@ export const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }
   sentence_builder:   Blocks,
   listen_type:        Headphones,
   listen_quiz:        Headphones,
+  listen_choose:      Headphones,
   find_the_mistake:   MousePointerClick,
   debate_roulette:    Gamepad2,
   drama_event:        Sparkles,

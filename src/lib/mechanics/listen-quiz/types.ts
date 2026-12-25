@@ -12,6 +12,8 @@ export interface ListenQuizItem {
   /** What the clip says — first question of a clip only. «Name: line» per
    *  line; for the voices and the teacher, never sent to students. */
   script?: string
+  /** A picture for the recording (lesson-images bucket) — first question of a clip only. */
+  image_url?: string
 }
 
 export type ListenQuizConfig = Record<string, never>

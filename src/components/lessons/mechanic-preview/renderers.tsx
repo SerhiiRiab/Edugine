@@ -18,6 +18,7 @@ import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
 import type { ListenTypeItem } from '@/lib/mechanics/listen-type/types'
+import { isLessonImageUrl } from '@/lib/lesson-images'
 import type { ListenQuizItem } from '@/lib/mechanics/listen-quiz/types'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
@@ -445,6 +446,10 @@ function ListenQuiz({ items, hideAnswers }: RendererProps) {
                 ? <audio controls preload="none" src={audio} className="h-8 max-w-full" />
                 : <span className="text-xs text-slate-400 italic">{hideAnswers ? 'The teacher reads it aloud' : 'No recording yet — the teacher reads the script aloud'}</span>}
             </div>
+            {isLessonImageUrl(head.image_url) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={head.image_url} alt="" className="w-full max-w-sm max-h-48 object-cover rounded-lg border border-slate-100" />
+            )}
             {!hideAnswers && head.script && <p className="whitespace-pre-line text-xs text-slate-500 border-l-2 border-slate-200 pl-2">{head.script}</p>}
             <ol className="space-y-1.5 list-decimal pl-5">
               {rows.map((r, i) => starts[i] !== s ? null : (
@@ -463,6 +468,12 @@ function ListenQuiz({ items, hideAnswers }: RendererProps) {
       })}
     </div>
   )
+}
+
+/** Listen & Choose: every phrase is its own recording (the phrase = its script). */
+function ListenChoose(props: RendererProps) {
+  const { items } = props
+  return <ListenQuiz {...props} items={items.map(i => ({ ...i, data: { ...i.data, script: i.data.text, question: (i.data.question as string) || 'What did you hear?' } }))} />
 }
 
 function SentenceBuilder({ items, hideAnswers }: RendererProps) {
@@ -833,6 +844,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   sentence_builder: SentenceBuilder,
   listen_type: ListenType,
   listen_quiz: ListenQuiz,
+  listen_choose: ListenChoose,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
   elevator_pitch: ElevatorPitch,

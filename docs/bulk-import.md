@@ -110,6 +110,19 @@ script: Announcer: The 9:15 train to Leeds will leave from platform 4. | Where i
 один на всі запитання: «Upload recording» у редакторі або API. Варіанти
 учні бачать у перемішаному порядку.
 
+## Listen & Choose
+
+```
+I'd like a coffee. | I like a coffee. | I liked a coffee.
+fifteen | fifty | fourteen
+Could you give me a hand? | *Sure, what do you need? | Yes, here is my hand. | No, I can't hear you.
+```
+
+фраза, яку чують | схожі варіанти (сама фраза — правильний). Або
+позначте правильний варіант `*` — тоді фраза лише звучить, а варіанти —
+значення чи відповіді (2–6). Роздільник — Pipe. Запис до кожної фрази;
+фото — за бажанням (редактор або API). Без запису фразу читає викладач.
+
 ## Find the Mistake
 
 Формат той самий, що в Correct the Mistake:

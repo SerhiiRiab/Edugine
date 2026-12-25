@@ -274,6 +274,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['script: Name: line / Name: line | Question? | *right | wrong | wrong', 'Next question about the same recording? | *right | wrong'],
   },
   {
+    slug: 'listen-choose',
+    name: 'Listen & Choose',
+    description: 'Students hear a short phrase and pick what they heard among look-alikes — or what it means, or the right reply. Quick ear training for every level.',
+    category: 'reading-listening',
+    emoji: '👂',
+    howItWorks: [
+      'Each student plays the phrase on their own device — again or slower as often as they need',
+      'They pick one of 2–6 options: the phrase among look-alikes, its meaning or a reply',
+      'Right / wrong after each answer',
+      'No recording? the teacher reads the phrase aloud',
+    ],
+    bestFor: ['Contractions and weak forms', 'Minimal pairs', 'Numbers, dates, prices', 'A1–B1 listening warm-ups'],
+    example: 'Hear: "I\'d like a coffee." → I\'d like a coffee · I like a coffee · I liked a coffee',
+    bulkFormat: ['Phrase heard | look-alike | look-alike', 'Phrase heard | *right reply | wrong reply'],
+  },
+  {
     slug: 'speed-match',
     name: 'Speed Match',
     description: 'Race against time to match terms with definitions. The faster and more accurate, the better.',
