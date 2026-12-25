@@ -90,7 +90,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
             <p className="mt-3 text-sm text-slate-500">No lessons today.</p>
           ) : (
             <ul className="mt-3 divide-y divide-slate-100">
-              {todayLessons.map(l => (
+              {todayLessons.slice(0, 8).map(l => (
                 <li key={l.key} className={`flex items-center gap-3 py-2.5 ${l.moved ? 'opacity-50' : ''}`}>
                   <span className={`w-24 shrink-0 text-sm font-semibold tabular-nums ${l.moved ? 'line-through text-slate-400' : 'text-violet-800'}`}>{time(l.start)}–{time(l.end)}</span>
                   <span className="min-w-0 flex-1">
@@ -104,6 +104,9 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
                 </li>
               ))}
             </ul>
+          )}
+          {todayLessons.length > 8 && (
+            <Link href="/school/schedule" className="mt-2 block rounded-xl bg-slate-50 py-2 text-center text-sm font-medium text-violet-700 hover:bg-violet-50">All {todayLessons.length} lessons today →</Link>
           )}
         </section>
 
@@ -124,7 +127,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         </section>
       </div>
 
-      <NotHeld staff rows={notHeld.map(o => {
+      <NotHeld staff collapse rows={notHeld.map(o => {
         const s = byId.get(o.slotId)!
         return { slotId: o.slotId, date: o.date, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName }
       })} />

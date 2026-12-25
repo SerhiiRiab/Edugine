@@ -1196,8 +1196,8 @@ the trial card (`#trial`) while there is no request.
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
   cabinet's (drawer on phones) — Today (Home, Schedule, Trial lessons with
-  the new-requests badge), People (Students, Groups, Teachers — admins,
-  Users), Teaching (Programs, Packages — admins, Report, Map coverage —
+  the new-requests badge), People (Students, Groups, Companies, Teachers —
+  admins, Users), Teaching (Programs, Packages — admins, Report, Map coverage —
   admins, Lessons → the tutor cabinet). Badge count read in the layout.
 - `/school` is a «today» home: greeting, four stat cards (lessons today,
   didn't take place, new trial requests, waiting for a call), today's
@@ -1206,6 +1206,32 @@ the trial card (`#trial`) while there is no request.
   funnel. The trial requests / results tables moved to `/school/trials`,
   the Users table and the public tests to `/school/users`. Actions
   revalidate `/school` as a layout.
+
+- **Built for a big school** (owner, 2026-12-25: «a coordinator may have
+  100 groups»): `/school/schedule` shows one section at a time — tabs Next
+  two weeks (grouped by day, `<details>`, the first two days open) / Every
+  week / Groups and students / + Add lessons (`?view=`) — under a filter
+  (name, teacher, company: a group matches when any member works there) that
+  scopes every tab and the trial lessons. «Didn't take place» shows 5 rows +
+  «Show N more» (`collapse`). `/school/groups`: search (group or member),
+  teacher filter, compact rows that open into the full card. The home lists
+  8 of today's lessons + «All N lessons today →».
+
+## Companies (149, owner 2026-12-25)
+- Corporate clients: «Companies» in the school sidebar → `/school/companies`
+  (`components/school/companies-manager.tsx`; coordinators / admins,
+  `canManageStudentGroups`, checked in `lib/actions/companies.ts`): add /
+  edit (name, contact person, contact email, note) / delete (its students
+  stay, with no company), search, «N students · M learning» → the Students
+  list filtered by it. `companies` (unique name, case ignored; service role
+  only). `profiles.company_id` (hidden from anon / authenticated like email:
+  149 redefines `regrant_profiles_select()`; guard trigger
+  `protect_profile_company`) — set on `/school/students/<id>` («Tutor,
+  status and company», `StudentCompany` → `setStudentCompany`, students
+  only; «— Private client —» = none). The Students list: a company chip
+  under the name and the filter «All companies / Private clients / <name>».
+  Pure `lib/school/companies-core.ts` (tested), loaders
+  `lib/school/companies.ts` (soft before 149). Next: reports per company.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

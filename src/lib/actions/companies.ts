@@ -1,0 +1,69 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { getCurrentProfile } from '@/lib/auth/current-profile'
+import { canManageStudentGroups, toRole } from '@/lib/auth/roles'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { cleanCompany, type CompanyInput } from '@/lib/school/companies-core'
+
+type Result = { ok: true; id?: string } | { ok: false; error: string }
+const UUID_RE = /^[0-9a-f-]{36}$/i
+const MISSING = /companies|company_id|relation|column/i
+
+async function staff() {
+  const me = await getCurrentProfile()
+  return me && canManageStudentGroups(me.role) ? me : null
+}
+
+function refresh(studentId?: string) {
+  revalidatePath('/school/companies')
+  revalidatePath('/school/students')
+  if (studentId) revalidatePath(`/school/students/${studentId}`)
+}
+
+/** Add a company (coordinators / admins). */
+export async function createCompany(input: CompanyInput): Promise<Result> {
+  const me = await staff()
+  if (!me) return { ok: false, error: 'Not allowed.' }
+  const clean = cleanCompany(input)
+  if (!clean.ok) return clean
+  const { data, error } = await createAdminClient().from('companies').insert({ ...clean.value, created_by: me.user.id }).select('id').single()
+  if (error) return { ok: false, error: error.code === '23505' ? 'This company is already on the list.' : MISSING.test(error.message) ? 'Run migration 149 first.' : 'Could not save.' }
+  refresh()
+  return { ok: true, id: data.id as string }
+}
+
+/** Change a company's name, contact or note. */
+export async function updateCompany(id: string, input: CompanyInput): Promise<Result> {
+  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
+  if (!UUID_RE.test(id)) return { ok: false, error: 'Unknown company.' }
+  const clean = cleanCompany(input)
+  if (!clean.ok) return clean
+  const { error } = await createAdminClient().from('companies').update(clean.value).eq('id', id)
+  if (error) return { ok: false, error: error.code === '23505' ? 'Another company has this name.' : 'Could not save.' }
+  refresh()
+  return { ok: true }
+}
+
+/** Delete a company; its students stay, with no company. */
+export async function deleteCompany(id: string): Promise<Result> {
+  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
+  if (!UUID_RE.test(id)) return { ok: false, error: 'Unknown company.' }
+  const { error } = await createAdminClient().from('companies').delete().eq('id', id)
+  if (error) return { ok: false, error: 'Could not delete.' }
+  refresh()
+  return { ok: true }
+}
+
+/** Set the company a student works at (null = none). */
+export async function setStudentCompany(studentId: string, companyId: string | null): Promise<Result> {
+  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
+  if (!UUID_RE.test(studentId) || (companyId && !UUID_RE.test(companyId))) return { ok: false, error: 'Unknown student or company.' }
+  const admin = createAdminClient()
+  const { data: p } = await admin.from('profiles').select('role').eq('id', studentId).maybeSingle()
+  if (!p || toRole(p.role) !== 'student') return { ok: false, error: 'Only students have a company.' }
+  const { error } = await admin.from('profiles').update({ company_id: companyId }).eq('id', studentId)
+  if (error) return { ok: false, error: MISSING.test(error.message) ? 'Run migration 149 first.' : 'Could not save.' }
+  refresh(studentId)
+  return { ok: true }
+}
