@@ -35,8 +35,9 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     // Grouped by the kind of work (owner, 2026-12-25): coordination, sales,
     // content, admin. An item sits where it belongs by topic; admin-only ones
     // just appear for admins inside that group.
+    // Home on its own above the groups (owner, 2026-12-25), never folded.
+    { title: '', items: [{ href: '/school', label: 'Home', icon: Home }] },
     { title: 'Coordination', items: [
-      { href: '/school', label: 'Home', icon: Home },
       { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
       { href: '/school/students', label: 'Students', icon: GraduationCap },
       { href: '/school/groups', label: 'Groups', icon: UsersRound },
@@ -104,7 +105,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     setOpened(next)
     document.cookie = `${MENU_COOKIE}=${encodeURIComponent(JSON.stringify(next))}; path=/; max-age=31536000; samesite=lax`
   }
-  const isOpen = (title: string, _hasActive?: boolean) => !admin || opened.includes(title)
+  const isOpen = (title: string, _hasActive?: boolean) => !admin || !title || opened.includes(title)
   const toggle = (title: string, _hasActive?: boolean) => save(opened.includes(title) ? opened.filter(t => t !== title) : [...opened, title])
   const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
 
@@ -123,8 +124,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
           const shut = !isOpen(g.title, hasActive)
           const badges = g.items.reduce((n, i) => n + (i.badge ?? 0), 0)
           return (
-            <div key={g.title}>
-              {!admin ? (
+            <div key={g.title || 'top'}>
+              {!g.title ? null : !admin ? (
                 <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{g.title}</p>
               ) : (
               <button type="button" onClick={() => toggle(g.title, hasActive)} aria-expanded={!shut}

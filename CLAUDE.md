@@ -1209,7 +1209,7 @@ the trial card (`#trial`) while there is no request.
   (Programs → `/school/programs` Teacher programs, Report, Map coverage when
   allowed, Lessons → the tutor cabinet), plain headings, no folding; on
   `/tutor/*` they get the tutor menu (with «School»). **The admin** —
-  Coordination (Home, Schedule, Students, Groups, Companies, Report, Teacher
+  Home on its own above the groups, then Coordination (Schedule, Students, Groups, Companies, Report, Teacher
   programs, Users), Sales (Trial lessons, Packages), Teaching (Dashboard, My
   schedule, Lesson history), Content (My Lessons, My Programs, Activities, Map
   coverage; Lesson generator, Studio — the owner's account), Admin (Control
