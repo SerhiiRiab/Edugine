@@ -1,6 +1,7 @@
 import 'server-only'
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { loadMissedLessons } from '@/lib/live-results/attendance'
 import { studentNames } from '@/lib/student-groups/server'
 import { matchToken } from '@/lib/self-test/match-token'
 import type { ItemAnswer } from '@/lib/self-test/grading'
@@ -174,14 +175,20 @@ export async function syncAutoHomework(studentId: string): Promise<void> {
   const admin = createAdminClient()
   const { data: results } = await admin.from('live_lesson_results')
     .select('lesson_id, host_id, recorded_at').eq('student_id', studentId).is('homework_id', null).limit(5000)
-  const lessonIds = [...new Set((results ?? []).map(r => r.lesson_id as string).filter(Boolean))]
+  // Invited but missed (145): the homework comes too.
+  const missed = (await loadMissedLessons(studentId)) ?? []
+  const refs = [
+    ...((results ?? []) as { lesson_id: string; host_id: string | null; recorded_at: string }[]),
+    ...missed.map(m => ({ lesson_id: m.lessonId, host_id: m.hostId, recorded_at: m.at })),
+  ]
+  const lessonIds = [...new Set(refs.map(r => r.lesson_id).filter(Boolean))]
   if (!lessonIds.length) return
   const { data: hwLessons, error } = await admin.from('lessons').select('id, homework_for, created_at').in('homework_for', lessonIds)
   if (error || !hwLessons?.length) return
   const { data: given } = await admin.from('homework').select('lesson_id')
     .eq('student_id', studentId).eq('auto', true).in('lesson_id', hwLessons.map(h => h.id as string))
   const rows = autoHomeworkToCreate(
-    (results ?? []) as { lesson_id: string; host_id: string | null; recorded_at: string }[],
+    refs,
     hwLessons as { id: string; homework_for: string; created_at: string }[],
     new Set((given ?? []).map(g => g.lesson_id as string)),
   )
