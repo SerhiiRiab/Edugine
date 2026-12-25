@@ -1209,7 +1209,7 @@ the trial card (`#trial`) while there is no request.
   (Programs → `/school/programs` Teacher programs, Report, Map coverage when
   allowed, Lessons → the tutor cabinet), plain headings, no folding; on
   `/tutor/*` they get the tutor menu (with «School»). **The admin** —
-  Coordination (Home, Schedule, Students, Groups, Companies, Report, Teacher
+  Home on its own above the groups, then Coordination (Schedule, Students, Groups, Companies, Report, Teacher
   programs, Users), Sales (Trial lessons, Packages), Teaching (Dashboard, My
   schedule, Lesson history), Content (My Lessons, My Programs, Activities, Map
   coverage; Lesson generator, Studio — the owner's account), Admin (Control
@@ -1217,8 +1217,7 @@ the trial card (`#trial`) while there is no request.
   name; groups start folded and change only on a click (owner, 2026-12-25:
   «моє меню пригає»): open groups live in the cookie `school-menu-open`,
   read on the server by `StaffShell`, so every page renders the menu as
-  left; a page of a folded group reached from a link on a page opens that
-  group (and keeps it open); the same menu on `/tutor/*` (`StaffShell bare` from
+  left, and nothing opens by itself — not even the open page's group; the same menu on `/tutor/*` (`StaffShell bare` from
   the tutor layout, admins only). Badge count read in `StaffShell`
   (`components/school/staff-shell.tsx`). The tutor sidebar is unchanged
   (no folding).
