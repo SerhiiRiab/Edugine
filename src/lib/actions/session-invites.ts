@@ -35,7 +35,6 @@ export async function setSessionInvite(sessionId: string, studentId: string, inv
   const admin = createAdminClient()
   if (!invited) {
     const { error } = await admin.from('session_invites').delete().eq('session_id', sessionId).eq('student_id', studentId)
-    await admin.from('session_attendance').delete().eq('session_id', sessionId).eq('student_id', studentId)
     return error ? { ok: false, error: 'Could not cancel the invite.' } : { ok: true }
   }
 
@@ -46,7 +45,6 @@ export async function setSessionInvite(sessionId: string, studentId: string, inv
   const { error } = await admin
     .from('session_invites')
     .upsert({ session_id: sessionId, student_id: studentId, invited_by: me.user.id }, { onConflict: 'session_id,student_id', ignoreDuplicates: true })
-  if (!error) await recordAttendance(sessionId, [studentId])
   return error ? { ok: false, error: 'Could not invite. Has migration 107 been applied?' } : { ok: true }
 }
 
@@ -72,19 +70,5 @@ export async function inviteGroupToSession(sessionId: string, groupId: string): 
   const { error } = await admin
     .from('session_invites')
     .upsert(ids.map(id => ({ session_id: sessionId, student_id: id, invited_by: me.user.id })), { onConflict: 'session_id,student_id', ignoreDuplicates: true })
-  if (!error) await recordAttendance(sessionId, ids)
   return error ? { ok: false, error: 'Could not invite the group.' } : { ok: true, invited: ids }
-}
-
-/** Keep who was invited after the session is gone (145): a student who
- *  misses the lesson still gets its homework. Quiet before 145. */
-async function recordAttendance(sessionId: string, studentIds: string[]) {
-  const admin = createAdminClient()
-  const { data: s } = await admin.from('sessions').select('lesson_id, host_id').eq('id', sessionId).maybeSingle()
-  if (!s?.lesson_id) return
-  const { error } = await admin.from('session_attendance').upsert(
-    studentIds.map(id => ({ session_id: sessionId, student_id: id, lesson_id: s.lesson_id, host_id: s.host_id })),
-    { onConflict: 'session_id,student_id', ignoreDuplicates: true },
-  )
-  if (error) console.warn('[session-invites] attendance not saved:', error.message)
 }
