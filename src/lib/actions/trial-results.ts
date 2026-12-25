@@ -63,7 +63,7 @@ export async function sendTrialResult(
   } else reason = 'The student has no email.'
   revalidatePath(`/school/students/${studentId}`)
   revalidatePath(`/tutor/students/${studentId}`)
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   return { ok: true, emailed, reason }
 }
 
@@ -80,7 +80,7 @@ export async function respondToResult(resultId: string, response: ResultResponse
     .select('id')
   if (error || !data?.length) return { ok: false, error: 'Не вдалося зберегти. Спробуйте ще раз.' }
   revalidatePath('/student/result')
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   return { ok: true }
 }
 
@@ -91,7 +91,7 @@ export async function setResultHandled(resultId: string, handled: boolean): Prom
   const { error } = await createAdminClient()
     .from('trial_results').update({ handled_at: handled ? new Date().toISOString() : null }).eq('id', resultId)
   if (error) return { ok: false, error: 'Could not save.' }
-  revalidatePath('/school')
+  revalidatePath('/school', 'layout')
   return { ok: true }
 }
 

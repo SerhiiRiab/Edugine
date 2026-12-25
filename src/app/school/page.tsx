@@ -1,106 +1,140 @@
+import Link from 'next/link'
+import { ArrowRight, CalendarDays, AlertTriangle, Sparkles, PhoneCall, User, Users } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { canUseSchoolCabinet, canManageSchoolTutors, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
-import { UsersTable, type SchoolUserRow } from './users-table'
-import { TrialRequestsTable } from './trial-requests-table'
-import { TrialResultsTable } from './trial-results-table'
-import { loadSchoolResults } from '@/lib/trial/result-server'
-import { loadTrialRequests } from '@/lib/trial/server'
-import { staffList } from '@/lib/tutor/access'
+import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
+import { loadTrialRequests } from '@/lib/trial/server'
+import { loadSchoolResults } from '@/lib/trial/result-server'
+import { loadNotHeld, loadOccurrences, loadSlots } from '@/lib/schedule/server'
+import { loadTrialLessons } from '@/lib/schedule/trials'
+import { kyivDate } from '@/lib/schedule/core'
+import { NotHeld } from '@/components/schedule/not-held'
 import { StudentFunnel } from './student-funnel'
 
-const PERIODS = [7, 30, 0] as const
+export const dynamic = 'force-dynamic'
 
+const PERIODS = [7, 30, 0] as const
+const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+
+// The coordinator's home (2026-12-25 redesign, owner: intuitive, stylish,
+// modern): what needs doing today on top — today's lessons, lessons that
+// didn't take place, new trial requests, students waiting for a call —
+// then the student funnel. Trial tables → /school/trials, users → /school/users.
 export default async function SchoolHomePage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const daysParam = Number((await searchParams).days ?? 30)
   const days = (PERIODS as readonly number[]).includes(daysParam) ? daysParam : 30
   const me = await requireRole(canUseSchoolCabinet)
-  // Service role after the role check above: emails are hidden from
-  // end-user roles (086_hide_profile_emails.sql).
-  const { data, error } = await createAdminClient()
-    .from('profiles')
-    .select('id, email, full_name, role, goals, goal_note, created_at, school_tutor')
-    .order('created_at', { ascending: false })
-    .limit(1000)
+  const now = new Date()
+  const today = kyivDate(now)
 
-  // Tutors from outside the school (not marked Englobal, 113) are listed
-  // for admins only (owner's rule, 2026-12-18).
-  const seesOutsideTutors = canManageSchoolTutors(me.role)
-  const rows: SchoolUserRow[] = (data ?? [])
-    .filter((p) => seesOutsideTutors || toRole(p.role) !== 'tutor' || (p.school_tutor as boolean | null) === true)
-    .map((p) => {
-      const role = toRole(p.role)
-      return {
-        id: p.id as string,
-        email: (p.email as string | null) ?? null,
-        fullName: (p.full_name as string | null) ?? null,
-        role,
-        goals: cleanGoals(p.goals),
-        goalNote: (p.goal_note as string | null) ?? null,
-        createdAt: p.created_at as string,
-        schoolTutor: (p.school_tutor as boolean | null) === true,
-        assignable: assignableRoles(me.role, me.user.id, { id: p.id as string, role }) as Role[],
-      }
-    })
-
-  // Self-serve tests (087): public link + how many students started / finished.
-  const admin = createAdminClient()
-  const { data: tests } = await admin
-    .from('lessons')
-    .select('id, slug, title')
-    .eq('self_serve', true)
-    .not('slug', 'is', null)
-  const { data: testSessions } = tests && tests.length
-    ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
-    : { data: [] as { lesson_id: string; status: string }[] }
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.edugine.app'
-  const [trials, { data: clusterRows }, funnel, results] = await Promise.all([
+  const [slots, trials, results, funnel, trialLessons] = await Promise.all([
+    loadSlots({ all: true }),
     loadTrialRequests(),
-    admin.from('map_clusters').select('code, name'),
-    loadStudentFunnel(days || null),
     loadSchoolResults(),
+    loadStudentFunnel(days || null),
+    loadTrialLessons({}, now, 1),
   ])
-  const waiting = (results ?? []).filter(r => r.stage === 'call' || r.stage === 'enroll').length
-  const staff = await staffList((trials ?? []).map(t => t.tutorId))
-  const clusterNames = Object.fromEntries((clusterRows ?? []).map(c => [c.code, c.name]))
+  const [occ, notHeld] = await Promise.all([
+    slots ? loadOccurrences(slots, now, 1) : Promise.resolve([]),
+    slots ? loadNotHeld(slots, now) : Promise.resolve([]),
+  ])
+  const byId = new Map((slots ?? []).map(s => [s.id, s]))
+  const todayLessons = [
+    ...occ.filter(o => kyivDate(new Date(o.start)) === today).map(o => {
+      const s = byId.get(o.slotId)!
+      return { key: `${o.slotId}-${o.date}`, start: o.start, end: o.end, name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, moved: !!o.cancelled, trial: false }
+    }),
+    ...trialLessons.filter(t => kyivDate(new Date(t.start)) === today).map(t => ({ key: `trial-${t.id}`, start: t.start, end: t.end, name: t.studentName, group: false, tutor: t.tutorName, moved: false, trial: true })),
+  ].sort((a, b) => a.start.localeCompare(b.start))
   const newTrials = (trials ?? []).filter(t => t.status === 'new').length
+  const waiting = (results ?? []).filter(r => r.stage === 'call' || r.stage === 'enroll').length
+  const hour = Number(now.toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Kyiv' }))
+  const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const name = (me.fullName ?? '').trim().split(/\s+/)[0] || 'there'
+
+  const stats = [
+    { href: '/school/schedule', label: 'Lessons today', value: todayLessons.filter(l => !l.moved).length, icon: CalendarDays, tone: 'bg-violet-100 text-violet-700' },
+    { href: '/school/schedule', label: 'Didn’t take place', value: notHeld.length, icon: AlertTriangle, tone: notHeld.length ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500' },
+    { href: '/school/trials', label: 'New trial requests', value: newTrials, icon: Sparkles, tone: newTrials ? 'bg-fuchsia-100 text-fuchsia-700' : 'bg-slate-100 text-slate-500' },
+    { href: '/school/trials', label: 'Waiting for a call', value: waiting, icon: PhoneCall, tone: waiting ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500' },
+  ]
 
   return (
     <div className="space-y-8">
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">
-          Trial lesson requests
-          {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-600 text-white">{newTrials} new</span>}
-        </h2>
-        {trials === null ? (
-          <p className="text-sm text-slate-500">Not available yet: apply migrations 091_trial_requests.sql and 093_trial_tutor.sql in Supabase.</p>
-        ) : (
-          <TrialRequestsTable rows={trials} clusterNames={clusterNames} staff={staff} />
-        )}
-      </section>
+      <div>
+        <p className="text-sm font-medium text-violet-600">{greeting}</p>
+        <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">{name}</h1>
+        <p className="text-sm text-slate-500 mt-1">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })} · EnGlobal</p>
+      </div>
 
-      {results !== null && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-slate-800">
-            Trial lesson results
-            {waiting > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-600 text-white">{waiting} waiting</span>}
-          </h2>
-          <p className="text-sm text-slate-500">Who opened their result and what they pressed: «Wants a call» — call them; «Wants to enroll» — arrange the schedule. Then mark it handled.</p>
-          <TrialResultsTable rows={results} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map(s => (
+          <Link key={s.label} href={s.href} className="group rounded-3xl bg-white p-4 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-violet-200 transition-all">
+            <span className={`flex h-9 w-9 items-center justify-center rounded-2xl ${s.tone}`}><s.icon className="w-4.5 h-4.5" /></span>
+            <p className="mt-3 text-3xl font-black tabular-nums tracking-tight text-slate-900">{s.value}</p>
+            <p className="text-sm text-slate-500">{s.label}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <section className="lg:col-span-3 rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-slate-800">Today</h2>
+            <Link href="/school/schedule" className="inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:underline">Schedule <ArrowRight className="w-4 h-4" /></Link>
+          </div>
+          {slots === null ? (
+            <p className="mt-3 text-sm text-slate-500">The schedule is available once migration 146 has been run.</p>
+          ) : todayLessons.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-500">No lessons today.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {todayLessons.map(l => (
+                <li key={l.key} className={`flex items-center gap-3 py-2.5 ${l.moved ? 'opacity-50' : ''}`}>
+                  <span className={`w-24 shrink-0 text-sm font-semibold tabular-nums ${l.moved ? 'line-through text-slate-400' : 'text-violet-800'}`}>{time(l.start)}–{time(l.end)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 truncate text-sm font-medium text-slate-800">
+                      {l.group ? <Users className="w-3.5 h-3.5 text-slate-400" /> : <User className="w-3.5 h-3.5 text-slate-400" />}{l.name}
+                      {l.trial && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Trial</span>}
+                      {l.moved && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Moved</span>}
+                    </span>
+                    <span className="block truncate text-xs text-slate-500">{l.tutor ?? 'No teacher'}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-      )}
 
-      <section className="space-y-3">
+        <section className="lg:col-span-2 space-y-3">
+          <Link href="/school/trials" className="group block rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-600 p-5 text-white shadow-xl shadow-violet-200/60">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Trial lessons</p>
+            <p className="mt-1 text-lg font-bold">{newTrials ? `${newTrials} new request${newTrials === 1 ? '' : 's'}` : 'No new requests'}</p>
+            <p className="text-sm text-white/75">{waiting ? `${waiting} student${waiting === 1 ? '' : 's'} want a call or to enroll` : 'Nobody is waiting for a call'}</p>
+            <p className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Open <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></p>
+          </Link>
+          {(trials ?? []).filter(t => t.status === 'new').slice(0, 3).map(t => (
+            <Link key={t.id} href={`/school/students/${t.studentId}`} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200/80 hover:ring-violet-200">
+              <Sparkles className="w-4 h-4 text-fuchsia-500" />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{t.studentName || t.studentEmail || 'Student'}</span>
+              <span className="text-xs text-slate-400">{when(t.createdAt)}</span>
+            </Link>
+          ))}
+        </section>
+      </div>
+
+      <NotHeld staff rows={notHeld.map(o => {
+        const s = byId.get(o.slotId)!
+        return { slotId: o.slotId, date: o.date, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName }
+      })} />
+
+      <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-800">Student funnel</h2>
-          <div className="flex gap-1 text-sm">
+          <h2 className="font-semibold text-slate-800">Student funnel</h2>
+          <div className="flex gap-1 rounded-full bg-slate-100 p-1 text-sm">
             {PERIODS.map(p => (
-              <a
-                key={p}
-                href={`/school?days=${p}`}
-                className={`px-2.5 py-1 rounded-lg ${p === days ? 'bg-violet-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
-              >
+              <a key={p} href={`/school?days=${p}`} className={`rounded-full px-3 py-1 font-medium ${p === days ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
                 {p ? `${p} days` : 'All time'}
               </a>
             ))}
@@ -112,45 +146,6 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
           <StudentFunnel steps={funnel} />
         )}
         <p className="text-xs text-slate-400">Distinct people per step (test link: by browser). Our own accounts flagged exclude_from_analytics are not counted.</p>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">Public tests</h2>
-        {!tests || tests.length === 0 ? (
-          <p className="text-sm text-slate-500">
-            No public tests yet. Mark a lesson as a self-serve test in Supabase:{' '}
-            <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">UPDATE lessons SET self_serve = true, slug = &apos;karta-diagnostyka&apos; WHERE id = &apos;…&apos;;</code>
-          </p>
-        ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
-            {tests.map(t => {
-              const mine = (testSessions ?? []).filter(s => s.lesson_id === t.id)
-              const done = mine.filter(s => s.status === 'finished').length
-              const url = `${site}/test/${t.slug}`
-              return (
-                <div key={t.id} className="px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-                  <span className="font-medium text-slate-800">{t.title}</span>
-                  <a href={url} target="_blank" rel="noreferrer" className="text-violet-600 hover:underline break-all">{url}</a>
-                  <span className="text-slate-500 ml-auto">{mine.length} started · {done} finished</span>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-800">Users</h2>
-          <p className="text-slate-500 text-sm mt-1">
-            Students, tutors and coordinators. Student maps and answers will appear here in the next stages.
-          </p>
-        </div>
-        {error ? (
-          <p className="text-sm text-red-600">Could not load users: {error.message}</p>
-        ) : (
-          <UsersTable rows={rows} canMarkSchoolTutors={canManageSchoolTutors(me.role)} />
-        )}
       </section>
     </div>
   )

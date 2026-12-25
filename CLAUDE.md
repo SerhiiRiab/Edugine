@@ -1193,6 +1193,20 @@ the trial card (`#trial`) while there is no request.
   dims paused slots («Paused» / «Paused till …»).
 - Next: reminders.
 
+## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
+- `components/school/school-shell.tsx`: a grouped sidebar like the tutor
+  cabinet's (drawer on phones) — Today (Home, Schedule, Trial lessons with
+  the new-requests badge), People (Students, Groups, Teachers — admins,
+  Users), Teaching (Programs, Packages — admins, Report, Map coverage —
+  admins, Lessons → the tutor cabinet). Badge count read in the layout.
+- `/school` is a «today» home: greeting, four stat cards (lessons today,
+  didn't take place, new trial requests, waiting for a call), today's
+  lessons (timetable + trial lessons; moved ones struck through), the trial
+  lessons card with the newest requests, «Didn't take place», the student
+  funnel. The trial requests / results tables moved to `/school/trials`,
+  the Users table and the public tests to `/school/users`. Actions
+  revalidate `/school` as a layout.
+
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,
   tutor disagreeing = `student_map_history` rows from lesson/tutor that
