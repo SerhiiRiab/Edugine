@@ -438,7 +438,7 @@ the trial card (`#trial`) while there is no request.
 - The competency-map spec (test set A/B, clusters, state rules, nodes and
   edges) is in `docs/karta/`.
 - **Whole-lesson import (095):** `POST /api/import/lesson` with a personal key
-  (`Authorization: Bearer egk_…`; *Settings → API keys*, **admin only** (`canManageApiKeys`, also checked when a key is used); only the
+  (`Authorization: Bearer egk_…`; *School → Admin → API keys*, `/school/api-keys`, **admin only** (`canManageApiKeys`, also checked when a key is used); only the
   SHA-256 is stored in `tutor_api_keys`) or the «Import lesson (JSON)» button
   on `/tutor/lessons` (admin only too; same format, as the signed-in user). The owner comes
   from the key/session, never the body; always a private draft. Pure
@@ -1198,18 +1198,26 @@ the trial card (`#trial`) while there is no request.
   cabinet's (drawer on phones), grouped by the kind of work (owner,
   2026-12-25) — **Coordination** (Home, Schedule, Students, Groups,
   Companies, Report, Users), **Sales** (Trial lessons with the new-requests
-  badge; Packages — admins), **Content** (the tutor cabinet's Dashboard, My
-  Lessons; Programs, Activities; Map coverage and API keys — admins; Lesson
+  badge; Packages — admins), **Teaching** (their own lessons: Dashboard,
+  My schedule `/tutor/schedule`, Lesson history), **Content** (My Lessons,
+  Programs, Activities; Map coverage — admins; Lesson
   generator, Studio — the owner's account) and, for admins, **Admin**
-  (Control room, Teachers; Platform `/admin` — the owner's account). An item
+  (Control room, Teachers, API keys `/school/api-keys`; Platform `/admin` —
+  the owner's account). An item
   sits in its topic's group; admin-only ones just appear there for admins.
-  Badge count read in the layout. **Groups fold** (owner, 2026-12-25): they start folded; the open
+  Settings sits by the name. **One menu for staff** (owner, 2026-12-25: the
+  sections «disappeared» on Dashboard / My Lessons): `StaffShell`
+  (`components/school/staff-shell.tsx`, role check + badge count) wraps
+  `/school` and, for coordinators / admins, every `/tutor/*` page too (the
+  tutor layout returns it early), so they never switch to the tutor
+  sidebar. Tutors keep `TutorShell`. `/admin` and `/studio` (the owner's)
+  have no shell. **Groups fold** (owner, 2026-12-25): they start folded; the open
   page's group opens by itself; a click on any group's title (that one too)
   folds / opens it; opened groups are remembered on the device (localStorage
   `school-menu-open`; the tutor sidebar likewise, `tutor-menu-open`); a
   folded group shows its badges' sum.
 - **The admin's cabinet** (owner, 2026-12-25): the sidebar's **Admin** group
-  (Control room, Teachers, Platform for the owner) plus the admin-only items
+  (Control room, Teachers, API keys, Platform for the owner) plus the admin-only items
   in Sales / Content (above). The owner's account is `isPlatformOwner`,
   `lib/auth/owner.ts` (the address `/admin` and `/studio` check).
   **Control room** `/school/admin` (`canManageSchoolTutors`) = what an admin

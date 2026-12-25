@@ -43,7 +43,7 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
   }
 
   return (
-    <div id="api-keys" className="scroll-mt-24 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">API keys</h2>
         <p className="text-sm text-slate-500 mt-2">

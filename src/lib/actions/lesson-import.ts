@@ -34,7 +34,7 @@ export async function createApiKey(rawName: string): Promise<{ key?: string; err
     console.error('[api-keys] insert failed:', error.code, error.message)
     return { error: 'Could not create the key.' }
   }
-  revalidatePath('/tutor/settings')
+  revalidatePath('/school/api-keys')
   return { key }
 }
 
@@ -48,7 +48,7 @@ export async function revokeApiKey(id: string): Promise<{ error?: string }> {
     .eq('owner_id', me.user.id)
     .is('revoked_at', null)
   if (error) return { error: 'Could not revoke the key.' }
-  revalidatePath('/tutor/settings')
+  revalidatePath('/school/api-keys')
   return {}
 }
 

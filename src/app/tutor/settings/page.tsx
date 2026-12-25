@@ -5,9 +5,6 @@ import { ProfileForm } from './profile-form'
 import { ContactForm } from './contact-form'
 import { RecentMessages } from './recent-messages'
 import { getRecentContactMessages } from '@/lib/actions/contact'
-import { ApiKeysSection, type ApiKeyRow } from './api-keys'
-import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageApiKeys } from '@/lib/auth/roles'
 import { HostTipsSettings } from './host-tips-settings'
 import { loadHostTipPrefs } from '@/lib/actions/host-tips'
 
@@ -29,18 +26,6 @@ export default async function SettingsPage() {
   const proExpiresAt = profile?.pro_expires_at ?? null
   const recentMessages = await getRecentContactMessages()
   const hostTips = await loadHostTipPrefs()
-
-  // Personal API keys (095): admins only. Missing table → no section.
-  const me = await getCurrentProfile()
-  let apiKeys: ApiKeyRow[] | null = null
-  if (me && canManageApiKeys(me.role)) {
-    const { data: keyRows, error: keysError } = await supabase
-      .from('tutor_api_keys')
-      .select('id, name, prefix, created_at, last_used_at')
-      .is('revoked_at', null)
-      .order('created_at', { ascending: false })
-    apiKeys = keysError ? null : ((keyRows ?? []) as ApiKeyRow[])
-  }
 
   return (
     <div className="p-8 max-w-2xl space-y-6">
@@ -81,8 +66,6 @@ export default async function SettingsPage() {
       />
 
       <HostTipsSettings initial={hostTips} />
-
-      {apiKeys && <ApiKeysSection keys={apiKeys} />}
 
       {/* Plan & Billing */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">

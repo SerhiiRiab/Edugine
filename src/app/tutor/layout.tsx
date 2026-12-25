@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { TutorShell } from '@/components/tutor/tutor-shell'
+import { StaffShell } from '@/components/school/staff-shell'
 import { hasTutorGroups, isSchoolStaffMember } from '@/lib/student-groups/server'
 import { hasMainStudents } from '@/lib/tutor/access'
 import { toRole, canUseTutorCabinet, canUseSchoolCabinet, homePathForRole } from '@/lib/auth/roles'
@@ -27,6 +28,10 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   // Students have their own cabinet (/student) and never see the tutor one.
   const role = toRole(profile?.role)
   if (!canUseTutorCabinet(role)) redirect(homePathForRole(role))
+
+  // Coordinators / admins keep the school menu here too (owner, 2026-12-25:
+  // the menu's sections «disappeared» when they opened Dashboard, My Lessons…).
+  if (canUseSchoolCabinet(role)) return <StaffShell bare>{children}</StaffShell>
 
   // Students page: coordinators always; Englobal tutors once a trial request
   // names them (093), they teach a group (110) or are a main tutor (133).
