@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { studentLessons, type ResultRow, type StudentLesson } from './history-core'
+import { onePerLesson, studentLessons, type ResultRow, type StudentLesson } from './history-core'
 import { lessonHomeworkStatus, type LessonHomeworkStatus } from '@/lib/homework/server'
 import { loadMissedLessons } from './attendance'
 
@@ -17,6 +17,8 @@ export interface StudentLessonView extends StudentLesson {
   homework?: LessonHomeworkStatus
   /** Invited, but didn't join (145). */
   missed?: boolean
+  /** How many times the student was in this lesson (shown once). */
+  times?: number
 }
 
 export async function loadStudentLessons(studentId: string, max = 100): Promise<StudentLessonView[]> {
@@ -30,10 +32,12 @@ export async function loadStudentLessons(studentId: string, max = 100): Promise<
   const { data, error } = first.error ? await q(false) : first
   if (error) return []
   const missed = (await loadMissedLessons(studentId)) ?? []
-  const lessons: (StudentLesson & { missed?: boolean })[] = [
+  const all: (StudentLesson & { missed?: boolean })[] = [
     ...studentLessons((data ?? []) as ResultRow[]),
     ...missed.map(m => ({ sessionId: m.sessionId, at: m.at, lessonId: m.lessonId, activities: [], correct: 0, total: 0, missed: true })),
-  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, max)
+  ].sort((a, b) => b.at.localeCompare(a.at))
+  // One row per lesson (owner, 2026-12-25), however often it ran.
+  const lessons = onePerLesson(all).slice(0, max)
 
   // A tutor's lesson is usually private, so the student can't read its row:
   // titles come with the service role, only for these lessons' ids.

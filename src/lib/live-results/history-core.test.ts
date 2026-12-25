@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { correctLabel, groupSessions, sessionDetail, sessionSummary, studentLessons, type ResultRow } from './history-core'
+import { correctLabel, groupSessions, onePerLesson, sessionDetail, sessionSummary, studentLessons, type ResultRow } from './history-core'
 
 const row = (p: Partial<ResultRow>): ResultRow => ({
   session_id: 's1', lesson_id: 'l1', activity_index: 0, activity_title: 'A', mechanic_id: 'true_false',
@@ -85,5 +85,17 @@ describe('sessionSummary', () => {
   })
   it('nothing counted → empty summary', () => {
     expect(sessionSummary(sessionDetail([row({})]))).toEqual({ classPercent: null, hardest: null, struggling: [] })
+  })
+})
+
+describe('onePerLesson', () => {
+  it('keeps the newest attended run of a lesson and counts the runs', () => {
+    const out = onePerLesson([
+      { sessionId: 's3', lessonId: 'A', missed: true },
+      { sessionId: 's2', lessonId: 'A' },
+      { sessionId: 'sB', lessonId: 'B' },
+      { sessionId: 's1', lessonId: 'A' },
+    ])
+    expect(out.map(e => [e.sessionId, e.times])).toEqual([['s2', 2], ['sB', 1]])
   })
 })
