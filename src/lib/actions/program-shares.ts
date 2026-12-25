@@ -23,6 +23,7 @@ async function allowed(programId: string, tutorId: string) {
 }
 
 function done() {
+  revalidatePath('/school/programs')
   revalidatePath('/tutor/programs')
   revalidatePath('/tutor/lessons')
 }

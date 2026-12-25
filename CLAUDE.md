@@ -233,8 +233,11 @@ import text, a self-test, items for the bank — not only to the platform code.
 - **School programs shared with Englobal tutors (114), read-only.**
   Coordinators and admins (`canShareSchoolPrograms`) share **their own**
   programs with chosen Englobal tutors on the program's own page
-  (owner, 2026-12-25: one Programs page, no separate sharing page —
-  `/school/programs` redirects to `/tutor/programs`): the «Teachers» block
+  (owner, 2026-12-25), seen two ways: **Teacher programs**
+  (`/school/programs`, in Coordination; `components/school/teacher-programs.tsx`)
+  — every Englobal teacher (search by name / email, filter with / without
+  programs) with the programs of mine they have, «Give a program…» / ✕; and
+  per program the «Teachers» block
   on `/tutor/programs/<id>` (`components/tutor/program-teachers.tsx`,
   `lib/actions/program-shares.ts`, which refuses others' programs; rows in
   `program_shares`, service-role writes; a tutor reads only own rows), and
@@ -1201,7 +1204,7 @@ the trial card (`#trial`) while there is no request.
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
   cabinet's (drawer on phones), grouped by the kind of work (owner,
   2026-12-25) — **Coordination** (Home, Schedule, Students, Groups,
-  Companies, Report, Users), **Sales** (Trial lessons with the new-requests
+  Companies, Report, Teacher programs, Users), **Sales** (Trial lessons with the new-requests
   badge; Packages — admins), **Teaching** (their own lessons: Dashboard,
   My schedule `/tutor/schedule`, Lesson history), **Content** (My Lessons,
   Programs, Activities; Map coverage — admins; Lesson
