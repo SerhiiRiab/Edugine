@@ -185,7 +185,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
           shorter than the viewport (e.g. Settings) no longer forces the
           whole layout to stretch to fill it. Pages taller than the viewport
           scroll the document normally; this sidebar just stays pinned. */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white flex-col overflow-y-auto">
+      <aside className="nav-scroll hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white flex-col overflow-y-auto">
         <SidebarContent tourEnabled />
       </aside>
 

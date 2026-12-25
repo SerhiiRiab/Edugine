@@ -1223,7 +1223,7 @@ the trial card (`#trial`) while there is no request.
 - **Built for a big school** (owner, 2026-12-25: «a coordinator may have
   100 groups»): `/school/schedule` shows one section at a time — tabs Next
   two weeks (grouped by day, `<details>`, the first two days open) / Every
-  week / Groups and students / + Add lessons (`?view=`) — under a filter
+  week / Groups and students / + Add to schedule (`?view=`) — under a filter
   (name, teacher, company: a group matches when any member works there) that
   scopes every tab and the trial lessons. «Didn't take place» shows 5 rows +
   «Show N more» (`collapse`). `/school/groups`: search (group or member),
