@@ -52,6 +52,7 @@ import { MultipleChoiceVotePlayerPanel } from '@/lib/mechanics/multiple-choice/P
 import { FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/HostComponent'
 import { SentenceBuilderHostPanel } from '@/lib/mechanics/sentence-builder/HostComponent'
 import { ListenTypeHostPanel } from '@/lib/mechanics/listen-type/HostComponent'
+import { HostCallButton } from '@/components/tutor/host-call-button'
 import { FindTheMistakeHostPanel } from '@/lib/mechanics/find-the-mistake/HostComponent'
 import type { WordBankSharedState } from '@/lib/mechanics/word-bank/types'
 import { WordBankIndividualHostPanel, WordBankSharedHostPanel } from '@/lib/mechanics/word-bank/HostComponent'
@@ -4272,7 +4273,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   return (
     <div className="min-h-screen bg-slate-50">
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-200 px-6 py-3 sticky top-14 md:top-0 z-10">
+      <div className="bg-white border-b border-slate-200 px-6 py-3 sticky top-14 md:top-0 z-40">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             href={isLesson ? `/tutor/lessons/${lesson.id}/edit` : `/tutor/content-sets/${session.setId}/edit`}
@@ -4301,6 +4302,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
+          {phase !== 'finished' && <HostCallButton sessionId={session.id} />}
+
           {phase === 'active' && !lessonBetween && (
             <button
               onClick={() => setShowStudentView(v => !v)}

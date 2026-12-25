@@ -951,12 +951,18 @@ the trial card (`#trial`) while there is no request.
   (`listen-type/ContentEditor.tsx`, browser → own folder) or
   `PUT /api/lessons/<id>/audio` (admin key; `lib/lesson-import/audio-server.ts`):
   `drive` (the server downloads a Google Drive file shared «Anyone with the
-  link»), `audio` base64 or `clear`. **The owner records the audio and puts
-  it in Google Drive** (owner, 2026-12-24): when you write a lesson with
-  Listen & Type, hand over a recording script (numbered phrases + voice
-  note + file names `A<activity>-<item>.mp3`), then set the files with
-  `drive` (dry run first, re-read after). A PUT with `lines` drops
-  recordings; `items` keeps them.
+  link»), `audio` base64 or `clear`. **Claude voices the phrases itself with
+  ElevenLabs** (owner, 2026-12-25; the Edugine environment carries the key as
+  a network secret for `api.elevenlabs.io`, header `xi-api-key`, send
+  `proxy-injected`): `POST /v1/text-to-speech/<voice>?output_format=mp3_44100_128`,
+  model `eleven_multilingual_v2`; the owner's voices: **Lily**
+  (`pFZP5JQG7iQjIQuC4Bku`, British, female roles) and **George**
+  (`JBFqnCBsd6RMkjVDRZzb`, British, male roles); `voice_settings.speed` 1.1
+  for «a bit fast». Then `audio` base64 (dry run first, re-read after). The
+  owner checks by ear: this session can't open the bucket. First lesson
+  voiced: «Shopping for Clothes» activity 6. The Drive route (owner records,
+  files `A<activity>-<item>.mp3`) stays as a fallback. A PUT with `lines`
+  drops recordings; `items` keeps them.
 - Live: `ListenTypePlayerPanel` (`AudioPlayButton`, «Listen» / «Slower»
   0.75×, autoplay once per phrase) and `ListenTypeHostPanel` (generic quiz
   panel; phrases with no recording listed on top to read aloud). Tests and
@@ -1107,6 +1113,13 @@ the trial card (`#trial`) while there is no request.
   someone is invited, then shows «N invited · M joined» and «Joined / Not
   joined yet» per student (`sessionJoinedStudents`, by
   `session_participants.user_id`, re-read every 8 s).
+  **The host's side** (owner, 2026-12-25: «в кабінеті вчителя його нема»):
+  the live lesson's top bar has «Zoom ↗» (`HostCallButton`,
+  `sessionCallLinksForHost`: the one-off link, else the distinct links the
+  invited students see, «Calls (N)» with names when they differ; re-read
+  every 20 s; pure `hostCallLinks`), and `/tutor/students` shows each
+  student's own link next to their row (`loadStudentCallLinks`). The host
+  top bar is `z-40`, above the panels' overlays.
 
 ## Pilot stages
 0 recon ✅ · 1 roles + self-registration ✅ · 2 self-paced test + responses ✅

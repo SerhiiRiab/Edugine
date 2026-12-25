@@ -6,7 +6,8 @@ import { canManageStudentGroups, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canTeachStudent } from '@/lib/tutor/access'
 import { isSchoolStaffMember } from '@/lib/student-groups/server'
-import { cleanCallLink } from '@/lib/call-links'
+import { cleanCallLink, hostCallLinks, type HostCallLink } from '@/lib/call-links'
+import { studentCallLinkForSession } from '@/lib/call-links-server'
 
 // Call links (134). A student's link: coordinators / admins and the
 // student's own tutors (main, group, trial: canTeachStudent). A group's:
@@ -88,4 +89,28 @@ export async function sessionJoinedStudents(sessionId: string): Promise<string[]
     .eq('session_id', sessionId)
     .not('user_id', 'is', null)
   return [...new Set((data ?? []).map(r => r.user_id as string))]
+}
+
+/** The call links of this live lesson for its host (top bar «Call»): the
+ *  one-off link, else the links the invited students see. */
+export async function sessionCallLinksForHost(sessionId: string): Promise<HostCallLink[]> {
+  if (!UUID_RE.test(sessionId)) return []
+  const me = await getCurrentProfile()
+  if (!me || !(await hostedLiveSession(sessionId, me.user.id))) return []
+  const admin = createAdminClient()
+  const [one, invites] = await Promise.all([
+    admin.from('session_call_links').select('url').eq('session_id', sessionId).maybeSingle(),
+    admin.from('session_invites').select('student_id').eq('session_id', sessionId),
+  ])
+  const sessionLink = one.error ? null : ((one.data?.url as string | null) ?? null)
+  if (sessionLink) return hostCallLinks(sessionLink, [])
+  const ids = [...new Set((invites.data ?? []).map(r => r.student_id as string))].slice(0, 40)
+  if (!ids.length) return []
+  const { data: people } = await admin.from('profiles').select('id, full_name').in('id', ids)
+  const nameOf = new Map((people ?? []).map(p => [p.id as string, (p.full_name as string | null) || 'Student']))
+  const students = await Promise.all(ids.map(async id => ({
+    name: nameOf.get(id) ?? 'Student',
+    link: await studentCallLinkForSession(sessionId, me.user.id, id),
+  })))
+  return hostCallLinks(null, students)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { callLinkLabel, cleanCallLink, resolveCallLink } from './call-links'
+import { callLinkLabel, cleanCallLink, hostCallLinks, resolveCallLink } from './call-links'
 
 describe('call links (134)', () => {
   it('cleans typed links', () => {
@@ -22,5 +22,19 @@ describe('call links (134)', () => {
     expect(callLinkLabel('https://meet.google.com/x')).toBe('Google Meet')
     expect(callLinkLabel('https://teams.microsoft.com/l/x')).toBe('Teams')
     expect(callLinkLabel('https://www.whereby.com/r')).toBe('whereby.com')
+  })
+})
+
+describe('hostCallLinks', () => {
+  it('the one-off link wins; else distinct links with who uses them', () => {
+    expect(hostCallLinks('https://zoom.us/j/1', [{ name: 'A', link: 'https://meet.google.com/x' }])).toEqual([{ url: 'https://zoom.us/j/1', label: 'Zoom', who: [] }])
+    expect(hostCallLinks(null, [
+      { name: 'A', link: 'https://zoom.us/j/2' }, { name: 'B', link: 'https://zoom.us/j/2' }, { name: 'C', link: null },
+      { name: 'D', link: 'https://meet.google.com/y' },
+    ])).toEqual([
+      { url: 'https://zoom.us/j/2', label: 'Zoom', who: ['A', 'B'] },
+      { url: 'https://meet.google.com/y', label: 'Google Meet', who: ['D'] },
+    ])
+    expect(hostCallLinks(null, [])).toEqual([])
   })
 })

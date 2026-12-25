@@ -41,3 +41,17 @@ export function callLinkLabel(url: string): string {
   if (/teams\.(microsoft|live)\.com$/.test(host)) return 'Teams'
   return host
 }
+
+export interface HostCallLink { url: string; label: string; who: string[] }
+
+/** The calls a host may need for a live lesson: the one-off link alone when
+ *  set, else each distinct link the invited students see, with who uses it. */
+export function hostCallLinks(sessionLink: string | null, students: { name: string; link: string | null }[]): HostCallLink[] {
+  if (sessionLink) return [{ url: sessionLink, label: callLinkLabel(sessionLink), who: [] }]
+  const byUrl = new Map<string, string[]>()
+  for (const s of students) {
+    if (!s.link) continue
+    byUrl.set(s.link, [...(byUrl.get(s.link) ?? []), s.name])
+  }
+  return [...byUrl].map(([url, who]) => ({ url, label: callLinkLabel(url), who }))
+}
