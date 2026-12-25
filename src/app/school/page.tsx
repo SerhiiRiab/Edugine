@@ -75,9 +75,9 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
       </div>
 
       {!!newTutors && (
-        <Link href="/school/users" className="flex items-center gap-3 rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm ring-1 ring-fuchsia-200 hover:bg-fuchsia-100">
+        <Link href="/school/admin" className="flex items-center gap-3 rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm ring-1 ring-fuchsia-200 hover:bg-fuchsia-100">
           <UserPlus className="w-4 h-4 text-fuchsia-600" />
-          <span className="flex-1 text-fuchsia-900"><b>{newTutors}</b> new tutor{newTutors === 1 ? '' : 's'} this week. If one is the school&apos;s teacher, mark them «Englobal» in Users.</span>
+          <span className="flex-1 text-fuchsia-900"><b>{newTutors}</b> new tutor{newTutors === 1 ? '' : 's'} this week. Check them in the Control room.</span>
           <ArrowRight className="w-4 h-4 text-fuchsia-600" />
         </Link>
       )}

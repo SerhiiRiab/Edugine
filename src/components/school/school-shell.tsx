@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookOpen, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookOpen, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -46,6 +46,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     // The admin's cabinet (owner, 2026-12-25): only the pages nobody else can
     // open, nothing that is elsewhere in the menu.
     ...(admin ? [{ title: 'Admin', items: [
+      { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
       { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
       { href: '/school/packages', label: 'Packages', icon: Package },
       ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),

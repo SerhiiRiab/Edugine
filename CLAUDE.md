@@ -1200,14 +1200,20 @@ the trial card (`#trial`) while there is no request.
   Teaching (Programs, Report, and the tutor cabinet's Dashboard, My Lessons,
   Activities) and, for admins, **Admin** (below). Badge count read in the
   layout.
-- **The admin's cabinet** (owner, 2026-12-25, simplified the same day: «no
-  tiles that lead to ordinary pages, no duplicates»): the sidebar's **Admin**
-  group, admins only, lists only the pages nobody else can open — Teachers,
-  Packages, Map coverage, API keys (`/tutor/settings#api-keys`); the owner's
-  account (`isPlatformOwner`, `lib/auth/owner.ts`, the address `/admin` and
-  `/studio` check) also Platform (`/admin`), Lesson generator, Studio. No
-  separate hub page. The school home shows admins one line when tutors
-  signed up this week and aren't marked «Englobal» → Users.
+- **The admin's cabinet** (owner, 2026-12-25, reworked the same day: «no
+  empty things, no tiles that lead to ordinary pages, no duplicates»): the
+  sidebar's **Admin** group, admins only — Control room, then only the pages
+  nobody else can open: Teachers, Packages, Map coverage, API keys
+  (`/tutor/settings#api-keys`); the owner's account (`isPlatformOwner`,
+  `lib/auth/owner.ts`, the address `/admin` and `/studio` check) also
+  Platform (`/admin`), Lesson generator, Studio.
+  **Control room** `/school/admin` (`canManageSchoolTutors`) = what an admin
+  has to do now; a section shows only when it has rows, else «All clear»:
+  new tutors (14 days, not Englobal) → Users; school teachers added but never
+  signed in → Teachers; lessons without map codes (6 + «Edit →») → Map
+  coverage; test items with typed wrong answers to review → the report. The
+  school home shows admins one line when tutors signed up this week → Control
+  room.
 - `/school` is a «today» home: greeting, four stat cards (lessons today,
   didn't take place, new trial requests, waiting for a call), today's
   lessons (timetable + trial lessons; moved ones struck through), the trial
