@@ -16,6 +16,7 @@ import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
 import { DashboardToday, type LastLesson, type NextLesson } from '@/components/tutor/dashboard-today'
 import { loadSlots } from '@/lib/schedule/server'
 import { upcoming } from '@/lib/schedule/core'
+import { loadTrialLessons } from '@/lib/schedule/trials'
 import { loadHistory } from '@/lib/live-results/history'
 import { assignedStudents } from '@/lib/tutor/access'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
@@ -48,13 +49,16 @@ export default async function DashboardPage() {
   const name = (profile?.fullName ?? '').trim() || user?.email?.split('@')[0] || 'teacher'
   const hour = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Kyiv' }))
   const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
-  const [history, myStudents, mySlots] = await Promise.all([
+  const [history, myStudents, mySlots, myTrials] = await Promise.all([
     user ? loadHistory(user.id, 1) : Promise.resolve({ sessions: [], titles: new Map<string, string>() }),
     user ? assignedStudents(user.id) : Promise.resolve([]),
     user ? loadSlots({ tutorId: user.id }) : Promise.resolve(null),
+    user ? loadTrialLessons({ tutorId: user.id }) : Promise.resolve([]),
   ])
   const nextOcc = mySlots ? upcoming(mySlots, new Date(), 14)[0] : undefined
-  const next: NextLesson | null = nextOcc ? { start: nextOcc.start, end: nextOcc.end, target: mySlots!.find(s => s.id === nextOcc.slotId)?.target ?? '' } : null
+  const slotNext: NextLesson | null = nextOcc ? { start: nextOcc.start, end: nextOcc.end, target: mySlots!.find(s => s.id === nextOcc.slotId)?.target ?? '' } : null
+  const trialNext: NextLesson | null = myTrials[0] ? { start: myTrials[0].start, end: myTrials[0].end, target: `Trial lesson · ${myTrials[0].studentName}` } : null
+  const next = [slotNext, trialNext].filter((x): x is NextLesson => !!x).sort((a, b) => a.start.localeCompare(b.start))[0] ?? null
   const lastSession = history.sessions[0]
   const last: LastLesson | null = lastSession ? (() => {
     const correct = lastSession.participants.reduce((n, p) => n + p.correct, 0)

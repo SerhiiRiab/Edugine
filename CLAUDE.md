@@ -1147,6 +1147,20 @@ the trial card (`#trial`) while there is no request.
   suggestions: «Previous lesson: <title> · date» — the latest lesson that
   happened with them (`lastLesson`, same half-the-group rule), «Results →»
   when the viewer hosted it.
+- **Trial lessons in the timetable (owner, 2026-12-25):** a trial request
+  with status «scheduled», `scheduled_at` and a tutor is a one-off lesson of
+  `TRIAL_MINUTES` (60; no length is stored) — `loadTrialLessons`
+  (`lib/schedule/trials.ts`). Still set on the trial requests table. It shows
+  in the tutor's Schedule (pseudo slot `trial-<id>`, «Trial lesson» badge,
+  main lesson = the first suggestion for the student's weak topics / wish,
+  no program; Start = `startTrialLesson`: the trial's tutor or a coordinator,
+  from 30 min before, invites the student), the dashboard's «Next lesson»,
+  the Schedule menu link, the coordinator's «Next two weeks» (read-only
+  row) and the student's schedule.
+- **The student's schedule:** «Розклад» on top of `/student/lessons`
+  (`components/student/student-schedule.tsx`, `loadStudentSchedule`):
+  «Щотижня: Пн 15:00–16:00 · група» and the next two weeks, the trial lesson
+  marked «Пробний урок»; the home's «Наступний урок» card links there.
 - Next: cancel / move one date (`schedule_lessons.cancelled`), reminders.
 
 ## Coordinator report and student view (stage 5c)

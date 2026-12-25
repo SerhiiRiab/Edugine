@@ -9,7 +9,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { isSchoolStaffId } from '@/lib/tutor/access'
 import { trackEvent } from '@/lib/analytics/track'
 import { loadSlot, mayStartLesson } from '@/lib/schedule/server'
-import { kyivDate, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
+import { canStartNow, kyivDate, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
+import { TRIAL_MINUTES } from '@/lib/schedule/trials'
 import { isSchoolProgram } from '@/lib/trial/result-server'
 
 // Weekly timetable (146). Coordinators / admins set slots; the slot's tutor
@@ -163,4 +164,26 @@ export async function setPlannedLesson(slotId: string, date: string, lessonId: s
   revalidatePath('/school/schedule')
   revalidatePath('/tutor/schedule')
   return { ok: true }
+}
+
+/** «Start» on a trial lesson in the timetable: the trial's tutor (or a coordinator / admin), from 30 min before. */
+export async function startTrialLesson(trialId: string, lessonId: string): Promise<{ ok: false; error: string }> {
+  const me = await getCurrentProfile()
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(trialId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Not allowed.' }
+  const admin = createAdminClient()
+  const { data: trial } = await admin.from('trial_requests').select('student_id, tutor_id, status, scheduled_at').eq('id', trialId).maybeSingle()
+  if (!trial || trial.status !== 'scheduled' || !trial.scheduled_at) return { ok: false, error: 'This trial lesson is no longer scheduled.' }
+  if (trial.tutor_id !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
+  const start = new Date(trial.scheduled_at as string)
+  if (!canStartNow({ slotId: '', date: '', start: start.toISOString(), end: new Date(start.getTime() + TRIAL_MINUTES * 60000).toISOString() }, new Date())) return { ok: false, error: 'Start opens 30 minutes before the lesson.' }
+  if (!(await mayStartLesson(me, lessonId))) return { ok: false, error: 'You can’t start this lesson.' }
+  const { data: first } = await admin.from('lesson_activities').select('mechanic_id').eq('lesson_id', lessonId).order('position').limit(1).maybeSingle()
+  if (!first) return { ok: false, error: 'This lesson has no activities yet.' }
+  const { data: session, error } = await admin.from('sessions').insert({
+    host_id: me.user.id, mechanic_id: first.mechanic_id, lesson_id: lessonId, current_activity_index: 0, status: 'waiting',
+  }).select('id').single()
+  if (error || !session) return { ok: false, error: 'Could not start the lesson. Try again.' }
+  await admin.from('session_invites').upsert({ session_id: session.id, student_id: trial.student_id, invited_by: me.user.id }, { onConflict: 'session_id,student_id', ignoreDuplicates: true })
+  after(() => trackEvent(me.user.id, 'session_started', { session_id: session.id, kind: 'lesson', lesson_id: lessonId, mechanic_id: first.mechanic_id, source: 'trial' }))
+  redirect(`/tutor/sessions/${session.id}/host`)
 }

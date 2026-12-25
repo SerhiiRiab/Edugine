@@ -43,6 +43,11 @@ export default async function TutorLayout({ children }: { children: React.ReactN
     const { count, error } = await createAdminClient()
       .from('schedule_slots').select('id', { count: 'exact', head: true }).eq('tutor_id', user.id)
     showScheduleLink = !error && (count ?? 0) > 0
+    if (!showScheduleLink) {
+      const trials = await createAdminClient().from('trial_requests').select('id', { count: 'exact', head: true })
+        .eq('tutor_id', user.id).eq('status', 'scheduled').gte('scheduled_at', new Date(Date.now() - 3600000).toISOString())
+      showScheduleLink = !trials.error && (trials.count ?? 0) > 0
+    }
   }
 
   return (
