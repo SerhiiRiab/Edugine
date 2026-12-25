@@ -10,6 +10,16 @@ export async function loadStudentCallLink(studentId: string): Promise<string | n
   return (data?.call_link as string | null) ?? null
 }
 
+/** Several students' own links (the tutor's student list). Empty before 134. */
+export async function loadStudentCallLinks(studentIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (!studentIds.length) return out
+  const { data, error } = await createAdminClient().from('profiles').select('id, call_link').in('id', studentIds)
+  if (error) return out
+  for (const r of data ?? []) if (r.call_link) out.set(r.id as string, r.call_link as string)
+  return out
+}
+
 export async function loadSessionCallLink(sessionId: string): Promise<string | null | undefined> {
   const { data, error } = await createAdminClient().from('session_call_links').select('url').eq('session_id', sessionId).maybeSingle()
   if (error) return undefined

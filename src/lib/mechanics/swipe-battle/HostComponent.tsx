@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronLeft, ChevronRight, Clock, Eye,
-  StopCircle, Target, TrendingUp, Users, Wifi, WifiOff,
+  StopCircle, Target, TrendingUp, Users, Wifi,
 } from 'lucide-react'
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import { isStatementCard } from './types'
@@ -200,22 +200,6 @@ export function SwipeBattleHostPanel({
                 </div>
 
                 <div className="relative min-h-[220px] sm:min-h-[260px]">
-                  <AnimatePresence>
-                    {!selectedParticipant.online && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-slate-900/85 rounded-2xl
-                          flex flex-col items-center justify-center z-20 gap-2"
-                      >
-                        <WifiOff className="w-8 h-8 text-amber-400" />
-                        <p className="text-amber-400 font-semibold text-sm">
-                          Student disconnected
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
 
                   <AnimatePresence>
                     {mirrorFlash && (
@@ -415,10 +399,7 @@ export function SwipeBattleHostPanel({
                       {selectedParticipant.nickname}
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      {selectedParticipant.online
-                        ? <><Wifi className="w-3 h-3 text-emerald-500" /><span className="text-xs text-emerald-600 font-medium">Live</span></>
-                        : <><WifiOff className="w-3 h-3 text-amber-400" /><span className="text-xs text-amber-500 font-medium">Disconnected</span></>
-                      }
+                      {selectedParticipant.online && <><Wifi className="w-3 h-3 text-emerald-500" /><span className="text-xs text-emerald-600 font-medium">Live</span></>}
                     </div>
                   </div>
                   <div className="text-right shrink-0">

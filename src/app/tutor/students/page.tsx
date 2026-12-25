@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { Users } from 'lucide-react'
+import { ExternalLink, Users, Video } from 'lucide-react'
 import { canManageStudentGroups, canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadTutorGroups } from '@/lib/student-groups/server'
 import { assignedStudents } from '@/lib/tutor/access'
 import { CallLinkField } from '@/components/tutor/call-link-field'
+import { loadStudentCallLinks } from '@/lib/call-links-server'
+import { callLinkLabel } from '@/lib/call-links'
 import { STATUS_LABELS_EN, isTrialStatus } from '@/lib/trial/types'
 
 export const dynamic = 'force-dynamic'
@@ -19,6 +21,7 @@ export default async function TutorStudentsPage() {
     assignedStudents(me.user.id),
     loadTutorGroups(me.user.id),
   ])
+  const callLinks = await loadStudentCallLinks(students.map(s => s.studentId))
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -36,8 +39,8 @@ export default async function TutorStudentsPage() {
       ) : (
         <ul className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
           {students.map(s => (
-            <li key={s.studentId}>
-              <Link href={`/tutor/students/${s.studentId}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50">
+            <li key={s.studentId} className="flex items-center hover:bg-slate-50">
+              <Link href={`/tutor/students/${s.studentId}`} className="flex-1 flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <span className="font-medium text-slate-800 flex-1">{s.name ?? 'Student'}</span>
                 {s.studentStatus === 'paused' && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Paused</span>
@@ -50,6 +53,13 @@ export default async function TutorStudentsPage() {
                   {!s.status ? '' : s.scheduledAt ? new Date(s.scheduledAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
                 </span>
               </Link>
+              {callLinks.get(s.studentId) && (
+                <a href={callLinks.get(s.studentId)} target="_blank" rel="noopener noreferrer"
+                  title={`Open this student's call link (${callLinkLabel(callLinks.get(s.studentId)!)})`}
+                  className="mr-4 shrink-0 inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:border-sky-400">
+                  <Video className="w-3.5 h-3.5" /> Call <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
             </li>
           ))}
         </ul>

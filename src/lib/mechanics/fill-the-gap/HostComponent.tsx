@@ -99,7 +99,7 @@ export function FillTheGapHostPanel({
 
               <div className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full shrink-0 ${p.online ? 'bg-emerald-400' : 'bg-slate-300'}`} />
-                <span className="text-xs text-slate-400">{p.online ? 'Live' : 'Disconnected'}</span>
+                <span className="text-xs text-slate-400">{p.online ? 'Live' : ''}</span>
               </div>
             </div>
           )
@@ -318,7 +318,7 @@ function FTGParticipantCard({ p, index, items, totalItems }: {
 
       <div className="flex items-center gap-1.5">
         <span className={`w-2 h-2 rounded-full shrink-0 ${p.online ? 'bg-emerald-400' : 'bg-slate-300'}`} />
-        <span className="text-xs text-slate-400">{p.online ? 'Live' : 'Disconnected'}</span>
+        <span className="text-xs text-slate-400">{p.online ? 'Live' : ''}</span>
       </div>
     </div>
   )
