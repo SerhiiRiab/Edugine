@@ -1,6 +1,6 @@
 'use client'
 
-import { Ear, Volume2 } from 'lucide-react'
+import { Ear } from 'lucide-react'
 import { displayAnswer, primaryAnswer } from '@/lib/self-test/grading'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
@@ -41,10 +41,10 @@ export function ListenTypeHostPanel(props: Props) {
       <QuizIndividualHostPanel
         {...props}
         renderTask={it => (
-          <span className="inline-flex items-center gap-2 text-slate-300">
-            {isLessonAudioUrl(it.audio_url) ? <Volume2 className="w-4 h-4" /> : <Ear className="w-4 h-4" />}
-            {isLessonAudioUrl(it.audio_url) ? 'Listening' : 'You read it aloud'}{it.tiles ? ' · tiles' : ''}
-          </span>
+          <div className="space-y-2 text-left">
+            <HostAudio url={it.audio_url} />
+            <p className="text-sm text-slate-300">{it.tiles ? 'Builds the phrase from tiles' : 'Types what they hear'}</p>
+          </div>
         )}
         renderCorrect={it => displayAnswer(it.text)}
         renderAnswer={(_it, answer, correct, dark) => {
@@ -58,4 +58,11 @@ export function ListenTypeHostPanel(props: Props) {
       />
     </div>
   )
+}
+
+/** The recording on the host's «Student sees» card, playable; none → read aloud. */
+export function HostAudio({ url }: { url?: string }) {
+  return isLessonAudioUrl(url)
+    ? <audio controls preload="none" src={url} className="h-8 w-full" />
+    : <p className="flex items-center gap-1.5 text-xs font-semibold text-sky-300"><Ear className="w-3.5 h-3.5" /> No recording: you read it aloud</p>
 }

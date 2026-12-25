@@ -26,7 +26,8 @@ export interface QuizIndividualHostPanelProps<Item> {
   participants: QuizHostParticipant[]
   items: Item[]
   /** What the student is asked (dark card, as on their screen). */
-  renderTask: (item: Item) => ReactNode
+  /** ctx: which task it is and whose card (for per-student option sets). */
+  renderTask: (item: Item, ctx: { index: number; participantId: string }) => ReactNode
   /** The correct answer, one line. */
   renderCorrect: (item: Item) => ReactNode
   /** The student's answer to an item (dark = inside the dark card). */
@@ -126,7 +127,7 @@ function QuizParticipantCard<Item>({ p, index, items, renderTask, renderCorrect,
               checked ? (checked.correct ? 'bg-emerald-950 border-emerald-500' : 'bg-red-950 border-red-500') : 'bg-slate-900 border-slate-700'
             }`}>
               <div className="text-xs text-slate-100 leading-relaxed">
-                {checked ? renderAnswer(shown, checked.answer, checked.correct, true) : renderTask(shown)}
+                {checked ? renderAnswer(shown, checked.answer, checked.correct, true) : renderTask(shown, { index: showIndex!, participantId: p.id })}
               </div>
             </div>
           </div>
