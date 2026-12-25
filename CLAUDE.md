@@ -1088,6 +1088,39 @@ the trial card (`#trial`) while there is no request.
   `RECORDED_MECHANICS`). Write speaking tasks with a word as Use the Word,
   never as Word Cards.
 
+## Schedule (146, owner 2026-12-25)
+- **Coordinators / admins set the timetable** on `/school/schedule`
+  («Schedule» in the school header; `components/school/schedule-manager.tsx`
+  → `createScheduleSlots` / `deleteScheduleSlot` in
+  `lib/actions/schedule.ts`, `canManageStudentGroups`): for a group or one
+  student, with the teacher (school staff, `isSchoolStaffId`), either
+  **weekly** (several days at once, start and end time chosen by the
+  coordinator, optional start date) or **one lesson** on a date (a slot with
+  `starts_on = ends_on`, `isOneOff`). Kyiv time. Tables `schedule_slots`
+  (one row per weekday) and `schedule_lessons` (one date: planned lesson /
+  cancelled — for the next stages), service role only.
+- Pure rules `lib/schedule/core.ts` (tested): Kyiv ↔ UTC (`kyivToUtc`, DST
+  safe), `occurrences` / `upcoming`, `canStartNow` (30 min before → the
+  end), `slotProblem`. Loader `lib/schedule/server.ts` (`loadSlots` by
+  tutor / student (own and group slots) / all; a group's members = its
+  current ones, «left» skipped).
+- **The teacher:** «Schedule» in the tutor menu (coordinators / admins, or a
+  teacher with slots) → `/tutor/schedule`: next two weeks by day, each with
+  the group's members, a lesson picker (`scheduleLessonOptions`: own
+  lessons, shared school programs, and — school staff — every school
+  lesson; no tests / homework) and **Start** (`startScheduledLesson`:
+  checks the slot is theirs, the date, `mayStartLesson`; creates the live
+  session and invites the group / student at once, then the host page).
+  146 lets a school teacher read a school lesson while hosting it
+  (`my_hosted_school_lesson_ids`, SELECT-only policies, both host and owner
+  school staff). Dashboard: «Next lesson» card above the three cards.
+- **The student:** «Наступний урок: <день>, 15:00–16:00» on `/student` under
+  the live lessons (hidden while a lesson is live).
+- Next stages: the group's / student's program (coordinator assigns it) and
+  the next lesson of it, recommended lessons by the map, students' wishes,
+  a lesson planned by the coordinator for a date (`schedule_lessons`);
+  cancel / move one date.
+
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,
   tutor disagreeing = `student_map_history` rows from lesson/tutor that

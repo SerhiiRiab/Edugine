@@ -13,7 +13,9 @@ import { MyFavouritesSection } from '@/components/tutor/my-favourites-section'
 import { expandCatalog, favoriteRowToCatalogId } from '@/lib/mechanics/content-block/display-type'
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
-import { DashboardToday, type LastLesson } from '@/components/tutor/dashboard-today'
+import { DashboardToday, type LastLesson, type NextLesson } from '@/components/tutor/dashboard-today'
+import { loadSlots } from '@/lib/schedule/server'
+import { upcoming } from '@/lib/schedule/core'
 import { loadHistory } from '@/lib/live-results/history'
 import { assignedStudents } from '@/lib/tutor/access'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
@@ -46,10 +48,13 @@ export default async function DashboardPage() {
   const name = (profile?.fullName ?? '').trim() || user?.email?.split('@')[0] || 'teacher'
   const hour = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Kyiv' }))
   const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
-  const [history, myStudents] = await Promise.all([
+  const [history, myStudents, mySlots] = await Promise.all([
     user ? loadHistory(user.id, 1) : Promise.resolve({ sessions: [], titles: new Map<string, string>() }),
     user ? assignedStudents(user.id) : Promise.resolve([]),
+    user ? loadSlots({ tutorId: user.id }) : Promise.resolve(null),
   ])
+  const nextOcc = mySlots ? upcoming(mySlots, new Date(), 14)[0] : undefined
+  const next: NextLesson | null = nextOcc ? { start: nextOcc.start, end: nextOcc.end, target: mySlots!.find(s => s.id === nextOcc.slotId)?.target ?? '' } : null
   const lastSession = history.sessions[0]
   const last: LastLesson | null = lastSession ? (() => {
     const correct = lastSession.participants.reduce((n, p) => n + p.correct, 0)
@@ -141,7 +146,7 @@ export default async function DashboardPage() {
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-10">
 
-      <DashboardToday greeting={greeting} name={name} students={studentsCount} last={last} />
+      <DashboardToday greeting={greeting} name={name} students={studentsCount} last={last} next={next} />
 
       {/* ── Section 4: My Programs + Recent Lessons ──────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

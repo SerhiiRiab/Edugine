@@ -33,6 +33,7 @@ export default async function SchoolLayout({ children }: { children: React.React
               <Link href="/school/packages" className="text-sm text-slate-500 hover:text-slate-800">Packages</Link>
             )}
             <Link href="/school/groups" className="text-sm text-slate-500 hover:text-slate-800">Groups</Link>
+            <Link href="/school/schedule" className="text-sm text-slate-500 hover:text-slate-800">Schedule</Link>
             <Link href="/school/programs" className="text-sm text-slate-500 hover:text-slate-800">Programs</Link>
             <Link href="/school/report" className="text-sm text-slate-500 hover:text-slate-800">Report</Link>
             {canManageMapCodes(profile.role) && (
