@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookMarked, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookMarked, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -15,10 +15,12 @@ import { SignOutButton } from '@/components/student/sign-out-button'
 
 type Item = { href: string; label: string; icon: typeof Home; badge?: number }
 
-export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner = false, children }: {
+export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner = false, bare = false, children }: {
   name: string; roleLabel: string; admin: boolean; mapCodes: boolean; newTrials: number
   /** The platform owner's account: /admin, the lesson generator, Studio. */
   owner?: boolean
+  /** The tutor cabinet's pages bring their own width and padding. */
+  bare?: boolean
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -40,8 +42,13 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
       ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
     ] },
-    { title: 'Content', items: [
+    // Their own teaching: the tutor cabinet's pages (they open with this menu).
+    { title: 'Teaching', items: [
       { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/tutor/schedule', label: 'My schedule', icon: CalendarClock },
+      { href: '/tutor/history', label: 'Lesson history', icon: History },
+    ] },
+    { title: 'Content', items: [
       { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
       { href: '/school/programs', label: 'Programs', icon: BookOpen },
       { href: '/tutor/content-sets', label: 'Activities', icon: Library },
@@ -126,7 +133,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <div className="border-t border-white/10 px-5 py-4">
         <p className="truncate text-sm font-semibold">{name}</p>
         <p className="text-xs text-violet-300/80">{roleLabel}</p>
-        <SignOutButton className="mt-3 text-sm text-violet-300 hover:text-white" redirectTo="/login" label="Sign out" />
+        <Link href="/tutor/settings" onClick={() => setOpen(false)} className="mt-3 block text-sm text-violet-300 hover:text-white">Settings</Link>
+        <SignOutButton className="mt-1 text-sm text-violet-300 hover:text-white" redirectTo="/login" label="Sign out" />
       </div>
     </div>
   )
@@ -150,7 +158,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
         </div>
       )}
       <main className="md:pl-60">
-        <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">{children}</div>
+        {bare ? children : <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">{children}</div>}
       </main>
     </div>
   )
