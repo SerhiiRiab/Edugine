@@ -69,6 +69,7 @@ export const MECHANIC_TO_CATEGORIES: Record<string, SkillCategoryId[]> = {
   speed_debate:       ['discussion-speaking'],
   elevator_pitch:     ['discussion-speaking'],
   taboo:              ['discussion-speaking'],
+  use_the_word:       ['discussion-speaking'],
   // Knowledge Check
   swipe_battle:          ['knowledge-check'],
   true_false:            ['knowledge-check'],

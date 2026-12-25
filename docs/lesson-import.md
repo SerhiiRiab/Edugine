@@ -137,6 +137,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `listen_quiz` | `question \| *right \| wrong \| wrong` (2–6 options, the right one marked `*`); a line that starts a new recording begins with `script: Name: line / Name: line \|` — the next lines are questions about the same recording. Recordings: see «Recordings» | pipe | individual |
 | `listen_choose` | `phrase heard \| look-alike \| look-alike` (the phrase is the right option) or `phrase heard \| *right reply \| wrong reply` (2–6 options). Recordings: see «Recordings» | pipe | individual |
 | `listen_match` | `what the recording says` or `what it says \| what students match it with` — one line per recording, 3–8 per activity. Recordings: see «Recordings» | pipe | individual |
+| `use_the_word` | `word or phrase \| task` — students answer the task aloud using the word; no scoring. Word Cards (`front, back`) are only for flashcards (word → meaning) | pipe | individual |
 | `true_false` | `statement \| T` or `statement \| F` | dash | individual / vote |
 | `swipe_battle` | `word \| translation` or a single statement | pipe | individual |
 | `speed_match` | `front, back` | comma | individual |

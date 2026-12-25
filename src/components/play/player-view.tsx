@@ -73,6 +73,7 @@ import { SortingPlayerPanel, SortingSharedPlayerPanel } from '@/lib/mechanics/so
 import type { SequenceSharedState } from '@/lib/mechanics/sequence/types'
 import { SequencePlayerPanel, SequenceSharedPlayerPanel } from '@/lib/mechanics/sequence/PlayerComponent'
 import { WordCardsPlayerPanel } from '@/lib/mechanics/word-cards/PlayerComponent'
+import { UseTheWordPlayerPanel } from '@/lib/mechanics/use-the-word/PlayerComponent'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { avatarBg } from '@/lib/avatar-colors'
 
@@ -172,6 +173,8 @@ interface CardItem {
   clip_start?: boolean
   // Listen & Match: what students match the recording with (text = what it says)
   match?: string
+  // Use the Word: the task under the word
+  task?: string
   // Debate Roulette
   topic?: string
   // Hidden Role
@@ -237,6 +240,7 @@ const MAX_PARTICIPANTS = 8
 // answer, just whether the student said they already knew it).
 function resultLabels(mechanicId: string | null) {
   if (mechanicId === 'word_cards') return { correct: 'Knew it', incorrect: "Didn't know", heading: 'known' }
+  if (mechanicId === 'use_the_word') return { correct: 'Done', incorrect: 'Skipped', heading: 'done' }
   return { correct: 'Correct', incorrect: 'Wrong', heading: 'correct' }
 }
 
@@ -1856,6 +1860,23 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
             />
           )}
 
+          {/* Use the Word — individual, answered aloud */}
+          {currentMechanicId === 'use_the_word' && participantId && (
+            <UseTheWordPlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              items={currentItems.map(i => ({ id: i.id, word: i.word ?? '', task: i.task ?? '' }))}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+            />
+          )}
+
           {/* Speed Debate */}
           {currentMechanicId === 'speed_debate' && participantId && (
             speedDebateState
@@ -2137,7 +2158,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

@@ -129,6 +129,7 @@ export default async function HostPage({
             tiles: i.data.tiles as boolean | undefined,
             image_url: i.data.image_url as string | undefined,
             match: i.data.match as string | undefined,
+            task: i.data.task as string | undefined,
             script: i.data.script as string | undefined,
           })),
       }))
@@ -212,6 +213,7 @@ export default async function HostPage({
     tiles: (i.data as { tiles?: boolean }).tiles,
     image_url: (i.data as { image_url?: string }).image_url,
     match: (i.data as { match?: string }).match,
+    task: (i.data as { task?: string }).task,
     script: (i.data as { script?: string }).script,
   }))
 

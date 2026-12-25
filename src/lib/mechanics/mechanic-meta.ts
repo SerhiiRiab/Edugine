@@ -37,6 +37,7 @@ export const MECHANIC_META: Record<MechanicId, MechanicMeta> = {
   listen_quiz:         { label: 'Listening Quiz',      Icon: Headphones,        classes: 'bg-sky-100 text-sky-700' },
   listen_choose:       { label: 'Listen & Choose',     Icon: Headphones,        classes: 'bg-cyan-100 text-cyan-700' },
   listen_match:        { label: 'Listen & Match',      Icon: Headphones,        classes: 'bg-blue-100 text-blue-700' },
+  use_the_word:        { label: 'Use the Word',        Icon: MessageCircle,     classes: 'bg-amber-100 text-amber-700' },
   find_the_mistake:    { label: 'Find the Mistake',    Icon: MousePointerClick, classes: 'bg-amber-100 text-amber-700' },
   debate_roulette:     { label: 'Debate Roulette',     Icon: Gamepad2,          classes: 'bg-purple-100 text-purple-700' },
   hidden_role:         { label: 'Hidden Role',         Icon: Theater,           classes: 'bg-rose-100 text-rose-700' },

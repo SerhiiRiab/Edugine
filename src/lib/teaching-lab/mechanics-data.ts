@@ -321,6 +321,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Term | Definition'],
   },
   {
+    slug: 'use-the-word',
+    name: 'Use the Word',
+    description: 'Each card shows a new word or phrase with a speaking task — students use the word aloud straight away, about their own life.',
+    category: 'speaking',
+    emoji: '🗣️',
+    howItWorks: [
+      'A card appears on each student\'s device: the word on top, the task under it',
+      'The student answers aloud — to the teacher or a partner',
+      '«Done» moves to the next card; nothing is scored',
+      'The teacher sees which card everyone is on',
+    ],
+    bestFor: ['Practising new vocabulary', 'Personalised speaking', 'Pair work', 'After the lesson words'],
+    example: '"these days" → Tell your partner about something you\'re doing these days that you don\'t usually do.',
+    bulkFormat: ['word or phrase | task'],
+  },
+  {
     slug: 'talk-time',
     name: 'Talk Time',
     description: 'Open discussion questions appear one by one. Tutor controls the pace. Pure conversation, no scoring pressure.',
