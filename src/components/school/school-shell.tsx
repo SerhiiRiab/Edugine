@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookOpen, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookMarked, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -12,6 +12,8 @@ import { SignOutButton } from '@/components/student/sign-out-button'
 // The coordinator / admin cabinet's shell (2026-12-25 redesign, owner:
 // intuitive, stylish, modern): a grouped sidebar like the tutor cabinet's,
 // a drawer on phones.
+
+const MENU_KEY = 'school-menu-collapsed'
 
 type Item = { href: string; label: string; icon: typeof Home; badge?: number }
 
@@ -24,40 +26,51 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const groups: { title: string; items: Item[] }[] = [
-    { title: 'Today', items: [
+    // Grouped by the kind of work (owner, 2026-12-25): coordination, sales,
+    // content, admin. An item sits where it belongs by topic; admin-only ones
+    // just appear for admins inside that group.
+    { title: 'Coordination', items: [
       { href: '/school', label: 'Home', icon: Home },
       { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
-      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
-    ] },
-    { title: 'People', items: [
       { href: '/school/students', label: 'Students', icon: GraduationCap },
       { href: '/school/groups', label: 'Groups', icon: UsersRound },
       { href: '/school/companies', label: 'Companies', icon: Building2 },
+      { href: '/school/report', label: 'Report', icon: BarChart3 },
       { href: '/school/users', label: 'Users', icon: UserCog },
     ] },
-    { title: 'Teaching', items: [
-      { href: '/school/programs', label: 'Programs', icon: BookOpen },
-      { href: '/school/report', label: 'Report', icon: BarChart3 },
-      // The tutor cabinet's own pages (owner, 2026-12-25: «а активності? та дашборд?»).
-      { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/tutor/lessons', label: 'My Lessons', icon: GraduationCap },
-      { href: '/tutor/content-sets', label: 'Activities', icon: Library },
+    { title: 'Sales', items: [
+      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
+      ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
     ] },
-    // The admin's cabinet (owner, 2026-12-25): only the pages nobody else can
-    // open, nothing that is elsewhere in the menu.
+    { title: 'Content', items: [
+      { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
+      { href: '/school/programs', label: 'Programs', icon: BookOpen },
+      { href: '/tutor/content-sets', label: 'Activities', icon: Library },
+      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
+      ...(admin ? [{ href: '/tutor/settings#api-keys', label: 'API keys', icon: KeyRound }] : []),
+      ...(owner ? [
+        { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
+        { href: '/studio', label: 'Studio', icon: Palette },
+      ] : []),
+    ] },
     ...(admin ? [{ title: 'Admin', items: [
       { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
       { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
-      { href: '/school/packages', label: 'Packages', icon: Package },
-      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
-      { href: '/tutor/settings#api-keys', label: 'API keys', icon: KeyRound },
-      ...(owner ? [
-        { href: '/admin', label: 'Platform', icon: Globe },
-        { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
-        { href: '/studio', label: 'Studio', icon: Sparkles },
-      ] : []),
+      ...(owner ? [{ href: '/admin', label: 'Platform', icon: Globe }] : []),
     ] }] : []),
   ]
+  // Collapsible groups (owner, 2026-12-25): a click on a group's title folds
+  // it; remembered on this device. The group of the open page stays open.
+  const [collapsed, setCollapsed] = useState<string[]>([])
+  useEffect(() => {
+    try { setCollapsed(JSON.parse(localStorage.getItem(MENU_KEY) ?? '[]')) } catch { /* ignore */ }
+  }, [])
+  const toggle = (title: string) => setCollapsed(prev => {
+    const next = prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title]
+    try { localStorage.setItem(MENU_KEY, JSON.stringify(next)) } catch { /* ignore */ }
+    return next
+  })
   const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
 
   const nav = (
@@ -69,28 +82,40 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
           <span className="block text-[11px] text-violet-300/80">School cabinet</span>
         </span>
       </Link>
-      <nav className="nav-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {groups.map(g => (
-          <div key={g.title}>
-            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{g.title}</p>
-            <div className="space-y-0.5">
-              {g.items.map(({ href, label, icon: Icon, badge }) => {
-                const active = isActive(href)
-                return (
-                  <Link key={href} href={href} onClick={() => setOpen(false)}
-                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${active ? 'bg-white/10 text-white' : 'text-violet-200/80 hover:bg-white/5 hover:text-white'}`}>
-                    {active && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-fuchsia-400 to-violet-400" />}
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-900/40' : 'bg-white/5 text-violet-300 group-hover:text-white'}`}>
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <span className="flex-1">{label}</span>
-                    {!!badge && <span className="rounded-full bg-fuchsia-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{badge}</span>}
-                  </Link>
-                )
-              })}
+      <nav className="nav-scroll flex-1 space-y-3 overflow-y-auto px-3 py-4">
+        {groups.map(g => {
+          const hasActive = g.items.some(i => isActive(i.href))
+          const shut = !hasActive && collapsed.includes(g.title)
+          const badges = g.items.reduce((n, i) => n + (i.badge ?? 0), 0)
+          return (
+            <div key={g.title}>
+              <button type="button" onClick={() => toggle(g.title)} aria-expanded={!shut}
+                className="mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70 hover:text-violet-200">
+                <span className="flex-1 text-left">{g.title}</span>
+                {shut && badges > 0 && <span className="rounded-full bg-fuchsia-500 px-1.5 py-0.5 text-[10px] font-bold normal-case tracking-normal text-white">{badges}</span>}
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${shut ? '-rotate-90' : ''}`} />
+              </button>
+              {!shut && (
+                <div className="space-y-0.5">
+                  {g.items.map(({ href, label, icon: Icon, badge }) => {
+                    const active = isActive(href)
+                    return (
+                      <Link key={href} href={href} onClick={() => setOpen(false)}
+                        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${active ? 'bg-white/10 text-white' : 'text-violet-200/80 hover:bg-white/5 hover:text-white'}`}>
+                        {active && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-fuchsia-400 to-violet-400" />}
+                        <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-900/40' : 'bg-white/5 text-violet-300 group-hover:text-white'}`}>
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="flex-1">{label}</span>
+                        {!!badge && <span className="rounded-full bg-fuchsia-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{badge}</span>}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          )
+        })}
       </nav>
       <div className="border-t border-white/10 px-5 py-4">
         <p className="truncate text-sm font-semibold">{name}</p>
