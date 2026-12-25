@@ -7,20 +7,24 @@ import {
   BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
+import { MENU_COOKIE } from '@/lib/school/menu'
 import { SignOutButton } from '@/components/student/sign-out-button'
 
 // The coordinator / admin cabinet's shell (2026-12-25 redesign, owner:
 // intuitive, stylish, modern): a grouped sidebar like the tutor cabinet's,
 // a drawer on phones.
 
+
 type Item = { href: string; label: string; icon: typeof Home; badge?: number }
 
-export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner = false, bare = false, children }: {
+export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner = false, bare = false, initialOpen = null, children }: {
   name: string; roleLabel: string; admin: boolean; mapCodes: boolean; newTrials: number
   /** The platform owner's account: /admin, the lesson generator, Studio. */
   owner?: boolean
   /** The tutor cabinet's pages bring their own width and padding. */
   bare?: boolean
+  /** Open groups of the admin's menu, from the cookie (read in StaffShell). */
+  initialOpen?: string[] | null
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -53,7 +57,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ] },
     { title: 'Content', items: [
       { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
-      { href: '/tutor/programs', label: 'Programs', icon: BookOpen },
+      { href: '/tutor/programs', label: 'My Programs', icon: BookOpen },
       { href: '/tutor/content-sets', label: 'Activities', icon: Library },
       ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
       ...(owner ? [
@@ -90,23 +94,24 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ] },
   ]
   const groups = admin ? adminGroups : coordinatorGroups
-  // Groups start folded (owner, 2026-12-25); the open page's group opens
-  // by itself, and any group — that one too — folds on a click. Groups the
-  // person opened are remembered on this device.
-  const [opened, setOpened] = useState<string[]>([])
-  const [foldedHere, setFoldedHere] = useState<string | null>(null)
-  useEffect(() => {
-    try { setOpened(JSON.parse(localStorage.getItem('school-menu-open') ?? '[]')) } catch { /* ignore */ }
-  }, [])
-  useEffect(() => { setFoldedHere(null) }, [pathname])
-  const isOpen = (title: string, hasActive: boolean) => !admin || opened.includes(title) || (hasActive && foldedHere !== title)
-  const toggle = (title: string, hasActive: boolean) => {
-    const nowOpen = isOpen(title, hasActive)
-    const next = nowOpen ? opened.filter(t => t !== title) : [...opened, title]
+  // Admin's folding groups (owner, 2026-12-25: «моє меню пригає»): which
+  // groups are open is kept in a cookie and read on the server, so the menu
+  // renders as left on every page — nothing opens or folds by itself. Only
+  // when a page of a folded group is reached some other way (a link on a
+  // page) that group opens, and stays open.
+  const [opened, setOpened] = useState<string[]>(initialOpen ?? [])
+  const save = (next: string[]) => {
     setOpened(next)
-    setFoldedHere(nowOpen && hasActive ? title : null)
-    try { localStorage.setItem('school-menu-open', JSON.stringify(next)) } catch { /* ignore */ }
+    document.cookie = `${MENU_COOKIE}=${encodeURIComponent(JSON.stringify(next))}; path=/; max-age=31536000; samesite=lax`
   }
+  useEffect(() => {
+    if (!admin) return
+    const here = groups.find(g => g.items.some(i => isActive(i.href)))
+    if (here && !opened.includes(here.title)) save([...opened, here.title])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
+  const isOpen = (title: string, _hasActive?: boolean) => !admin || opened.includes(title)
+  const toggle = (title: string, _hasActive?: boolean) => save(opened.includes(title) ? opened.filter(t => t !== title) : [...opened, title])
   const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
 
   const nav = (
