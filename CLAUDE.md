@@ -1217,8 +1217,7 @@ the trial card (`#trial`) while there is no request.
   name; groups start folded and change only on a click (owner, 2026-12-25:
   «моє меню пригає»): open groups live in the cookie `school-menu-open`,
   read on the server by `StaffShell`, so every page renders the menu as
-  left; a page of a folded group reached from a link on a page opens that
-  group (and keeps it open); the same menu on `/tutor/*` (`StaffShell bare` from
+  left, and nothing opens by itself — not even the open page's group; the same menu on `/tutor/*` (`StaffShell bare` from
   the tutor layout, admins only). Badge count read in `StaffShell`
   (`components/school/staff-shell.tsx`). The tutor sidebar is unchanged
   (no folding).
