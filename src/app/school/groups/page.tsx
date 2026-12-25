@@ -4,15 +4,16 @@ import { canManageStudentGroups } from '@/lib/auth/roles'
 import { loadAllGroups } from '@/lib/student-groups/server'
 import { staffList } from '@/lib/tutor/access'
 import { StudentGroupsManager } from '@/components/school/student-groups-manager'
+import { companyOptions } from '@/lib/school/companies'
 
 export const dynamic = 'force-dynamic'
 
 // School groups (109): coordinators and admins create groups, add students
 // and name each group's tutor. The tutor invites the group to live lessons.
-export default async function SchoolGroupsPage() {
+export default async function SchoolGroupsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await getCurrentProfile()
   if (!me || !canManageStudentGroups(me.role)) redirect('/school')
-  const groups = await loadAllGroups()
+  const [groups, companies, { q }] = await Promise.all([loadAllGroups(), companyOptions(), searchParams])
   const tutors = await staffList(groups.map(g => g.tutorId))
   return (
     <div className="space-y-6">
@@ -23,7 +24,7 @@ export default async function SchoolGroupsPage() {
           and can invite it to a live lesson in one click; tutors can&apos;t change groups.
         </p>
       </div>
-      <StudentGroupsManager groups={groups} tutors={tutors} />
+      <StudentGroupsManager groups={groups} tutors={tutors} companies={companies} initialQuery={q ?? ''} />
     </div>
   )
 }

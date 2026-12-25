@@ -7,7 +7,7 @@ import { Building2, Pencil, Plus, Search, Trash2, Users } from 'lucide-react'
 import { createCompany, deleteCompany, updateCompany } from '@/lib/actions/companies'
 import type { CompanyInput } from '@/lib/school/companies-core'
 
-export interface CompanyView { id: string; name: string; contactName: string | null; contactEmail: string | null; note: string | null; students: number; learning: number }
+export interface CompanyView { id: string; name: string; contactName: string | null; contactEmail: string | null; note: string | null; groups: number; individual: number; students: number }
 
 // Corporate clients (149): add / edit / delete companies, open their
 // students. Built for many companies: search, compact rows, edit in place.
@@ -45,7 +45,7 @@ export function CompaniesManager({ companies }: { companies: CompanyView[] }) {
       {companies.length === 0 ? (
         <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-slate-200/80">
           <Building2 className="mx-auto h-8 w-8 text-slate-300" />
-          <p className="mt-2 text-sm text-slate-500">No companies yet. Add one, then set it on a student&apos;s page.</p>
+          <p className="mt-2 text-sm text-slate-500">No companies yet. Add one, then open it to add its groups and individual students.</p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 shadow-sm">
@@ -57,12 +57,12 @@ export function CompaniesManager({ companies }: { companies: CompanyView[] }) {
           ) : (
             <div key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-violet-100 text-sm font-bold text-violet-700">{c.name.slice(0, 1).toUpperCase()}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-slate-800">{c.name}</span>
+              <Link href={`/school/companies/${c.id}`} className="group min-w-0 flex-1">
+                <span className="block truncate font-semibold text-slate-800 group-hover:text-violet-700">{c.name}</span>
                 <span className="block truncate text-xs text-slate-500">{[c.contactName, c.contactEmail].filter(Boolean).join(' · ') || 'No contact'}{c.note ? ` · ${c.note}` : ''}</span>
-              </span>
-              <Link href={`/school/students?company=${c.id}&status=all`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-violet-100 hover:text-violet-800">
-                <Users className="w-3.5 h-3.5" />{c.students} student{c.students === 1 ? '' : 's'}{c.learning ? ` · ${c.learning} learning` : ''}
+              </Link>
+              <Link href={`/school/companies/${c.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-violet-100 hover:text-violet-800">
+                <Users className="w-3.5 h-3.5" />{c.groups} group{c.groups === 1 ? '' : 's'} · {c.individual} individual · {c.students} student{c.students === 1 ? '' : 's'}
               </Link>
               <button type="button" aria-label="Edit" onClick={() => { setEditing(c.id); setAdding(false) }} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><Pencil className="w-4 h-4" /></button>
               <button type="button" aria-label="Delete" disabled={pending} onClick={() => { if (window.confirm(`Delete ${c.name}? Its students stay, with no company.`)) run(() => deleteCompany(c.id)) }} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="w-4 h-4" /></button>

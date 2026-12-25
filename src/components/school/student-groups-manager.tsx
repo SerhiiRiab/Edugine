@@ -3,18 +3,20 @@
 import { CallLinkField } from '@/components/tutor/call-link-field'
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { Building2, ChevronDown, Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { setGroupCompany } from '@/lib/actions/companies'
 import {
   createStudentGroup, deleteStudentGroup, renameStudentGroup, searchStudents, setGroupMember, setGroupTutor,
 } from '@/lib/actions/student-groups'
 import type { GroupMember, StudentGroup } from '@/lib/student-groups/server'
 
 type Tutor = { id: string; name: string }
+type Company = { id: string; name: string }
 
 // School groups (109), coordinators and admins: create a group, name its
 // tutor, add students. The tutor sees the group and invites it to a live
 // lesson; tutors never edit groups.
-export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[]; tutors: Tutor[] }) {
+export function StudentGroupsManager({ groups, tutors, companies = [], initialQuery = '' }: { groups: StudentGroup[]; tutors: Tutor[]; companies?: Company[]; initialQuery?: string }) {
   const router = useRouter()
   const [name, setName] = useState('')
   const [tutorId, setTutorId] = useState('')
@@ -22,12 +24,15 @@ export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[
   const [pending, startTransition] = useTransition()
   // Built for many groups (owner, 2026-12-25: «100 groups»): search, a teacher
   // filter, compact rows that open on click.
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initialQuery)
   const [tutorFilter, setTutorFilter] = useState('all')
-  const [open, setOpen] = useState<string | null>(null)
+  const [companyFilter, setCompanyFilter] = useState('all')
+  // From a company card («Add students →», `?q=<name>`): open that group at once.
+  const [open, setOpen] = useState<string | null>(() => groups.find(g => initialQuery && g.name.toLowerCase() === initialQuery.toLowerCase())?.id ?? null)
   const needle = q.trim().toLowerCase()
   const shown = groups.filter(g =>
     (tutorFilter === 'all' || (tutorFilter === 'none' ? !g.tutorId : g.tutorId === tutorFilter)) &&
+    (companyFilter === 'all' || (companyFilter === 'none' ? !g.companyId : g.companyId === companyFilter)) &&
     (!needle || g.name.toLowerCase().includes(needle) || g.members.some(m => `${m.name} ${m.email ?? ''}`.toLowerCase().includes(needle))))
 
   function create(e: React.FormEvent) {
@@ -78,16 +83,24 @@ export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[
               <option value="none">No teacher</option>
               {tutors.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
+            {companies.length > 0 && (
+              <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} aria-label="Company" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="all">All companies</option>
+                <option value="none">No company</option>
+                {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            )}
             <span className="text-sm text-slate-500">{shown.length} of {groups.length}</span>
           </div>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 shadow-sm">
             {shown.length === 0 && <p className="px-5 py-4 text-sm text-slate-500">Nothing matches.</p>}
             {shown.map(g => open === g.id
-              ? <GroupCard key={g.id} group={g} tutors={tutors} onClose={() => setOpen(null)} />
+              ? <GroupCard key={g.id} group={g} tutors={tutors} companies={companies} onClose={() => setOpen(null)} />
               : (
                 <button key={g.id} type="button" onClick={() => setOpen(g.id)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50">
                   <Users className="w-4 h-4 shrink-0 text-violet-500" />
                   <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{g.name}</span>
+                  {g.companyId && <span className="hidden items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 md:inline-flex"><Building2 className="w-3 h-3" />{companies.find(c => c.id === g.companyId)?.name ?? 'Company'}</span>}
                   <span className="hidden text-sm text-slate-500 sm:block">{tutors.find(t => t.id === g.tutorId)?.name ?? 'No teacher'}</span>
                   <span className="w-24 text-right text-xs text-slate-400">{g.members.length} {g.members.length === 1 ? 'student' : 'students'}</span>
                   <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -100,7 +113,7 @@ export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[
   )
 }
 
-function GroupCard({ group, tutors, onClose }: { group: StudentGroup; tutors: Tutor[]; onClose: () => void }) {
+function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup; tutors: Tutor[]; companies: Company[]; onClose: () => void }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(group.name)
@@ -179,6 +192,15 @@ function GroupCard({ group, tutors, onClose }: { group: StudentGroup; tutors: Tu
           </>
         )}
       </div>
+      {companies.length > 0 && group.companyId !== undefined && (
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          <Building2 className="w-4 h-4 text-slate-400" />
+          <select value={group.companyId ?? ''} onChange={e => run('company', () => setGroupCompany(group.id, e.target.value || null))} aria-label="Company" className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700">
+            <option value="">No company (open group)</option>
+            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+      )}
       {group.callLink !== undefined && <CallLinkField kind="group" id={group.id} initial={group.callLink ?? null} compact />}
 
       {group.members.length > 0 && (
