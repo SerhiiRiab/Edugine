@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookOpen, Briefcase, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookOpen, Briefcase, Building2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EdugineMark } from '@/components/brand/edugine-mark'
 import { SignOutButton } from '@/components/student/sign-out-button'
@@ -29,6 +29,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, child
     { title: 'People', items: [
       { href: '/school/students', label: 'Students', icon: GraduationCap },
       { href: '/school/groups', label: 'Groups', icon: UsersRound },
+      { href: '/school/companies', label: 'Companies', icon: Building2 },
       ...(admin ? [{ href: '/school/teachers', label: 'Teachers', icon: Briefcase }] : []),
       { href: '/school/users', label: 'Users', icon: UserCog },
     ] },

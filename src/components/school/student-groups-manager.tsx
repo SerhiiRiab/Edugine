@@ -3,7 +3,7 @@
 import { CallLinkField } from '@/components/tutor/call-link-field'
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { ChevronDown, Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import {
   createStudentGroup, deleteStudentGroup, renameStudentGroup, searchStudents, setGroupMember, setGroupTutor,
 } from '@/lib/actions/student-groups'
@@ -20,6 +20,15 @@ export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[
   const [tutorId, setTutorId] = useState('')
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
+  // Built for many groups (owner, 2026-12-25: «100 groups»): search, a teacher
+  // filter, compact rows that open on click.
+  const [q, setQ] = useState('')
+  const [tutorFilter, setTutorFilter] = useState('all')
+  const [open, setOpen] = useState<string | null>(null)
+  const needle = q.trim().toLowerCase()
+  const shown = groups.filter(g =>
+    (tutorFilter === 'all' || (tutorFilter === 'none' ? !g.tutorId : g.tutorId === tutorFilter)) &&
+    (!needle || g.name.toLowerCase().includes(needle) || g.members.some(m => `${m.name} ${m.email ?? ''}`.toLowerCase().includes(needle))))
 
   function create(e: React.FormEvent) {
     e.preventDefault()
@@ -58,15 +67,40 @@ export function StudentGroupsManager({ groups, tutors }: { groups: StudentGroup[
       {groups.length === 0 ? (
         <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 p-6">No groups yet.</p>
       ) : (
-        <div className="space-y-3">
-          {groups.map(g => <GroupCard key={g.id} group={g} tutors={tutors} />)}
-        </div>
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative flex-1 min-w-56">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a group or a student in it" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-violet-400" />
+            </label>
+            <select value={tutorFilter} onChange={e => setTutorFilter(e.target.value)} aria-label="Teacher" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+              <option value="all">All teachers</option>
+              <option value="none">No teacher</option>
+              {tutors.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+            <span className="text-sm text-slate-500">{shown.length} of {groups.length}</span>
+          </div>
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 shadow-sm">
+            {shown.length === 0 && <p className="px-5 py-4 text-sm text-slate-500">Nothing matches.</p>}
+            {shown.map(g => open === g.id
+              ? <GroupCard key={g.id} group={g} tutors={tutors} onClose={() => setOpen(null)} />
+              : (
+                <button key={g.id} type="button" onClick={() => setOpen(g.id)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50">
+                  <Users className="w-4 h-4 shrink-0 text-violet-500" />
+                  <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{g.name}</span>
+                  <span className="hidden text-sm text-slate-500 sm:block">{tutors.find(t => t.id === g.tutorId)?.name ?? 'No teacher'}</span>
+                  <span className="w-24 text-right text-xs text-slate-400">{g.members.length} {g.members.length === 1 ? 'student' : 'students'}</span>
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                </button>
+              ))}
+          </div>
+        </>
       )}
     </section>
   )
 }
 
-function GroupCard({ group, tutors }: { group: StudentGroup; tutors: Tutor[] }) {
+function GroupCard({ group, tutors, onClose }: { group: StudentGroup; tutors: Tutor[]; onClose: () => void }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(group.name)
@@ -100,7 +134,7 @@ function GroupCard({ group, tutors }: { group: StudentGroup; tutors: Tutor[] }) 
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+    <div className="bg-violet-50/40 p-5 space-y-3">
       <div className="flex items-center gap-2">
         <Users className="w-4 h-4 text-violet-500 shrink-0" />
         {editing ? (
@@ -141,6 +175,7 @@ function GroupCard({ group, tutors }: { group: StudentGroup; tutors: Tutor[] }) 
             >
               {busy === 'delete' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             </button>
+            <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700" title="Close"><ChevronDown className="w-4 h-4 rotate-180" /></button>
           </>
         )}
       </div>

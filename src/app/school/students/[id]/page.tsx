@@ -21,6 +21,8 @@ import { CallLinkField } from '@/components/tutor/call-link-field'
 import { loadStudentCallLink } from '@/lib/call-links-server'
 import { loadStudentAssignment } from '@/lib/school/assignment-server'
 import { readStudentStatus } from '@/lib/school/student-status'
+import { companyOptions, loadStudentCompany } from '@/lib/school/companies'
+import { StudentCompany } from '@/components/school/student-company'
 import { staffList } from '@/lib/tutor/access'
 
 export const dynamic = 'force-dynamic'
@@ -75,7 +77,7 @@ export default async function SchoolStudentPage({ params }: Props) {
 
   const { data: p } = await admin.from('profiles').select('id, full_name, email, role, goals, goal_note, created_at').eq('id', id).maybeSingle()
   if (!p || toRole(p.role) !== 'student') notFound()
-  const [school, assignment, callLink] = await Promise.all([loadSchoolAdded(id), loadStudentAssignment(id), loadStudentCallLink(id)])
+  const [school, assignment, callLink, companyId, companies] = await Promise.all([loadSchoolAdded(id), loadStudentAssignment(id), loadStudentCallLink(id), loadStudentCompany(id), companyOptions()])
   const tutors = assignment ? await staffList([assignment.tutorId]) : []
   const goals = cleanGoals(p.goals)
 
@@ -105,7 +107,7 @@ export default async function SchoolStudentPage({ params }: Props) {
       </div>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-sm">
-        <h2 className="font-semibold text-slate-800">Tutor and status</h2>
+        <h2 className="font-semibold text-slate-800">Tutor, status and company</h2>
         {!assignment ? (
           <p className="text-slate-500">Available once migration 133 has been run.</p>
         ) : (
@@ -116,6 +118,7 @@ export default async function SchoolStudentPage({ params }: Props) {
               status={readStudentStatus(assignment.status)}
               tutors={tutors.map(t => ({ id: t.id, name: t.name }))}
             />
+            {companyId !== undefined && <StudentCompany studentId={id} companyId={companyId} companies={companies} />}
             {callLink !== undefined && <CallLinkField kind="student" id={id} initial={callLink} />}
             <p className="text-xs text-slate-500">
               The main tutor sees this student in their Students list, can update the map and invite them to live lessons. The call link goes with every live-lesson invitation.

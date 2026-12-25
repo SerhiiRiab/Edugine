@@ -13,7 +13,8 @@ import type { SlotView } from '@/lib/schedule/server'
 type Opt = { id: string; name: string }
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
-export function ScheduleManager({ slots, groups, students, tutors }: {
+export function ScheduleManager({ part, slots, groups, students, tutors }: {
+  part: 'add' | 'week'
   slots: SlotView[]
   groups: (Opt & { tutorId: string | null; members: number })[]
   students: Opt[]
@@ -58,7 +59,7 @@ export function ScheduleManager({ slots, groups, students, tutors }: {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-4">
+      {part === 'add' && <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold text-slate-800 mr-2">Add to the schedule</h2>
           <div className="inline-flex rounded-full bg-slate-100 p-1 text-sm">
@@ -114,9 +115,9 @@ export function ScheduleManager({ slots, groups, students, tutors }: {
           </button>
         </div>
         {error && <p className="text-sm text-rose-600">{error}</p>}
-      </section>
+      </section>}
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
+      {part === 'week' && <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
         <h2 className="font-semibold text-slate-800 mb-4">Every week</h2>
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-7">
           {WEEKDAYS.map((d, i) => (
@@ -127,9 +128,9 @@ export function ScheduleManager({ slots, groups, students, tutors }: {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
-      {oneOffs.length > 0 && (
+      {part === 'week' && oneOffs.length > 0 && (
         <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
           <h2 className="font-semibold text-slate-800 mb-3">One-off lessons</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

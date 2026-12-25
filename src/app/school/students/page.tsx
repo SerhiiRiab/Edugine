@@ -3,6 +3,8 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadSchoolStudents } from '@/lib/school/students'
 import { filterStudents, MAP_STATES, type StudentListRow } from '@/lib/school/students-core'
+import { companyOptions, loadStudentCompanies } from '@/lib/school/companies'
+import { matchesCompany } from '@/lib/school/companies-core'
 import { isTrialStatus, STATUS_LABELS_EN } from '@/lib/trial/types'
 import type { MapState } from '@/lib/map/engine'
 import { AddStudent, ResendInviteButton } from '@/components/school/add-student'
@@ -83,18 +85,19 @@ function MapBar({ row }: { row: StudentListRow }) {
 export default async function SchoolStudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; map?: string; tutor?: string; status?: string }>
+  searchParams: Promise<{ q?: string; map?: string; tutor?: string; status?: string; company?: string }>
 }) {
   await requireRole(canUseSchoolCabinet)
-  const { q = '', map, tutor = 'all', status: statusParam } = await searchParams
+  const { q = '', map, tutor = 'all', status: statusParam, company = 'all' } = await searchParams
   const withMapOnly = map === '1'
   const status = readStatusFilter(statusParam)
-  const [all, staff] = await Promise.all([loadSchoolStudents(), staffList()])
-  const rows = filterStudents(all, q, withMapOnly).filter(r => matchesTutorStatus(r, tutor, status))
+  const [all, staff, companyOf, companies] = await Promise.all([loadSchoolStudents(), staffList(), loadStudentCompanies(), companyOptions()])
+  const companyName = new Map(companies.map(c => [c.id, c.name]))
+  const rows = filterStudents(all, q, withMapOnly).filter(r => matchesTutorStatus(r, tutor, status) && matchesCompany(companyOf.get(r.id)?.companyId ?? null, company))
   // The tutor filter lists school staff plus anyone already named on a row.
   const tutorOptions = new Map(staff.map(t => [t.id, t.name]))
   for (const r of all) if (r.tutorId && r.tutor && !tutorOptions.has(r.tutorId)) tutorOptions.set(r.tutorId, r.tutor)
-  const filtered = q || withMapOnly || tutor !== 'all' || status !== 'active'
+  const filtered = q || withMapOnly || tutor !== 'all' || status !== 'active' || company !== 'all'
   const withMap = all.filter(r => r.counts).length
 
   return (
@@ -132,6 +135,13 @@ export default async function SchoolStudentsPage({
           ))}
           <option value="all">Everyone</option>
         </select>
+        {companies.length > 0 && (
+          <select name="company" defaultValue={company} aria-label="Company" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+            <option value="all">All companies</option>
+            <option value="none">Private clients</option>
+            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        )}
         <label className="inline-flex items-center gap-2 text-slate-600">
           <input type="checkbox" name="map" value="1" defaultChecked={withMapOnly} className="rounded border-slate-300" />
           With a map only
@@ -176,6 +186,7 @@ export default async function SchoolStudentsPage({
                       {r.name || 'Student'}
                     </Link>
                     {r.email && <div className="text-xs text-slate-500">{r.email}</div>}
+                    {companyOf.get(r.id) && <div className="mt-0.5 inline-block rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">{companyName.get(companyOf.get(r.id)!.companyId) ?? 'Company'}</div>}
                   </td>
                   <td className="px-4 py-3"><MapBar row={r} /></td>
                   <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
