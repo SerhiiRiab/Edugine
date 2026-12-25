@@ -26,6 +26,7 @@ export const PRACTICE_KIND: Readonly<Record<string, PracticeKind>> = {
   true_false: 'recognition',
   listen_quiz: 'recognition',
   listen_choose: 'recognition',
+  listen_match: 'recognition',
   swipe_battle: 'recognition',
   multiple_choice: 'recognition',
   word_bank: 'recognition',

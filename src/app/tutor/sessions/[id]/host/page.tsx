@@ -128,6 +128,7 @@ export default async function HostPage({
             audio_url: i.data.audio_url as string | undefined,
             tiles: i.data.tiles as boolean | undefined,
             image_url: i.data.image_url as string | undefined,
+            match: i.data.match as string | undefined,
             script: i.data.script as string | undefined,
           })),
       }))
@@ -210,6 +211,7 @@ export default async function HostPage({
     audio_url: (i.data as { audio_url?: string }).audio_url,
     tiles: (i.data as { tiles?: boolean }).tiles,
     image_url: (i.data as { image_url?: string }).image_url,
+    match: (i.data as { match?: string }).match,
     script: (i.data as { script?: string }).script,
   }))
 

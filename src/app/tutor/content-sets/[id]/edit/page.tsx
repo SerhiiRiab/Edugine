@@ -18,6 +18,7 @@ import { SentenceBuilderContentEditor } from '@/lib/mechanics/sentence-builder/C
 import { ListenTypeContentEditor } from '@/lib/mechanics/listen-type/ContentEditor'
 import { ListenQuizContentEditor } from '@/lib/mechanics/listen-quiz/ContentEditor'
 import { ListenChooseContentEditor } from '@/lib/mechanics/listen-choose/ContentEditor'
+import { ListenMatchContentEditor } from '@/lib/mechanics/listen-match/ContentEditor'
 import { DebateRouletteContentEditor } from '@/lib/mechanics/debate-roulette/ContentEditor'
 import { HiddenRoleContentEditor } from '@/lib/mechanics/hidden-role/ContentEditor'
 import { MissionBriefingContentEditor } from '@/lib/mechanics/mission-briefing/ContentEditor'
@@ -142,6 +143,7 @@ export default async function EditContentSetPage({
     if (set.mechanic_id === 'listen_type')          return <ListenTypeContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_quiz')          return <ListenQuizContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_choose')        return <ListenChooseContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'listen_match')         return <ListenMatchContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'debate_roulette')      return <DebateRouletteContentEditor set={set} initialItems={items ?? []} aiFill={aiFill} />
     if (set.mechanic_id === 'hidden_role')          return <HiddenRoleContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'mission_briefing')     return <MissionBriefingContentEditor set={set} initialItems={items ?? []} aiFill={aiFill} />

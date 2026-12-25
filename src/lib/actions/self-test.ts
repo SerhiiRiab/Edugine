@@ -152,6 +152,7 @@ function validAnswer(a: ItemAnswer): boolean {
     case 'find_the_mistake':
       return a.word === null || (Number.isInteger(a.word) && a.word >= 0 && a.word < 200)
     case 'speed_match':
+    case 'listen_match':
       return a.choice === null || (typeof a.choice === 'string' && a.choice.length <= 64)
     case 'true_false':
       return a.value === null || typeof a.value === 'boolean'

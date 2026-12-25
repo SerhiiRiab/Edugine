@@ -33,6 +33,8 @@ import { FillTheGapPlayerPanel } from '@/lib/mechanics/fill-the-gap/PlayerCompon
 import { SentenceBuilderPlayerPanel } from '@/lib/mechanics/sentence-builder/PlayerComponent'
 import { ListenTypePlayerPanel } from '@/lib/mechanics/listen-type/PlayerComponent'
 import { ListenQuizPlayerPanel } from '@/lib/mechanics/listen-quiz/PlayerComponent'
+import { ListenMatchPlayerPanel } from '@/lib/mechanics/listen-match/PlayerComponent'
+import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { FindTheMistakePlayerPanel } from '@/lib/mechanics/find-the-mistake/PlayerComponent'
 import type { WordBankSharedState } from '@/lib/mechanics/word-bank/types'
 import { WordBankPlayerPanel, WordBankSharedPlayerPanel } from '@/lib/mechanics/word-bank/PlayerComponent'
@@ -168,6 +170,8 @@ interface CardItem {
   // Listening Quiz / Listen & Choose: a picture; clip_start = first question of a recording
   image_url?: string
   clip_start?: boolean
+  // Listen & Match: what students match the recording with (text = what it says)
+  match?: string
   // Debate Roulette
   topic?: string
   // Hidden Role
@@ -1631,6 +1635,23 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
             />
           )}
 
+          {/* Listen & Match */}
+          {currentMechanicId === 'listen_match' && participantId && (
+            <ListenMatchPlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+              items={currentItems.map(i => ({ id: i.id, target: matchTarget(i), audio_url: i.audio_url }))}
+            />
+          )}
+
           {/* Find the Mistake */}
           {currentMechanicId === 'find_the_mistake' && participantId && (
             <FindTheMistakePlayerPanel
@@ -2116,7 +2137,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

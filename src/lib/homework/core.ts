@@ -1,3 +1,4 @@
+import { matchTarget } from '@/lib/mechanics/listen-match/core'
 // Homework (stage 5, 137; user stories У7 / В8). Pure rules, tested.
 // A tutor assigns a lesson to a student or a group; each student does it
 // alone in the self-paced player; afterwards they see their score and the
@@ -53,7 +54,7 @@ export function countsForScore(mechanicId: string): boolean {
  *  its recording (the self-paced player leaves the others out). */
 export function itemCountsForScore(mechanicId: string, data: Record<string, unknown> | null | undefined): boolean {
   if (!countsForScore(mechanicId)) return false
-  return !['listen_type', 'listen_quiz', 'listen_choose'].includes(mechanicId) || isLessonAudioUrl(data?.audio_url)
+  return !['listen_type', 'listen_quiz', 'listen_choose', 'listen_match'].includes(mechanicId) || isLessonAudioUrl(data?.audio_url)
 }
 
 const blanksOf = (data: Record<string, unknown>) =>
@@ -82,6 +83,8 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return String(data.statement ?? '')
     case 'speed_match':
       return String(data.front ?? '')
+    case 'listen_match':
+      return 'Прослухайте й з\u2019єднайте'
     default:
       return ''
   }
@@ -112,6 +115,8 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
       return data.isTrue === true ? 'True' : 'False'
     case 'speed_match':
       return String(data.back ?? '')
+    case 'listen_match':
+      return matchTarget(data)
     default:
       return ''
   }
@@ -134,6 +139,7 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
     case 'true_false':
       return answer.value === null ? '—' : answer.value ? 'True' : 'False'
     case 'speed_match':
+    case 'listen_match':
       return chosenMeaning ?? (answer.choice ? '?' : '—')
     case 'listen_quiz':
     case 'listen_choose':

@@ -118,6 +118,15 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
+  'listen_match:individual': {
+    title: 'Listen & Match',
+    students: 'Students play the recordings one by one on their own device and pick each one\'s word or phrase; the choice gets smaller as they go.',
+    you: 'The recording each student is on, what they picked, green / red. Recordings that are missing are listed on top — read those aloud.',
+    next: 'Ask students to use headphones. Play pairs many mixed up again together. Move on when most say "Done": "Next activity →".',
+    buttons: [
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
   'find_the_mistake:individual': {
     title: 'Find the Mistake',
     students: 'Students tap the wrong word in each sentence at their own pace (a two-word mistake: either word).',

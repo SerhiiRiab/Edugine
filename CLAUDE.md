@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz, Listen & Choose) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -1004,6 +1004,14 @@ the trial card (`#trial`) while there is no request.
   panels with Listening Quiz (`ListenQuizPlayerPanel` / `ListenQuizHostPanel`,
   no question → «What did you hear?», `script` = `text` for the host), the
   grading (`choice === correctIndex`) and the test / homework branch.
+- **Listen & Match (`listen_match`, 141):** item `{ text, match?, audio_url? }`
+  (`matchTarget` = match, else text; line `says | match`). Tests / homework:
+  numbered recordings («Запис N», `RecordingStrip`) + `MatchCard` with
+  `mechanic="listen_match"`, graded with the Speed Match HMAC tokens
+  (`matchToken`; at least 2 recorded items, else skipped). Live:
+  `ListenMatchPlayerPanel` — recordings one by one, the pool of words
+  shrinks; host `ListenQuizHostPanel` (options = every target, choice =
+  item index).
 - **Pictures for listening (no migration):** `image_url` (lesson-images
   bucket, `isLessonImageUrl`) on a Listen & Choose item or on a Listening
   Quiz clip's first question (shown with all its questions — the live panel

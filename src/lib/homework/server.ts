@@ -1,4 +1,5 @@
 import 'server-only'
+import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isLessonSharedWith, loadSharedLessons } from '@/lib/programs/shared'
 import { loadSchoolLessons } from '@/lib/map/school-lessons'
@@ -237,14 +238,16 @@ export async function loadHomeworkReview(homeworkId: string, studentId: string):
     if (!countsForScore(a.mechanic_id)) continue
     const items = [...(a.content_sets?.content_items ?? [])].filter(i => itemCountsForScore(a.mechanic_id, i.data)).sort((x, y) => x.position - y.position)
     // Speed Match: the chosen meaning is an opaque token → map it back.
-    const meaningOf = new Map(a.mechanic_id === 'speed_match' ? items.map(i => [matchToken(session.id as string, i.id), String(i.data.back ?? '')]) : [])
+    const meaningOf = new Map(a.mechanic_id === 'speed_match' || a.mechanic_id === 'listen_match'
+      ? items.map(i => [matchToken(session.id as string, i.id), a.mechanic_id === 'listen_match' ? matchTarget(i.data) : String(i.data.back ?? '')])
+      : [])
     const out: ReviewItem[] = items.map(i => {
       const r = byItem.get(i.id)
       const answer = (r?.answer_raw ?? null) as ItemAnswer | null
       const ok = (r?.auto_correct ?? null) as boolean | null
       total++
       if (ok === true) correct++
-      const chosen = answer?.mechanic === 'speed_match' && answer.choice ? meaningOf.get(answer.choice) ?? null : null
+      const chosen = (answer?.mechanic === 'speed_match' || answer?.mechanic === 'listen_match') && answer.choice ? meaningOf.get(answer.choice) ?? null : null
       return { prompt: promptText(a.mechanic_id, i.data), given: r ? givenText(answer, i.data, chosen) : '—', correct: correctText(a.mechanic_id, i.data), ok }
     })
     activities.push({ title: a.content_sets?.title || `Вправа ${a.position + 1}`, items: out })
