@@ -9,8 +9,8 @@ export const listenMatchDefinition: MechanicDefinition<ListenMatchConfig, Listen
   id: 'listen_match',
   name: 'Listen & Match',
   description: 'Students play several short recordings and match each one with its word or phrase.',
-  skill_category: 'knowledge-check',
-  skill_categories: ['knowledge-check'],
+  skill_category: 'listening',
+  skill_categories: ['listening'],
 
   // Live sessions render ListenMatchPlayerPanel / ListenQuizHostPanel; these slots are unused.
   HostComponent: () => null,

@@ -39,8 +39,8 @@ export const listenTypeDefinition: MechanicDefinition<ListenTypeConfig, ListenTy
   id: 'listen_type',
   name: 'Listen & Type',
   description: 'Students listen to a phrase and type it — or build it from word tiles.',
-  skill_category: 'knowledge-check',
-  skill_categories: ['knowledge-check'],
+  skill_category: 'listening',
+  skill_categories: ['listening'],
 
   // Live sessions render ListenTypePlayerPanel (player-view.tsx) and
   // ListenTypeHostPanel (session-host-view.tsx); these slots are unused.

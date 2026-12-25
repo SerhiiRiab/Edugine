@@ -9,8 +9,8 @@ export const listenChooseDefinition: MechanicDefinition<ListenChooseConfig, List
   id: 'listen_choose',
   name: 'Listen & Choose',
   description: 'Students hear a short phrase and pick what they heard — or what it means, or the right reply.',
-  skill_category: 'knowledge-check',
-  skill_categories: ['knowledge-check'],
+  skill_category: 'listening',
+  skill_categories: ['listening'],
 
   // Live sessions render ListenQuizPlayerPanel / ListenQuizHostPanel (shared); these slots are unused.
   HostComponent: () => null,

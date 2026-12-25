@@ -61,6 +61,7 @@ export const CATEGORY_COLORS: Record<string, { tile: string; icon: string }> = {
   simulations:           { tile: 'hover:border-rose-200',   icon: 'bg-rose-100 text-rose-600' },
   'discussion-speaking': { tile: 'hover:border-emerald-200', icon: 'bg-emerald-100 text-emerald-600' },
   'knowledge-check':     { tile: 'hover:border-sky-200',     icon: 'bg-sky-100 text-sky-600' },
+  listening:             { tile: 'hover:border-cyan-200',    icon: 'bg-cyan-100 text-cyan-600' },
   'interactive-blocks':  { tile: 'hover:border-violet-200',  icon: 'bg-violet-100 text-violet-600' },
   'text-reading':        { tile: 'hover:border-teal-200',    icon: 'bg-teal-100 text-teal-600' },
   workspace:             { tile: 'hover:border-indigo-200',  icon: 'bg-indigo-100 text-indigo-600' },

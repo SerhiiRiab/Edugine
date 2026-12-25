@@ -1,10 +1,11 @@
 import type { ComponentType } from 'react'
-import { Theater, MessagesSquare, ClipboardCheck, Blocks, BookText, PenTool } from 'lucide-react'
+import { Theater, MessagesSquare, ClipboardCheck, Headphones, Blocks, BookText, PenTool } from 'lucide-react'
 
 export type SkillCategoryId =
   | 'simulations'
   | 'discussion-speaking'
   | 'knowledge-check'
+  | 'listening'
   | 'interactive-blocks'
   | 'text-reading'
   | 'workspace'
@@ -34,15 +35,19 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     colors: { bg: 'bg-sky-100', text: 'text-sky-700', border: 'border-sky-200' },
   },
   {
-    id: 'interactive-blocks', label: 'Interactive Blocks', Icon: Blocks, order: 4,
+    id: 'listening', label: 'Listening', Icon: Headphones, order: 4,
+    colors: { bg: 'bg-cyan-100', text: 'text-cyan-700', border: 'border-cyan-200' },
+  },
+  {
+    id: 'interactive-blocks', label: 'Interactive Blocks', Icon: Blocks, order: 5,
     colors: { bg: 'bg-violet-100', text: 'text-violet-700', border: 'border-violet-200' },
   },
   {
-    id: 'text-reading', label: 'Text & Video', Icon: BookText, order: 5,
+    id: 'text-reading', label: 'Text & Video', Icon: BookText, order: 6,
     colors: { bg: 'bg-teal-100', text: 'text-teal-700', border: 'border-teal-200' },
   },
   {
-    id: 'workspace', label: 'Workspace', Icon: PenTool, order: 6,
+    id: 'workspace', label: 'Workspace', Icon: PenTool, order: 7,
     colors: { bg: 'bg-indigo-100', text: 'text-indigo-700', border: 'border-indigo-200' },
   },
 ]
@@ -72,13 +77,14 @@ export const MECHANIC_TO_CATEGORIES: Record<string, SkillCategoryId[]> = {
   fill_the_gap:          ['knowledge-check'],
   correct_the_mistake:   ['knowledge-check'],
   sentence_builder:      ['knowledge-check'],
-  listen_type:           ['knowledge-check'],
-  listen_quiz:           ['knowledge-check'],
-  listen_choose:         ['knowledge-check'],
-  listen_match:          ['knowledge-check'],
   find_the_mistake:      ['knowledge-check'],
   speed_match:           ['knowledge-check'],
   word_cards:            ['knowledge-check'],
+  // Listening
+  listen_type:        ['listening'],
+  listen_quiz:        ['listening'],
+  listen_choose:      ['listening'],
+  listen_match:       ['listening'],
   // Interactive Blocks
   sorting:            ['interactive-blocks'],
   sequence:           ['interactive-blocks'],

@@ -24,7 +24,7 @@ const TAG_TO_CATEGORY: Record<string, SkillCategoryId> = {
   speaking: 'discussion-speaking', discussion: 'discussion-speaking', conversation: 'discussion-speaking',
   debate: 'discussion-speaking', pronunciation: 'discussion-speaking',
   grammar: 'knowledge-check', vocabulary: 'knowledge-check', vocab: 'knowledge-check', quiz: 'knowledge-check',
-  reading: 'text-reading', listening: 'text-reading', video: 'text-reading', writing: 'text-reading',
+  reading: 'text-reading', listening: 'listening', video: 'text-reading', writing: 'text-reading',
 }
 
 /** Placeholder icon for lists that load a lesson's tags but not its mechanics. */
