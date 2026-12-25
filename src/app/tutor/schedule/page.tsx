@@ -17,7 +17,7 @@ export default async function TutorSchedulePage() {
   const slots = await loadSlots({ tutorId: me.user.id })
   const now = new Date()
   const list = slots ? upcoming(slots, now, 14) : []
-  const [options, names, { plans, planned }] = await Promise.all([
+  const [options, names, { plans, planned, info }] = await Promise.all([
     list.length ? scheduleLessonOptions(me) : Promise.resolve([]),
     studentNames([...new Set((slots ?? []).flatMap(s => s.memberIds))]),
     loadPlans(slots ?? [], list),
@@ -25,7 +25,7 @@ export default async function TutorSchedulePage() {
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
   const cards: ScheduleCardData[] = list.map(o => {
     const s = byId.get(o.slotId)!
-    return { ...o, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plans.get(targetKey(s)) ?? null, planned: planned.get(occKey(o.slotId, o.date)) ?? null }
+    return { ...o, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plans.get(targetKey(s)) ?? null, planned: planned.get(occKey(o.slotId, o.date)) ?? null, info: Object.fromEntries(info) }
   })
   const days = new Map<string, ScheduleCardData[]>()
   for (const c of cards) days.set(c.date, [...(days.get(c.date) ?? []), c])

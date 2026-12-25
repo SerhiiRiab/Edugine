@@ -1136,7 +1136,9 @@ the trial card (`#trial`) while there is no request.
   the wished lesson, or a school lesson coded with the wished topic), «From
   the map» (the topics most members have border / fading →
   school lessons coded with them, `weakTopics` / `lessonsForTopic`, not done
-  yet); then any lesson in the picker.
+  yet); then any lesson in the picker. The chosen suggested lesson shows its
+  cover (or «No photo»), its module of the program, level and up to three
+  map skills it trains — names only, never codes (`LessonInfo`).
 - Next: cancel / move one date (`schedule_lessons.cancelled`), reminders.
 
 ## Coordinator report and student view (stage 5c)

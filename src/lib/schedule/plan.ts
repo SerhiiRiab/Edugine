@@ -10,6 +10,8 @@ import type { Occurrence } from './core'
 // students' wishes and the group's weak topics on the map. Service role.
 
 export interface Suggestion { id: string; title: string; why: string }
+/** What the teacher sees about a suggested lesson: cover, level, module of the program, the map skills it trains (names, never codes). */
+export interface LessonInfo { cover: string | null; level: string | null; module: string | null; skills: string[] }
 export interface TargetPlan {
   program: { id: string; title: string; step: ProgramStep; nextTitle: string | null; lastSkippedId: string | null } | null
   wishes: Suggestion[]
@@ -19,11 +21,12 @@ export interface TargetPlan {
 export const targetKey = (s: Pick<SlotView, 'groupId' | 'studentId'>) => s.groupId ?? s.studentId ?? ''
 export const occKey = (slotId: string, date: string) => `${slotId}:${date}`
 
-export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { suggestions?: boolean } = {}): Promise<{ plans: Map<string, TargetPlan>; planned: Map<string, { id: string; title: string }> }> {
+export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { suggestions?: boolean } = {}): Promise<{ plans: Map<string, TargetPlan>; planned: Map<string, { id: string; title: string }>; info: Map<string, LessonInfo> }> {
   const admin = createAdminClient()
   const plans = new Map<string, TargetPlan>()
   const planned = new Map<string, { id: string; title: string }>()
-  if (!slots.length) return { plans, planned }
+  const info = new Map<string, LessonInfo>()
+  if (!slots.length) return { plans, planned, info }
 
   const targets = new Map<string, SlotView>()
   for (const s of slots) if (!targets.has(targetKey(s))) targets.set(targetKey(s), s)
@@ -47,7 +50,7 @@ export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { su
   const programIds = [...new Set(progRows.map(p => p.program_id))]
   const [plRes, modRes] = await Promise.all([
     programIds.length ? admin.from('program_lessons').select('program_id, lesson_id, module_id, order_index').in('program_id', programIds) : Promise.resolve({ data: [] }),
-    programIds.length ? admin.from('program_modules').select('id, program_id, position').in('program_id', programIds) : Promise.resolve({ data: [] }),
+    programIds.length ? admin.from('program_modules').select('id, program_id, position, title').in('program_id', programIds) : Promise.resolve({ data: [] }),
   ])
   const order = new Map<string, string[]>()
   for (const pid of programIds) {
@@ -115,5 +118,32 @@ export async function loadPlans(slots: SlotView[], occ: Occurrence[], opts: { su
   for (const r of plannedRes.data ?? []) {
     if (r.lesson_id && !r.cancelled) planned.set(occKey(r.slot_id as string, r.occurs_on as string), { id: r.lesson_id as string, title: known.get(r.lesson_id as string) ?? 'Lesson' })
   }
-  return { plans, planned }
+  // Details of every suggested lesson (and the planned ones).
+  const ids = new Set<string>([...planned.values()].map(p => p.id))
+  for (const p of plans.values()) {
+    if (p.program?.step.nextId) ids.add(p.program.step.nextId)
+    for (const x of [...p.wishes, ...p.map]) ids.add(x.id)
+  }
+  if (ids.size) {
+    const [{ data: rows }, { data: nodes }, { data: clusters }] = await Promise.all([
+      admin.from('lessons').select('id, cover_image_url, level, map_codes').in('id', [...ids]),
+      admin.from('map_nodes').select('code, can_do'),
+      clusterNames.size ? Promise.resolve({ data: null }) : admin.from('map_clusters').select('code, name'),
+    ])
+    const names = clusterNames.size ? clusterNames : new Map((clusters ?? []).map(c => [c.code as string, c.name as string]))
+    const canDo = new Map((nodes ?? []).map(n => [n.code as string, n.can_do as string]))
+    const moduleTitle = new Map((modRes.data ?? []).map(m => [m.id as string, (m as { title?: string }).title ?? '']))
+    const moduleOf = new Map<string, string>()
+    for (const l of plRes.data ?? []) if (l.module_id && moduleTitle.get(l.module_id as string)) moduleOf.set(l.lesson_id as string, moduleTitle.get(l.module_id as string)!)
+    for (const r of rows ?? []) {
+      const codes = ((r.map_codes as string[] | null) ?? [])
+      info.set(r.id as string, {
+        cover: (r.cover_image_url as string | null) ?? null,
+        level: (r.level as string | null) ?? null,
+        module: moduleOf.get(r.id as string) ?? null,
+        skills: codes.map(c => canDo.get(c) ?? names.get(c)).filter((x): x is string => !!x).slice(0, 3),
+      })
+    }
+  }
+  return { plans, planned, info }
 }
