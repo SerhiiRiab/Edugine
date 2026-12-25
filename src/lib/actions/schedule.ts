@@ -8,8 +8,8 @@ import { canManageStudentGroups, canUseTutorCabinet } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSchoolStaffId } from '@/lib/tutor/access'
 import { trackEvent } from '@/lib/analytics/track'
-import { loadSlot, mayStartLesson } from '@/lib/schedule/server'
-import { canStartNow, kyivDate, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
+import { loadOccurrences, loadSlot, mayStartLesson } from '@/lib/schedule/server'
+import { addDays, canStartNow, kyivDate, moveProblem, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
 import { TRIAL_MINUTES } from '@/lib/schedule/trials'
 import { isSchoolProgram } from '@/lib/trial/result-server'
 
@@ -79,7 +79,8 @@ export async function startScheduledLesson(slotId: string, date: string, lessonI
   const slot = await loadSlot(slotId)
   if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
   if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
-  if (!upcoming([slot], new Date(), 14).some(o => o.date === date) && date !== kyivDate(new Date())) return { ok: false, error: 'This date is not in the timetable.' }
+  const occ = (await loadOccurrences([slot], new Date(), 14)).find(o => o.date === date)
+  if (!occ || occ.cancelled) return { ok: false, error: 'This date is not in the timetable.' }
   if (!(await mayStartLesson(me, lessonId))) return { ok: false, error: 'You can’t start this lesson.' }
 
   const admin = createAdminClient()
@@ -186,4 +187,43 @@ export async function startTrialLesson(trialId: string, lessonId: string): Promi
   await admin.from('session_invites').upsert({ session_id: session.id, student_id: trial.student_id, invited_by: me.user.id }, { onConflict: 'session_id,student_id', ignoreDuplicates: true })
   after(() => trackEvent(me.user.id, 'session_started', { session_id: session.id, kind: 'lesson', lesson_id: lessonId, mechanic_id: first.mechanic_id, source: 'trial' }))
   redirect(`/tutor/sessions/${session.id}/host`)
+}
+
+// ── 148: move one lesson (owner: no «cancel», only «moved») ─────────────
+
+export type DateMove = { kind: 'move'; date: string; startTime: string; endTime: string } | { kind: 'later' } | { kind: 'usual' }
+
+/** The coordinator or the lesson's teacher moves one date: to a new date / time, to «later» (date not known yet), or back to the usual time. */
+export async function moveScheduledLesson(slotId: string, date: string, move: DateMove, reason?: string | null): Promise<Result> {
+  const me = await getCurrentProfile()
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Not allowed.' }
+  const slot = await loadSlot(slotId)
+  if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
+  if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
+  const admin = createAdminClient()
+  const { data: existing } = await admin.from('schedule_lessons').select('slot_id').eq('slot_id', slotId).eq('occurs_on', date).maybeSingle()
+  const inTimetable = upcoming([slot], new Date(), 60).some(o => o.date === date) || (date >= addDays(kyivDate(new Date()), -60) && !!existing)
+  if (!inTimetable) return { ok: false, error: 'This date is not in the timetable.' }
+  if (move.kind === 'move') {
+    const problem = moveProblem(move, new Date())
+    if (problem) return { ok: false, error: problem }
+  }
+  const note = (reason ?? '').trim().slice(0, 200) || null
+  const row = {
+    slot_id: slotId, occurs_on: date,
+    cancelled: move.kind === 'later',
+    moved_on: move.kind === 'move' ? move.date : null,
+    moved_start: move.kind === 'move' ? move.startTime : null,
+    moved_end: move.kind === 'move' ? move.endTime : null,
+    reason: move.kind === 'usual' ? null : note,
+    changed_by: me.user.id,
+    updated_at: new Date().toISOString(),
+  }
+  const { error } = await admin.from('schedule_lessons').upsert(row, { onConflict: 'slot_id,occurs_on' })
+  if (error) return { ok: false, error: /moved_on|column/i.test(error.message) ? 'Run migration 148 first.' : 'Could not save.' }
+  revalidatePath('/tutor/schedule')
+  revalidatePath('/school/schedule')
+  revalidatePath('/student')
+  revalidatePath('/student/lessons')
+  return { ok: true }
 }

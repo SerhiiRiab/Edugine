@@ -36,3 +36,22 @@ describe('schedule core', () => {
     expect(occurrences([one], '2026-12-28', 14).map(o => o.date)).toEqual(['2026-12-29'])
   })
 })
+
+describe('cancel and move one date (148)', () => {
+  it('cancels, moves within and into the window, and drops what is over', async () => {
+    const { applyChanges, upcoming: up, moveProblem } = await import('./core')
+    const slots = [slot()] // Mondays 15:00–16:00
+    const now = new Date('2026-12-27T10:00:00Z') // Sunday
+    const occ = up(slots, now, 14) // 28 Dec, 4 Jan
+    const cancelled = applyChanges(slots, occ, [{ slotId: 's', date: '2026-12-28', cancelled: true, movedOn: null, movedStart: null, movedEnd: null }], now)
+    expect(cancelled[0]).toMatchObject({ date: '2026-12-28', cancelled: true })
+    expect(canStartNow(cancelled[0], new Date('2026-12-28T13:10:00Z'))).toBe(false)
+    const moved = applyChanges(slots, occ, [{ slotId: 's', date: '2026-12-28', cancelled: false, movedOn: '2026-12-29', movedStart: '17:00', movedEnd: '18:00' }], now)
+    expect(moved[0]).toMatchObject({ date: '2026-12-28', start: '2026-12-29T15:00:00.000Z', movedFrom: '2026-12-28T13:00:00.000Z' })
+    // a lesson of 21 Dec (past) moved to 30 Dec comes into the window
+    const pulled = applyChanges(slots, occ, [{ slotId: 's', date: '2026-12-21', cancelled: false, movedOn: '2026-12-30', movedStart: '10:00', movedEnd: '11:00' }], now)
+    expect(pulled.map(o => o.date)).toEqual(['2026-12-28', '2026-12-21', '2027-01-04'])
+    expect(moveProblem({ date: '2026-12-26', startTime: '10:00', endTime: '11:00' }, now)).toMatch(/over/)
+    expect(moveProblem({ date: '2026-12-29', startTime: '10:00', endTime: '11:00' }, now)).toBeNull()
+  })
+})

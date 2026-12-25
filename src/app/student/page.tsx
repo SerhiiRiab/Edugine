@@ -18,8 +18,8 @@ import { nextAction } from '@/lib/student/next-action'
 import { loadMyHomework } from '@/lib/homework/server'
 import { NextActionCard } from '@/components/student/next-action-card'
 import { NextScheduledLesson } from '@/components/student/next-scheduled-lesson'
-import { loadSlots } from '@/lib/schedule/server'
-import { canStartNow, upcoming } from '@/lib/schedule/core'
+import { loadOccurrences, loadSlots } from '@/lib/schedule/server'
+import { canStartNow } from '@/lib/schedule/core'
 import { HomeworkTile, MapTileFrame, WordsTile } from '@/components/student/cabinet-tiles'
 
 interface Props {
@@ -44,7 +44,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
     loadMyHomework(profile.user.id),
     loadSlots({ studentId: profile.user.id }),
   ])
-  const nextLesson = slots ? upcoming(slots, new Date(), 14)[0] : undefined
+  const nextLesson = slots ? (await loadOccurrences(slots)).find(o => !o.cancelled) : undefined
 
   const openHomework = (homework ?? []).filter(h => h.state !== 'done').sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
   const action = nextAction({

@@ -15,6 +15,7 @@ export function NextScheduledLesson({ next, soon }: { next: Occurrence; soon: bo
       <div className="min-w-0">
         <p className="text-xs font-medium text-slate-500">Наступний урок</p>
         <p className="font-semibold text-slate-900">{day}, {time(next.start)}–{time(next.end)}</p>
+        {next.movedFrom && <p className="text-xs text-sky-700">Урок перенесено на цей час</p>}
         {soon && <p className="text-xs text-emerald-700 mt-0.5">Скоро початок — кнопка «Увійти на урок» з’явиться, щойно викладач почне.</p>}
       </div>
       <span className="ml-auto shrink-0 text-sm font-semibold text-violet-700">Розклад →</span>

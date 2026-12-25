@@ -14,8 +14,7 @@ import { expandCatalog, favoriteRowToCatalogId } from '@/lib/mechanics/content-b
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
 import { DashboardToday, type LastLesson, type NextLesson } from '@/components/tutor/dashboard-today'
-import { loadSlots } from '@/lib/schedule/server'
-import { upcoming } from '@/lib/schedule/core'
+import { loadOccurrences, loadSlots } from '@/lib/schedule/server'
 import { loadTrialLessons } from '@/lib/schedule/trials'
 import { loadHistory } from '@/lib/live-results/history'
 import { assignedStudents } from '@/lib/tutor/access'
@@ -55,7 +54,7 @@ export default async function DashboardPage() {
     user ? loadSlots({ tutorId: user.id }) : Promise.resolve(null),
     user ? loadTrialLessons({ tutorId: user.id }) : Promise.resolve([]),
   ])
-  const nextOcc = mySlots ? upcoming(mySlots, new Date(), 14)[0] : undefined
+  const nextOcc = mySlots ? (await loadOccurrences(mySlots)).find(o => !o.cancelled) : undefined
   const slotNext: NextLesson | null = nextOcc ? { start: nextOcc.start, end: nextOcc.end, target: mySlots!.find(s => s.id === nextOcc.slotId)?.target ?? '' } : null
   const trialNext: NextLesson | null = myTrials[0] ? { start: myTrials[0].start, end: myTrials[0].end, target: `Trial lesson · ${myTrials[0].studentName}` } : null
   const next = [slotNext, trialNext].filter((x): x is NextLesson => !!x).sort((a, b) => a.start.localeCompare(b.start))[0] ?? null

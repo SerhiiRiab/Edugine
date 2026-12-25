@@ -1161,7 +1161,20 @@ the trial card (`#trial`) while there is no request.
   (`components/student/student-schedule.tsx`, `loadStudentSchedule`):
   «Щотижня: Пн 15:00–16:00 · група» and the next two weeks, the trial lesson
   marked «Пробний урок»; the home's «Наступний урок» card links there.
-- Next: cancel / move one date (`schedule_lessons.cancelled`), reminders.
+- **Moving one lesson (148; owner, 2026-12-25: no «cancel», only «moved»):**
+  «Move» on the teacher's card and on the coordinator's «Next two weeks»
+  (`components/schedule/move-lesson.tsx` → `moveScheduledLesson`; the
+  coordinator or the lesson's teacher): «New date» (date + time, Kyiv) or
+  «Date later» (`cancelled = true`: students see «Перенесено, нову дату
+  повідомимо», no Start), «Back to the usual time», an optional note for the
+  school. Stored on `schedule_lessons` (`moved_on` / `moved_start` /
+  `moved_end`, `reason`), keyed by the original date (the planned lesson
+  stays with it). `applyChanges` (`core.ts`, tested) / `loadOccurrences`
+  (`server.ts`) apply them everywhere: the teacher's schedule (listed by the
+  new day, «Moved from …»), the dashboard / student «Next lesson», the
+  student's «Розклад» («перенесено з …»), Start (checks the moved time).
+  A lesson moved «later» never happened, so the program's lesson stays next.
+- Next: reminders.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

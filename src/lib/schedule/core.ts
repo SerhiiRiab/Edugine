@@ -16,9 +16,26 @@ export interface Slot {
 
 export interface Occurrence {
   slotId: string
-  date: string // Kyiv date 'YYYY-MM-DD'
+  /** The slot's own Kyiv date 'YYYY-MM-DD' — the key of the date, also when moved. */
+  date: string
   start: string // ISO instant
   end: string
+  /** 148: moved, the new date not known yet («Перенесено, нову дату повідомимо»); no Start. */
+  cancelled?: boolean
+  /** 148: moved — the original start (ISO). */
+  movedFrom?: string
+  reason?: string | null
+}
+
+/** One date changed (148). */
+export interface DateChange {
+  slotId: string
+  date: string
+  cancelled: boolean
+  movedOn: string | null
+  movedStart: string | null
+  movedEnd: string | null
+  reason?: string | null
 }
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/
@@ -82,8 +99,54 @@ export function upcoming(slots: Slot[], now: Date, days = 14): Occurrence[] {
   return occurrences(slots, kyivDate(now), days).filter(o => o.end > now.toISOString())
 }
 
+/** null = fine; else what is wrong with a move (English, staff UI). */
+export function moveProblem(m: { date: string; startTime: string; endTime: string }, now: Date): string | null {
+  if (!DATE_RE.test(m.date)) return 'Pick the new date.'
+  if (!TIME_RE.test(m.startTime) || !TIME_RE.test(m.endTime)) return 'Times must be like 15:00.'
+  if (hhmm(m.endTime) <= hhmm(m.startTime)) return 'The end must be after the start.'
+  if (kyivToUtc(m.date, m.endTime) <= now) return 'The new time is already over.'
+  return null
+}
+
+/**
+ * Apply cancellations and moves to the lessons of the coming days. A moved
+ * lesson takes its new time (and is listed by it); one moved into the window
+ * from a date outside it is added. Lessons over by `now` are dropped.
+ */
+export function applyChanges(slots: Slot[], occ: Occurrence[], changes: DateChange[], now: Date, days = 14): Occurrence[] {
+  const byKey = new Map(changes.map(c => [`${c.slotId}:${c.date}`, c]))
+  const slotById = new Map(slots.map(s => [s.id, s]))
+  const out: Occurrence[] = []
+  const seen = new Set<string>()
+  const moved = (o: Occurrence, c: DateChange): Occurrence => ({
+    ...o, start: kyivToUtc(c.movedOn!, c.movedStart!).toISOString(), end: kyivToUtc(c.movedOn!, c.movedEnd!).toISOString(), movedFrom: o.start, reason: c.reason ?? null,
+  })
+  for (const o of occ) {
+    const key = `${o.slotId}:${o.date}`
+    seen.add(key)
+    const c = byKey.get(key)
+    if (!c) out.push(o)
+    else if (c.cancelled) out.push({ ...o, cancelled: true, reason: c.reason ?? null })
+    else if (c.movedOn && c.movedStart && c.movedEnd) out.push(moved(o, c))
+    else out.push(o)
+  }
+  const today = kyivDate(now)
+  const last = addDays(today, days - 1)
+  for (const c of changes) {
+    const key = `${c.slotId}:${c.date}`
+    if (seen.has(key) || c.cancelled || !c.movedOn || !c.movedStart || !c.movedEnd) continue
+    if (c.movedOn < today || c.movedOn > last) continue
+    const s = slotById.get(c.slotId)
+    if (!s) continue
+    out.push(moved({ slotId: c.slotId, date: c.date, start: kyivToUtc(c.date, s.startTime).toISOString(), end: kyivToUtc(c.date, s.endTime).toISOString() }, c))
+  }
+  const nowIso = now.toISOString()
+  return out.filter(o => o.end > nowIso).sort((a, b) => a.start.localeCompare(b.start))
+}
+
 /** «Start» is offered from 30 minutes before until the end. */
 export function canStartNow(o: Occurrence, now: Date): boolean {
+  if (o.cancelled) return false
   const t = now.getTime()
   return t >= new Date(o.start).getTime() - 30 * 60000 && t <= new Date(o.end).getTime()
 }
