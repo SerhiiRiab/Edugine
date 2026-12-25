@@ -955,12 +955,22 @@ the trial card (`#trial`) while there is no request.
   ElevenLabs** (owner, 2026-12-25; the Edugine environment carries the key as
   a network secret for `api.elevenlabs.io`, header `xi-api-key`, send
   `proxy-injected`): `POST /v1/text-to-speech/<voice>?output_format=mp3_44100_128`,
-  model `eleven_multilingual_v2`; the owner's voices: **Lily**
-  (`pFZP5JQG7iQjIQuC4Bku`, British, female roles) and **George**
-  (`JBFqnCBsd6RMkjVDRZzb`, British, male roles); `voice_settings.speed` 1.1
-  for «a bit fast». Then `audio` base64 (dry run first, re-read after). The
+  model `eleven_multilingual_v2`. **Vary the voices** (owner, 2026-12-25:
+  «щоб не було одноманітно»): per lesson pick 2–3 voices that fit the roles
+  and change them from lesson to lesson, mixing accents. The owner approved
+  this set: British — Lily `pFZP5JQG7iQjIQuC4Bku` (f), Alice
+  `Xb7hH8MSUJpSbSDYk0k2` (f), George `JBFqnCBsd6RMkjVDRZzb` (m), Daniel
+  `onwK4e9ZLuTAKqWW03F9` (m); American — Jessica `cgSgspJ2msm6clMCkdW9`,
+  Bella `hpp4J3VqNfWAUOO0d1Us`, Sarah `EXAVITQu4vr4xnSDxMaL`, Matilda
+  `XrExE9yKIg1WjnnlVkGX` (f), Chris `iP95p4xoKVk53GoZ742B`, Eric
+  `cjVigY5qzO86Huf0OWal`, Will `bIHbv24MWmeRgasZH58o` (m), River
+  `SAz9YHcvj6GT2YYXdXww` (neutral); Australian — Charlie
+  `IKne3meq5aSn9XLyUdCD` (m). The account is on the Free plan (owner,
+  2026-12-25: no commercial use yet; they move to Starter when it starts):
+  voice freely with these 13; library voices need a paid plan.
+  `voice_settings.speed` 1.1 for «a bit fast». Then `audio` base64 (dry run first, re-read after). The
   owner checks by ear: this session can't open the bucket. First lesson
-  voiced: «Shopping for Clothes» activity 6. The Drive route (owner records,
+  voiced: «Shopping for Clothes» activity 6 (Lily, George). The Drive route (owner records,
   files `A<activity>-<item>.mp3`) stays as a fallback. A PUT with `lines`
   drops recordings; `items` keeps them.
 - Live: `ListenTypePlayerPanel` (`AudioPlayButton`, «Listen» / «Slower»
