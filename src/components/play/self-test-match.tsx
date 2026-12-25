@@ -59,7 +59,9 @@ function Tile({ id, text, meaning, selected, hidden, onTap }: {
   )
 }
 
-export function MatchCard({ items, meanings, busy, onSubmit }: {
+export function MatchCard({ items, meanings, busy, onSubmit, mechanic = 'speed_match' }: {
+  /** Listen & Match pairs recordings («Запис N») the same way. */
+  mechanic?: 'speed_match' | 'listen_match'
   items: SelfTestItem[]
   meanings: Array<{ token: string; text: string }>
   busy: boolean
@@ -117,7 +119,7 @@ export function MatchCard({ items, meanings, busy, onSubmit }: {
   function send(skip: boolean) {
     onSubmit(items.map(item => ({
       item,
-      answer: { mechanic: 'speed_match', choice: skip ? null : chosen[item.id] ?? null },
+      answer: { mechanic, choice: skip ? null : chosen[item.id] ?? null },
     })))
   }
 

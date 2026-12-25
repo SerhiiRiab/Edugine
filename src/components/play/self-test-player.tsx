@@ -52,6 +52,7 @@ const INSTRUCTIONS: Record<string, string> = {
   listen_type: 'Прослухайте й запишіть, що почули.',
   listen_quiz: 'Прослухайте запис і оберіть відповідь.',
   listen_choose: 'Прослухайте фразу й оберіть відповідь.',
+  listen_match: 'Прослухайте кожен запис і з\u2019єднайте його з потрібним словом.',
 }
 
 /** «У дужках — підказка» only when the sentence has a (hint): items that
@@ -215,8 +216,12 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
           <>
             {context && <ContextText key={index} texts={context} />}
             <p className="text-sm text-slate-400">{instructionFor(activity.mechanic_id, item)}</p>
-            {activity.mechanic_id === 'speed_match' ? (
-              <MatchCard key={index} items={remaining[index]} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll} />
+            {activity.mechanic_id === 'speed_match' || activity.mechanic_id === 'listen_match' ? (
+              <>
+                {activity.mechanic_id === 'listen_match' && <RecordingStrip items={remaining[index]} />}
+                <MatchCard key={index} items={remaining[index]} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll}
+                  mechanic={activity.mechanic_id === 'listen_match' ? 'listen_match' : 'speed_match'} />
+              </>
             ) : (
               <ItemCard key={item.id} mechanicId={activity.mechanic_id} item={item} busy={busy} onSubmit={a => submit(item, a)} />
             )}
@@ -667,3 +672,17 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   )
 }
 
+
+/** Listen & Match: the numbered recordings above the matching card. */
+function RecordingStrip({ items }: { items: SelfTestItem[] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {items.map(it => it.audio_url && (
+        <div key={it.id} className="rounded-xl border border-slate-700 bg-slate-800 p-3 space-y-2">
+          <p className="text-sm font-semibold text-slate-300">{it.front}</p>
+          <AudioPlayButton url={it.audio_url} lang="uk" />
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -136,6 +136,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `listen_type` | `phrase as heard (/ alternatives) \| tiles: extra, words (optional) \| note for the recording (optional)` — recordings: see «Recordings» | pipe | individual |
 | `listen_quiz` | `question \| *right \| wrong \| wrong` (2–6 options, the right one marked `*`); a line that starts a new recording begins with `script: Name: line / Name: line \|` — the next lines are questions about the same recording. Recordings: see «Recordings» | pipe | individual |
 | `listen_choose` | `phrase heard \| look-alike \| look-alike` (the phrase is the right option) or `phrase heard \| *right reply \| wrong reply` (2–6 options). Recordings: see «Recordings» | pipe | individual |
+| `listen_match` | `what the recording says` or `what it says \| what students match it with` — one line per recording, 3–8 per activity. Recordings: see «Recordings» | pipe | individual |
 | `true_false` | `statement \| T` or `statement \| F` | dash | individual / vote |
 | `swipe_battle` | `word \| translation` or a single statement | pipe | individual |
 | `speed_match` | `front, back` | comma | individual |
@@ -287,7 +288,7 @@ As with import, everything is checked first. The change is one transaction
 
 ### Recordings (admin key, 138)
 
-A Listen & Type, Listen & Choose or Listening Quiz item's recording: `PUT /api/lessons/<id>/audio` with
+A Listen & Type, Listen & Choose, Listen & Match or Listening Quiz item's recording: `PUT /api/lessons/<id>/audio` with
 `{ "activity": "<activity id>", "item": 3, … }` (`item` counts from 1, in
 the activity's order) and one of:
 

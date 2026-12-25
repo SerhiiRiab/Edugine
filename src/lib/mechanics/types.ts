@@ -36,6 +36,7 @@ export type MechanicId =
   | 'listen_type'
   | 'listen_quiz'
   | 'listen_choose'
+  | 'listen_match'
 
 // ── Participation points ─────────────────────────────────────────────────────
 // Flat points awarded to every participant when the host advances past an

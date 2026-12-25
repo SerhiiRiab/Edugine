@@ -31,6 +31,7 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'listen_type',        label: 'Listen & Type' },
   { id: 'listen_quiz',        label: 'Listening Quiz' },
   { id: 'listen_choose',      label: 'Listen & Choose' },
+  { id: 'listen_match',       label: 'Listen & Match' },
   { id: 'find_the_mistake',   label: 'Find the Mistake' },
   { id: 'debate_roulette',    label: 'Debate Roulette' },
   { id: 'hidden_role',        label: 'Hidden Role' },

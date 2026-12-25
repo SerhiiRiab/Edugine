@@ -290,6 +290,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Phrase heard | look-alike | look-alike', 'Phrase heard | *right reply | wrong reply'],
   },
   {
+    slug: 'listen-match',
+    name: 'Listen & Match',
+    description: 'Students play several short recordings and match each one with its word, number, time or phrase — quick ear training for numbers, sounds and set phrases.',
+    category: 'reading-listening',
+    emoji: '🔗',
+    howItWorks: [
+      'Each student plays the recordings on their own device — again or slower as often as they need',
+      'They match every recording with its word or phrase',
+      'Live: recordings come one by one and the choice shrinks; homework: one matching screen',
+      'No recording? the teacher reads it aloud',
+    ],
+    bestFor: ['Numbers, times, prices', 'Minimal pairs (ship / sheep)', 'Set phrases and their meaning', 'A1–B1 warm-ups'],
+    example: 'Recordings: "quarter past three", "half past two", "ten to six" → 3:15 · 2:30 · 5:50',
+    bulkFormat: ['what the recording says', 'what it says | what students match it with'],
+  },
+  {
     slug: 'speed-match',
     name: 'Speed Match',
     description: 'Race against time to match terms with definitions. The faster and more accurate, the better.',

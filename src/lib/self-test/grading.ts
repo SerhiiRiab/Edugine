@@ -196,7 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
-  'listen_type', 'listen_quiz', 'listen_choose',
+  'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
 ])
 
 /**
@@ -215,6 +215,7 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   true_false: 'recognition',
   listen_quiz: 'recognition',
   listen_choose: 'recognition',
+  listen_match: 'recognition',
 }
 
 /** Shown on its own screen in a self-paced test (instructions, a text). */
@@ -229,7 +230,7 @@ export type ItemAnswer =
   /** Index of the tapped word in the incorrect sentence. */
   | { mechanic: 'find_the_mistake'; word: number | null }
   /** The opaque token of the chosen meaning (see matchToken in self-test actions). */
-  | { mechanic: 'speed_match'; choice: string | null }
+  | { mechanic: 'speed_match' | 'listen_match'; choice: string | null }
   | { mechanic: 'true_false'; value: boolean | null }
   /** Stored index of the chosen option. */
   | { mechanic: 'listen_quiz' | 'listen_choose'; choice: number | null }
@@ -248,6 +249,7 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
     case 'find_the_mistake':
       return answer.word === null
     case 'speed_match':
+    case 'listen_match':
       return answer.choice === null
     case 'true_false':
       return answer.value === null
@@ -282,6 +284,7 @@ export function gradeItemAnswer(
       return answer.word !== null
         && mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).includes(answer.word)
     case 'speed_match':
+    case 'listen_match':
       return !!ctx.expectedMatchToken && answer.choice === ctx.expectedMatchToken
     case 'true_false':
       return answer.value === (data.isTrue === true)

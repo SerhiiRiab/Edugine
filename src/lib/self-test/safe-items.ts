@@ -1,6 +1,7 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
+import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { RECORDED_MECHANICS, SELF_TEST_CONTENT_MECHANICS, sentenceTiles, findTheMistakeWords } from './grading'
 
 // What a self-paced test sends to the browser: the task, never its answer.
@@ -113,6 +114,18 @@ export function toSelfTestActivity(
           ? { id, audio_url, tiles: shuffled([...sentenceTiles(String(data.text ?? '')), ...strings(data.extras)]) }
           : { id, audio_url }
       }),
+    }
+  }
+
+  if (mechanicId === 'listen_match') {
+    // Numbered recordings on the left, the words (with their tokens) on the right.
+    const playable = items.filter(i => isLessonAudioUrl(i.data.audio_url))
+    if (playable.length < 2) return { kind: 'skip', mechanic_id: mechanicId }
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: playable.map(({ id, data }, n) => ({ id, audio_url: data.audio_url as string, front: `Запис ${n + 1}` })),
+      meanings: shuffled(playable.map(({ id, data }) => ({ token: tokenFor(id), text: matchTarget(data) }))),
     }
   }
 

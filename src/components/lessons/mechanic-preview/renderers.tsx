@@ -21,6 +21,7 @@ import type { ListenTypeItem } from '@/lib/mechanics/listen-type/types'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import type { ListenQuizItem } from '@/lib/mechanics/listen-quiz/types'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
+import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { displayAnswer, findTheMistakeWords, mistakeWordIndexes, sentenceTiles } from '@/lib/self-test/grading'
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
@@ -476,6 +477,28 @@ function ListenChoose(props: RendererProps) {
   return <ListenQuiz {...props} items={items.map(i => ({ ...i, data: { ...i.data, script: i.data.text, question: (i.data.question as string) || 'What did you hear?' } }))} />
 }
 
+function ListenMatch({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as { text?: string; match?: string; audio_url?: string })
+  if (!rows.length) return <EmptyNote />
+  const targets = rows.map(r => matchTarget(r)).sort((a, b) => a.localeCompare(b))
+  return (
+    <div className="space-y-3 text-sm">
+      <ol className="space-y-2">
+        {rows.map((r, i) => (
+          <li key={i} className="flex items-center gap-2 flex-wrap p-2 rounded-lg border border-slate-100 bg-slate-50/50">
+            <span className="text-xs font-semibold text-slate-400">{i + 1}</span>
+            {isLessonAudioUrl(r.audio_url)
+              ? <audio controls preload="none" src={r.audio_url} className="h-8 max-w-full" />
+              : <span className="text-xs text-slate-400 italic">{hideAnswers ? 'The teacher reads it aloud' : `No recording yet — "${r.text}"`}</span>}
+            {!hideAnswers && <span className="text-emerald-700 font-medium">→ {matchTarget(r)}</span>}
+          </li>
+        ))}
+      </ol>
+      {hideAnswers && <p className="text-xs text-slate-500">Match with: {targets.join(' · ')}</p>}
+    </div>
+  )
+}
+
 function SentenceBuilder({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
   if (!rows.length) return <EmptyNote />
@@ -845,6 +868,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   listen_type: ListenType,
   listen_quiz: ListenQuiz,
   listen_choose: ListenChoose,
+  listen_match: ListenMatch,
   multiple_choice: MultipleChoice,
   content_block: ContentBlock,
   elevator_pitch: ElevatorPitch,
