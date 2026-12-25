@@ -1130,8 +1130,13 @@ the trial card (`#trial`) while there is no request.
   «Next two weeks» on `/school/schedule`: the coordinator may pick the
   lesson for a date (`setPlannedLesson` → `schedule_lessons.lesson_id`),
   else «Teacher chooses».
-- The teacher's lesson card (`loadPlans`, `lib/schedule/plan.ts`) suggests,
-  in order: «Planned by the school», the program's next lesson («lesson N of
+- The teacher's lesson card (`components/tutor/schedule-lesson-card.tsx`;
+  owner, 2026-12-25): **one main lesson** on top with Start — the
+  coordinator's planned lesson for the date, else the program's next one
+  (Skip there) — and «Other options» below (the program lesson when the main
+  one is planned, wishes, from the map, «Any other lesson…»). Picking an
+  option puts it on top as «Your choice» with «Back to the main lesson».
+  Suggestions (`loadPlans`, `lib/schedule/plan.ts`), in order: «Planned by the school», the program's next lesson («lesson N of
   M», picked in advance, Skip), students' wishes (open `learning_wishes`:
   the wished lesson, or a school lesson coded with the wished topic), «From
   the map» (the topics most members have border / fading →
