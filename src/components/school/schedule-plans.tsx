@@ -9,7 +9,7 @@ import { assignScheduleProgram, setPlannedLesson } from '@/lib/actions/schedule'
 // and the lesson for a date of the next two weeks.
 
 export interface PlanTargetRow { key: string; target: 'group' | 'student'; targetId: string; name: string; programId: string | null; progress: string | null }
-export interface PlanDateRow { slotId: string; date: string; when: string; name: string; group: boolean; tutor: string | null; plannedId: string | null; programNext: string | null }
+export interface PlanDateRow { slotId: string; date: string; at: string; trial?: boolean; when: string; name: string; group: boolean; tutor: string | null; plannedId: string | null; programNext: string | null }
 type Opt = { id: string; title: string; group?: string }
 
 const select = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
@@ -57,10 +57,14 @@ export function SchedulePlans({ targets, dates, programs, lessons }: { targets: 
                   <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800">{d.group ? <Users className="w-3.5 h-3.5 text-slate-400" /> : <User className="w-3.5 h-3.5 text-slate-400" />}{d.name}</p>
                   <p className="text-xs text-slate-400">{d.tutor ?? 'No teacher'}{d.programNext && !d.plannedId ? ` · program: ${d.programNext}` : ''}</p>
                 </div>
+                {d.trial ? (
+                  <p className="w-72 max-w-full text-xs text-amber-800"><span className="mr-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold">Trial lesson</span>set in Trial lesson requests</p>
+                ) : (
                 <select disabled={pending} value={d.plannedId ?? ''} onChange={e => run(() => setPlannedLesson(d.slotId, d.date, e.target.value || null))} className={`${select} w-72 max-w-full`}>
                   <option value="">Teacher chooses</option>
                   {groups.map(g => <optgroup key={g} label={g}>{lessons.filter(l => (l.group ?? '') === g).map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>)}
                 </select>
+                )}
               </div>
             ))}
           </div>

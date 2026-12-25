@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, BookMarked, CalendarCheck, Clock, Heart, History, Map as MapIcon, Play, Search, SkipForward, Undo2, User, Users } from 'lucide-react'
-import { skipProgramLesson, startScheduledLesson } from '@/lib/actions/schedule'
+import { skipProgramLesson, startScheduledLesson, startTrialLesson } from '@/lib/actions/schedule'
 import type { LessonInfo, TargetPlan } from '@/lib/schedule/plan'
 import { canStartNow, type Occurrence } from '@/lib/schedule/core'
 import type { LessonOption } from '@/lib/schedule/server'
@@ -14,6 +14,8 @@ import type { LessonOption } from '@/lib/schedule/server'
 // lesson). Picking another option puts it on top, «Back to the main lesson».
 
 export interface ScheduleCardData extends Occurrence {
+  /** A trial lesson (trial request id): Start = startTrialLesson. */
+  trialId?: string | null
   target: string
   group: boolean
   members: string[]
@@ -45,7 +47,9 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
 
   const programChoice: Choice | null = programNext ? { id: programNext, title: program?.nextTitle ?? 'Lesson', source: 'program', label: programLabel } : null
   const plannedChoice: Choice | null = card.planned ? { id: card.planned.id, title: card.planned.title, source: 'planned', label: 'Planned by the school for this date' } : null
-  const main = plannedChoice ?? programChoice
+  // A trial lesson has no program: the first suggestion for the student's weak topics leads.
+  const trialPick = card.trialId ? (card.plan?.map[0] ? { ...card.plan.map[0], source: 'map' as const, label: `For the trial — from the map: ${card.plan.map[0].why}` } : card.plan?.wishes[0] ? { ...card.plan.wishes[0], source: 'wish' as const, label: `For the trial — ${card.plan.wishes[0].why}` } : null) : null
+  const main = plannedChoice ?? programChoice ?? (trialPick ? { id: trialPick.id, title: trialPick.title, source: trialPick.source, label: trialPick.label } : null)
   const others: Choice[] = [
     ...(plannedChoice && programChoice && programChoice.id !== plannedChoice.id ? [programChoice] : []),
     ...(card.plan?.wishes ?? []).map(w => ({ id: w.id, title: w.title, source: 'wish' as const, label: w.why })),
@@ -64,7 +68,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
   const info = chosen ? card.info?.[chosen.id] : undefined
 
   const skip = (id: string, undo: boolean) => { setError(null); start(async () => { const r = await skipProgramLesson(card.slotId, id, undo); if (!r.ok) setError(r.error) }) }
-  const go = () => { if (!chosen) return; setError(null); start(async () => { const r = await startScheduledLesson(card.slotId, card.date, chosen.id); if (r && !r.ok) setError(r.error) }) }
+  const go = () => { if (!chosen) return; setError(null); start(async () => { const r = card.trialId ? await startTrialLesson(card.trialId, chosen.id) : await startScheduledLesson(card.slotId, card.date, chosen.id); if (r && !r.ok) setError(r.error) }) }
 
   return (
     <div className={`rounded-3xl bg-white p-5 ring-1 shadow-sm ${open ? 'ring-violet-300 shadow-violet-100' : 'ring-slate-200/80'}`}>
@@ -78,6 +82,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
           <p className="flex items-center gap-1.5 font-bold text-slate-900">
             {card.group ? <Users className="w-4 h-4 text-slate-400" /> : <User className="w-4 h-4 text-slate-400" />}
             {card.target}
+            {card.trialId && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Trial lesson</span>}
             {open && <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{live ? 'Now' : 'Soon'}</span>}
           </p>
           <p className="text-sm text-slate-500 mt-0.5 line-clamp-2">{card.members.length ? card.members.join(', ') : 'No students yet'}</p>
@@ -134,7 +139,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
         ) : program && !programNext ? (
           <p className="text-sm text-emerald-800">{program.title}: every lesson done 🎉 Choose a lesson below.</p>
         ) : (
-          <p className="text-sm text-slate-500">No program or planned lesson here — choose one below.</p>
+          <p className="text-sm text-slate-500">{card.trialId ? 'Trial lesson: pick a lesson for the student’s weak topics below, or any lesson.' : 'No program or planned lesson here — choose one below.'}</p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {open ? (

@@ -8,6 +8,7 @@ import { loadSlots, scheduleLessonOptions } from '@/lib/schedule/server'
 import { upcoming } from '@/lib/schedule/core'
 import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { loadSchoolProgramOptions } from '@/lib/trial/result-server'
+import { loadTrialLessons } from '@/lib/schedule/trials'
 import { SchedulePlans, type PlanDateRow, type PlanTargetRow } from '@/components/school/schedule-plans'
 import { ScheduleManager } from '@/components/school/schedule-manager'
 
@@ -46,8 +47,12 @@ export default async function SchoolSchedulePage() {
   const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
   const dates: PlanDateRow[] = occ.map(o => {
     const s = byId.get(o.slotId)!
-    return { slotId: o.slotId, date: o.date, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, plannedId: planned.get(occKey(o.slotId, o.date))?.id ?? null, programNext: plans.get(targetKey(s))?.program?.nextTitle ?? null }
+    return { slotId: o.slotId, date: o.date, at: o.start, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, plannedId: planned.get(occKey(o.slotId, o.date))?.id ?? null, programNext: plans.get(targetKey(s))?.program?.nextTitle ?? null }
   })
+  for (const t of await loadTrialLessons({})) {
+    dates.push({ slotId: `trial-${t.id}`, date: '', at: t.start, when: when(t.start), name: t.studentName, group: false, tutor: t.tutorName, plannedId: null, programNext: null, trial: true })
+  }
+  dates.sort((a, b) => a.at.localeCompare(b.at))
   const tutors = await staffList([...(slots ?? []).map(s => s.tutorId), ...groups.map(g => g.tutorId)])
   return (
     <div className="space-y-6">
