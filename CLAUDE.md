@@ -982,8 +982,11 @@ the trial card (`#trial`) while there is no request.
   per student (live: seeded; tests: `choices` with stored index). Graded
   `choice === correctIndex`, recognition evidence, in `RECORDED_MECHANICS`
   and `PRACTICE_KIND`. Tests / homework: the clip plays by itself only on its
-  first question (`clip_first`). Dialogues: one ElevenLabs call per line
-  with each speaker's voice, joined with ffmpeg.
+  first question (`clip_first`). Dialogues (owner, 2026-12-25): **one voice
+  per character** for the whole dialogue (Assistant = Lily every line,
+  Customer = Eric every line); two characters never share a voice. Voiced
+  line by line (one ElevenLabs call per line, in that character's voice),
+  joined with ffmpeg.
 
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,

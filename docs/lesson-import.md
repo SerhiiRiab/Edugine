@@ -303,7 +303,9 @@ answer). `"dry_run": true` checks the request without downloading.
 **Listening Quiz:** name any question of the recording (usually its first,
 the one with the script): the URL is set on every question of that
 recording (`items_set` in the answer). Claude voices the script with
-ElevenLabs, one call per line with each speaker's voice, joins the lines
+ElevenLabs: each character gets one voice for the whole dialogue (never
+two characters with the same voice); every line is voiced in its
+character's voice, and the lines are joined
 with ffmpeg (0.4 s pause) and sends the MP3 as `"audio"`.
 `audio_url` is part of the item, so an export → PUT with `items` keeps it;
 **a PUT with `lines` drops the recordings** — send them again.
