@@ -3,6 +3,7 @@ import { requireRole } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageSchoolTutors, canUseSchoolCabinet, ROLE_LABELS } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SchoolShell } from '@/components/school/school-shell'
+import { isPlatformOwner } from '@/lib/auth/owner'
 
 export const metadata: Metadata = {
   title: 'School — Edugine',
@@ -25,6 +26,7 @@ export default async function SchoolLayout({ children }: { children: React.React
       admin={canManageSchoolTutors(profile.role)}
       mapCodes={canManageMapCodes(profile.role)}
       newTrials={count ?? 0}
+      owner={canManageSchoolTutors(profile.role) && isPlatformOwner(profile.email)}
     >
       {children}
     </SchoolShell>

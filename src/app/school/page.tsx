@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, CalendarDays, AlertTriangle, Sparkles, PhoneCall, User, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, AlertTriangle, Sparkles, PhoneCall, ShieldCheck, User, Users } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
-import { canUseSchoolCabinet } from '@/lib/auth/roles'
+import { canManageSchoolTutors, canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
 import { loadTrialRequests } from '@/lib/trial/server'
 import { loadSchoolResults } from '@/lib/trial/result-server'
@@ -67,6 +67,14 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">{name}</h1>
         <p className="text-sm text-slate-500 mt-1">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })} · EnGlobal</p>
       </div>
+
+      {canManageSchoolTutors(me.role) && (
+        <Link href="/school/admin" className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-slate-900 via-violet-950 to-indigo-950 px-4 py-3 text-white shadow-lg">
+          <ShieldCheck className="w-5 h-5 text-fuchsia-300" />
+          <span className="flex-1 text-sm"><b>Control room</b><span className="text-violet-200/80"> · teachers, roles, packages, map coverage, API keys</span></span>
+          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(s => (
