@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { CompleteChatContentEditor } from '@/lib/mechanics/complete-chat/ContentEditor'
 import { LabelItContentEditor } from '@/lib/mechanics/label-it/ContentEditor'
 import { redirect } from 'next/navigation'
 import { ContentSetEditor } from '@/components/tutor/content-set-editor'
@@ -146,6 +147,7 @@ export default async function EditContentSetPage({
     if (set.mechanic_id === 'listen_type')          return <ListenTypeContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'translate_it')         return <TranslateItContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'label_it')             return <LabelItContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'complete_chat')        return <CompleteChatContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_quiz')          return <ListenQuizContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_choose')        return <ListenChooseContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_match')         return <ListenMatchContentEditor set={set} initialItems={items ?? []} />

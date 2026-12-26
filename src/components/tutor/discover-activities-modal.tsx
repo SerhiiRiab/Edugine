@@ -9,7 +9,7 @@ import {
   ListChecks, PencilRuler, Library, MessageCircle, Theater, ToggleLeft,
   Sparkles, Ban, ArrowUpRight, Puzzle, Search,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick, Headphones, Languages, Tags,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare,
 } from 'lucide-react'
 import {
   Select,
@@ -43,6 +43,7 @@ export const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }
   sentence_builder:   Blocks,
   translate_it:       Languages,
   label_it:           Tags,
+  complete_chat:      MessagesSquare,
   listen_type:        Headphones,
   listen_quiz:        Headphones,
   listen_choose:      Headphones,

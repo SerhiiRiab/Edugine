@@ -202,7 +202,7 @@ Claude до кожного уроку пише скрипт для запису 
      рішенням Сергія 2026-12-25: Listening Quiz → Listen & Choose → Listen & Match).
 - **12б. Translate It з плиток** — з українського речення скласти англійське (✅ 151).
 - **12в. Picture Quiz і Label It** — слова з картинками (✅ Label It, 152: вибрати слово з банку або написати; Picture Quiz відкладено — забагато картинок, рішення Сергія 2026-12-26).
-- **12г. Complete the Chat** — вибрати або написати наступну репліку.
+- **12г. Complete the Chat** — вибрати або написати наступну репліку (✅ 153).
 - **12д. Короткі ігрові вправи на лексику:** Spell It, Memory, Crossword,
   Hangman, Odd One Out.
 - **Пізніше:** вправи з AI (Chat Mission, Write & Fix), Say It, Branching

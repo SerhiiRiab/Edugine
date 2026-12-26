@@ -196,7 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
-  'translate_it', 'label_it', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
+  'translate_it', 'label_it', 'complete_chat', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
 ])
 
 /**
@@ -211,6 +211,7 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   listen_type: 'production',
   translate_it: 'production',
   label_it: 'recognition',
+  complete_chat: 'recognition',
   word_choice: 'recognition',
   find_the_mistake: 'recognition',
   speed_match: 'recognition',
@@ -231,6 +232,8 @@ export type ItemAnswer =
   | { mechanic: 'listen_type'; text: string }
   | { mechanic: 'translate_it'; text: string }
   | { mechanic: 'label_it'; text: string }
+  /** Picked reply: its stored index; written reply: text (choice null). */
+  | { mechanic: 'complete_chat'; choice: number | null; text?: string }
   /** Index of the tapped word in the incorrect sentence. */
   | { mechanic: 'find_the_mistake'; word: number | null }
   /** The opaque token of the chosen meaning (see matchToken in self-test actions). */
@@ -252,6 +255,8 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
     case 'translate_it':
     case 'label_it':
       return isSkipText(answer.text)
+    case 'complete_chat':
+      return answer.choice === null && isSkipText(answer.text ?? '')
     case 'find_the_mistake':
       return answer.word === null
     case 'speed_match':
@@ -288,6 +293,10 @@ export function gradeItemAnswer(
     case 'translate_it':
     case 'label_it':
       return isListenTypeCorrect(answer.text, String(data.text ?? ''))
+    case 'complete_chat':
+      return Array.isArray(data.options)
+        ? answer.choice !== null && answer.choice === data.correctIndex
+        : isListenTypeCorrect(answer.text ?? '', String(data.answer ?? ''))
     case 'find_the_mistake':
       return answer.word !== null
         && mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).includes(answer.word)

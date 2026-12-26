@@ -30,6 +30,7 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'sentence_builder',   label: 'Sentence Builder' },
   { id: 'translate_it',       label: 'Translate It' },
   { id: 'label_it',           label: 'Label It' },
+  { id: 'complete_chat',      label: 'Complete the Chat' },
   { id: 'listen_type',        label: 'Listen & Type' },
   { id: 'listen_quiz',        label: 'Listening Quiz' },
   { id: 'listen_choose',      label: 'Listen & Choose' },

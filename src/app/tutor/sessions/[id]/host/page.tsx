@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { labelPoint } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { redirect } from 'next/navigation'
@@ -131,6 +132,8 @@ export default async function HostPage({
             tiles: i.data.tiles as boolean | undefined,
             source: sourceText(i.data.source) || undefined,
             label_point: labelPoint(i.data),
+            chat: Array.isArray(i.data.chat) ? readChat(i.data.chat) : undefined,
+            answer: typeof i.data.answer === 'string' ? i.data.answer : undefined,
             image_url: i.data.image_url as string | undefined,
             match: i.data.match as string | undefined,
             task: i.data.task as string | undefined,
@@ -217,6 +220,8 @@ export default async function HostPage({
     tiles: (i.data as { tiles?: boolean }).tiles,
     source: sourceText((i.data as { source?: unknown }).source) || undefined,
     label_point: labelPoint(i.data as Record<string, unknown>),
+    chat: Array.isArray((i.data as { chat?: unknown }).chat) ? readChat((i.data as { chat?: unknown }).chat) : undefined,
+    answer: typeof (i.data as { answer?: unknown }).answer === 'string' ? (i.data as { answer: string }).answer : undefined,
     image_url: (i.data as { image_url?: string }).image_url,
     match: (i.data as { match?: string }).match,
     task: (i.data as { task?: string }).task,

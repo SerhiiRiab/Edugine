@@ -1,4 +1,5 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { pointOf } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { isLessonImageUrl } from '@/lib/lesson-images'
@@ -44,6 +45,8 @@ export interface SelfTestItem {
   clip_first?: boolean
   /** Listening Quiz / Listen & Choose: the picture of the recording. Label It: the picture. */
   image_url?: string
+  /** Complete the Chat: the chat (the reply itself stays on the server; `choices` when picking). */
+  chat?: Array<{ name: string; text: string; me?: boolean }>
   /** Label It: every point of the picture, and which one this item asks (1-based). */
   points?: Array<{ x: number; y: number }>
   point?: number
@@ -106,6 +109,19 @@ export function toSelfTestActivity(
       mechanic_id: mechanicId,
       items: items.map(({ id, data }) => ({ id, front: String(data.front ?? '') })),
       meanings: shuffled(items.map(({ id, data }) => ({ token: tokenFor(id), text: String(data.back ?? '') }))),
+    }
+  }
+
+  if (mechanicId === 'complete_chat') {
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: items.map(({ id, data }) => {
+        const chat = readChat(data.chat)
+        return Array.isArray(data.options)
+          ? { id, chat, choices: shuffled(strings(data.options).map((text, index) => ({ index, text }))) }
+          : { id, chat }
+      }),
     }
   }
 
