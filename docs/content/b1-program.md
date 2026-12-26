@@ -106,10 +106,10 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 31 | Helicopter or Free-Range? Parenting Styles Today | make / let / allow + object | G13.6 | L25 (YouTube ZJmT3cjqdFQ) | ⬜ |
-| 32 | Great Expectations: Who Sets the Rules? | must vs have to, mustn't vs don't have to | G10.1 G10.2 | L26 | ⬜ |
-| 33 | Screen Time for Kids: Is There a Right Answer? | Possibility: might / may / probably | G10.4 | L27 | ⬜ |
-| 34 | Young Changemakers: You're Never Too Young | can / could / be able to / manage to | G10.10 (be able to / manage to — чекає коду) | L28 | ⬜ |
+| 31 | Helicopter or Free-Range? Parenting Styles Today | make / let / allow + object | G13.6 | L25 (YouTube ZJmT3cjqdFQ) | ✅ |
+| 32 | Great Expectations: Who Sets the Rules When You Move Back Home? | must vs have to, mustn't vs don't have to | G10.1 G10.2 | L26 | ✅ |
+| 33 | Screen Time for Kids: Is There a Right Answer? | Possibility: might / may / probably | G10.4 | L27 | ✅ |
+| 34 | Late Bloomers or Early Starters: Is There a Right Age to Succeed? | can / could / be able to / manage to | G10.10 (be able to / manage to — чекає коду) | L28 | ✅ |
 
 ### Module 9: Emotions
 
@@ -130,7 +130,7 @@
 | 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
 | 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
 
-## Деталі написаних уроків (1–30)
+## Деталі написаних уроків (1–34)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -169,9 +169,16 @@
 | 29 | Sequence (вірусна історія в аеропорту) → Reading (Charlie в Римі) → 📋 → Correct the Mistake → Rephrase → Complete the Chat → Drama Event | Drama Event «The Dinner Party Story Battle» | Charlie |
 | 30 | Swipe Battle (Correct / Wrong, граматика модулів 4–7) → Reading (лист організатора Startup Weekend) → 📋 → Correct the Mistake → Complete the Chat → Translate It → Roleplay Quest | Roleplay Quest «One Hour Before the Final Pitch» | Noa |
 
+| 31 | Video (YouTube ZJmT3cjqdFQ) → 📋 → Talk Time → Sorting (make / let vs allow) → Rephrase → Complete the Chat → Hidden Role | Hidden Role «The Class Parents' Chat: No Phones on the School Trip?» (Jordan = журналіст) | — |
+| 32 | Multiple Choice (vote, вік виїзду з дому в ЄС) → Reading (пост Sky, 29) → 📋 → Word Choice (must / have to) → Correct the Mistake (mustn't / don't have to) → Speed Match → Roleplay Quest | Roleplay Quest «The Family Meeting: Write a House Agreement» | Sky, Drew |
+| 33 | Debate Roulette → Jigsaw (Morgan, Sasha, Jamie, Dr Ari Hale) → 📋 → Fill the Gap → Find the Mistake → Translate It → Mission Briefing | Mission Briefing «The Family Tech Plan» | — |
+| 34 | Predict & Verify (Julia Child, Harland Sanders, Vera Wang, Malala) → 📋 → Use the Word → Word Bank → Sentence Builder (can / could, G10.10) → Correct the Mistake (be able to / managed to, без коду) → Elevator Pitch | Elevator Pitch «My Bold New Start» | Taylor |
+
 **Дорослий тон (26.12, Сергій: «дорослий, але цікавий»):** урок 9 отримав кут «хобі проти вигорання» (новий заголовок, клуб метання сокир замість равликових перегонів); у 15 — історії реальних стартапів замість фейкових застосунків; у 16 — витік з камери замість 40 піц; у 17 — правдоподібні робочі винаходи; у 20 — реальність власника тварини замість фактів про золоту рибку. Далі: робота, гроші, стосунки, рішення — без «мультяшних» сюжетів.
 
-**Домашні (уроки 9–30):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–30 — `b1-image-prompts.md`.
+**Програма на платформі:** «Life Happens in English: B1» (приватна, `7aa99b32-6ff7-4d3d-9d12-4e659c825c42`), 10 модулів як тут; кожен збережений урок додається у свій модуль через `PUT /api/programs/<id>`.
+
+**Домашні (уроки 9–34):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–34 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 
