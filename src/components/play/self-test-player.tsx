@@ -1,6 +1,8 @@
 'use client'
 
 import { AudioPlayButton } from '@/components/play/audio-play-button'
+import { bindAudioUnlock } from '@/lib/sound/spin-sounds'
+import { playFinish } from '@/lib/sound/feedback'
 import { GapSentence } from '@/lib/mechanics/word-formation/gap-sentence'
 import { ChatView } from '@/lib/mechanics/complete-chat/chat-view'
 import { LabelPicture } from '@/lib/mechanics/label-it/picture'
@@ -171,6 +173,9 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
     void advance()
   }
 
+  // Browsers allow sound only after a tap; the «Завершити» tap unlocks it.
+  useEffect(() => { if (homeworkId) bindAudioUnlock() }, [homeworkId])
+
   async function finish() {
     setBusy(true)
     setError('')
@@ -180,6 +185,9 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
       setError(homeworkId ? 'Не вдалося завершити домашнє. Перевірте інтернет і спробуйте ще раз.' : 'Не вдалося завершити тест. Перевірте інтернет і спробуйте ще раз.')
       return
     }
+    // Homework only (owner, 2026-12-26): a short neutral tune once it is done — the
+    // result is shown next, so it gives nothing away. Never in the map test.
+    if (homeworkId) playFinish(null)
     router.push(homeworkId ? `/student/homework/${homeworkId}` : '/student?test=done')
     router.refresh()
   }
