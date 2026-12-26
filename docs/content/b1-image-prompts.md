@@ -1,4 +1,4 @@
-# B1 «Life Happens in English» — промпти картинок (уроки 9–17)
+# B1 «Life Happens in English» — промпти картинок (уроки 9–21)
 
 Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
 або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
@@ -59,3 +59,27 @@
 **COVER.** Scene: In a 1940s-style laboratory recreated in a science museum, a 30-year-old woman with a short silver-dyed bob, in a vintage white lab coat over a dark turtleneck, holds a half-melted chocolate bar up to the light next to an old metal machine, looking at it with curious surprise; brass dials and glass tubes softly blurred.
 
 **SCENE — Hidden Role «The Museum of Happy Accidents».** Scene: The opening night of a small museum hall: glass display cases with an old microwave, a petri dish and a stack of sticky notes (no text), soft spotlights, guests in smart-casual outfits holding glasses of sparkling juice, chatting in small groups and listening to each other's stories with curious faces.
+
+## 18. Starting Over: How to Handle Big Changes
+
+**COVER.** Scene: On the doorstep of an old pastel-coloured building on a steep, sunny Lisbon-style street, a 35-year-old man of Middle Eastern heritage with short dark wavy hair and light stubble, in a denim jacket over a white T-shirt, sits on a single large suitcase holding a key and looking up at the building with a nervous, hopeful smile; morning light, cool tones.
+
+**SCENE — Roleplay Quest «Welcome to Riverton: Newcomers Night».** Scene: A bright community centre room in the evening: a long table with tea, coffee, juice and homemade snacks, a simple city map pinned on the wall (no readable text), a mixed group of young adults in casual layers standing in small circles, chatting, smiling and exchanging phone numbers, warm lamps balanced with cool window light.
+
+## 19. Challenge or Blessing? People Who Changed Everything
+
+**COVER.** Scene: On a quiet beach at sunrise, a 28-year-old woman with long sun-bleached hair tied back, in a black wetsuit, walks out of the sea carrying a surfboard under one arm, looking back at the waves with a calm, determined smile; soft mist over the water, muted cool colours.
+
+**SCENE — Mission Briefing «Podcast 'Second Chances'».** Scene: A small, stylish podcast studio with acoustic foam panels, two microphones on arms, headphones, glasses of water and a laptop with an abstract sound wave on screen; four young adults around a round table, two in headphones mid-conversation, one laughing, one listening closely, soft daylight from a side window.
+
+## 20. Adopt or Not? Is a Pet Right for You?
+
+**COVER.** Scene: At a bright animal shelter, a 30-year-old Black man with short locs, in an olive bomber jacket and a cream hoodie, kneels down in front of a medium-sized brown mixed-breed dog with one floppy ear, holding out his hand while the dog sniffs it, his face soft and hopeful; clean light-grey walls and a simple kennel softly blurred.
+
+**SCENE — Hidden Role «Happy Paws Shelter».** Scene: The meeting room of a friendly animal shelter: a simple table with application folders (no readable text), a water bowl and a dog lead on the floor, a lively young dog sitting by the door; a mixed group of young adults sit around the table, some leaning forward to ask questions, one smiling a little too confidently, natural daylight.
+
+## 21. Work From Anywhere: The Remote Work Debate
+
+**COVER.** Scene: On a shaded wooden terrace of a beach café, a 27-year-old woman of Southeast Asian heritage with a sleek dark bob, in a loose white linen shirt and sunglasses pushed up on her head, works on a laptop with a generic design and no logo, turning towards the camera with an amused half-smile as a sea breeze lifts her papers; turquoise sea softly blurred behind her.
+
+**SCENE — Drama Event «Big Decision at BrightBox».** Scene: A modern meeting room in a half-empty office with tall windows: a long table with laptops, coffee cups and sticky notes (no text), a large screen showing an abstract chart, a moving box in the corner; a team of young adults in smart-casual clothes debate around the table, one standing and pointing at the screen, others listening with crossed arms or nodding.
