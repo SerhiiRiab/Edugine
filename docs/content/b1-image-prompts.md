@@ -168,11 +168,11 @@
 
 **SCENE — Roleplay Quest «The Retrospective».** Scene: A small meeting room after a failed product launch: a wall screen showing a simple flat downward line chart with no numbers, sticky notes in three colours on a glass wall (no readable text), laptops and coffee cups; four colleagues in smart-casual clothes sit around the table — one with head in hands, one speaking openly, one listening with a sympathetic expression — calm daylight.
 
-## 36. Say It Without Exploding: How to Express Emotions Calmly
+## 36. Speak Up, Stay Calm: How to Say What You Need at Work
 
-**COVER.** Scene: In a small shared-flat kitchen, a 27-year-old man with short dreadlocks and a grey T-shirt stands by a sink full of dishes, one hand raised in a calm, open gesture as he talks to a flatmate off-camera; his face is serious but controlled, not angry; warm evening light and a cluttered counter softly blurred.
+**COVER.** Scene: In a bright glass-walled meeting room, a 29-year-old man with short dreadlocks, in a navy overshirt over a white T-shirt, sits across from his manager (seen from behind, softly blurred) with a laptop open, one hand raised in a calm, open gesture as he explains; his face is confident and composed, a small smile; warm morning light, plants and a whiteboard with blank sticky notes behind.
 
-**SCENE — Drama Event «The Flat-Share Showdown».** Scene: A flat meeting in a lively city-centre living room at night: four flatmates in their twenties and thirties sit on a sofa and floor cushions around a coffee table with a sheet of paper and a pen, an electricity bill (unreadable) and takeaway boxes; one is gesturing calmly, one has arms crossed, one is laughing, one listens; string lights and lamp light.
+**SCENE — Drama Event «The Team Meeting Before the Big Launch».** Scene: A product team's meeting room two weeks before an app launch: a wall screen with a simple timeline of coloured blocks (no text), a table with laptops, phone mock-ups and coffee cups; five colleagues in smart-casual clothes — one presenting calmly at the screen, one with arms crossed, one taking notes, one laughing, a manager listening — energetic but positive mood, daylight.
 
 ## 37. Why Do We React Like That? The Science of Losing Your Temper
 
