@@ -17,6 +17,8 @@ import type { TrueFalseItem } from '@/lib/mechanics/true-false/types'
 import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
+import type { TranslateItItem } from '@/lib/mechanics/translate-it/types'
+import { sourceText } from '@/lib/mechanics/translate-it/core'
 import type { ListenTypeItem } from '@/lib/mechanics/listen-type/types'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import type { ListenQuizItem } from '@/lib/mechanics/listen-quiz/types'
@@ -514,6 +516,42 @@ function UseTheWord({ items }: RendererProps) {
   )
 }
 
+function TranslateIt({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as TranslateItItem)
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r, i) => {
+        const tiles = r.tiles === false ? [] : previewShuffle(
+          [...sentenceTiles(r.text ?? '').map(t => ({ t, extra: false })), ...(r.extras ?? []).filter(Boolean).map(t => ({ t, extra: true }))],
+          i + 1,
+        )
+        return (
+          <li key={i} className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm">
+            <p className="text-slate-800 font-medium mb-2">{sourceText(r.source)}</p>
+            {r.tiles === false
+              ? <p className="text-xs text-slate-400 italic">Students type it in English</p>
+              : (
+                <div className="flex flex-wrap gap-1.5">
+                  {tiles.map((x, ti) => (
+                    <span key={ti}
+                      className={x.extra && !hideAnswers
+                        ? 'px-2 py-0.5 rounded-md border border-dashed border-slate-300 text-slate-400 text-xs'
+                        : 'px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-sm'}
+                      title={x.extra && !hideAnswers ? 'Extra tile' : undefined}>
+                      {x.t}
+                    </span>
+                  ))}
+                </div>
+              )}
+            {!hideAnswers && <p className="text-emerald-700 font-medium mt-2">{displayAnswer(r.text ?? '')}</p>}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function SentenceBuilder({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as SentenceBuilderItem)
   if (!rows.length) return <EmptyNote />
@@ -880,6 +918,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   correct_the_mistake: CorrectTheMistake,
   find_the_mistake: FindTheMistake,
   sentence_builder: SentenceBuilder,
+  translate_it: TranslateIt,
   listen_type: ListenType,
   listen_quiz: ListenQuiz,
   listen_choose: ListenChoose,

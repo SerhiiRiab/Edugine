@@ -34,6 +34,7 @@ export type MechanicId =
   | 'sentence_builder'
   | 'find_the_mistake'
   | 'listen_type'
+  | 'translate_it'
   | 'listen_quiz'
   | 'listen_choose'
   | 'listen_match'

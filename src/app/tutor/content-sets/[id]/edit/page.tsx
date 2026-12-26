@@ -16,6 +16,7 @@ import { WordChoiceContentEditor } from '@/lib/mechanics/word-choice/ContentEdit
 import { CorrectTheMistakeContentEditor } from '@/lib/mechanics/correct-the-mistake/ContentEditor'
 import { SentenceBuilderContentEditor } from '@/lib/mechanics/sentence-builder/ContentEditor'
 import { ListenTypeContentEditor } from '@/lib/mechanics/listen-type/ContentEditor'
+import { TranslateItContentEditor } from '@/lib/mechanics/translate-it/ContentEditor'
 import { ListenQuizContentEditor } from '@/lib/mechanics/listen-quiz/ContentEditor'
 import { ListenChooseContentEditor } from '@/lib/mechanics/listen-choose/ContentEditor'
 import { ListenMatchContentEditor } from '@/lib/mechanics/listen-match/ContentEditor'
@@ -142,6 +143,7 @@ export default async function EditContentSetPage({
     if (set.mechanic_id === 'correct_the_mistake' || set.mechanic_id === 'find_the_mistake') return <CorrectTheMistakeContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'sentence_builder')     return <SentenceBuilderContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_type')          return <ListenTypeContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'translate_it')         return <TranslateItContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_quiz')          return <ListenQuizContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_choose')        return <ListenChooseContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_match')         return <ListenMatchContentEditor set={set} initialItems={items ?? []} />

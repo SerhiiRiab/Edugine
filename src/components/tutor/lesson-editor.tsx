@@ -58,7 +58,7 @@ import {
   ListOrdered,
   Layers,
   Clapperboard,
-  Blocks, MousePointerClick, Headphones,
+  Blocks, MousePointerClick, Headphones, Languages,
 } from 'lucide-react'
 import {
   DndContext,
@@ -222,6 +222,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Sentence Builder',
     Icon: Blocks,
     classes: 'bg-teal-100 text-teal-700 border-teal-200',
+  },
+  translate_it: {
+    label: 'Translate It',
+    Icon: Languages,
+    classes: 'bg-violet-100 text-violet-700 border-violet-200',
   },
   listen_type: {
     label: 'Listen & Type',

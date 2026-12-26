@@ -148,6 +148,7 @@ function validAnswer(a: ItemAnswer): boolean {
     case 'correct_the_mistake':
     case 'sentence_builder':
     case 'listen_type':
+    case 'translate_it':
       return typeof a.text === 'string' && a.text.length <= 1000
     case 'find_the_mistake':
       return a.word === null || (Number.isInteger(a.word) && a.word >= 0 && a.word < 200)
