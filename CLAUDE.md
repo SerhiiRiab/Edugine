@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Complete the Chat, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Complete the Chat, Odd One Out, Word Formation, Rephrase, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -1082,6 +1082,28 @@ the trial card (`#trial`) while there is no request.
   Quiz clip's first question (shown with all its questions — the live panel
   looks back to `clip_start`, tests use `clipStarts`). Editor
   `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
+
+## Odd One Out, Word Formation, Rephrase (154, owner 2026-12-26)
+- In place of the plan's 12д games (owner agreed: Hangman / Memory /
+  Spell It add little, Crossword is costly; these train what the map
+  checks). All individual, Knowledge Check, generic quiz host panels.
+- `odd_one_out`: `{ options (3–6, different), correctIndex, explanation? }`,
+  line `w | w | *odd | w | why: …`; tap the odd one, «why» shown after;
+  recognition. The teacher asks students to explain.
+- `word_formation`: `{ sentence (one ___), base, answer }`, line `sentence
+  | BASE | form/alt`; production. `rephrase`: `{ original, keyword,
+  sentence (one ___), answer }`, line `first | KEYWORD | second with ___ |
+  words/alt`; every accepted answer must contain the key word
+  (`answersUseKeyword`); production. Both graded with
+  `isFillTheGapBlankCorrect` (spelling counts, contractions either way),
+  share `GapSentence` (`word-formation/gap-sentence.tsx`, an inline input
+  at ___), the player / host panels in `word-formation/` and are in the
+  report's typed answers.
+- Editors: the shared `components/tutor/simple-items-editor.tsx` (a few
+  text fields per item; Odd One Out's words as «a, b, *odd, c»). Tests /
+  homework never get `correctIndex`, `explanation` or `answer` (tested,
+  `odd-one-out/word-exercises.test.ts`). Live pages map `base`,
+  `original`, `keyword`.
 
 ## Complete the Chat (plan stage 12г, 153, owner 2026-12-26)
 - `complete_chat` (Knowledge Check, individual): a short messenger chat

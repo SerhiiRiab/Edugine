@@ -1,4 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { RephraseContentEditor } from '@/lib/mechanics/rephrase/ContentEditor'
+import { WordFormationContentEditor } from '@/lib/mechanics/word-formation/ContentEditor'
+import { OddOneOutContentEditor } from '@/lib/mechanics/odd-one-out/ContentEditor'
 import { CompleteChatContentEditor } from '@/lib/mechanics/complete-chat/ContentEditor'
 import { LabelItContentEditor } from '@/lib/mechanics/label-it/ContentEditor'
 import { redirect } from 'next/navigation'
@@ -148,6 +151,9 @@ export default async function EditContentSetPage({
     if (set.mechanic_id === 'translate_it')         return <TranslateItContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'label_it')             return <LabelItContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'complete_chat')        return <CompleteChatContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'odd_one_out') return <OddOneOutContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'word_formation') return <WordFormationContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'rephrase') return <RephraseContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_quiz')          return <ListenQuizContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_choose')        return <ListenChooseContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'listen_match')         return <ListenMatchContentEditor set={set} initialItems={items ?? []} />

@@ -45,6 +45,10 @@ export interface SelfTestItem {
   clip_first?: boolean
   /** Listening Quiz / Listen & Choose: the picture of the recording. Label It: the picture. */
   image_url?: string
+  /** Word Formation: the base word. Rephrase: the first sentence and the key word (the gapped one is `sentence`). */
+  base?: string
+  original?: string
+  keyword?: string
   /** Complete the Chat: the chat (the reply itself stays on the server; `choices` when picking). */
   chat?: Array<{ name: string; text: string; me?: boolean }>
   /** Label It: every point of the picture, and which one this item asks (1-based). */
@@ -109,6 +113,24 @@ export function toSelfTestActivity(
       mechanic_id: mechanicId,
       items: items.map(({ id, data }) => ({ id, front: String(data.front ?? '') })),
       meanings: shuffled(items.map(({ id, data }) => ({ token: tokenFor(id), text: String(data.back ?? '') }))),
+    }
+  }
+
+  if (mechanicId === 'odd_one_out') {
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: items.map(({ id, data }) => ({ id, choices: shuffled(strings(data.options).map((text, index) => ({ index, text }))) })),
+    }
+  }
+
+  if (mechanicId === 'word_formation' || mechanicId === 'rephrase') {
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: items.map(({ id, data }) => mechanicId === 'word_formation'
+        ? { id, sentence: String(data.sentence ?? ''), base: String(data.base ?? '') }
+        : { id, sentence: String(data.sentence ?? ''), original: String(data.original ?? ''), keyword: String(data.keyword ?? '') }),
     }
   }
 

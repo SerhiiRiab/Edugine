@@ -3,7 +3,7 @@
 // the per-activity Settings panel in the content editor.
 
 // Mechanics that only support individual mode
-export const INDIVIDUAL_ONLY = new Set(['swipe_battle', 'speed_match', 'fill_the_gap', 'word_cards', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word'])
+export const INDIVIDUAL_ONLY = new Set(['swipe_battle', 'speed_match', 'fill_the_gap', 'word_cards', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word'])
 // Mechanics that only support shared mode
 export const SHARED_ONLY = new Set([
   'story_builder', 'talk_time', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'debate_roulette', 'hidden_role',

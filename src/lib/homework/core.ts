@@ -81,6 +81,12 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return sourceText(data.source)
     case 'label_it':
       return 'Що на картинці під номером?'
+    case 'odd_one_out':
+      return (Array.isArray(data.options) ? data.options : []).join(' · ')
+    case 'word_formation':
+      return `${String(data.sentence ?? '').replace('___', '…')} (${String(data.base ?? '')})`
+    case 'rephrase':
+      return `${String(data.original ?? '')} → ${String(data.sentence ?? '').replace('___', '…')} (${String(data.keyword ?? '')})`
     case 'complete_chat': {
       const chat = readChat(data.chat)
       const last = chat[chat.length - 1]
@@ -116,6 +122,11 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
     case 'translate_it':
     case 'label_it':
       return displayAnswer(String(data.text ?? ''))
+    case 'odd_one_out':
+      return String((Array.isArray(data.options) ? data.options : [])[Number(data.correctIndex)] ?? '')
+    case 'word_formation':
+    case 'rephrase':
+      return displayAnswer(String(data.answer ?? ''))
     case 'complete_chat':
       return Array.isArray(data.options)
         ? String(data.options[Number(data.correctIndex)] ?? '')
@@ -152,6 +163,11 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
     case 'listen_type':
     case 'translate_it':
     case 'label_it':
+      return answer.text.trim() || '—'
+    case 'odd_one_out':
+      return answer.choice === null ? '—' : String((Array.isArray(data.options) ? data.options : [])[answer.choice] ?? '—')
+    case 'word_formation':
+    case 'rephrase':
       return answer.text.trim() || '—'
     case 'complete_chat':
       return answer.choice !== null
