@@ -78,10 +78,10 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 18 | Starting Over: How to Handle Big Changes | get + adjective / past participle; go/do/get/take collocations | L3.1 L3.2 L3.3 L3.4 (get + adj / pp — чекає коду) | L31 | ⬜ |
-| 19 | Challenge or Blessing? People Who Changed Everything | Present perfect vs past simple | G3.1 G3.3 G3.4 | L32 | ⬜ |
-| 20 | Adopt or Not? Is a Pet Right for You? | First conditional | G7.1 | L34 | ⬜ |
-| 21 | Work From Anywhere: The Remote Work Debate | Linking: so that, unless, as long as, as a result | L6.4 L6.5 G7.5 | L35 (без Covid) | ⬜ |
+| 18 | Starting Over: How to Handle Big Changes | get + adjective / past participle; go/do/get/take collocations | L3.1 L3.2 L3.3 L3.4 (get + adj / pp — чекає коду) | L31 | ✅ |
+| 19 | Challenge or Blessing? People Who Changed Everything | Present perfect vs past simple | G3.1 G3.3 G3.4 | L32 | ✅ |
+| 20 | Adopt or Not? Is a Pet Right for You? | First conditional | G7.1 | L34 | ✅ |
+| 21 | Work From Anywhere: The Remote Work Debate | Linking: so that, unless, as long as, as a result | L6.4 L6.5 G7.5 | L35 (без Covid) | ✅ |
 
 ### Module 6: Generations at Work
 
@@ -130,7 +130,7 @@
 | 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
 | 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
 
-## Деталі написаних уроків (1–17)
+## Деталі написаних уроків (1–21)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -148,12 +148,17 @@
 | 11 | True/False (vote, міфи про звички) → Reading (правило двох хвилин) → 📋 → Word Bank → Find the Mistake → Sentence Builder → Drama Event | Drama Event «30-Day Office Challenge» | — |
 | 12 | Debate Roulette → Reading (48 годин без телефона) → 📋 → Multiple Choice → Word Formation → Translate It → Hidden Role | Hidden Role «Digital Detox Retreat» | — |
 | 13 | Taboo (слова модулів 1–3) → Reading (лист менеджерки фестивалю) → 📋 → Correct the Mistake → Speed Match → Translate It → Roleplay Quest | Roleplay Quest «Festival Crew: Save the Weekend» (Alex, Sam, Jordan, Robin) | Dana (менеджерка) |
-| 14 | Sorting (професії: safe / at risk) → Reading (три кар'єрні плани) → 📋 → Word Choice → Complete the Chat → Translate It → Mission Briefing | Mission Briefing «Plan B: Help Charlie» | Elena, Marcus, Jin |
+| 14 | Swipe Battle (професії; мітки Safe / At risk) → Reading (три кар'єрні плани) → 📋 → Word Choice → Complete the Chat → Translate It → Mission Briefing | Mission Briefing «Plan B: Help Charlie» | Elena, Marcus, Jin |
 | 15 | Multiple Choice (vote, справжній чи фейковий застосунок) → Reading (Startup Night) → 📋 → Fill the Gap → Find the Mistake → Sentence Builder → Elevator Pitch | Elevator Pitch «App Wars» | Priya, Tomás, Lea |
 | 16 | Use the Word (техніка вдома) → Predict & Verify (дивні новини про AI вдома) → 📋 → Correct the Mistake → Rephrase → Complete the Chat → Drama Event | Drama Event «The Smartest Flat in Town Has a Bad Day» (асистент HOMI) | — |
-| 17 | Swipe Battle (факти про винаходи) → Jigsaw Reading (мікрохвильовка, пеніцилін, стікери, чипси) → 📋 → Word Bank → Find the Mistake → Translate It → Hidden Role | Hidden Role «The Museum of Happy Accidents» (Jordan = фейк) | Spencer, Fleming, Silver і Fry, Crum |
+| 17 | Swipe Battle (факти про винаходи; мітки True / Not true) → Jigsaw Reading (мікрохвильовка, пеніцилін, стікери, чипси) → 📋 → Word Bank → Find the Mistake → Translate It → Hidden Role | Hidden Role «The Museum of Happy Accidents» (Jordan = фейк) | Spencer, Fleming, Silver і Fry, Crum |
 
-**Домашні (уроки 9–17):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–17 — `b1-image-prompts.md`.
+| 18 | Talk Time (великі зміни) → Reading (блог Кая: переїзд до Лісабона) → 📋 → Sorting (make / do / take / have) → Odd One Out → Translate It → Roleplay Quest | Roleplay Quest «Welcome to Riverton: Newcomers Night» (Alex, Sam, Jordan, Robin) | Kai |
+| 19 | Speaking Challenge (поворотні моменти) → Jigsaw Reading (Bethany Hamilton, J.K. Rowling, Steve Jobs) → 📋 → Find the Mistake → Rephrase (for / since) → Complete the Chat → Mission Briefing | Mission Briefing «Podcast 'Second Chances'» | реальні люди |
+| 20 | Swipe Battle (мітки Fact / Myth, факти про тварин) → Reading (чат Taylor і Jamie про пса Bruno) → 📋 → Correct the Mistake → Sentence Builder → Speed Match → Hidden Role | Hidden Role «Happy Paws Shelter» (Kim = прихований) | Taylor, Jamie |
+| 21 | Speed Debate → Reading (цифровий кочівник Noa проти Sam, фаната офісу) → 📋 → Word Choice → Rephrase (unless / as long as) → Translate It → Drama Event | Drama Event «Big Decision at BrightBox» | Noa, Sam |
+
+**Домашні (уроки 9–21):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–21 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 

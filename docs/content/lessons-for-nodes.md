@@ -7,25 +7,24 @@
 
 Вузол покритий, якщо в полі **Map codes** якогось уроку стоїть код цього
 вузла (`G12.1`) або код усієї його теми (`G12`). Перераховано через API
-26.12.2026 (142 уроки школи без домашніх, копій і тестів; карта тепер має
+26.12.2026 (146 уроків школи без домашніх, копій і тестів; карта тепер має
 229 вузлів — 130 додала лексику й бізнес):
 
 | Рівень | Вузлів | Є урок | Бракує |
 |---|---|---|---|
 | A2 | 26 | 25 | 1 |
-| B1 | 72 | 58 | 14 |
-| B1+ | 37 | 21 | 16 |
+| B1 | 72 | 62 | 10 |
+| B1+ | 37 | 22 | 15 |
 | B2 | 30 | 21 | 9 |
 | C1 | 49 | 41 | 8 |
 | C2 | 15 | 0 | 15 |
-| **Разом** | **229** | **166** | **63** |
+| **Разом** | **229** | **171** | **58** |
 
-26.12 закрито уроками програми B1 (9–17): G6.2, G6.6, G12.1, G12.3,
-G14.3, L5.3. Коди домашніх (наприклад, L5.2 у домашньому до уроку 16) у
+26.12 закрито уроками програми B1 (9–21): G6.2, G6.6, G12.1, G12.3,
+G14.3, L5.3, L3.1–L3.4, L6.4. Коди домашніх (наприклад, L5.2 у домашньому до уроку 16) у
 покриття не йдуть: рахуються лише Map codes самих уроків.
 
-Цілком без уроків: L3 (колокації make / do /
-take / have), G17 (наголос та інверсія, C1) і весь C2 (G20, L9, R3, F10).
+Цілком без уроків: G17 (наголос та інверсія, C1) і весь C2 (G20, L9, R3, F10).
 
 ## Як закриваємо
 
@@ -58,10 +57,10 @@ take / have), G17 (наголос та інверсія, C1) і весь C2 (G20
 | G12.2 | Вживати whose |  | ⬜ |
 | G14.3 | Говорити про надмір і достатність: too, enough | Midway Quest: The Weekend Festival Challenge | ✅ |
 | L1.2 | Говорити про ріст і умови: promotion, salary, contract |  | ⬜ |
-| L3.1 | Вживати make: a mistake, a decision, money | B1 програма № 18 | ⬜ |
-| L3.2 | Вживати do: a favour, the shopping, homework | B1 програма № 18 | ⬜ |
-| L3.3 | Вживати take: a break, a photo, a taxi | B1 програма № 18 | ⬜ |
-| L3.4 | Вживати have: a meeting, a shower, a good time | B1 програма № 18 | ⬜ |
+| L3.1 | Вживати make: a mistake, a decision, money | Starting Over: How to Handle Big Changes | ✅ |
+| L3.2 | Вживати do: a favour, the shopping, homework | Starting Over: How to Handle Big Changes | ✅ |
+| L3.3 | Вживати take: a break, a photo, a taxi | Starting Over: How to Handle Big Changes | ✅ |
+| L3.4 | Вживати have: a meeting, a shower, a good time | Starting Over: How to Handle Big Changes | ✅ |
 | L4.1 | Вживати фразові дієслова дому й одягу: take off, put on, turn off |  | ⬜ |
 | L5.2 | Утворювати прикметники з -ful, -less, -able |  | ⬜ |
 | L5.3 | Утворювати іменники з -ment, -tion, -ness, -er | Nomophobia: Can You Survive Without Your Phone? | ✅ |
@@ -86,7 +85,7 @@ take / have), G17 (наголос та інверсія, C1) і весь C2 (G20
 | L4.4 | Ставити займенник посередині: take it off, а не take off it |  | ⬜ |
 | L5.4 | Утворювати протилежне через un-, in-, im-, dis- |  | ⬜ |
 | L6.2 | Протиставляти через despite, in spite of + іменник або -ing |  | ⬜ |
-| L6.4 | Пояснювати мету: so that, in order to | B1 програма № 21 | ⬜ |
+| L6.4 | Пояснювати мету: so that, in order to | Work From Anywhere: The Remote Work Debate | ✅ |
 | R1.5 | Читати текст на 300+ слів без словника |  | ⬜ |
 | F5.3 | Говорити про бажання й мрії: I'd love to, I wish | B1 програма № 41 | ⬜ |
 
