@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -179,6 +180,7 @@ export function CorrectTheMistakePlayerPanel({
     if (broadcastTimerRef.current) { clearTimeout(broadcastTimerRef.current); broadcastTimerRef.current = null }
     const text = answersRef.current[currentIndex] ?? item.incorrect
     const isCorrect = isCorrectTheMistakeCorrect(text, item.correct)
+    playAnswer(isCorrect)
     const nextResults = { ...resultsRef.current, [currentIndex]: isCorrect }
     resultsRef.current = nextResults
     setResults(nextResults)

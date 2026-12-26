@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -138,6 +139,7 @@ export function MultipleChoicePlayerPanel({
     if (!item) { setIsProcessing(false); return }
 
     const correct = optionIndex === item.correctIndex
+    playAnswer(correct)
     const newScore = scoreRef.current + (correct ? 10 : 0)
     scoreRef.current = newScore
     setScore(newScore)

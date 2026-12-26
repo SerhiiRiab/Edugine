@@ -84,6 +84,11 @@ export function useSoundMuted(): boolean {
   )
 }
 
+/** The audio output when sound is on and unlocked, else null (shared with feedback sounds). */
+export function soundOut(): { ctx: AudioContext; out: GainNode } | null {
+  return ready()
+}
+
 function ready(): { ctx: AudioContext; out: GainNode } | null {
   if (muted()) return null
   const a = audio()

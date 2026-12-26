@@ -1,6 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { PlayerSoundToggle } from '@/components/play/player-sound-toggle'
+import { bindAudioUnlock } from '@/lib/sound/spin-sounds'
+import { playFinish, resetStreak } from '@/lib/sound/feedback'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
@@ -368,7 +371,9 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   const currentActivityIndexRef = useRef(session.currentActivityIndex)
 
   useEffect(() => { participantIdRef.current = participantId }, [participantId])
-  useEffect(() => { currentActivityIndexRef.current = currentActivityIndex }, [currentActivityIndex])
+  useEffect(() => { currentActivityIndexRef.current = currentActivityIndex; resetStreak() }, [currentActivityIndex])
+  // Answer sounds (owner, 2026-12-26): browsers allow sound only after a tap.
+  useEffect(() => { bindAudioUnlock() }, [])
 
   // ── Story: fetch state from DB on reconnect ───────────────────────────────────
   useEffect(() => {
@@ -1107,6 +1112,8 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       leftLabel: result.leftLabel,
     })
     setLastActivityMechanicId(lesson?.activities[currentActivityIndexRef.current]?.mechanic_id ?? null)
+    const answered = result.correct + result.incorrect
+    playFinish(result.totalCards > 0 && answered > 0 ? result.correct / Math.max(result.totalCards, answered) : null)
     if (isLesson) {
       setTotalScore(prev => prev + result.score)
       setActivityScores(prev => [...prev, result.score])
@@ -2459,6 +2466,9 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           </div>
         </div>
       )}
+
+      {/* ── Sound on / off for the answer sounds (kept on this device) ───────── */}
+      {phase !== 'nickname' && <PlayerSoundToggle />}
 
       {/* ── Lesson words, while the host shows them (111) ──────────────────── */}
       {vocab && phase !== 'nickname' && (vocabOpen ? (

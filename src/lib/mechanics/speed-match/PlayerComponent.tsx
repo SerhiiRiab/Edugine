@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -221,6 +222,7 @@ export function SpeedMatchPlayerPanel({
 
     if (pairId === selectedLeft) {
       // Correct match!
+      playAnswer(true)
       const newMatched = new Set([...matchedIds, pairId])
       setMatchedIds(newMatched)
       setSelectedLeft(null)
@@ -255,6 +257,7 @@ export function SpeedMatchPlayerPanel({
       const newWrong = wrongRef.current + 1
       wrongRef.current = newWrong
       setWrongAttempts(newWrong)
+      playAnswer(false)
       setWrongFlash({ left: selectedLeft, right: pairId })
       setShakeLeft(selectedLeft)
       setShakeRight(pairId)

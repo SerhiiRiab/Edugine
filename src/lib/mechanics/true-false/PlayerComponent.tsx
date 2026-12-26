@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -139,6 +140,7 @@ export function TrueFalsePlayerPanel({
     if (!item) { setIsProcessing(false); return }
 
     const correct = choice === item.isTrue
+    playAnswer(correct)
     const newScore = scoreRef.current + (correct ? 10 : 0)
     scoreRef.current = newScore
     setScore(newScore)
