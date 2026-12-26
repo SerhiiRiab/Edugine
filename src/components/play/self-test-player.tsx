@@ -50,6 +50,7 @@ const INSTRUCTIONS: Record<string, string> = {
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
   listen_type: 'Прослухайте й запишіть, що почули.',
+  translate_it: 'Перекладіть англійською: складіть речення з плиток. Деякі плитки зайві.',
   listen_quiz: 'Прослухайте запис і оберіть відповідь.',
   listen_choose: 'Прослухайте фразу й оберіть відповідь.',
   listen_match: 'Прослухайте кожен запис і з\u2019єднайте його з потрібним словом.',
@@ -59,6 +60,7 @@ const INSTRUCTIONS: Record<string, string> = {
  *  test a word choice (do/make a favour) have none on purpose. */
 function instructionFor(mechanicId: string, item: SelfTestItem | undefined): string {
   const base = INSTRUCTIONS[mechanicId] ?? ''
+  if (mechanicId === 'translate_it' && !item?.tiles) return 'Перекладіть речення англійською й напишіть його.'
   if (mechanicId === 'listen_type' && item?.tiles) return 'Прослухайте й складіть фразу з плиток. Деякі плитки зайві.'
   if (mechanicId === 'fill_the_gap' && /\(.+\)/.test(item?.sentence ?? '')) {
     return `${base} У дужках — підказка.`
@@ -473,6 +475,8 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'sentence_builder', text: skip ? '' : built.map(i => item.tiles?.[i] ?? '').join(' ') }
       case 'listen_type':
         return { mechanic: 'listen_type', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
+      case 'translate_it':
+        return { mechanic: 'translate_it', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
       case 'find_the_mistake':
         return { mechanic: 'find_the_mistake', word: skip ? null : tapped }
       case 'true_false':
@@ -527,6 +531,24 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
                 maxLength={300}
                 placeholder="Що ви почули?"
                 aria-label="Що ви почули"
+                className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
+              />
+            )}
+          </div>
+        ) : mechanicId === 'translate_it' ? (
+          <div className="space-y-4">
+            <p className="font-semibold text-white">{item.source}</p>
+            {item.tiles ? (
+              <TileBuilder tiles={item.tiles} built={built} setBuilt={setBuilt} />
+            ) : (
+              <input
+                {...NOOP_INPUT}
+                value={fixed}
+                onChange={e => setFixed(e.target.value)}
+                onKeyDown={onEnter}
+                maxLength={300}
+                placeholder="Англійською…"
+                aria-label="Речення англійською"
                 className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
               />
             )}

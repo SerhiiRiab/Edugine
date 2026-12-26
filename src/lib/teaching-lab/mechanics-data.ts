@@ -242,6 +242,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Correct sentence | extra words, comma-separated | Prompt (optional)'],
   },
   {
+    slug: 'translate-it',
+    name: 'Translate It',
+    description: 'Students see a sentence in their own language and build it in English from word tiles — or type it. Extra tiles make them think about the grammar, not just the words.',
+    category: 'grammar',
+    emoji: '🔁',
+    howItWorks: [
+      'Each student sees a sentence in their own language',
+      'They tap the English word tiles in order (some tiles are extra), or type the sentence',
+      'Punctuation and capitals don\'t count; contractions are fine either way',
+      'The correct English is shown after they check',
+    ],
+    bestFor: ['Tense and structure contrast with the mother tongue', 'Word order', 'Typical translation mistakes', 'Homework practice'],
+    example: '«Я чекаю вже годину.» → I\'ve been waiting for an hour. (extra tiles: am, since)',
+    bulkFormat: ["Sentence in the students' language | English sentence (alternatives after /) | extra: word, word (optional) | type (optional)"],
+  },
+  {
     slug: 'listen-type',
     name: 'Listen & Type',
     description: 'Students hear a short phrase and type exactly what they heard — or build it from word tiles. Real listening practice on every student\'s own device.',

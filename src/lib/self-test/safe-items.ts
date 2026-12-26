@@ -1,4 +1,5 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
@@ -23,6 +24,8 @@ export interface SelfTestItem {
   incorrect?: string
   /** Sentence Builder: shuffled tiles (the sentence's words plus extras). */
   tiles?: string[]
+  /** Translate It: the sentence in the student's language (never the English). */
+  source?: string
   /** Sentence Builder: optional line above the tiles. */
   prompt?: string
   /** Listen & Type: the recording (the phrase itself stays on the server). */
@@ -97,6 +100,19 @@ export function toSelfTestActivity(
       mechanic_id: mechanicId,
       items: items.map(({ id, data }) => ({ id, front: String(data.front ?? '') })),
       meanings: shuffled(items.map(({ id, data }) => ({ token: tokenFor(id), text: String(data.back ?? '') }))),
+    }
+  }
+
+  if (mechanicId === 'translate_it') {
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: items.map(({ id, data }) => {
+        const source = sourceText(data.source)
+        return data.tiles === false
+          ? { id, source }
+          : { id, source, tiles: shuffled([...sentenceTiles(String(data.text ?? '')), ...strings(data.extras)]) }
+      }),
     }
   }
 

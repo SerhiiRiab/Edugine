@@ -1,4 +1,5 @@
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
+import { sourceText } from '@/lib/mechanics/translate-it/core'
 // Homework (stage 5, 137; user stories У7 / В8). Pure rules, tested.
 // A tutor assigns a lesson to a student or a group; each student does it
 // alone in the self-paced player; afterwards they see their score and the
@@ -75,6 +76,8 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return String(data.prompt ?? '') || 'Складіть речення'
     case 'listen_type':
       return 'Прослухайте й запишіть'
+    case 'translate_it':
+      return sourceText(data.source)
     case 'listen_quiz':
       return String(data.question ?? '')
     case 'listen_choose':
@@ -102,6 +105,7 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
     case 'sentence_builder':
       return displayAnswer(String(data.sentence ?? ''))
     case 'listen_type':
+    case 'translate_it':
       return displayAnswer(String(data.text ?? ''))
     case 'listen_quiz':
     case 'listen_choose':
@@ -133,6 +137,7 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
     case 'correct_the_mistake':
     case 'sentence_builder':
     case 'listen_type':
+    case 'translate_it':
       return answer.text.trim() || '—'
     case 'find_the_mistake':
       return answer.word === null ? '—' : findTheMistakeWords(String(data.incorrect ?? ''))[answer.word] ?? '—'

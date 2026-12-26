@@ -20,6 +20,7 @@ export const PRACTICE_KIND: Readonly<Record<string, PracticeKind>> = {
   correct_the_mistake: 'production',
   sentence_builder: 'production',
   listen_type: 'production',
+  translate_it: 'production',
   word_choice: 'recognition',
   find_the_mistake: 'recognition',
   speed_match: 'recognition',

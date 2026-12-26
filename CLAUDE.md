@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -1082,6 +1082,27 @@ the trial card (`#trial`) while there is no request.
   Quiz clip's first question (shown with all its questions — the live panel
   looks back to `clip_start`, tests use `clipStarts`). Editor
   `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
+
+## Translate It (plan stage 12б, 151, owner 2026-12-26)
+- `translate_it` (Knowledge Check, individual): students see a sentence in
+  their own language and build it in English from tiles (the answer's words
+  + `extras`), or type it (`tiles: false`). Item `{ source, text, extras?,
+  tiles?, note? }` — **`source` is localizable** (owner: «заклади
+  можливість пізніше зробити локалізацію»): `{ "uk": "…" }` by language
+  code, add `pl`, `de`… later without a migration; read it only with
+  `sourceText(source, lang)` (`lib/mechanics/translate-it/core.ts`: the
+  language, else `uk`, else any; tested). `text` = the English (alternatives
+  with "/"), `note` = for the teacher, never shown. Line `sentence | English
+  | extra: a, b | type | note` (`parseTranslateItLine`; after the second
+  column any order).
+- Graded like Listen & Type (`isListenTypeCorrect`); production evidence;
+  in `RECORDED_MECHANICS`, `PRACTICE_KIND` (can carry a map code) and the
+  report's typed answers. Live: `TranslateItPlayerPanel` /
+  `TranslateItHostPanel` (generic quiz panel); the play and host pages map
+  `source` already localized. Tests / homework: `toSelfTestActivity` sends
+  the source sentence + shuffled tiles, **never `text`** (tested).
+  Editor `translate-it/ContentEditor.tsx` (keeps other languages on save),
+  lesson preview, host tip, Teaching Lab entry.
 
 ## Use the Word (143, owner 2026-12-25)
 - Split off from Word Cards: Word Cards = flashcards (word → meaning, flip,

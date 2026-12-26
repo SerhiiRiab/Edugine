@@ -27,6 +27,7 @@ import { sequenceDefinition } from './sequence'
 import { wordCardsDefinition } from './word-cards'
 import { sentenceBuilderDefinition } from './sentence-builder'
 import { listenTypeDefinition } from './listen-type'
+import { translateItDefinition } from './translate-it'
 import { listenQuizDefinition } from './listen-quiz'
 import { listenChooseDefinition } from './listen-choose'
 import { listenMatchDefinition } from './listen-match'
@@ -63,6 +64,7 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   word_cards:         wordCardsDefinition         as MechanicDefinition,
   sentence_builder:   sentenceBuilderDefinition   as MechanicDefinition,
   listen_type:        listenTypeDefinition        as MechanicDefinition,
+  translate_it:       translateItDefinition       as MechanicDefinition,
   listen_quiz:        listenQuizDefinition        as MechanicDefinition,
   listen_choose:      listenChooseDefinition      as MechanicDefinition,
   listen_match:       listenMatchDefinition       as MechanicDefinition,

@@ -1,7 +1,7 @@
 import {
   Target, Zap, BookText, Mic, Mic2, MessageCircle, Theater, Gamepad2, CheckSquare, ListChecks,
   PenLine, Library, Clapperboard, ToggleLeft, PencilRuler, Blocks, MousePointerClick, Sparkles,
-  Ban, ArrowUpRight, Puzzle, Search, Presentation, FolderKanban, ListOrdered, Layers, Headphones,
+  Ban, ArrowUpRight, Puzzle, Search, Presentation, FolderKanban, ListOrdered, Layers, Headphones, Languages,
 } from 'lucide-react'
 import type { MechanicId } from './types'
 
@@ -33,6 +33,7 @@ export const MECHANIC_META: Record<MechanicId, MechanicMeta> = {
   word_choice:         { label: 'Word Choice',         Icon: ToggleLeft,        classes: 'bg-violet-100 text-violet-700' },
   correct_the_mistake: { label: 'Correct the Mistake', Icon: PencilRuler,       classes: 'bg-sky-100 text-sky-700' },
   sentence_builder:    { label: 'Sentence Builder',    Icon: Blocks,            classes: 'bg-teal-100 text-teal-700' },
+  translate_it:        { label: 'Translate It',        Icon: Languages,         classes: 'bg-violet-100 text-violet-700' },
   listen_type:         { label: 'Listen & Type',       Icon: Headphones,        classes: 'bg-indigo-100 text-indigo-700' },
   listen_quiz:         { label: 'Listening Quiz',      Icon: Headphones,        classes: 'bg-sky-100 text-sky-700' },
   listen_choose:       { label: 'Listen & Choose',     Icon: Headphones,        classes: 'bg-cyan-100 text-cyan-700' },

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { redirect } from 'next/navigation'
 import { SessionHostView } from '@/components/tutor/session-host-view'
 import { pickSwipeLabel } from '@/lib/swipe-labels'
@@ -127,6 +128,7 @@ export default async function HostPage({
             extras: i.data.extras as string[] | undefined,
             audio_url: i.data.audio_url as string | undefined,
             tiles: i.data.tiles as boolean | undefined,
+            source: sourceText(i.data.source) || undefined,
             image_url: i.data.image_url as string | undefined,
             match: i.data.match as string | undefined,
             task: i.data.task as string | undefined,
@@ -211,6 +213,7 @@ export default async function HostPage({
     extras: (i.data as { extras?: string[] }).extras,
     audio_url: (i.data as { audio_url?: string }).audio_url,
     tiles: (i.data as { tiles?: boolean }).tiles,
+    source: sourceText((i.data as { source?: unknown }).source) || undefined,
     image_url: (i.data as { image_url?: string }).image_url,
     match: (i.data as { match?: string }).match,
     task: (i.data as { task?: string }).task,

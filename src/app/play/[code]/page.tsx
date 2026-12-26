@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
@@ -125,6 +126,7 @@ export default async function PlayPage({ params }: Props) {
             extras: i.data.extras as string[] | undefined,
             audio_url: i.data.audio_url as string | undefined,
             tiles: i.data.tiles as boolean | undefined,
+            source: sourceText(i.data.source) || undefined,
             image_url: i.data.image_url as string | undefined,
             match: i.data.match as string | undefined,
             task: i.data.task as string | undefined,
@@ -197,6 +199,7 @@ export default async function PlayPage({ params }: Props) {
       extras: d.extras as string[] | undefined,
       audio_url: d.audio_url as string | undefined,
       tiles: d.tiles as boolean | undefined,
+      source: sourceText(d.source) || undefined,
       image_url: d.image_url as string | undefined,
       match: d.match as string | undefined,
       task: d.task as string | undefined,
