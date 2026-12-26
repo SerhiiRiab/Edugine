@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
+import { SpeakButton } from '@/components/vocab/speak-button'
 import { addLessonWords, myWordsAmong } from '@/lib/actions/my-words'
 import { vocabDisplay, type VocabEntry } from '@/lib/lesson-vocabulary'
 
@@ -26,7 +27,8 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
           const d = vocabDisplay(w)
           const isSaved = saved.has(w.word.toLowerCase())
           return (
-            <li key={w.word} className="py-2 flex items-start gap-3">
+            <li key={w.word} className="py-2 flex items-start gap-2">
+              <SpeakButton word={w.word} audioUrl={w.audio_url} size="sm" className="-ml-1" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm"><span className="font-semibold text-slate-800">{w.word}</span> <span className="text-slate-600">— {d.main}</span></p>
                 {w.example && <p className="text-xs text-slate-500 mt-0.5 italic">{w.example}</p>}

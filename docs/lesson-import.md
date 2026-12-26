@@ -455,3 +455,19 @@ used in several lessons has one code everywhere.
 - `src/app/api/import/lesson/route.ts`, `src/app/api/lessons/…`: the endpoints
   (shared key check and body limits in `lib/lesson-import/http.ts`).
   `src/lib/actions/lesson-import.ts`: keys and the file button.
+
+## Word recordings (lesson vocabulary)
+
+Every lesson word has a 🔊 button (live lesson's Lesson words window, «Матеріали уроку», My Vocabulary).
+It plays the word's own recording when there is one, else the browser's English voice.
+
+Set a word's recording (admin key, own lessons):
+
+```
+PUT /api/lessons/<id>/audio
+{ "word": "plot", "audio": "<base64 MP3 / M4A>" }      // or "drive": "<link>", or "clear": true
+```
+
+- The word is matched case ignored; `"dry_run": true` checks without saving.
+- Stored as `vocabulary[].audio_url` (lesson-audio bucket; any other URL is dropped).
+- Saving the vocabulary again (editor, import, `PUT /api/lessons/<id>`) keeps each word's recording when the entry comes without `audio_url`. Renaming a word drops it.

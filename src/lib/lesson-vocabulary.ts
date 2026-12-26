@@ -5,6 +5,8 @@
 // the editor's server action and the editor itself. Not shown to students yet
 // (the lesson summary, 4a, will use it).
 
+import { isLessonAudioUrl } from '@/lib/lesson-audio'
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 
@@ -22,6 +24,8 @@ export interface VocabEntry {
   example?: string
   /** Translations by language code: { "uk": "…" }; more languages later (localization). */
   translations?: Record<string, string>
+  /** Our recording of the word (lesson-audio bucket); none = the browser's voice. */
+  audio_url?: string
 }
 
 /**
@@ -49,12 +53,23 @@ function cleanTranslations(v: unknown, err: (m: string) => void): Record<string,
   return out
 }
 
-function entryOf(word: string, meaning: string, example: string, translations: Record<string, string>): VocabEntry {
+function entryOf(word: string, meaning: string, example: string, translations: Record<string, string>, audio?: unknown): VocabEntry {
   return {
     word, meaning,
     ...(example ? { example } : {}),
     ...(Object.keys(translations).length ? { translations } : {}),
+    ...(isLessonAudioUrl(audio) ? { audio_url: audio } : {}),
   }
+}
+
+/**
+ * Saving a new word list keeps each word's recording: a word with no
+ * `audio_url` takes the one it had before (same word, case ignored), so the
+ * editor or a PUT that doesn't send it never drops recordings.
+ */
+export function keepWordAudio(next: VocabEntry[], prev: VocabEntry[]): VocabEntry[] {
+  const had = new Map(prev.filter(e => e.audio_url).map(e => [e.word.toLowerCase(), e.audio_url!]))
+  return next.map(e => (e.audio_url || !had.has(e.word.toLowerCase()) ? e : { ...e, audio_url: had.get(e.word.toLowerCase()) }))
 }
 
 export interface VocabResult {
@@ -98,7 +113,7 @@ export function validateVocabulary(input: unknown): VocabResult {
     const key = word.toLowerCase()
     if (seen.has(key)) warnings.push(`${at}: "${word}" is already in the list.`)
     seen.add(key)
-    entries.push(entryOf(word, meaning, example, translations))
+    entries.push(entryOf(word, meaning, example, translations, raw.audio_url))
   })
   return { entries: errors.length ? [] : entries, errors, warnings }
 }
@@ -122,9 +137,9 @@ export function readVocabulary(value: unknown): VocabEntry[] {
   if (!Array.isArray(value)) return []
   return value
     .filter(isObj)
-    .map(v => ({ word: clean(v.word), meaning: clean(v.meaning), example: clean(v.example), translations: cleanTranslations(v.translations, () => {}) ?? {} }))
+    .map(v => ({ word: clean(v.word), meaning: clean(v.meaning), example: clean(v.example), translations: cleanTranslations(v.translations, () => {}) ?? {}, audio: v.audio_url }))
     .filter(v => v.word && v.meaning)
-    .map(v => entryOf(v.word, v.meaning, v.example, v.translations))
+    .map(v => entryOf(v.word, v.meaning, v.example, v.translations, v.audio))
 }
 
 /** Id of the «Lesson words» card in the editor's activity list. */

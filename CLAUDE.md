@@ -646,6 +646,15 @@ the trial card (`#trial`) while there is no request.
   translation · a round «+» (✓ when saved), two columns on wide screens;
   a tap on the word opens its meaning and example, «Усі пояснення» / «Show
   details» opens all. White header, same window for host and students.
+  **🔊 for every word** (owner, 2026-12-26): `SpeakButton`
+  (`components/vocab/speak-button.tsx`) in that window, «Матеріали уроку»
+  and My Vocabulary — plays `vocabulary[].audio_url` (lesson-audio bucket,
+  set with `PUT /api/lessons/<id>/audio` `{ word, audio | drive | clear }`,
+  `setWordAudio`) else the browser's English voice (speechSynthesis, en-GB
+  first). Saving words keeps recordings (`keepWordAudio`). My Vocabulary
+  takes the recording from the word's lesson (`student_words.lesson_id`,
+  service role read of those lessons' vocabulary). Voice words with
+  ElevenLabs only after the move to a paid plan (Free = no commercial use).
   `/student/words`: gradient header with totals and a «Вивчено» bar, tabs
   Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
 - `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),

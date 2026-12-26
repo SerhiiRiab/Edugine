@@ -19,7 +19,7 @@ import { mergeActivityConfig, type ConfigPatch } from '@/lib/activity-config'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { canManageMapCodes, canManageStudentTests } from '@/lib/auth/roles'
 import { normalizeTags } from '@/lib/lesson-tags'
-import { readVocabulary, readVocabularyAfter, validateVocabulary, VOCAB_AFTER_MAX, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { keepWordAudio, readVocabulary, readVocabularyAfter, validateVocabulary, VOCAB_AFTER_MAX, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 // A lesson can have at most one lesson_board activity — the floating board
 // feature (session-host-view.tsx) always loads whichever single lesson_board
@@ -807,14 +807,16 @@ export async function updateLessonVocabulary(
   if (!user) return { ok: false, errors: ['Not signed in.'] }
   const v = validateVocabulary(input)
   if (v.errors.length) return { ok: false, errors: v.errors }
+  const { data: before } = await supabase.from('lessons').select('vocabulary').eq('id', id).eq('owner_id', user.id).maybeSingle()
+  const entries = keepWordAudio(v.entries, readVocabulary(before?.vocabulary))
   const { data, error } = await supabase
     .from('lessons')
-    .update({ vocabulary: v.entries })
+    .update({ vocabulary: entries })
     .eq('id', id)
     .eq('owner_id', user.id)
     .select('id')
   if (error || !data?.length) return { ok: false, errors: ['Could not save the vocabulary.'] }
-  return { ok: true, entries: v.entries, warnings: v.warnings }
+  return { ok: true, entries, warnings: v.warnings }
 }
 
 /**

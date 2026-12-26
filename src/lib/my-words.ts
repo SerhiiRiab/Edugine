@@ -1,5 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { readVocabulary } from '@/lib/lesson-vocabulary'
 
 // «Мій словник» (112): the student's own words, read with their client (RLS).
 
@@ -11,13 +13,15 @@ export interface MyWord {
   translations: Record<string, string>
   known: boolean
   createdAt: string
+  /** The recording from the lesson the word came from (lessons.vocabulary), if any. */
+  audioUrl?: string
 }
 
 /** Words still being learned first, then known ones; newest first in each. [] before 112. */
 export async function loadMyWords(studentId: string): Promise<MyWord[]> {
   const { data, error } = await (await createClient())
     .from('student_words')
-    .select('id, word, meaning, example, translations, known, created_at')
+    .select('id, word, meaning, example, translations, known, created_at, lesson_id')
     .eq('student_id', studentId)
     .order('created_at', { ascending: false })
     .limit(2000)
@@ -30,8 +34,27 @@ export async function loadMyWords(studentId: string): Promise<MyWord[]> {
     translations: (r.translations ?? {}) as Record<string, string>,
     known: !!r.known,
     createdAt: r.created_at as string,
+    lessonId: (r.lesson_id as string | null) ?? null,
   }))
-  return [...rows.filter(r => !r.known), ...rows.filter(r => r.known)]
+  const audio = await lessonWordAudio([...new Set(rows.map(r => r.lessonId).filter((x): x is string => !!x))])
+  const withAudio = rows.map(({ lessonId, ...r }) => {
+    const url = lessonId ? audio.get(`${lessonId}:${r.word.toLowerCase()}`) : undefined
+    return url ? { ...r, audioUrl: url } : r
+  })
+  return [...withAudio.filter(r => !r.known), ...withAudio.filter(r => r.known)]
+}
+
+/** Recordings of lesson words, `lessonId:word` → url. Lessons are the
+ *  tutors' (private), so read with the service role, only these ids and only
+ *  their vocabulary. */
+async function lessonWordAudio(lessonIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (!lessonIds.length) return out
+  const { data } = await createAdminClient().from('lessons').select('id, vocabulary').in('id', lessonIds.slice(0, 500))
+  for (const l of data ?? []) {
+    for (const w of readVocabulary(l.vocabulary)) if (w.audio_url) out.set(`${l.id}:${w.word.toLowerCase()}`, w.audio_url)
+  }
+  return out
 }
 
 /** For the /student card: how many words, how many known. null before 112. */

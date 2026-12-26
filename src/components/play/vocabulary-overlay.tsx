@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import { SpeakButton } from '@/components/vocab/speak-button'
 import { BookOpen, Check, ChevronDown, Plus, X } from 'lucide-react'
 import { highlightSegments, vocabDisplay, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
@@ -132,7 +133,8 @@ export function VocabularyOverlay({
               const open = allOpen || openRows.has(i)
               return (
                 <li key={i} className={`break-inside-avoid rounded-2xl transition-colors ${open ? 'bg-violet-50/70' : 'hover:bg-slate-50'}`}>
-                  <div className="flex items-center gap-2 px-3 py-2.5">
+                  <div className="flex items-center gap-1.5 px-2 py-2.5">
+                    <SpeakButton word={e.word} audioUrl={e.audio_url} />
                     <button
                       type="button"
                       disabled={!more}
