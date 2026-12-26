@@ -1,7 +1,9 @@
 'use client'
 
 import { QuizIndividualHostPanel, type QuizHostParticipant } from '@/lib/mechanics/quiz-host-panel'
+import { shuffled } from '@/lib/mechanics/individual-quiz'
 import { rightReply, type CompleteChatLiveItem } from './PlayerComponent'
+import { ChatView } from './chat-view'
 
 interface Props {
   participants: QuizHostParticipant[]
@@ -20,12 +22,21 @@ export function CompleteChatHostPanel(props: Props) {
   return (
     <QuizIndividualHostPanel
       {...props}
-      renderTask={it => {
-        const last = it.chat[it.chat.length - 1]
+      renderTask={(it, { participantId }) => {
+        // The options in the student's own order (same seed as their screen).
+        const order = it.options ? shuffled(it.options.map((_, i) => i), `${participantId}:${it.id}`) : []
         return (
-          <div className="space-y-1 text-left">
-            {last && <p className="text-base text-white"><span className="font-semibold text-slate-300">{last.name}:</span> {last.text}</p>}
-            <p className="text-xs text-slate-400">{it.options ? 'Picks the reply' : 'Writes the reply'}</p>
+          <div className="space-y-2 text-left">
+            <ChatView chat={it.chat} compact />
+            {it.options
+              ? (
+                <div className="space-y-1">
+                  {order.map(i => (
+                    <p key={i} className="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1 text-slate-200">{it.options![i]}</p>
+                  ))}
+                </div>
+              )
+              : <p className="text-slate-400 italic text-center">Writes the reply</p>}
           </div>
         )
       }}

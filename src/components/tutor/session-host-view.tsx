@@ -5147,7 +5147,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {currentMechanicId === 'translate_it' && (
               <TranslateItHostPanel
                 participants={participants}
-                items={currentActivityItems.map(i => ({ id: i.id, source: i.source ?? '', text: i.text ?? '', tiles: i.tiles }))}
+                items={currentActivityItems.map(i => ({ id: i.id, source: i.source ?? '', text: i.text ?? '', tiles: i.tiles, extras: i.extras ?? [] }))}
                 isLastActivity={isLastActivity}
                 isAdvancing={isAdvancing}
                 isLesson={isLesson}
