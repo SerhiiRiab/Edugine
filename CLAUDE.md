@@ -641,8 +641,11 @@ the trial card (`#trial`) while there is no request.
   in its example — `highlightSegments` in `lib/lesson-vocabulary.ts`) a
   signed-in student (`joinAs`; also one with no name — they then type one
   to join) gets the save buttons. Guests get none, but a line «Sign in as a
-  student to add words to My Vocabulary» (`signInHint`, English). Cards are
-  compact: word and translation on one line.
+  student to add words to My Vocabulary» (`signInHint`, English). **Compact
+  rows** (owner, 2026-12-26: the full cards were too much): word ·
+  translation · a round «+» (✓ when saved), two columns on wide screens;
+  a tap on the word opens its meaning and example, «Усі пояснення» / «Show
+  details» opens all. White header, same window for host and students.
   `/student/words`: gradient header with totals and a «Вивчено» bar, tabs
   Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
 - `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),
