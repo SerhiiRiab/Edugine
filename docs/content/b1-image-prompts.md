@@ -120,7 +120,7 @@
 
 **SCENE — Roleplay Quest «Mystery Guests at the Grand Aurora Hotel».** Scene: The lobby of a luxurious modern hotel: a long marble reception desk, a bell, a small vase of white flowers, two staff members in smart dark uniforms behind it, and two guests in stylish travel clothes with suitcases, one taking subtle notes on a phone; calm atmosphere, natural daylight through tall windows.
 
-## 28. Office Gossip: Guess What She Told Me!
+## 28. Office Rumours: How One Sentence Changed by Lunchtime
 
 **COVER.** Scene: In a modern office kitchen, a 34-year-old woman with a sleek low bun and gold hoop earrings, in a rust-coloured blouse, leans towards a colleague by the coffee machine and whispers behind her hand with raised eyebrows, while the colleague, a 30-year-old man with curly hair in a navy knit polo, looks surprised and amused; blurred office behind.
 
@@ -178,7 +178,7 @@
 
 **COVER.** Scene: In an open-plan office in the late afternoon, a 35-year-old person with a red buzz cut and freckles, in a black turtleneck, sits at a desk with an empty lunch box and a half-eaten sandwich, eyes closed and fingers pressed to their temples, clearly about to snap; colleagues softly blurred behind, warm low sun through the windows.
 
-**SCENE — Hidden Role «The Office Incident».** Scene: A small HR meeting room the next morning: a table with a broken coffee mug in a clear evidence bag, a laptop with a cracked screen, printed notes (unreadable) and a glass of water; four colleagues sit facing an empty chair, exchanging suspicious glances, one pointing at another, cool neutral light.
+**SCENE — Hidden Role «The Reply-All Incident».** Scene: A glass-walled meeting room the morning after: a laptop on the table shows an open email with a big red-flagged message (no readable text), a phone face-up with missed calls, coffee cups and printed notes; four colleagues in smart-casual clothes sit around the table exchanging suspicious glances, one leaning back with arms crossed, one pointing at the screen, cool neutral daylight.
 
 ## 38. React or Respond? Keeping Calm Under Pressure
 
