@@ -253,3 +253,21 @@ describe('student_pitch (123)', () => {
     }
   })
 })
+
+describe('swipe_labels (PUT /api/sets/<id>)', () => {
+  const mechanics = MECHANICS as unknown as ImportOptions['mechanics']
+  it('sets the labels alone, items kept', () => {
+    const r = validateSetEdit({ swipe_labels: { left: ' Myth ', right: 'Fact' } }, { mechanics, mechanic: 'swipe_battle', currentTitle: 'Facts' })
+    expect(r.ok && r.swipe_labels).toEqual({ left: 'Myth', right: 'Fact' })
+    expect(r.ok && r.items).toBeUndefined()
+  })
+  it('a side left out = default ("")', () => {
+    const r = validateSetEdit({ swipe_labels: { right: 'Safe' } }, { mechanics, mechanic: 'swipe_battle', currentTitle: 'Jobs' })
+    expect(r.ok && r.swipe_labels).toEqual({ left: '', right: 'Safe' })
+  })
+  it('refuses other mechanics and long labels', () => {
+    expect(validateSetEdit({ swipe_labels: { left: 'a' } }, { mechanics, mechanic: 'true_false', currentTitle: 'T' }).ok).toBe(false)
+    expect(validateSetEdit({ swipe_labels: { left: 'x'.repeat(41) } }, { mechanics, mechanic: 'swipe_battle', currentTitle: 'T' }).ok).toBe(false)
+    expect(validateSetEdit({ swipe_labels: 'Myth' }, { mechanics, mechanic: 'swipe_battle', currentTitle: 'T' }).ok).toBe(false)
+  })
+})

@@ -8,6 +8,7 @@ import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/util
 import { takeItemTag } from '@/lib/item-tags'
 import { findTheMistakeProblem } from '@/lib/self-test/grading'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
+import { SWIPE_LABEL_MAX } from '@/lib/swipe-labels'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
 import { validateVocabulary, VOCAB_AFTER_MAX, type VocabEntry } from '@/lib/lesson-vocabulary'
 import { allowedModes, defaultMode, type ActivityMode } from '@/lib/mechanics/activity-mode-capabilities'
@@ -225,8 +226,30 @@ export function validateLessonImport(input: unknown, opts: ImportOptions): Impor
 
 export type SetEditResult =
   /** items / description undefined = keep the current ones */
-  | { ok: true; title: string; items?: PlanItem[]; description?: string; warnings: string[] }
+  | { ok: true; title: string; items?: PlanItem[]; description?: string; swipe_labels?: SwipeLabels; warnings: string[] }
   | { ok: false; errors: ImportError[]; warnings: string[] }
+
+/** Swipe Battle labels (082: content_sets.swipe_left_label / swipe_right_label). */
+export interface SwipeLabels { left: string; right: string }
+
+/**
+ * "swipe_labels": { "left": "Myth", "right": "Fact" } — Swipe Battle only,
+ * each ≤ 40 characters; "" = back to the default (Wrong / Correct).
+ * Returns the labels, or an error message.
+ */
+export function readSwipeLabels(input: unknown, mechanic: string): SwipeLabels | string {
+  if (parseCatalogMechanicId(mechanic).mechanicId !== 'swipe_battle') return '"swipe_labels" is only for Swipe Battle.'
+  if (!isObj(input)) return '"swipe_labels" must be an object: { "left": "…", "right": "…" }.'
+  const out: SwipeLabels = { left: '', right: '' }
+  for (const side of ['left', 'right'] as const) {
+    const v = input[side]
+    if (v === undefined || v === null) continue
+    if (typeof v !== 'string') return `"swipe_labels.${side}" must be text.`
+    out[side] = v.replace(/\s+/g, ' ').trim()
+    if (out[side].length > SWIPE_LABEL_MAX) return `"swipe_labels.${side}" must be ${SWIPE_LABEL_MAX} characters or less.`
+  }
+  return out
+}
 
 /**
  * Validate an edit of one existing activity (PUT /api/sets/<id>): the same
@@ -262,16 +285,23 @@ export function validateSetEdit(
       return { ok: false, errors: [{ message: `"description" must be ${IMPORT_LIMITS.setDescription} characters or less.` }], warnings }
     }
   }
+  let swipeLabels: SwipeLabels | undefined
+  if (input.swipe_labels !== undefined) {
+    const read = readSwipeLabels(input.swipe_labels, opts.mechanic)
+    if (typeof read === 'string') return { ok: false, errors: [{ message: read }], warnings }
+    swipeLabels = read
+  }
+  const labelsPart = swipeLabels ? { swipe_labels: swipeLabels } : {}
   if (input.items === undefined && input.lines === undefined) {
-    if (description === undefined && input.title === undefined) {
-      return { ok: false, errors: [{ message: 'Nothing to change: send "items" (or "lines"), "title" or "description".' }], warnings }
+    if (description === undefined && input.title === undefined && !swipeLabels) {
+      return { ok: false, errors: [{ message: 'Nothing to change: send "items" (or "lines"), "title", "description" or "swipe_labels".' }], warnings }
     }
     const title = input.title === undefined ? opts.currentTitle : str(input.title)
     if (!title) return { ok: false, errors: [{ message: '"title" is required.' }], warnings }
     if (title.length > IMPORT_LIMITS.activityTitle) {
       return { ok: false, errors: [{ message: `"title" must be ${IMPORT_LIMITS.activityTitle} characters or less.` }], warnings }
     }
-    return { ok: true, title, ...(description !== undefined ? { description } : {}), warnings }
+    return { ok: true, title, ...(description !== undefined ? { description } : {}), ...labelsPart, warnings }
   }
   const raw = {
     mechanic: opts.mechanic,
@@ -287,7 +317,7 @@ export function validateSetEdit(
     return { ok: false, errors: [{ message: 'A Reading / Video activity has exactly one item.' }], warnings }
   }
   return {
-    ok: true, title: act.title, items: act.items, ...(description !== undefined ? { description } : {}),
+    ok: true, title: act.title, items: act.items, ...(description !== undefined ? { description } : {}), ...labelsPart,
     warnings: warnings.map(w => w.replace(/^Activity 1: /, '')),
   }
 }
