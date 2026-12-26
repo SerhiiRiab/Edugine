@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
@@ -21,6 +22,7 @@ function relativeTime(sentAt: number): string {
 }
 
 function CircleTimer({ timeLeft, total, running }: { timeLeft: number; total: number; running: boolean }) {
+  useTimerTicks(timeLeft, total, running)
   const r = 42, circumference = 2 * Math.PI * r
   const progress = total > 0 ? Math.max(0, timeLeft) / total : 0
   const offset = circumference * (1 - progress)

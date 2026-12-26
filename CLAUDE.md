@@ -581,7 +581,18 @@ the trial card (`#trial`) while there is no request.
   mutes with `PlayerSoundToggle` (bottom left). **Never** on the host's
   screen (it is often shared on Zoom), in the map test or in homework (they
   don't show right / wrong while answering) — homework only gets a neutral
-  `playFinish(null)` after «Завершити домашнє» (`SelfTestPlayer.finish`). A new individual panel that
+  `playFinish(null)` after «Завершити домашнє» (`SelfTestPlayer.finish`).
+- **Cues and timers (points 4–5):** `playCue()` when the host moves the
+  class to another activity (`game_started` / `activity_advance` with a new
+  index) or newly shows the lesson words; `useTimerTicks(timeLeft, total,
+  running)` (`lib/sound/use-timer-ticks.ts`) in the student panels' timer
+  displays (Debate Roulette, Drama Event, Elevator Pitch, Hidden Role,
+  Jigsaw, Mission Briefing, Predict & Verify, Roleplay Quest, Speed Debate,
+  Taboo, Talk Time; not Swipe Battle's per-card timer): a quiet tick on the
+  last 5 seconds, a «time's up» note at 0. The host page renders student
+  panels as previews, so `SessionHostView` calls
+  `silenceStudentSounds(true)` while mounted (the host's own spin sounds
+  are separate and stay). A new individual panel that
   doesn't use `useIndividualQuiz` calls `playAnswer` itself.
 
 ## Live lesson tips for the host (117)

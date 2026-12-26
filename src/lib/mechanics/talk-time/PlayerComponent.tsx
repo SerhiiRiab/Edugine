@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PartyPopper, Headphones } from 'lucide-react'
@@ -11,6 +12,7 @@ import { avatarBg } from '@/lib/avatar-colors'
 function CircleTimer({ timeLeft, total, running, isMyTurn }: {
   timeLeft: number; total: number; running: boolean; isMyTurn: boolean
 }) {
+  useTimerTicks(timeLeft, total, running)
   const r = 42
   const circumference = 2 * Math.PI * r
   const progress = total > 0 ? Math.max(0, timeLeft) / total : 0

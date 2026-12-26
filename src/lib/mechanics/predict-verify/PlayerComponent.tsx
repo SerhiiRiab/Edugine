@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -12,6 +13,7 @@ export function PredictVerifyPlayerComponent(_props: MechanicPlayerProps<Predict
 }
 
 function TimerBar({ timeLeft, total, running }: { timeLeft: number; total: number; running: boolean }) {
+  useTimerTicks(timeLeft, total, running)
   const pct = total > 0 ? Math.max(0, timeLeft) / total : 0
   const isLow = total > 0 && timeLeft <= Math.min(30, Math.floor(total * 0.2))
   const color = isLow && running ? 'bg-red-400' : running ? 'bg-violet-500' : 'bg-slate-600'
