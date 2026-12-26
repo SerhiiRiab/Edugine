@@ -479,6 +479,10 @@ the trial card (`#trial`) while there is no request.
   owner's photos for lessons are in their Google Drive folder «фото до
   уроків» (files named `Title (LEVEL).png`, scenes `S01 …`): Claude
   downloads, compresses (covers 1280 px, scenes 1920 px, WebP q75) and sets them.
+  **Programs (2026-12-26):** `GET` / `POST /api/programs`, `GET` / `PUT
+  /api/programs/<id>` (modules in order with their lessons; PUT replaces
+  the structure given, parts left out kept) — Claude adds every new school
+  lesson to its program right after saving it.
   **Student tests: append only (120):** `POST /api/lessons/<id>/test-append`
   (`appendToStudentTest`, pure `lib/lesson-import/test-append.ts`, tested;
   `append_student_test()` in one transaction): `append_items` = lines after
