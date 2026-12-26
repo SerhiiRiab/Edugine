@@ -91,6 +91,15 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
+  'label_it:individual': {
+    title: 'Label It',
+    students: 'Students see the picture with numbered points; one point pulses at a time and they pick its word from the bank (or type it), at their own pace.',
+    you: 'The picture with every answer on it, then per student the point they are on, their word and the right one, green / red after Check.',
+    next: 'Show the picture on your screen and go over the points many got wrong. Move on when most say "Done": "Next activity →".',
+    buttons: [
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
   'translate_it:individual': {
     title: 'Translate It',
     students: 'Students see a sentence in their own language and build it in English from word tiles (some are extra), or type it, at their own pace.',

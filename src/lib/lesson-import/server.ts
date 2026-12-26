@@ -1,4 +1,5 @@
 import { readPitch, type Pitch } from '@/lib/lesson-pitch'
+import { pictureStarts } from '@/lib/mechanics/label-it/core'
 import 'server-only'
 import { RECORDED_MECHANICS } from '@/lib/self-test/grading'
 import { homeworkTargetProblem } from '@/lib/homework/lesson-link'
@@ -681,7 +682,9 @@ async function setItemImage(
   if (!all[itemNo - 1]) return bad(`The activity has ${all.length} items; there is no item ${itemNo}.`)
   const target = act.mechanic_id === 'listen_quiz'
     ? all[clipStarts(all.map(i => ({ script: typeof i.data.script === 'string' ? i.data.script : undefined })))[itemNo - 1]]
-    : all[itemNo - 1]
+    : act.mechanic_id === 'label_it'
+      ? all[pictureStarts(all.map(i => i.data))[itemNo - 1]]
+      : all[itemNo - 1]
   const { data: rows } = await admin.from('lesson_activities').select('lessons(title)').eq('content_set_id', act.content_set_id)
   const usedIn = (rows ?? []).map(r => (r.lessons as unknown as { title: string } | null)?.title ?? '').filter(Boolean)
   const summary = { target: 'item', item: all.indexOf(target) + 1, kb: Math.round(bytes.length / 1024), type: kind.contentType, used_in: usedIn }

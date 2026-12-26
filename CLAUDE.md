@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -1082,6 +1082,31 @@ the trial card (`#trial`) while there is no request.
   Quiz clip's first question (shown with all its questions — the live panel
   looks back to `clip_start`, tests use `clipStarts`). Editor
   `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
+
+## Label It (plan stage 12в, 152, owner 2026-12-26)
+- `label_it` (Knowledge Check, individual): one picture, numbered points;
+  students name the pulsing point — pick the word from the bank (the
+  picture's words + `extras`) or type it (`type`). Owner's choice: Label It
+  only, **no Picture Quiz** (a picture per item is too many to upload; one
+  picture gives 8–12 words). One item = one point `{ text, x, y }` (x / y in
+  % of the picture); an item with `new_picture` (and always the first)
+  starts a picture and carries `image_url` (lesson-images bucket), `type`,
+  `extras` for all its points (`labelItPictures`, `pointOf`,
+  `pictureStarts` in `lib/mechanics/label-it/core.ts`, tested). Line `word
+  | x, y | new | type | extra: a, b`.
+- Editor (`label-it/ContentEditor.tsx`): upload the picture, click on it to
+  add a point, «Move» + click to move one; deleting a picture's first
+  point moves the picture to the next. `PUT /api/lessons/<id>/image` with
+  `item` sets the picture of that point's picture (`ITEM_IMAGE_MECHANICS`).
+  Shared `LabelPicture` (`label-it/picture.tsx`) draws the picture + points
+  everywhere (player, host, tests, preview, editor).
+- Graded with `isListenTypeCorrect`; **recognition** evidence (both
+  versions; per-mechanic kinds), in `RECORDED_MECHANICS`, `PRACTICE_KIND`
+  and the report's typed answers. Live: `LabelItPlayerPanel` /
+  `LabelItHostPanel` (the picture with every answer on top, then the quiz
+  panel); the live pages map `label_point` (`labelPoint`). Tests / homework:
+  the picture, all points, the asked point and the shuffled bank (pick
+  version) — never the word (tested).
 
 ## Translate It (plan stage 12б, 151, owner 2026-12-26)
 - `translate_it` (Knowledge Check, individual): students see a sentence in

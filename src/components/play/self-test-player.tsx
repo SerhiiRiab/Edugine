@@ -1,6 +1,7 @@
 'use client'
 
 import { AudioPlayButton } from '@/components/play/audio-play-button'
+import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react'
@@ -50,6 +51,7 @@ const INSTRUCTIONS: Record<string, string> = {
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
   listen_type: 'Прослухайте й запишіть, що почули.',
+  label_it: 'Оберіть слово для номера, що блимає на картинці.',
   translate_it: 'Перекладіть англійською: складіть речення з плиток. Деякі плитки зайві.',
   listen_quiz: 'Прослухайте запис і оберіть відповідь.',
   listen_choose: 'Прослухайте фразу й оберіть відповідь.',
@@ -60,6 +62,7 @@ const INSTRUCTIONS: Record<string, string> = {
  *  test a word choice (do/make a favour) have none on purpose. */
 function instructionFor(mechanicId: string, item: SelfTestItem | undefined): string {
   const base = INSTRUCTIONS[mechanicId] ?? ''
+  if (mechanicId === 'label_it' && !item?.bank) return 'Напишіть англійською слово для номера, що блимає на картинці.'
   if (mechanicId === 'translate_it' && !item?.tiles) return 'Перекладіть речення англійською й напишіть його.'
   if (mechanicId === 'listen_type' && item?.tiles) return 'Прослухайте й складіть фразу з плиток. Деякі плитки зайві.'
   if (mechanicId === 'fill_the_gap' && /\(.+\)/.test(item?.sentence ?? '')) {
@@ -464,6 +467,7 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
   const [tapped, setTapped] = useState<number | null>(null)
   const [verdict, setVerdict] = useState<boolean | null>(null)
   const [choice, setChoice] = useState<number | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
 
   function answer(skip: boolean): ItemAnswer {
     switch (mechanicId) {
@@ -475,6 +479,8 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'sentence_builder', text: skip ? '' : built.map(i => item.tiles?.[i] ?? '').join(' ') }
       case 'listen_type':
         return { mechanic: 'listen_type', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
+      case 'label_it':
+        return { mechanic: 'label_it', text: skip ? '' : item.bank ? (picked ?? '') : fixed }
       case 'translate_it':
         return { mechanic: 'translate_it', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
       case 'find_the_mistake':
@@ -531,6 +537,34 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
                 maxLength={300}
                 placeholder="Що ви почули?"
                 aria-label="Що ви почули"
+                className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
+              />
+            )}
+          </div>
+        ) : mechanicId === 'label_it' ? (
+          <div className="space-y-4">
+            <LabelPicture imageUrl={item.image_url} points={item.points ?? []} current={(item.point ?? 1) - 1} />
+            <p className="font-semibold text-white">Що під номером {item.point}?</p>
+            {item.bank ? (
+              <div className="flex flex-wrap gap-2">
+                {item.bank.map(w => (
+                  <button key={w} type="button" onClick={() => setPicked(w)}
+                    className={`px-3 py-1.5 rounded-lg border text-base transition-colors ${
+                      picked === w ? 'border-violet-400 bg-violet-500/20 text-white' : 'border-slate-600 bg-slate-900 hover:border-slate-400 text-slate-100'
+                    }`}>
+                    {w}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <input
+                {...NOOP_INPUT}
+                value={fixed}
+                onChange={e => setFixed(e.target.value)}
+                onKeyDown={onEnter}
+                maxLength={100}
+                placeholder="Слово англійською…"
+                aria-label={`Слово для номера ${item.point}`}
                 className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
               />
             )}

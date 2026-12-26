@@ -109,7 +109,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `vocabulary` | the lesson's key words (111), up to 40: `{ "word", "meaning", "example", "translations" }`. `word` (≤ 80) and `meaning` (≤ 200) are required: **meaning = a short explanation in simple English**, so it works for students of any language. `translations` = `{ "uk": "…" }` by language code (≤ 200 each, up to 10 languages; `uk` now, more when the site is localized) — students see the translation in their language first, else the meaning. `example` (≤ 300) is optional. Spaces are trimmed; a word repeated (case ignored) is a warning. Shown in the live lesson when the host presses «Vocabulary», and on the lesson page. A dry run reports the number of words. |
 | `vocabulary_after` | where the live lesson shows the words as their own step (115): after activity N (1-based, whole number 0–100). Default **1** = after the first activity, the warm-up; `0` = not automatically (only the host's «Vocabulary» button). A number not before any activity is a warning (the words then don't appear on their own). |
 | `student_pitch` | what the student reads about the lesson in the lesson sheet on their map (123): `{ "uk": "…" }` by language code (add `pl`, `de`… later), ≤ 300 characters each. 1–2 sentences: what happens in the lesson + what you can do after it, in the student's language, no grammar terms, no SEO. Left out = kept on edit; `null` / `{}` = cleared. Without it the sheet shows the description minus its «A practical… / Ideal for…» sentences. Saved right after the lesson; if that fails (before 123) a warning says so. |
-| `homework_for` | import only (144): the id of one of your lessons — this lesson becomes **its homework**. Students who were in that live lesson get it automatically (no due date, no assigning). One homework per lesson; not for student tests or another homework. Use only exercises a student can do alone (Fill the Gap, Word Choice, Correct the Mistake, Sentence Builder, Translate It, Find the Mistake, True/False, Speed Match, Listen & Type / Quiz / Choose / Match); a warning says so otherwise. Map codes aren't needed. The export shows `homework_for` and, on the lesson, `homework_lesson_id`; edit a homework with `PUT /api/lessons/<its id>`. |
+| `homework_for` | import only (144): the id of one of your lessons — this lesson becomes **its homework**. Students who were in that live lesson get it automatically (no due date, no assigning). One homework per lesson; not for student tests or another homework. Use only exercises a student can do alone (Fill the Gap, Word Choice, Correct the Mistake, Sentence Builder, Translate It, Label It, Find the Mistake, True/False, Speed Match, Listen & Type / Quiz / Choose / Match); a warning says so otherwise. Map codes aren't needed. The export shows `homework_for` and, on the lesson, `homework_lesson_id`; edit a homework with `PUT /api/lessons/<its id>`. |
 
 ### Activity fields
 
@@ -134,6 +134,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `correct_the_mistake` | `wrong sentence \| correct sentence (alternatives with /)` | pipe | individual / shared |
 | `find_the_mistake` | `sentence with the mistake \| corrected sentence` (the mistake must be a word in the first sentence; a missing word is refused) | pipe | individual |
 | `sentence_builder` | `correct sentence (/ alternatives) \| extra words, comma-separated \| prompt` | pipe | individual |
+| `label_it` | `word (/ alternatives) \| x, y (the point in % from the top-left corner) \| new (starts a new picture, optional) \| type (optional) \| extra: word, word (optional)` — item `{ text, x, y, new_picture?, image_url?, type?, extras? }`; picture, `type` and `extras` on a picture's first point; the picture: see «Pictures» | pipe | individual |
 | `translate_it` | `sentence in the students' language \| English (/ alternatives) \| extra: word, word (optional) \| type (optional) \| note for the teacher (optional)` — item `{ source: { "uk": "…" }, text, extras?, tiles?: false, note? }` | pipe | individual |
 | `listen_type` | `phrase as heard (/ alternatives) \| tiles: extra, words (optional) \| note for the recording (optional)` — recordings: see «Recordings» | pipe | individual |
 | `listen_quiz` | `question \| *right \| wrong \| wrong` (2–6 options, the right one marked `*`); a line that starts a new recording begins with `script: Name: line / Name: line \|` — the next lines are questions about the same recording. Recordings: see «Recordings» | pipe | individual |
@@ -306,10 +307,12 @@ Each call stores a new file in the `lesson-audio` bucket and sets the
 item's `audio_url` in place: every lesson using the activity gets it
 (`used_in`). Allowed on student tests too (a recording doesn't change the
 answer). `"dry_run": true` checks the request without downloading.
-**Pictures** (Listening Quiz, Listen & Choose): `PUT /api/lessons/<id>/image`
+**Pictures** (Listening Quiz, Listen & Choose, Label It): `PUT /api/lessons/<id>/image`
 with `{ "target": "<activity id>", "item": 2, "image": "<base64 WebP / JPEG>" }`
 sets `image_url` on that item (Listening Quiz: on the first question of its
-recording — the picture shows with all its questions). Optional.
+recording — the picture shows with all its questions; Label It: on the
+first point of that point's picture — name any point). Optional, except
+for Label It, which needs its picture.
 
 **Listening Quiz:** name any question of the recording (usually its first,
 the one with the script): the URL is set on every question of that
