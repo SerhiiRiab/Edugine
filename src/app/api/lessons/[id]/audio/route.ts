@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { setItemAudio } from '@/lib/lesson-import/audio-server'
+import { setItemAudio, setWordAudio } from '@/lib/lesson-import/audio-server'
 import { authenticate, fail, readJsonBody } from '@/lib/lesson-import/http'
 
 // PUT /api/lessons/<id>/audio — the recording of one Listen & Type item:
-// { activity, item, audio (base64) | drive (link or id) | clear: true }.
+// { activity, item, audio (base64) | drive (link or id) | clear: true },
+// or a lesson word's recording: { word, audio | drive | clear }.
 // Admin key only; own lessons; "dry_run": true writes nothing.
 // docs/lesson-import.md «Recordings»
 export const dynamic = 'force-dynamic'
@@ -19,7 +20,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   if (!UUID_RE.test(id)) return fail(404, 'Lesson not found in this account.')
   const read = await readJsonBody(request)
   if ('response' in read) return read.response
-  const { status, body } = await setItemAudio(auth.owner, id, read.body, read.dryRun)
+  const isWord = typeof (read.body as { word?: unknown } | null)?.word === 'string'
+  const { status, body } = await (isWord ? setWordAudio : setItemAudio)(auth.owner, id, read.body, read.dryRun)
   if (status === 200 && !('dry_run' in body)) {
     revalidatePath(`/tutor/lessons/${id}/edit`)
     revalidatePath('/lessons/[slug]', 'page')

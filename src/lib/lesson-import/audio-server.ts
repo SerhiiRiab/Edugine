@@ -2,7 +2,8 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canManageApiKeys, type Role } from '@/lib/auth/roles'
 import { clipItemIndexes } from '@/lib/mechanics/listen-quiz/core'
-import { LESSON_AUDIO_BUCKET, checkAudioBytes, driveDownloadUrl, readAudioRequest, type AudioKind } from '@/lib/lesson-audio'
+import { LESSON_AUDIO_BUCKET, checkAudioBytes, driveDownloadUrl, readAudioRequest, readAudioSource, type AudioKind } from '@/lib/lesson-audio'
+import { readVocabulary } from '@/lib/lesson-vocabulary'
 
 // PUT /api/lessons/<id>/audio (admin key): the recording of one Listen & Type
 // item — base64, or a Google Drive file the server downloads (shared
@@ -88,4 +89,51 @@ export async function setItemAudio(owner: Owner, lessonId: string, body: unknown
     if (error) return fail(500, 'The recording was uploaded but could not be saved.')
   }
   return { status: 200, body: { ok: true, url, ...summary } }
+}
+
+/**
+ * PUT /api/lessons/<id>/audio with `word` (owner, 2026-12-26): the recording
+ * of one lesson word — `lessons.vocabulary[].audio_url`. Same sources as an
+ * item: `audio` base64, `drive`, or `clear`. The word is matched case ignored.
+ */
+export async function setWordAudio(owner: Owner, lessonId: string, body: unknown, dryRun: boolean): Promise<Result> {
+  if (!canManageApiKeys(owner.role)) return fail(403, 'Admins only.')
+  const b = (body ?? {}) as { word?: unknown }
+  if (typeof b.word !== 'string' || !b.word.trim()) return fail(400, '"word" must be a word of the lesson\'s vocabulary.')
+  const src = readAudioSource(body)
+  if (!src.ok) return fail(400, src.error)
+  const admin = createAdminClient()
+  const { data: lesson } = await admin.from('lessons').select('id, owner_id, vocabulary').eq('id', lessonId).maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return fail(404, 'Lesson not found in this account.')
+  const words = readVocabulary(lesson.vocabulary)
+  const key = b.word.trim().toLowerCase()
+  const at = words.findIndex(w => w.word.toLowerCase() === key)
+  if (at < 0) return fail(400, `"${b.word}" is not in this lesson's vocabulary (${words.map(w => w.word).join(', ') || 'no words'}).`)
+  const word = words[at].word
+
+  const save = async (next: typeof words) => {
+    const { error } = await admin.from('lessons').update({ vocabulary: next }).eq('id', lessonId)
+    return !error
+  }
+  if ('clear' in src.source) {
+    if (dryRun) return { status: 200, body: { ok: true, dry_run: true, word, clear: true } }
+    const { audio_url: _gone, ...rest } = words[at]
+    void _gone
+    return (await save(words.map((w, i) => (i === at ? rest : w))))
+      ? { status: 200, body: { ok: true, word, cleared: true } }
+      : fail(500, 'Could not save.')
+  }
+  if (dryRun && 'drive' in src.source) return { status: 200, body: { ok: true, dry_run: true, word, source: 'drive' } }
+  const file = 'drive' in src.source ? await fromDrive(src.source.drive) : src.source
+  if ('error' in file) return fail(502, file.error)
+  const summary = { word, kb: Math.round(file.bytes.length / 1024), type: file.kind.contentType }
+  if (dryRun) return { status: 200, body: { ok: true, dry_run: true, ...summary } }
+  const bucket = admin.storage.from(LESSON_AUDIO_BUCKET)
+  const path = `${owner.id}/${crypto.randomUUID()}.${file.kind.ext}`
+  const { error: upErr } = await bucket.upload(path, file.bytes, { contentType: file.kind.contentType, cacheControl: '31536000' })
+  if (upErr) return fail(500, `Upload failed: ${upErr.message}`)
+  const url = bucket.getPublicUrl(path).data.publicUrl
+  return (await save(words.map((w, i) => (i === at ? { ...w, audio_url: url } : w))))
+    ? { status: 200, body: { ok: true, url, ...summary } }
+    : fail(500, 'The recording was uploaded but could not be saved.')
 }

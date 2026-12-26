@@ -18,7 +18,7 @@ import { hashApiKey } from './keys'
 import { ITEM_IMAGE_MECHANICS, LESSON_IMAGE_BUCKET, SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
 import { readImageRequest, type ImageKind } from './image'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
-import { readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
+import { keepWordAudio, readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { validateTestAppend, type TestActivity } from './test-append'
 
 export type ImportOutcome =
@@ -286,6 +286,11 @@ export async function updateLessonFromJson(owner: Owner, lessonId: string, body:
 
   if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, lesson: summary, warnings } }
 
+  if (result.plan.vocabulary) {
+    // Keep recordings of words the PUT sends without audio_url.
+    const { data: had } = await admin.from('lessons').select('vocabulary').eq('id', lessonId).maybeSingle()
+    result.plan.vocabulary = keepWordAudio(result.plan.vocabulary, readVocabulary(had?.vocabulary))
+  }
   const { error } = await admin.rpc('update_lesson', { p_owner: owner.id, p_lesson: lessonId, p: result.plan })
   if (error) {
     console.error('[lesson-import] update_lesson failed:', error.code, error.message)

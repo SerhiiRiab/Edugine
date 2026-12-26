@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseVocabularyLines, readVocabulary, readVocabularyAfter, highlightSegments, validateVocabulary, vocabDisplay, wordsStepSlot, readWordsStepOrder, WORDS_STEP_ID } from './lesson-vocabulary'
+import { keepWordAudio, parseVocabularyLines, readVocabulary, readVocabularyAfter, highlightSegments, validateVocabulary, vocabDisplay, wordsStepSlot, readWordsStepOrder, WORDS_STEP_ID } from './lesson-vocabulary'
 
 describe('validateVocabulary', () => {
   it('empty list is fine', () => {
@@ -117,5 +117,25 @@ describe('words step in the editor list', () => {
     expect(readWordsStepOrder([W, 'a', 'b'])).toEqual({ activityIds: ['a', 'b'], after: 1 })
     expect(readWordsStepOrder(['a', 'b', 'c', W])).toEqual({ activityIds: ['a', 'b', 'c'], after: 2 })
     expect(readWordsStepOrder(['a', 'b'])).toEqual({ activityIds: ['a', 'b'], after: null })
+  })
+})
+
+describe('word recordings (audio_url)', () => {
+  const BASE = `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '')}/storage/v1/object/public/lesson-audio/`
+  const URL1 = `${BASE}11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.mp3`
+  it('keeps only our bucket', () => {
+    const v = validateVocabulary([
+      { word: 'plot', meaning: 'the story', audio_url: URL1 },
+      { word: 'cast', meaning: 'the actors', audio_url: 'https://evil.example/x.mp3' },
+    ])
+    expect(v.entries[0].audio_url).toBe(URL1)
+    expect(v.entries[1].audio_url).toBeUndefined()
+    expect(readVocabulary(v.entries)[0].audio_url).toBe(URL1)
+  })
+  it('a new list keeps the old recordings of the same words', () => {
+    const prev = [{ word: 'Plot', meaning: 'x', audio_url: URL1 }]
+    const next = keepWordAudio([{ word: 'plot', meaning: 'the story' }, { word: 'cast', meaning: 'actors' }], prev)
+    expect(next[0].audio_url).toBe(URL1)
+    expect(next[1].audio_url).toBeUndefined()
   })
 })

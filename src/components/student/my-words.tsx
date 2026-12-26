@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState, useTransition } from 'react'
+import { SpeakButton } from '@/components/vocab/speak-button'
 import { toast } from 'sonner'
 import { BookOpen, Check, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
 import { addOwnWord, deleteMyWord, setWordKnown } from '@/lib/actions/my-words'
@@ -193,7 +194,10 @@ function WordCard({ w }: { w: MyWord }) {
     >
       <span aria-hidden className={`absolute left-0 top-5 bottom-5 w-1 rounded-r-full ${w.known ? 'bg-emerald-400' : 'bg-gradient-to-b from-violet-500 to-fuchsia-500'}`} />
       <div className="flex-1">
-        <p className="text-xl font-extrabold tracking-tight text-slate-900 break-words leading-tight">{w.word}</p>
+        <div className="flex items-center gap-1">
+          <p className="text-xl font-extrabold tracking-tight text-slate-900 break-words leading-tight">{w.word}</p>
+          <SpeakButton word={w.word} audioUrl={w.audioUrl} size="sm" />
+        </div>
         <p className="mt-1 font-semibold text-violet-700 leading-snug">{d.main}</p>
         {d.note && <p className="text-sm text-slate-500 leading-snug">{d.note}</p>}
         {w.example && <Example text={w.example} word={w.word} className="text-sm" />}

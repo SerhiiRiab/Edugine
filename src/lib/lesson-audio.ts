@@ -58,16 +58,25 @@ export type AudioRequest =
 
 /** { activity: <set id>, item: <1-based>, audio: base64 | drive: id-or-link | clear: true } */
 export function readAudioRequest(body: unknown): AudioRequest {
-  const b = (body ?? {}) as { activity?: unknown; item?: unknown; audio?: unknown; drive?: unknown; clear?: unknown }
+  const b = (body ?? {}) as { activity?: unknown; item?: unknown }
   if (typeof b.activity !== 'string' || !b.activity) return { ok: false, error: '"activity" must be the activity id (from GET /api/lessons/<id>).' }
   if (typeof b.item !== 'number' || !Number.isInteger(b.item) || b.item < 1 || b.item > 300) return { ok: false, error: '"item" must be the item number, from 1.' }
+  const src = readAudioSource(body)
+  return src.ok ? { ok: true, activity: b.activity, item: b.item, source: src.source } : src
+}
+
+/** The recording part of a request: exactly one of `audio` (base64), `drive` or `clear`. */
+export function readAudioSource(body: unknown):
+  | { ok: true; source: { clear: true } | { drive: string } | { bytes: Uint8Array; kind: AudioKind } }
+  | { ok: false; error: string } {
+  const b = (body ?? {}) as { audio?: unknown; drive?: unknown; clear?: unknown }
   const given = [b.audio !== undefined, b.drive !== undefined, b.clear === true].filter(Boolean).length
   if (given !== 1) return { ok: false, error: 'Send exactly one of "audio" (base64 MP3 / M4A), "drive" (a Google Drive file link or id) or "clear": true.' }
-  if (b.clear === true) return { ok: true, activity: b.activity, item: b.item, source: { clear: true } }
+  if (b.clear === true) return { ok: true, source: { clear: true } }
   if (b.drive !== undefined) {
     const id = typeof b.drive === 'string' ? driveFileId(b.drive) : null
     if (!id) return { ok: false, error: '"drive" is not a Google Drive file link or id.' }
-    return { ok: true, activity: b.activity, item: b.item, source: { drive: id } }
+    return { ok: true, source: { drive: id } }
   }
   if (typeof b.audio !== 'string' || !b.audio) return { ok: false, error: '"audio" must be the recording as base64.' }
   const raw = b.audio.replace(/^data:audio\/[a-z0-9.+-]+;base64,/, '')
@@ -76,7 +85,7 @@ export function readAudioRequest(body: unknown): AudioRequest {
   if (bytes.length > AUDIO_API_MAX_BASE64_BYTES) return { ok: false, error: `The recording is ${Math.round(bytes.length / 1024)} KB; base64 takes at most ${AUDIO_API_MAX_BASE64_BYTES / 1024} KB. Use "drive" for bigger files.` }
   const kind = sniffAudio(bytes)
   if (!kind) return { ok: false, error: 'Only MP3 or M4A recordings are accepted.' }
-  return { ok: true, activity: b.activity, item: b.item, source: { bytes, kind } }
+  return { ok: true, source: { bytes, kind } }
 }
 
 /** Checks a downloaded file (Drive): size and type. */
