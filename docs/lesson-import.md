@@ -448,6 +448,48 @@ used in several lessons has one code everywhere.
   tests are refused (409). In the editor: the small «+ map» chip on each
   activity card (admins only).
 
+## Programs (no migration)
+
+The key owner's own programs, the same tables the editor writes
+(`programs`, `program_modules`, `program_lessons`). Admin key only.
+
+- `GET /api/programs` — `{ programs: [{ id, title, visibility, updated_at, modules, lessons }] }` (counts).
+- `GET /api/programs/<id>` — the program as it is edited:
+
+```json
+{
+  "title": "Life Happens in English: B1",
+  "description": "…",
+  "visibility": "private",
+  "modules": [
+    { "id": "…", "title": "Module 1: …", "lessons": [{ "id": "…", "title": "…" }] }
+  ],
+  "lessons": [{ "id": "…", "title": "…" }]
+}
+```
+
+  `lessons` at the top = lessons in no module.
+- `POST /api/programs` — create: `title` (required), `description`,
+  `visibility` (`private` default / `unlisted` / `public`), `modules`
+  `[{ title, lessons: [lesson ids] }]`, `lessons` `[ids]`. Answers
+  `{ program_id }`.
+- `PUT /api/programs/<id>` — any part left out is kept. `modules` given =
+  the program's modules become exactly these, in this order: one with `id`
+  is kept (renamed, moved), one without is new, one left out is deleted.
+  Lessons not listed anywhere leave the program (the lesson itself is not
+  touched). Answers with the program as `GET` shows it. To add new lessons
+  to a module: `GET`, add the ids to that module's `lessons`, `PUT` back
+  (a lesson may be an id or `{ id, … }` as the export gives it).
+- Both take `"dry_run": true` / `?dry_run=true`.
+- Refused: a lesson that isn't the key owner's, a homework lesson (it goes
+  with its lesson), a lesson listed twice (a lesson sits in a program once),
+  a module id from another program. Limits: title 200, description 2000,
+  module title 120, 60 modules, 400 lessons.
+- Not one transaction: the steps are safe to repeat, so a PUT that failed
+  half-way is fixed by sending it again.
+- Code: pure `lib/lesson-import/program-core.ts` (tested), writes
+  `program-server.ts`, routes `app/api/programs/`.
+
 ## How it is built
 
 - `src/lib/lesson-import/core.ts`: pure validation, which turns the JSON into
