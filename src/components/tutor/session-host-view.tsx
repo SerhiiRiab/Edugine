@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
+import { silenceStudentSounds } from '@/lib/sound/feedback'
 import Link from 'next/link'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
 import { HostTipCard } from '@/components/tutor/host-tip-card'
@@ -465,6 +466,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   const isLesson = !!lesson && !!lesson.id
   const isMultiActivity = isLesson && (lesson?.activities.length ?? 0) > 1
 
+  // Student sounds (answers, timers, cues) never play on the host's screen.
+  useEffect(() => { silenceStudentSounds(true); return () => silenceStudentSounds(false) }, [])
   const [phase, setPhase] = useState<SessionStatus>(session.status)
   const [participants, setParticipants] = useState<ParticipantGameState[]>([])
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null)

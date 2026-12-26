@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerSoundToggle } from '@/components/play/player-sound-toggle'
 import { bindAudioUnlock } from '@/lib/sound/spin-sounds'
-import { playFinish, resetStreak } from '@/lib/sound/feedback'
+import { playCue, playFinish, resetStreak } from '@/lib/sound/feedback'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { VocabularyOverlay } from '@/components/play/vocabulary-overlay'
@@ -372,6 +372,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
 
   useEffect(() => { participantIdRef.current = participantId }, [participantId])
   useEffect(() => { currentActivityIndexRef.current = currentActivityIndex; resetStreak() }, [currentActivityIndex])
+  const vocabShownRef = useRef(false)
   // Answer sounds (owner, 2026-12-26): browsers allow sound only after a tap.
   useEffect(() => { bindAudioUnlock() }, [])
 
@@ -901,6 +902,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       .on('broadcast', { event: 'game_started' }, ({ payload }) => {
         const p = payload as { activityIndex?: number; storyState?: StoryBuilderState; talkTimeState?: TalkTimeState; contentBlockState?: ContentBlockState; voteState?: VoteState; wordBankSharedState?: WordBankSharedState; sortingSharedState?: SortingSharedState; sequenceSharedState?: SequenceSharedState; wordChoiceSharedState?: WordChoiceSharedState; ctmSharedState?: CorrectTheMistakeSharedState; ctmIndividualState?: CorrectTheMistakeIndividualState; debateRouletteState?: DebateRouletteState; hiddenRoleState?: HiddenRoleState; missionBriefingState?: MissionBriefingState; dramaEventState?: DramaEventState; speedDebateState?: SpeedDebateState; roleplayQuestState?: RoleplayQuestState; speakingChallengeState?: SpeakingChallengeState; tabooState?: TabooState; elevatorPitchState?: ElevatorPitchState; jigsawReadingState?: JigsawReadingState; predictVerifyState?: PredictVerifyState; instructions?: string | null; rightLabel?: string | null; leftLabel?: string | null }
         if (p.activityIndex !== undefined) {
+          if (p.activityIndex !== currentActivityIndexRef.current) playCue()
           setCurrentActivityIndex(p.activityIndex)
           currentActivityIndexRef.current = p.activityIndex
         }
@@ -951,6 +953,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       })
       .on('broadcast', { event: 'activity_advance' }, ({ payload }) => {
         const p = payload as { nextIndex: number; storyState?: StoryBuilderState; talkTimeState?: TalkTimeState; contentBlockState?: ContentBlockState; voteState?: VoteState; wordBankSharedState?: WordBankSharedState; sortingSharedState?: SortingSharedState; sequenceSharedState?: SequenceSharedState; wordChoiceSharedState?: WordChoiceSharedState; ctmSharedState?: CorrectTheMistakeSharedState; ctmIndividualState?: CorrectTheMistakeIndividualState; debateRouletteState?: DebateRouletteState; hiddenRoleState?: HiddenRoleState; missionBriefingState?: MissionBriefingState; dramaEventState?: DramaEventState; speedDebateState?: SpeedDebateState; roleplayQuestState?: RoleplayQuestState; speakingChallengeState?: SpeakingChallengeState; tabooState?: TabooState; elevatorPitchState?: ElevatorPitchState; jigsawReadingState?: JigsawReadingState; predictVerifyState?: PredictVerifyState; instructions?: string | null; rightLabel?: string | null; leftLabel?: string | null }
+        if (p.nextIndex !== currentActivityIndexRef.current) playCue()
         setCurrentActivityIndex(p.nextIndex)
         currentActivityIndexRef.current = p.nextIndex
         setStoryState(p.storyState ?? null)
@@ -1010,6 +1013,9 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       .on('broadcast', { event: 'vocabulary' }, ({ payload }) => {
         const p = payload as { entries: VocabEntry[] | null }
         const list = Array.isArray(p.entries) && p.entries.length > 0 ? p.entries : null
+        // A cue only when the words newly appear (they are resent to late joiners).
+        if (list && !vocabShownRef.current) playCue()
+        vocabShownRef.current = !!list
         setVocab(list)
         setVocabOpen(!!list)
         if (list && joinAs) {

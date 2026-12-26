@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
 import type { TabooState, TabooItem } from './types'
@@ -13,6 +14,7 @@ export function TabooPlayerComponent(_props: MechanicPlayerProps<TabooState>) {
 }
 
 function TimerArcDark({ timeLeft, total, running }: { timeLeft: number; total: number; running: boolean }) {
+  useTimerTicks(timeLeft, total, running)
   const r = 42
   const circumference = 2 * Math.PI * r
   const progress = total > 0 ? Math.max(0, timeLeft) / total : 0

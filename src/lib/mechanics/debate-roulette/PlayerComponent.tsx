@@ -1,6 +1,7 @@
 'use client'
 
 import type { RealtimeChannel } from '@supabase/supabase-js'
+import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
 import type { DebateRouletteState } from './types'
 import { computeTimeLeft } from './types'
@@ -17,6 +18,7 @@ export function DebateRoulettePlayerComponent(_props: MechanicPlayerProps<Debate
 function CircleTimer({ timeLeft, total, running, isMyTurn }: {
   timeLeft: number; total: number; running: boolean; isMyTurn: boolean
 }) {
+  useTimerTicks(timeLeft, total, running)
   const r = 42
   const circumference = 2 * Math.PI * r
   const progress = total > 0 ? Math.max(0, timeLeft) / total : 0

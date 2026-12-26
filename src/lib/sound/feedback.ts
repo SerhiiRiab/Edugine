@@ -7,7 +7,16 @@
 // files), quiet, the same mute as the other sounds (SoundToggle, per
 // device). Never in the map test or homework: they don't show right / wrong.
 
-import { soundOut } from './spin-sounds'
+import { soundOut as rawOut } from './spin-sounds'
+
+// The host page renders student panels as previews: their sounds must stay
+// silent there (the host screen is often shared on Zoom). SessionHostView
+// turns this on while it is mounted.
+let hostScreen = false
+export function silenceStudentSounds(on: boolean) {
+  hostScreen = on
+}
+const soundOut = () => (hostScreen ? null : rawOut())
 
 let streak = 0
 const STREAK_AT = new Set([3, 5, 8, 12, 16, 20])
@@ -65,4 +74,24 @@ export function playFinish(ratio: number | null) {
 /** A new activity starts: runs don't carry over. */
 export function resetStreak() {
   streak = 0
+}
+
+/** The teacher moved the class on (a new activity, the lesson words): a soft «look here» cue. */
+export function playCue() {
+  const a = soundOut()
+  if (!a) return
+  tone(a, 784, 0, 0.18, 0.28)
+  tone(a, 1175, 0.09, 0.3, 0.24)
+}
+
+/** The last seconds of a timer: a quiet tick (5…1), then a «time's up» note at 0. */
+export function playTimerTick(secondsLeft: number) {
+  const a = soundOut()
+  if (!a) return
+  if (secondsLeft <= 0) {
+    tone(a, 660, 0, 0.18, 0.3, 'triangle')
+    tone(a, 440, 0.16, 0.42, 0.3, 'triangle')
+    return
+  }
+  tone(a, secondsLeft <= 2 ? 1320 : 1100, 0, 0.05, 0.22, 'square')
 }
