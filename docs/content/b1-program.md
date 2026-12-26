@@ -2,7 +2,7 @@
 
 *Копія документа власника, покладена в репозиторій 2026-12-15, щоб сесії Claude мали її під рукою. Уроки 1–8 є на платформі, Map codes проставлено (урок 8 — приватна чернетка; в ньому лист A підписано Sam, а не Lena: у сюжеті два покупці). Інші документи, на які посилається програма: `visual-style-guide.md`, `new-mechanics.md` (у цій теці), `../lesson-codes.md`, `../lesson-import.md`.*
 
-Оновлено: 2026-12-15. Статус: **написано уроки 1–8 з 43** (модулі 1–2 закрито).
+Оновлено: 2026-12-15. Статус: **написано всі 43 уроки** (модулі 1–10 закрито) (модулі 1–2 закрито).
 
 ## Про програму
 
@@ -124,13 +124,13 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 39 | What Would You Tell Your Best Friend? | Second conditional, If I were you | G7.2 G7.4 F5.1 | L38 | ⬜ |
-| 40 | Exam Stories: What If I Had Studied Harder? | Third conditional + education collocations | G8.1 | L29 | ⬜ |
-| 41 | I Wish I Could…: Dreams and Regrets | wish + past simple / past perfect | G8.3 G8.4 F5.3 | нове | ⬜ |
-| 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
-| 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
+| 39 | If I Were You…: Giving Advice on Big Career Decisions | Second conditional, If I were you | G7.2 G7.4 L1.2 F5.1 | L38 | ✅ |
+| 40 | What If I Had Said No? Sliding Doors Moments That Changed Careers | Third conditional + education collocations | G8.1 | L29 | ✅ |
+| 41 | I Wish I'd Known: What People Regret Most – and Why | wish + past simple / past perfect | G8.3 G8.4 F5.3 | нове | ✅ |
+| 42 | Missed Opportunities: They Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ✅ |
+| 43 | **Final Quest: The B1 Life Challenge – One Year Later** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — (змішана ревізія) | L42 | ✅ |
 
-## Деталі написаних уроків (1–38)
+## Деталі написаних уроків (1–43)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -178,6 +178,11 @@
 | 36 | **Задача першою:** Elevator Pitch (перша спроба: робочі ситуації) → Reading (дві розмови Sky з менеджером Robin про навантаження; Rosenberg, NVC) → 📋 → Sentence Builder (What-clauses) → Use the Word → Rephrase → Complete the Chat (доречність тону) → Drama Event (друга спроба) | Drama Event «The Team Meeting Before the Big Launch» | Sky, Robin |
 | 37 | Swipe Battle (Myth / Fact про гнів, з джерелами) → Reading (голод, сон, Bushman, Gottman) → 📋 → Fill the Gap (prep + -ing) → Talk Time → Sentence Builder (займенник посередині, L4.4) → Complete the Chat (L4.3) → Hidden Role | Hidden Role «The Reply-All Incident» (Jordan = винуватець) | — |
 | 38 | Speed Debate → Reading (5 способів заспокоїтися: UCLA 2007, Stanford 2023, Gross) → 📋 → Word Choice (stop / remember / try) → Use the Word → Rephrase → Translate It → Mission Briefing | Mission Briefing «The Wedding Day Crisis» | Noa, Kai |
+| 39 | **Задача першою:** Talk Time (перша спроба порад) → Reading (кар'єрна колонка «Ask Morgan») → 📋 → Word Choice (G7.2) → Use the Word → Rephrase (If I were you, G7.4) → Speed Match (кар'єрна лексика, L1.2) → Roleplay Quest (друга спроба) | Roleplay Quest «The Mentoring Session» | Alex, Sam, Robin, Jordan |
+| 40 | Predict & Verify (Jobs і каліграфія, Harrison Ford, Brian Acton, J.K. Rowling — з джерелами) → 📋 → Fill the Gap (G8.1) → Speaking Challenge → Find the Mistake → Sentence Builder → Drama Event | Drama Event «The Post-Mortem: Why Did We Lose the Big Client?» | — |
+| 41 | Multiple Choice (голосування про жалі) → Reading (Bronnie Ware, Daniel Pink, Gilovich & Medvec) → 📋 → Sorting (wish тепер / минуле, G8) → Talk Time → Translate It (G8.4) → Complete the Chat (G8.3) → Hidden Role | Hidden Role «The Ten-Year Reunion» (Jordan вдає ідеальне життя) | — |
+| 42 | **Задача першою:** Debate Roulette (перша спроба: оцінити рішення) → Jigsaw Reading (Decca і Beatles, Blockbuster і Netflix, Kodak, Ronald Wayne — з джерелами) → 📋 → Word Choice (G8.5) → Use the Word → Correct the Mistake → Complete the Chat (ввічлива критика) → Mission Briefing (друга спроба) | Mission Briefing «The Board Reviews NorthStar's Year» | — |
+| 43 | Talk Time (ті самі питання, що в уроці 1 — «до / після») → Reading (лист продюсерів Life Swap) → 📋 → Rephrase → Find the Mistake → Complete the Chat (станції, весь курс, без кодів) → Hidden Role | Hidden Role «Life Swap Reunion Live» (Kai знову вигадує — як в уроці 1) | Alex, Sasha, Robin, Kai |
 
 **Дорослий тон (26.12, Сергій: «дорослий, але цікавий»):** урок 9 отримав кут «хобі проти вигорання» (новий заголовок, клуб метання сокир замість равликових перегонів); у 15 — історії реальних стартапів замість фейкових застосунків; у 16 — витік з камери замість 40 піц; у 17 — правдоподібні робочі винаходи; у 20 — реальність власника тварини замість фактів про золоту рибку. Далі: робота, гроші, стосунки, рішення — без «мультяшних» сюжетів.
 
@@ -190,7 +195,7 @@
 
 **Програма на платформі:** «Life Happens in English: B1» (приватна, `7aa99b32-6ff7-4d3d-9d12-4e659c825c42`), 10 модулів як тут; кожен збережений урок додається у свій модуль через `PUT /api/programs/<id>`.
 
-**Домашні (уроки 9–38):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–38 — `b1-image-prompts.md`.
+**Домашні (уроки 9–43):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–43 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 

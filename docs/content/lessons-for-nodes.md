@@ -7,18 +7,18 @@
 
 Вузол покритий, якщо в полі **Map codes** якогось уроку стоїть код цього
 вузла (`G12.1`) або код усієї його теми (`G12`). Перераховано через API
-26.12.2026 (163 уроки школи без домашніх, копій і тестів; карта тепер має
+26.12.2026 (168 уроків школи без домашніх, копій і тестів; карта тепер має
 229 вузлів — 130 додала лексику й бізнес):
 
 | Рівень | Вузлів | Є урок | Бракує |
 |---|---|---|---|
 | A2 | 26 | 25 | 1 |
-| B1 | 72 | 66 | 6 |
-| B1+ | 37 | 29 | 8 |
-| B2 | 30 | 22 | 8 |
+| B1 | 72 | 68 | 4 |
+| B1+ | 37 | 31 | 6 |
+| B2 | 30 | 23 | 7 |
 | C1 | 49 | 42 | 7 |
 | C2 | 15 | 0 | 15 |
-| **Разом** | **229** | **184** | **45** |
+| **Разом** | **229** | **189** | **40** |
 
 26.12 закрито уроками програми B1 (9–25): G6.2, G6.6, G12.1, G12.3,
 G14.3, L5.3, L3.1–L3.4, L6.4, G2.5, G4.2, G4.3, L6.1, L6.3. Коди домашніх (наприклад, L5.2 у домашньому до уроку 16) у
@@ -52,11 +52,11 @@ G14.3, L5.3, L3.1–L3.4, L6.4, G2.5, G4.2, G4.3, L6.1, L6.3. Коди дома�
 |---|---|---|---|
 | G2.5 | Говорити про минулі звички: used to | Too Old for This Job? Ageism at Work | ✅ |
 | G6.2 | Вирішувати в момент мовлення, обіцяти, пропонувати: will | Career Pivot: Your Next Move in an AI World | ✅ |
-| G7.4 | Радити через If I were you | B1 програма № 39 | ⬜ |
+| G7.4 | Радити через If I were you | If I Were You…: Giving Advice on Big Career Decisions | ✅ |
 | G12.1 | Пояснювати, про кого чи що мова: who, which, that | App Wars: Pitch the App of the Future | ✅ |
 | G12.2 | Вживати whose |  | ⬜ |
 | G14.3 | Говорити про надмір і достатність: too, enough | Midway Quest: The Weekend Festival Challenge | ✅ |
-| L1.2 | Говорити про ріст і умови: promotion, salary, contract |  | ⬜ |
+| L1.2 | Говорити про ріст і умови: promotion, salary, contract | If I Were You…: Giving Advice on Big Career Decisions | ✅ |
 | L3.1 | Вживати make: a mistake, a decision, money | Starting Over: How to Handle Big Changes | ✅ |
 | L3.2 | Вживати do: a favour, the shopping, homework | Starting Over: How to Handle Big Changes | ✅ |
 | L3.3 | Вживати take: a break, a photo, a taxi | Starting Over: How to Handle Big Changes | ✅ |
@@ -78,7 +78,7 @@ G14.3, L5.3, L3.1–L3.4, L6.4, G2.5, G4.2, G4.3, L6.1, L6.3. Коди дома�
 | G5.2 | Пояснювати причину в минулому через Past Perfect | You Won't Believe What Happened: Telling a Great Story | ✅ |
 | G5.3 | Говорити про досвід до моменту в минулому: had never done before | You Won't Believe What Happened: Telling a Great Story | ✅ |
 | G6.6 | Ставити теперішній час після when, as soon as про майбутнє | AI in Your Daily Life: What Happens Next? | ✅ |
-| G8.3 | Шкодувати про теперішнє: I wish + Past | B1 програма № 41 | ⬜ |
+| G8.3 | Шкодувати про теперішнє: I wish + Past | I Wish I'd Known: What People Regret Most – and Why | ✅ |
 | G12.3 | Пропускати займенник, коли він додаток: the book I told you about | App Wars: Pitch the App of the Future | ✅ |
 | G13.3 | Розрізняти stop, remember, try з -ing і з to | React or Respond? Keeping Calm Under Pressure | ✅ |
 | L3.5 | Підбирати прикметник до іменника: heavy traffic, strong coffee | B1 програма № 18 | ⬜ |
@@ -87,7 +87,7 @@ G14.3, L5.3, L3.1–L3.4, L6.4, G2.5, G4.2, G4.3, L6.1, L6.3. Коди дома�
 | L6.2 | Протиставляти через despite, in spite of + іменник або -ing | Say It Without Exploding: How to Express Emotions Calmly | ✅ |
 | L6.4 | Пояснювати мету: so that, in order to | Work From Anywhere: The Remote Work Debate | ✅ |
 | R1.5 | Читати текст на 300+ слів без словника |  | ⬜ |
-| F5.3 | Говорити про бажання й мрії: I'd love to, I wish | B1 програма № 41 | ⬜ |
+| F5.3 | Говорити про бажання й мрії: I'd love to, I wish | I Wish I'd Known: What People Regret Most – and Why | ✅ |
 
 ### B2 — 7
 
@@ -95,7 +95,7 @@ G14.3, L5.3, L3.1–L3.4, L6.4, G2.5, G4.2, G4.3, L6.1, L6.3. Коди дома�
 |---|---|---|---|
 | G4.4 | Лишати дієслова стану в Simple: have known, а не have been knowing |  | ⬜ |
 | G5.5 | Описувати тривалу дію до моменту в минулому: had been waiting |  | ⬜ |
-| G8.4 | Шкодувати про минуле: I wish + had done | B1 програма № 41 | ⬜ |
+| G8.4 | Шкодувати про минуле: I wish + had done | I Wish I'd Known: What People Regret Most – and Why | ✅ |
 | G12.4 | Додавати інформацію через кому без that: My brother, who lives… |  | ⬜ |
 | G12.5 | Вживати where, when у відносних підрядних |  | ⬜ |
 | G12.6 | Ставити прийменник у кінець: the person I spoke to |  | ⬜ |
