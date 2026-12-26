@@ -57,22 +57,22 @@
 
 ### Module 3: Passions & Habits
 
-| # | Урок (робоча назва) | Граматика / фокус | Map codes | Джерело | Статус |
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 9 | Weird Hobbies: Would You Try Extreme Ironing? | -ed / -ing adjectives + prepositions | L5.1 | L5 | ⬜ |
-| 10 | Find Your Passion: How People Discover What They Love | Verb + -ing / to-infinitive | G13.1 G13.2 G13.4 | нове (ідея з відео L5) | ⬜ |
-| 11 | Small Changes, Big Results: Building Healthy Habits | the more…, the more; too / enough | G14.3 G14.6 | L11 (без теми зовнішності) | ⬜ |
-| 12 | Nomophobia: Can You Survive Without Your Phone? | Quantifiers | G14.4 | L19 | ⬜ |
-| 13 | **Checkpoint 1: Midway Quest 1** | Ревізія модулів 1–3 | — | L6, L12 | ⬜ |
+| 9 | Weird Hobbies: Would You Try Extreme Ironing? | -ed / -ing adjectives + prepositions | L5.1 | L5 | ✅ |
+| 10 | Find Your Passion: How People Discover What They Love | Verb + -ing / to-infinitive | G13.1 G13.2 G13.4 | нове (ідея з відео L5) | ✅ |
+| 11 | Small Changes, Big Results: Building Healthy Habits | the more…, the more; too / enough | G14.3 G14.6 | L11 (без теми зовнішності) | ✅ |
+| 12 | Nomophobia: Can You Survive Without Your Phone? | Quantifiers | G14.4 L5.3 | L19 | ✅ |
+| 13 | **Checkpoint 1** — Midway Quest: The Weekend Festival Challenge | Ревізія модулів 1–3 | G1.3 G9.1 G9.2 L5.1 G13.1 G14.3 G14.4 G14.5 (ревізія: лише вузли, які урок справді повторює) | L6, L12 | ✅ |
 
 ### Module 4: Tech & Tomorrow
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 14 | Career Pivot: Your Next Move in an AI World | will / going to / present continuous for future | G6.1 G6.2 G6.4 G6.5 | L20 | ⬜ |
-| 15 | App Wars: Pitch the App of the Future | Defining relative clauses | G12.1 G12.3 | L21 | ⬜ |
-| 16 | AI in Your Daily Life: What Happens Next? | Future time clauses (as soon as, once, until) | G6.6 | L22 (тема змінена — *Will AI Replace Teachers?* уже є) | ⬜ |
-| 17 | Happy Accidents: Inventions Nobody Planned | Past simple vs past continuous | G2.4 F1.1 | L23 | ⬜ |
+| 14 | Career Pivot: Your Next Move in an AI World | will / going to / present continuous for future | G6.1 G6.2 G6.4 G6.5 | L20 | ✅ |
+| 15 | App Wars: Pitch the App of the Future | Defining relative clauses | G12.1 G12.3 | L21 | ✅ |
+| 16 | AI in Your Daily Life: What Happens Next? | Future time clauses (as soon as, once, until) | G6.6 | L22 (тема змінена — *Will AI Replace Teachers?* уже є) | ✅ |
+| 17 | Happy Accidents: Inventions Nobody Planned | Past simple vs past continuous | G2.4 F1.1 | L23 | ✅ |
 
 ### Module 5: Life Changes
 
@@ -130,7 +130,7 @@
 | 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
 | 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
 
-## Деталі написаних уроків (1–8)
+## Деталі написаних уроків (1–17)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -142,6 +142,18 @@
 | 6 | Predict & Verify (30-Item Challenge) → Jigsaw Reading → 📋 → Correct the Mistake → Fill the Gap → Swipe Battle → Drama Event | Drama Event «Save the Brand» (бренд LOOP) | Zoe |
 | 7 | Swipe Battle (labels: Customer / Shop assistant) → Reading (Personal Shopper) → 📋 → Multiple Choice → Word Bank → Taboo → Roleplay Quest | Roleplay Quest «Vintage Market» (Kim, Taylor, Riley, Casey) | Nadia, Ben |
 | 8 | Speaking Challenge → Reading (two complaint emails) → Speed Match → 📋 → Sorting → Fill the Gap → Sequence → Story Builder | — | Lena Fischer, Sam Okafor |
+
+| 9 | Odd One Out (справжнє чи вигадане хобі) → Reading (інтерв'ю екстремального прасувальника) → 📋 → Word Choice → Complete the Chat → Translate It → Roleplay Quest | Roleplay Quest «Hobby Fair» | — |
+| 10 | Speed Debate → Jigsaw Reading «Late Bloomers» → 📋 → Sorting → Rephrase → Sentence Builder → Mission Briefing | Mission Briefing «Passion Workshop: Noa» | late bloomers (реальні історії) |
+| 11 | True/False (vote, міфи про звички) → Reading (правило двох хвилин) → 📋 → Word Bank → Find the Mistake → Sentence Builder → Drama Event | Drama Event «30-Day Office Challenge» | — |
+| 12 | Debate Roulette → Reading (48 годин без телефона) → 📋 → Multiple Choice → Word Formation → Translate It → Hidden Role | Hidden Role «Digital Detox Retreat» | — |
+| 13 | Taboo (слова модулів 1–3) → Reading (лист менеджерки фестивалю) → 📋 → Correct the Mistake → Speed Match → Translate It → Roleplay Quest | Roleplay Quest «Festival Crew: Save the Weekend» (Alex, Sam, Jordan, Robin) | Dana (менеджерка) |
+| 14 | Sorting (професії: safe / at risk) → Reading (три кар'єрні плани) → 📋 → Word Choice → Complete the Chat → Translate It → Mission Briefing | Mission Briefing «Plan B: Help Charlie» | Elena, Marcus, Jin |
+| 15 | Multiple Choice (vote, справжній чи фейковий застосунок) → Reading (Startup Night) → 📋 → Fill the Gap → Find the Mistake → Sentence Builder → Elevator Pitch | Elevator Pitch «App Wars» | Priya, Tomás, Lea |
+| 16 | Use the Word (техніка вдома) → Predict & Verify (дивні новини про AI вдома) → 📋 → Correct the Mistake → Rephrase → Complete the Chat → Drama Event | Drama Event «The Smartest Flat in Town Has a Bad Day» (асистент HOMI) | — |
+| 17 | Swipe Battle (факти про винаходи) → Jigsaw Reading (мікрохвильовка, пеніцилін, стікери, чипси) → 📋 → Word Bank → Find the Mistake → Translate It → Hidden Role | Hidden Role «The Museum of Happy Accidents» (Jordan = фейк) | Spencer, Fleming, Silver і Fry, Crum |
+
+**Домашні (уроки 9–17):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–17 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 
