@@ -59,7 +59,7 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 9 | Weird Hobbies: Would You Try Extreme Ironing? | -ed / -ing adjectives + prepositions | L5.1 | L5 | ✅ |
+| 9 | Weird Hobbies, Serious Benefits: Would You Try Extreme Ironing? | -ed / -ing adjectives + prepositions | L5.1 | L5 | ✅ |
 | 10 | Find Your Passion: How People Discover What They Love | Verb + -ing / to-infinitive | G13.1 G13.2 G13.4 | нове (ідея з відео L5) | ✅ |
 | 11 | Small Changes, Big Results: Building Healthy Habits | the more…, the more; too / enough | G14.3 G14.6 | L11 (без теми зовнішності) | ✅ |
 | 12 | Nomophobia: Can You Survive Without Your Phone? | Quantifiers | G14.4 L5.3 | L19 | ✅ |
@@ -96,11 +96,11 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 26 | Small Talk at a Conference: Beyond the Weather | Question tags | F6.1 F6.2 (question tags — чекає коду) | L17 | ⬜ |
-| 27 | Could You Tell Me…? Asking Politely Without Sounding Rude | Indirect questions | G11.3 F4.2 (непрямі питання — частково через G11.3) | нове | ⬜ |
-| 28 | Office Gossip: Guess What She Told Me! | Reported speech (statements) | G11.1 G11.2 | нове | ⬜ |
-| 29 | You Won't Believe What Happened: Telling a Great Story | Past perfect + storytelling phrases | G5.1 F1.1 F1.3 | L33 | ⬜ |
-| 30 | **Checkpoint 2: Midway Quest 2** | Ревізія модулів 4–7 | — | L18, L24, L36 | ⬜ |
+| 26 | Small Talk at a Conference: Beyond the Weather | Question tags | F6.1 F6.2 G1.5 (question tags — чекає коду) | L17 | ✅ |
+| 27 | Could You Tell Me…? Asking Politely Without Sounding Rude | Indirect questions | G11.3 F4.2 | нове | ✅ |
+| 28 | Office Gossip: Guess What She Told Me! | Reported speech (statements) | G11.1 G11.2 | нове | ✅ |
+| 29 | You Won't Believe What Happened: Telling a Great Story | Past perfect + storytelling phrases | G5.1 G5.2 G5.3 F1.1 F1.3 | L33 | ✅ |
+| 30 | **Checkpoint 2** — Midway Quest 2: Startup Weekend – 48 Hours to Launch | Ревізія модулів 4–7 | G6.6 G12.1 G3.4 G7.1 G11.1 G11.3 G5.1 L6.1 (ревізія: вузли, які урок справді повторює) | L18, L24, L36 | ✅ |
 
 ### Module 8: Family & Growing Up
 
@@ -130,7 +130,7 @@
 | 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
 | 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
 
-## Деталі написаних уроків (1–25)
+## Деталі написаних уроків (1–30)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -149,13 +149,13 @@
 | 12 | Debate Roulette → Reading (48 годин без телефона) → 📋 → Multiple Choice → Word Formation → Translate It → Hidden Role | Hidden Role «Digital Detox Retreat» | — |
 | 13 | Taboo (слова модулів 1–3) → Reading (лист менеджерки фестивалю) → 📋 → Correct the Mistake → Speed Match → Translate It → Roleplay Quest | Roleplay Quest «Festival Crew: Save the Weekend» (Alex, Sam, Jordan, Robin) | Dana (менеджерка) |
 | 14 | Swipe Battle (професії; мітки Safe / At risk) → Reading (три кар'єрні плани) → 📋 → Word Choice → Complete the Chat → Translate It → Mission Briefing | Mission Briefing «Plan B: Help Charlie» | Elena, Marcus, Jin |
-| 15 | Multiple Choice (vote, справжній чи фейковий застосунок) → Reading (Startup Night) → 📋 → Fill the Gap → Find the Mistake → Sentence Builder → Elevator Pitch | Elevator Pitch «App Wars» | Priya, Tomás, Lea |
+| 15 | Multiple Choice (vote, справжні й вигадані історії стартапів) → Reading (Startup Night) → 📋 → Fill the Gap → Find the Mistake → Sentence Builder → Elevator Pitch | Elevator Pitch «App Wars» | Priya, Tomás, Lea |
 | 16 | Use the Word (техніка вдома) → Predict & Verify (дивні новини про AI вдома) → 📋 → Correct the Mistake → Rephrase → Complete the Chat → Drama Event | Drama Event «The Smartest Flat in Town Has a Bad Day» (асистент HOMI) | — |
 | 17 | Swipe Battle (факти про винаходи; мітки True / Not true) → Jigsaw Reading (мікрохвильовка, пеніцилін, стікери, чипси) → 📋 → Word Bank → Find the Mistake → Translate It → Hidden Role | Hidden Role «The Museum of Happy Accidents» (Jordan = фейк) | Spencer, Fleming, Silver і Fry, Crum |
 
 | 18 | Talk Time (великі зміни) → Reading (блог Кая: переїзд до Лісабона) → 📋 → Sorting (make / do / take / have) → Odd One Out → Translate It → Roleplay Quest | Roleplay Quest «Welcome to Riverton: Newcomers Night» (Alex, Sam, Jordan, Robin) | Kai |
 | 19 | Speaking Challenge (поворотні моменти) → Jigsaw Reading (Bethany Hamilton, J.K. Rowling, Steve Jobs) → 📋 → Find the Mistake → Rephrase (for / since) → Complete the Chat → Mission Briefing | Mission Briefing «Podcast 'Second Chances'» | реальні люди |
-| 20 | Swipe Battle (мітки Fact / Myth, факти про тварин) → Reading (чат Taylor і Jamie про пса Bruno) → 📋 → Correct the Mistake → Sentence Builder → Speed Match → Hidden Role | Hidden Role «Happy Paws Shelter» (Kim = прихований) | Taylor, Jamie |
+| 20 | Swipe Battle (мітки Fact / Myth, реальність власника тварини) → Reading (чат Taylor і Jamie про пса Bruno) → 📋 → Correct the Mistake → Sentence Builder → Speed Match → Hidden Role | Hidden Role «Happy Paws Shelter» (Kim = прихований) | Taylor, Jamie |
 | 21 | Speed Debate → Reading (цифровий кочівник Noa проти Sam, фаната офісу) → 📋 → Word Choice → Rephrase (unless / as long as) → Translate It → Drama Event | Drama Event «Big Decision at BrightBox» | Noa, Sam |
 
 | 22 | Video (YouTube Sz0o9clVQu8) → 📋 → Sorting (питання до підмета / до додатка) → Sentence Builder → Find the Mistake → Complete the Chat → Roleplay Quest | Roleplay Quest «Day One at PixelPeak» (Alex, Sam, Jordan, Robin) | — |
@@ -163,7 +163,15 @@
 | 24 | Odd One Out (гроші) → Reading (фінансовий щоденник Riley) → 📋 → Word Bank → Sentence Builder → Complete the Chat (видимий слід дії) → Elevator Pitch | Elevator Pitch «Money Makeover» | Riley |
 | 25 | Swipe Battle (мітки Millennials / Gen Z) → Jigsaw Reading (колонки Casey і Noa) → 📋 → Word Choice → Rephrase → Translate It → Drama Event | Drama Event «Live TV: The Great Generations Debate» | Casey, Noa |
 
-**Домашні (уроки 9–25):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–25 — `b1-image-prompts.md`.
+| 26 | True/False (vote, small talk у різних країнах) → Reading (5 правил нетворкінгу) → 📋 → Word Choice (question tags) → Sentence Builder (G1.5) → Complete the Chat → Hidden Role | Hidden Role «Coffee Break at FutureTech» (Robin = шпигун) | Sasha Lind |
+| 27 | Speed Match (пряме → ввічливе питання) → Reading (два листи Jamie) → 📋 → Correct the Mistake → Rephrase → Translate It → Roleplay Quest | Roleplay Quest «Mystery Guests at the Grand Aurora Hotel» | Jamie |
+| 28 | Taboo (офіс) → Reading (чат, з якого почалася чутка) → 📋 → Word Bank → Find the Mistake (say / tell) → Sentence Builder → Mission Briefing | Mission Briefing «Who Started the Rumour?» | Kim, Taylor, Riley, Casey, Noa |
+| 29 | Sequence (вірусна історія в аеропорту) → Reading (Charlie в Римі) → 📋 → Correct the Mistake → Rephrase → Complete the Chat → Drama Event | Drama Event «The Dinner Party Story Battle» | Charlie |
+| 30 | Swipe Battle (Correct / Wrong, граматика модулів 4–7) → Reading (лист організатора Startup Weekend) → 📋 → Correct the Mistake → Complete the Chat → Translate It → Roleplay Quest | Roleplay Quest «One Hour Before the Final Pitch» | Noa |
+
+**Дорослий тон (26.12, Сергій: «дорослий, але цікавий»):** урок 9 отримав кут «хобі проти вигорання» (новий заголовок, клуб метання сокир замість равликових перегонів); у 15 — історії реальних стартапів замість фейкових застосунків; у 16 — витік з камери замість 40 піц; у 17 — правдоподібні робочі винаходи; у 20 — реальність власника тварини замість фактів про золоту рибку. Далі: робота, гроші, стосунки, рішення — без «мультяшних» сюжетів.
+
+**Домашні (уроки 9–30):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–30 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 
