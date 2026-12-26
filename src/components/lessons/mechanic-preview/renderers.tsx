@@ -19,6 +19,9 @@ import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/
 import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
 import type { TranslateItItem } from '@/lib/mechanics/translate-it/types'
 import type { LabelItItem } from '@/lib/mechanics/label-it/types'
+import type { CompleteChatItem } from '@/lib/mechanics/complete-chat/types'
+import { readChat } from '@/lib/mechanics/complete-chat/core'
+import { ChatView } from '@/lib/mechanics/complete-chat/chat-view'
 import { labelItPictures } from '@/lib/mechanics/label-it/core'
 import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
@@ -519,6 +522,31 @@ function UseTheWord({ items }: RendererProps) {
   )
 }
 
+function CompleteChat({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as CompleteChatItem)
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {rows.map((r, i) => (
+        <li key={i} className="space-y-2">
+          <ChatView dark={false} chat={readChat(r.chat)} />
+          {Array.isArray(r.options) ? (
+            <ul className="space-y-1 text-sm">
+              {r.options.map((o, k) => (
+                <li key={k} className={!hideAnswers && k === r.correctIndex ? 'text-emerald-700 font-medium' : 'text-slate-600'}>
+                  {!hideAnswers && k === r.correctIndex ? '✓ ' : '• '}{o}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-slate-500">Students write the reply{hideAnswers ? '' : <>: <span className="text-emerald-700 font-medium">{displayAnswer(r.answer ?? '')}</span></>}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function LabelIt({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as LabelItItem)
   if (!rows.length) return <EmptyNote />
@@ -951,6 +979,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   sentence_builder: SentenceBuilder,
   translate_it: TranslateIt,
   label_it: LabelIt,
+  complete_chat: CompleteChat,
   listen_type: ListenType,
   listen_quiz: ListenQuiz,
   listen_choose: ListenChoose,

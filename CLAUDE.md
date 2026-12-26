@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Complete the Chat, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -1082,6 +1082,25 @@ the trial card (`#trial`) while there is no request.
   Quiz clip's first question (shown with all its questions — the live panel
   looks back to `clip_start`, tests use `clipStarts`). Editor
   `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
+
+## Complete the Chat (plan stage 12г, 153, owner 2026-12-26)
+- `complete_chat` (Knowledge Check, individual): a short messenger chat
+  (`ChatView`, `complete-chat/chat-view.tsx`: others left with the name,
+  the student's own «You» messages right); the student gives the next
+  reply — picks it (`options` + `correctIndex`, shuffled per student) or
+  writes it (`answer`, alternatives with "/"; only for short set replies —
+  free answers can't be graded). Item `{ chat: [{ name, text, me? }],
+  options, correctIndex }` or `{ chat, answer }`. Line `Name: msg / You:
+  msg / Name: msg | *right | wrong` or `… | write: reply`
+  (`parseCompleteChatLine`, tested).
+- Graded: choice === correctIndex, or `isListenTypeCorrect` for the
+  written reply (answer `{ choice, text? }`); recognition evidence, in
+  `RECORDED_MECHANICS`, `PRACTICE_KIND` and the report's typed answers.
+  Live: `CompleteChatPlayerPanel` / `CompleteChatHostPanel`; the live pages
+  map `chat` and `answer`. Tests / homework: the chat + shuffled `choices`
+  with stored index, never the right reply (tested). Editor
+  (`complete-chat/ContentEditor.tsx`, «What students see» next to it),
+  preview, host tip, Teaching Lab.
 
 ## Label It (plan stage 12в, 152, owner 2026-12-26)
 - `label_it` (Knowledge Check, individual): one picture, numbered points;

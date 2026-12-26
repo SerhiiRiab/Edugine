@@ -29,6 +29,7 @@ import { sentenceBuilderDefinition } from './sentence-builder'
 import { listenTypeDefinition } from './listen-type'
 import { translateItDefinition } from './translate-it'
 import { labelItDefinition } from './label-it'
+import { completeChatDefinition } from './complete-chat'
 import { listenQuizDefinition } from './listen-quiz'
 import { listenChooseDefinition } from './listen-choose'
 import { listenMatchDefinition } from './listen-match'
@@ -67,6 +68,7 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   listen_type:        listenTypeDefinition        as MechanicDefinition,
   translate_it:       translateItDefinition       as MechanicDefinition,
   label_it:           labelItDefinition           as MechanicDefinition,
+  complete_chat:      completeChatDefinition      as MechanicDefinition,
   listen_quiz:        listenQuizDefinition        as MechanicDefinition,
   listen_choose:      listenChooseDefinition      as MechanicDefinition,
   listen_match:       listenMatchDefinition       as MechanicDefinition,

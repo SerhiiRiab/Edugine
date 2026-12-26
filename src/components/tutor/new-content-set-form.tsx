@@ -9,7 +9,7 @@ import {
   PencilRuler, Library, ToggleLeft, Gamepad2,
   Sparkles, Ban, ArrowUpRight, Puzzle,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick, Headphones, Languages, Tags,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { createContentSet } from '@/lib/actions/content-sets'
@@ -40,6 +40,7 @@ const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   sentence_builder: Blocks,
   translate_it: Languages,
   label_it: Tags,
+  complete_chat: MessagesSquare,
   listen_type: Headphones,
   listen_quiz: Headphones,
   listen_choose: Headphones,

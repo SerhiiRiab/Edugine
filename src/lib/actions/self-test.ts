@@ -158,6 +158,9 @@ function validAnswer(a: ItemAnswer): boolean {
       return a.choice === null || (typeof a.choice === 'string' && a.choice.length <= 64)
     case 'true_false':
       return a.value === null || typeof a.value === 'boolean'
+    case 'complete_chat':
+      return (a.choice === null || (Number.isInteger(a.choice) && a.choice >= 0 && a.choice < 50))
+        && (a.text === undefined || (typeof a.text === 'string' && a.text.length <= 1000))
     case 'listen_quiz':
     case 'listen_choose':
       return a.choice === null || (Number.isInteger(a.choice) && a.choice >= 0 && a.choice < 6)

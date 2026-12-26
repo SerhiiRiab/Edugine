@@ -1,4 +1,5 @@
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
+import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 // Homework (stage 5, 137; user stories У7 / В8). Pure rules, tested.
 // A tutor assigns a lesson to a student or a group; each student does it
@@ -80,6 +81,11 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return sourceText(data.source)
     case 'label_it':
       return 'Що на картинці під номером?'
+    case 'complete_chat': {
+      const chat = readChat(data.chat)
+      const last = chat[chat.length - 1]
+      return last ? `${last.name}: ${last.text}` : ''
+    }
     case 'listen_quiz':
       return String(data.question ?? '')
     case 'listen_choose':
@@ -110,6 +116,10 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
     case 'translate_it':
     case 'label_it':
       return displayAnswer(String(data.text ?? ''))
+    case 'complete_chat':
+      return Array.isArray(data.options)
+        ? String(data.options[Number(data.correctIndex)] ?? '')
+        : displayAnswer(String(data.answer ?? ''))
     case 'listen_quiz':
     case 'listen_choose':
       return String((Array.isArray(data.options) ? data.options : [])[Number(data.correctIndex)] ?? '')
@@ -143,6 +153,10 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
     case 'translate_it':
     case 'label_it':
       return answer.text.trim() || '—'
+    case 'complete_chat':
+      return answer.choice !== null
+        ? String((Array.isArray(data.options) ? data.options : [])[answer.choice] ?? '—')
+        : (answer.text ?? '').trim() || '—'
     case 'find_the_mistake':
       return answer.word === null ? '—' : findTheMistakeWords(String(data.incorrect ?? ''))[answer.word] ?? '—'
     case 'true_false':

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { labelPoint } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { createClient } from '@/lib/supabase/server'
@@ -129,6 +130,8 @@ export default async function PlayPage({ params }: Props) {
             tiles: i.data.tiles as boolean | undefined,
             source: sourceText(i.data.source) || undefined,
             label_point: labelPoint(i.data),
+            chat: Array.isArray(i.data.chat) ? readChat(i.data.chat) : undefined,
+            answer: typeof i.data.answer === 'string' ? i.data.answer : undefined,
             image_url: i.data.image_url as string | undefined,
             match: i.data.match as string | undefined,
             task: i.data.task as string | undefined,
@@ -203,6 +206,8 @@ export default async function PlayPage({ params }: Props) {
       tiles: d.tiles as boolean | undefined,
       source: sourceText(d.source) || undefined,
       label_point: labelPoint(d),
+      chat: Array.isArray(d.chat) ? readChat(d.chat) : undefined,
+      answer: typeof d.answer === 'string' ? d.answer : undefined,
       image_url: d.image_url as string | undefined,
       match: d.match as string | undefined,
       task: d.task as string | undefined,

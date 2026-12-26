@@ -242,6 +242,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Correct sentence | extra words, comma-separated | Prompt (optional)'],
   },
   {
+    slug: 'complete-the-chat',
+    name: 'Complete the Chat',
+    description: 'A short messenger chat stops mid-conversation: students give the next reply. They pick the most natural one from options — or write it themselves.',
+    category: 'speaking',
+    emoji: '💬',
+    howItWorks: [
+      'Each student sees a short chat, like in a messenger',
+      'They pick the best next reply from 2–6 options (the others are wrong, rude or unnatural) — or write it',
+      'Their reply appears in the chat, green or red; the best reply is shown',
+      'The teacher sees every student\'s replies and discusses the tricky ones',
+    ],
+    bestFor: ['Functional language (offers, requests, apologies)', 'Natural responses', 'Register: polite vs too direct', 'Homework practice'],
+    example: 'Sam: Fancy a film tonight? → ✓ Sounds great! What time? · ✗ Yes, I fancy. · ✗ No, I am not free tonight free.',
+    bulkFormat: ['Name: message / You: message / Name: message | *right reply | wrong reply | wrong reply', 'Name: message | write: the reply (other accepted replies after /)'],
+  },
+  {
     slug: 'label-it',
     name: 'Label It',
     description: 'One picture, numbered points: students name each point — pick the word from a bank or type it. A kitchen, a station, a body, an office: one picture gives a whole set of words.',

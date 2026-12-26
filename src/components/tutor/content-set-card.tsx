@@ -7,7 +7,7 @@ import {
   MoreHorizontal, Edit2, Copy, Trash2, BookOpen, Clock, Target, Zap, PenLine, Mic, Mic2, MessageCircle, Theater,
   Clapperboard, CheckSquare, ListChecks, PencilRuler, Library, ToggleLeft, Gamepad2, Sparkles, Ban, ArrowUpRight, Puzzle, Search, Presentation,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick, Headphones, Languages, Tags,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -125,6 +125,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Label It',
     Icon: Tags,
     classes: 'bg-amber-100 text-amber-700 border-amber-200',
+  },
+  complete_chat: {
+    label: 'Complete the Chat',
+    Icon: MessagesSquare,
+    classes: 'bg-sky-100 text-sky-700 border-sky-200',
   },
   listen_type: {
     label: 'Listen & Type',

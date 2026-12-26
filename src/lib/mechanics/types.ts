@@ -36,6 +36,7 @@ export type MechanicId =
   | 'listen_type'
   | 'translate_it'
   | 'label_it'
+  | 'complete_chat'
   | 'listen_quiz'
   | 'listen_choose'
   | 'listen_match'

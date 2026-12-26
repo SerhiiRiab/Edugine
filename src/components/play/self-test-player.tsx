@@ -1,6 +1,7 @@
 'use client'
 
 import { AudioPlayButton } from '@/components/play/audio-play-button'
+import { ChatView } from '@/lib/mechanics/complete-chat/chat-view'
 import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -51,6 +52,7 @@ const INSTRUCTIONS: Record<string, string> = {
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
   listen_type: 'Прослухайте й запишіть, що почули.',
+  complete_chat: 'Прочитайте переписку й оберіть найкращу наступну відповідь.',
   label_it: 'Оберіть слово для номера, що блимає на картинці.',
   translate_it: 'Перекладіть англійською: складіть речення з плиток. Деякі плитки зайві.',
   listen_quiz: 'Прослухайте запис і оберіть відповідь.',
@@ -62,6 +64,7 @@ const INSTRUCTIONS: Record<string, string> = {
  *  test a word choice (do/make a favour) have none on purpose. */
 function instructionFor(mechanicId: string, item: SelfTestItem | undefined): string {
   const base = INSTRUCTIONS[mechanicId] ?? ''
+  if (mechanicId === 'complete_chat' && !item?.choices) return 'Прочитайте переписку й напишіть наступну відповідь англійською.'
   if (mechanicId === 'label_it' && !item?.bank) return 'Напишіть англійською слово для номера, що блимає на картинці.'
   if (mechanicId === 'translate_it' && !item?.tiles) return 'Перекладіть речення англійською й напишіть його.'
   if (mechanicId === 'listen_type' && item?.tiles) return 'Прослухайте й складіть фразу з плиток. Деякі плитки зайві.'
@@ -479,6 +482,10 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'sentence_builder', text: skip ? '' : built.map(i => item.tiles?.[i] ?? '').join(' ') }
       case 'listen_type':
         return { mechanic: 'listen_type', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
+      case 'complete_chat':
+        return item.choices
+          ? { mechanic: 'complete_chat', choice: skip ? null : choice }
+          : { mechanic: 'complete_chat', choice: null, text: skip ? '' : fixed }
       case 'label_it':
         return { mechanic: 'label_it', text: skip ? '' : item.bank ? (picked ?? '') : fixed }
       case 'translate_it':
@@ -537,6 +544,33 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
                 maxLength={300}
                 placeholder="Що ви почули?"
                 aria-label="Що ви почули"
+                className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
+              />
+            )}
+          </div>
+        ) : mechanicId === 'complete_chat' ? (
+          <div className="space-y-4">
+            <ChatView chat={item.chat ?? []} reply={{ text: item.choices ? (item.choices.find(c => c.index === choice)?.text ?? '') : fixed }} />
+            {item.choices ? (
+              <div className="grid gap-2">
+                {item.choices.map(c => (
+                  <button key={c.index} type="button" onClick={() => setChoice(c.index)}
+                    className={`text-left rounded-xl border-2 px-4 py-3 text-base transition-colors ${
+                      choice === c.index ? 'border-violet-400 bg-violet-500/15 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
+                    }`}>
+                    {c.text}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <input
+                {...NOOP_INPUT}
+                value={fixed}
+                onChange={e => setFixed(e.target.value)}
+                onKeyDown={onEnter}
+                maxLength={300}
+                placeholder="Ваша відповідь англійською…"
+                aria-label="Ваша відповідь"
                 className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
               />
             )}
