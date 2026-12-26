@@ -580,7 +580,8 @@ the trial card (`#trial`) while there is no request.
   `PlayerView.handlePanelComplete`; `bindAudioUnlock` there too. The student
   mutes with `PlayerSoundToggle` (bottom left). **Never** on the host's
   screen (it is often shared on Zoom), in the map test or in homework (they
-  don't show right / wrong while answering). A new individual panel that
+  don't show right / wrong while answering) — homework only gets a neutral
+  `playFinish(null)` after «Завершити домашнє» (`SelfTestPlayer.finish`). A new individual panel that
   doesn't use `useIndividualQuiz` calls `playAnswer` itself.
 
 ## Live lesson tips for the host (117)
