@@ -29,7 +29,7 @@ export function lessonImageOwner(url: string): string {
 
 /** Listening activities can show a picture with a recording / phrase
  *  (content_items.data.image_url; Listening Quiz: on the clip's first question). */
-export const ITEM_IMAGE_MECHANICS = new Set(['listen_quiz', 'listen_choose'])
+export const ITEM_IMAGE_MECHANICS = new Set(['listen_quiz', 'listen_choose', 'label_it'])
 
 // ── Scene image visibility ───────────────────────────────────────────────────
 

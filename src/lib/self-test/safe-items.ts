@@ -1,4 +1,5 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { pointOf } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
@@ -41,8 +42,13 @@ export interface SelfTestItem {
   choices?: Array<{ index: number; text: string }>
   /** Listening Quiz: the first question of its recording (it plays by itself only then). */
   clip_first?: boolean
-  /** Listening Quiz / Listen & Choose: the picture of the recording. */
+  /** Listening Quiz / Listen & Choose: the picture of the recording. Label It: the picture. */
   image_url?: string
+  /** Label It: every point of the picture, and which one this item asks (1-based). */
+  points?: Array<{ x: number; y: number }>
+  point?: number
+  /** Label It (pick version): the picture's word bank, shuffled (which word is right stays on the server). */
+  bank?: string[]
 }
 
 export interface SelfTestText {
@@ -100,6 +106,25 @@ export function toSelfTestActivity(
       mechanic_id: mechanicId,
       items: items.map(({ id, data }) => ({ id, front: String(data.front ?? '') })),
       meanings: shuffled(items.map(({ id, data }) => ({ token: tokenFor(id), text: String(data.back ?? '') }))),
+    }
+  }
+
+  if (mechanicId === 'label_it') {
+    const datas = items.map(i => i.data)
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: items.map(({ id }, n) => {
+        const at = pointOf(datas, n)
+        if (!at) return { id }
+        const pic = at.picture
+        const points = pic.items.map(d => ({ x: Number(d.x), y: Number(d.y) }))
+        return {
+          id, points, point: at.number,
+          ...(pic.image_url ? { image_url: pic.image_url } : {}),
+          ...(pic.type ? {} : { bank: shuffled(pic.bank) }),
+        }
+      }),
     }
   }
 

@@ -35,6 +35,7 @@ import { FillTheGapPlayerPanel } from '@/lib/mechanics/fill-the-gap/PlayerCompon
 import { SentenceBuilderPlayerPanel } from '@/lib/mechanics/sentence-builder/PlayerComponent'
 import { ListenTypePlayerPanel } from '@/lib/mechanics/listen-type/PlayerComponent'
 import { TranslateItPlayerPanel } from '@/lib/mechanics/translate-it/PlayerComponent'
+import { LabelItPlayerPanel } from '@/lib/mechanics/label-it/PlayerComponent'
 import { ListenQuizPlayerPanel } from '@/lib/mechanics/listen-quiz/PlayerComponent'
 import { ListenMatchPlayerPanel } from '@/lib/mechanics/listen-match/PlayerComponent'
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
@@ -168,6 +169,8 @@ interface CardItem {
   // Sentence Builder
   extras?: string[]
   prompt?: string
+  // Label It: the point (text = the word; image_url / extras on a picture's first point)
+  label_point?: { x: number; y: number; new_picture?: boolean; type?: boolean }
   // Translate It: the sentence in the student's language (text = the English)
   source?: string
   // Listen & Type (text = the phrase)
@@ -1616,6 +1619,23 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
             />
           )}
 
+          {/* Label It */}
+          {currentMechanicId === 'label_it' && participantId && (
+            <LabelItPlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+              items={currentItems.filter(i => i.label_point).map(i => ({ id: i.id, text: i.text ?? '', ...i.label_point!, image_url: i.image_url, extras: i.extras }))}
+            />
+          )}
+
           {/* Translate It */}
           {currentMechanicId === 'translate_it' && participantId && (
             <TranslateItPlayerPanel
@@ -2186,7 +2206,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

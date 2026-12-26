@@ -18,6 +18,9 @@ import type { FillTheGapItem } from '@/lib/mechanics/fill-the-gap/types'
 import type { CorrectTheMistakeItem } from '@/lib/mechanics/correct-the-mistake/types'
 import type { SentenceBuilderItem } from '@/lib/mechanics/sentence-builder/types'
 import type { TranslateItItem } from '@/lib/mechanics/translate-it/types'
+import type { LabelItItem } from '@/lib/mechanics/label-it/types'
+import { labelItPictures } from '@/lib/mechanics/label-it/core'
+import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import type { ListenTypeItem } from '@/lib/mechanics/listen-type/types'
 import { isLessonImageUrl } from '@/lib/lesson-images'
@@ -516,6 +519,34 @@ function UseTheWord({ items }: RendererProps) {
   )
 }
 
+function LabelIt({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as LabelItItem)
+  if (!rows.length) return <EmptyNote />
+  const pictures = labelItPictures(rows)
+  return (
+    <div className="space-y-4">
+      {pictures.map(pic => (
+        <div key={pic.start} className="space-y-2">
+          <div className="max-w-xl">
+            <LabelPicture dark={false} imageUrl={pic.image_url} points={pic.items}
+              labels={hideAnswers ? undefined : pic.items.map(i => displayAnswer(i.text))} />
+          </div>
+          <p className="text-xs text-slate-500">
+            {pic.type ? 'Students type the word for each number.' : 'Students pick the word for each number from the bank:'}
+          </p>
+          {!pic.type && (
+            <div className="flex flex-wrap gap-1.5">
+              {previewShuffle(pic.bank, pic.start + 1).map(w => (
+                <span key={w} className="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-sm">{w}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function TranslateIt({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as TranslateItItem)
   if (!rows.length) return <EmptyNote />
@@ -919,6 +950,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   find_the_mistake: FindTheMistake,
   sentence_builder: SentenceBuilder,
   translate_it: TranslateIt,
+  label_it: LabelIt,
   listen_type: ListenType,
   listen_quiz: ListenQuiz,
   listen_choose: ListenChoose,

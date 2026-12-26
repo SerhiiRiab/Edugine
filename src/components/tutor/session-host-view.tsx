@@ -53,6 +53,7 @@ import { FillTheGapIndividualHostPanel } from '@/lib/mechanics/fill-the-gap/Host
 import { SentenceBuilderHostPanel } from '@/lib/mechanics/sentence-builder/HostComponent'
 import { ListenTypeHostPanel } from '@/lib/mechanics/listen-type/HostComponent'
 import { TranslateItHostPanel } from '@/lib/mechanics/translate-it/HostComponent'
+import { LabelItHostPanel } from '@/lib/mechanics/label-it/HostComponent'
 import { ListenQuizHostPanel, sheetBlocks } from '@/lib/mechanics/listen-quiz/HostComponent'
 import { ListeningStudentPreview } from '@/lib/mechanics/listen-quiz/listening-sheet'
 import { displayAnswer } from '@/lib/self-test/grading'
@@ -237,6 +238,8 @@ interface CardItem {
   blanks?: Array<{ answer: string; options?: string[] }>
   // Sentence Builder
   prompt?: string
+  // Label It: the point (text = the word)
+  label_point?: { x: number; y: number; new_picture?: boolean; type?: boolean }
   // Translate It: the sentence in the students' language
   source?: string
   extras?: string[]
@@ -411,6 +414,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   correct_the_mistake:'Correct the Mistake',
   sentence_builder:   'Sentence Builder',
   translate_it:       'Translate It',
+  label_it:           'Label It',
   listen_type:        'Listen & Type',
   listen_quiz:        'Listening Quiz',
   listen_choose:      'Listen & Choose',
@@ -5109,6 +5113,19 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── LISTEN & TYPE — what each student heard and typed ──────── */}
+            {currentMechanicId === 'label_it' && (
+              <LabelItHostPanel
+                participants={participants}
+                items={currentActivityItems.filter(i => i.label_point).map(i => ({ id: i.id, text: i.text ?? '', ...i.label_point!, image_url: i.image_url, extras: i.extras }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
             {currentMechanicId === 'translate_it' && (
               <TranslateItHostPanel
                 participants={participants}
@@ -5686,7 +5703,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

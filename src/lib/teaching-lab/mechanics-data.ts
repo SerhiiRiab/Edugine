@@ -242,6 +242,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['Correct sentence | extra words, comma-separated | Prompt (optional)'],
   },
   {
+    slug: 'label-it',
+    name: 'Label It',
+    description: 'One picture, numbered points: students name each point — pick the word from a bank or type it. A kitchen, a station, a body, an office: one picture gives a whole set of words.',
+    category: 'vocabulary',
+    emoji: '🏷️',
+    howItWorks: [
+      'Students see the picture with numbered points; one point pulses at a time',
+      'They pick its word from the bank (the picture\'s words plus extra ones), or type it in the harder version',
+      'Capitals don\'t count; the right word is shown after they check',
+      'The teacher sees the picture with every answer and each student\'s words',
+    ],
+    bestFor: ['Topic vocabulary (home, travel, body, office)', 'Concrete nouns', 'Spelling (typed version)', 'Homework practice'],
+    example: 'A kitchen with 8 points → 1 kettle, 2 sink, 3 fridge… (bank: kettle · sink · fridge · oven · spoon…)',
+    bulkFormat: ['word (alternatives after /) | x, y — the point in % from the top-left corner | new (starts a new picture, optional) | type (optional) | extra: word, word (optional)'],
+  },
+  {
     slug: 'translate-it',
     name: 'Translate It',
     description: 'Students see a sentence in their own language and build it in English from word tiles — or type it. Extra tiles make them think about the grammar, not just the words.',

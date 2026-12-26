@@ -35,6 +35,7 @@ export type MechanicId =
   | 'find_the_mistake'
   | 'listen_type'
   | 'translate_it'
+  | 'label_it'
   | 'listen_quiz'
   | 'listen_choose'
   | 'listen_match'

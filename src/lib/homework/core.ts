@@ -78,6 +78,8 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return 'Прослухайте й запишіть'
     case 'translate_it':
       return sourceText(data.source)
+    case 'label_it':
+      return 'Що на картинці під номером?'
     case 'listen_quiz':
       return String(data.question ?? '')
     case 'listen_choose':
@@ -106,6 +108,7 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
       return displayAnswer(String(data.sentence ?? ''))
     case 'listen_type':
     case 'translate_it':
+    case 'label_it':
       return displayAnswer(String(data.text ?? ''))
     case 'listen_quiz':
     case 'listen_choose':
@@ -138,6 +141,7 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
     case 'sentence_builder':
     case 'listen_type':
     case 'translate_it':
+    case 'label_it':
       return answer.text.trim() || '—'
     case 'find_the_mistake':
       return answer.word === null ? '—' : findTheMistakeWords(String(data.incorrect ?? ''))[answer.word] ?? '—'

@@ -79,6 +79,7 @@ export const MECHANIC_TO_CATEGORIES: Record<string, SkillCategoryId[]> = {
   correct_the_mistake:   ['knowledge-check'],
   sentence_builder:      ['knowledge-check'],
   translate_it:          ['knowledge-check'],
+  label_it:              ['knowledge-check'],
   find_the_mistake:      ['knowledge-check'],
   speed_match:           ['knowledge-check'],
   word_cards:            ['knowledge-check'],
