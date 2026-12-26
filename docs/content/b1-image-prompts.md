@@ -1,4 +1,4 @@
-# B1 «Life Happens in English» — промпти картинок (уроки 9–21)
+# B1 «Life Happens in English» — промпти картинок (уроки 9–25)
 
 Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
 або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
@@ -83,3 +83,27 @@
 **COVER.** Scene: On a shaded wooden terrace of a beach café, a 27-year-old woman of Southeast Asian heritage with a sleek dark bob, in a loose white linen shirt and sunglasses pushed up on her head, works on a laptop with a generic design and no logo, turning towards the camera with an amused half-smile as a sea breeze lifts her papers; turquoise sea softly blurred behind her.
 
 **SCENE — Drama Event «Big Decision at BrightBox».** Scene: A modern meeting room in a half-empty office with tall windows: a long table with laptops, coffee cups and sticky notes (no text), a large screen showing an abstract chart, a moving box in the corner; a team of young adults in smart-casual clothes debate around the table, one standing and pointing at the screen, others listening with crossed arms or nodding.
+
+## 22. Millennials at Work: The Training Video Nobody Asked For
+
+**COVER.** Scene: In a bright modern open-plan office, a 33-year-old woman with a curly auburn top-knot and round tortoiseshell glasses, in a mustard cardigan over a striped shirt, sits on an office chair holding a coffee cup and a generic phone, raising her eyebrows with an amused, unimpressed smile at a laptop showing an abstract blurred video frame; colleagues softly blurred behind her.
+
+**SCENE — Roleplay Quest «Day One at PixelPeak».** Scene: A small, stylish meeting room at a design agency: a round table with laptops, a printed mood board of colour swatches, sticky notes with no readable text and four cups of coffee; four colleagues of clearly different ages (early 20s to early 60s) in smart-casual outfits sit around it, one explaining something on a tablet, the others leaning in, friendly but slightly awkward first-day energy, daylight.
+
+## 23. Too Old for This Job? Ageism at Work
+
+**COVER.** Scene: In a modern tech office, a 58-year-old person with short silver hair and a neat grey beard, in a navy merino sweater with rolled sleeves, sits at a desk with two screens showing abstract blurred code, laughing as a 26-year-old colleague with a buzz cut and an oversized green hoodie leans over to point at the screen; plants and soft daylight in the background.
+
+**SCENE — Mission Briefing «The Hiring Panel».** Scene: A clean, light meeting room at a bike-sharing company: a long table with three candidate folders (no readable text), laptops, a jug of water and glasses, a city bike leaning against the glass wall; a mixed panel of four young adults and middle-aged colleagues discuss, one tapping a folder, another thinking with a hand on the chin, natural daylight.
+
+## 24. Living Paycheck to Paycheck: Gen Z and Money
+
+**COVER.** Scene: At a small kitchen table in a shared flat, a 24-year-old man with a messy black fringe and light-brown skin, in a faded lilac sweatshirt, holds a generic smartphone with a banking app showing an abstract chart (no readable numbers), looking at it with a wry, half-shocked smile; a pile of takeaway boxes and a jar with a few coins next to him, cool morning light.
+
+**SCENE — Elevator Pitch «Money Makeover».** Scene: A cosy community room set up for a young people's money workshop: a few chairs facing a small standing table with a laptop, a whiteboard with simple drawn icons of coins and arrows (no text), mugs of tea; young adults in casual clothes wait for their turn to speak, one standing up mid-pitch with lively hand gestures, others smiling and taking notes.
+
+## 25. Gen Z vs Millennials: Who Has It Harder?
+
+**COVER.** Scene: In a minimalist café, a 37-year-old man with a short beard and a denim shirt and a 21-year-old woman with bleached cropped hair, silver ear cuffs and an oversized black blazer sit opposite each other at a small table with coffee and juice, both mid-laugh in a friendly argument, each holding up a generic smartphone towards the other; muted neutral colours, soft daylight.
+
+**SCENE — Drama Event «Live TV: The Great Generations Debate».** Scene: A modern TV studio set: two low curved sofas facing each other, a host's stool between them, studio lights and cameras at the edges, a large screen with abstract shapes behind; two mixed-age teams of guests in smart-casual outfits lean forward, gesturing and smiling, in a lively but friendly debate.

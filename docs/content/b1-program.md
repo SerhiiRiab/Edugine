@@ -87,10 +87,10 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 22 | Millennials at Work: The Training Video Nobody Asked For | Subject vs object questions | G1.5 G2.3 (питання до підмета — чекає коду) | L13 (YouTube Sz0o9clVQu8) | ⬜ |
-| 23 | Too Old for This Job? Ageism at Work | used to / be used to / get used to | G2.5 G13.4 | L14 | ⬜ |
-| 24 | Living Paycheck to Paycheck: Gen Z and Money | Present perfect continuous | G4.1 G4.3 | L15 | ⬜ |
-| 25 | Gen Z vs Millennials: Who Has It Harder? | whereas, while, on the other hand, both…and | L6.1 L6.3 | L16 | ⬜ |
+| 22 | Millennials at Work: The Training Video Nobody Asked For | Subject vs object questions | G1.5 G2.3 (питання до підмета — чекає коду) | L13 (YouTube Sz0o9clVQu8) | ✅ |
+| 23 | Too Old for This Job? Ageism at Work | used to / be used to / get used to | G2.5 G13.4 | L14 | ✅ |
+| 24 | Living Paycheck to Paycheck: Gen Z and Money | Present perfect continuous | G4.1 G4.2 G4.3 | L15 | ✅ |
+| 25 | Gen Z vs Millennials: Who Has It Harder? | whereas, while, on the other hand, both…and | L6.1 L6.3 | L16 | ✅ |
 
 ### Module 7: People Skills
 
@@ -130,7 +130,7 @@
 | 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
 | 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
 
-## Деталі написаних уроків (1–21)
+## Деталі написаних уроків (1–25)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -158,7 +158,12 @@
 | 20 | Swipe Battle (мітки Fact / Myth, факти про тварин) → Reading (чат Taylor і Jamie про пса Bruno) → 📋 → Correct the Mistake → Sentence Builder → Speed Match → Hidden Role | Hidden Role «Happy Paws Shelter» (Kim = прихований) | Taylor, Jamie |
 | 21 | Speed Debate → Reading (цифровий кочівник Noa проти Sam, фаната офісу) → 📋 → Word Choice → Rephrase (unless / as long as) → Translate It → Drama Event | Drama Event «Big Decision at BrightBox» | Noa, Sam |
 
-**Домашні (уроки 9–21):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–21 — `b1-image-prompts.md`.
+| 22 | Video (YouTube Sz0o9clVQu8) → 📋 → Sorting (питання до підмета / до додатка) → Sentence Builder → Find the Mistake → Complete the Chat → Roleplay Quest | Roleplay Quest «Day One at PixelPeak» (Alex, Sam, Jordan, Robin) | — |
+| 23 | Debate Roulette → Reading (Morgan: з листоноші в програмісти) → 📋 → Rephrase (used to) → Correct the Mistake (be / get used to) → Translate It → Mission Briefing | Mission Briefing «The Hiring Panel» | Morgan |
+| 24 | Odd One Out (гроші) → Reading (фінансовий щоденник Riley) → 📋 → Word Bank → Sentence Builder → Complete the Chat (видимий слід дії) → Elevator Pitch | Elevator Pitch «Money Makeover» | Riley |
+| 25 | Swipe Battle (мітки Millennials / Gen Z) → Jigsaw Reading (колонки Casey і Noa) → 📋 → Word Choice → Rephrase → Translate It → Drama Event | Drama Event «Live TV: The Great Generations Debate» | Casey, Noa |
+
+**Домашні (уроки 9–25):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–25 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 
