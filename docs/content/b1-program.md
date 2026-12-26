@@ -2,7 +2,7 @@
 
 *Копія документа власника, покладена в репозиторій 2026-12-15, щоб сесії Claude мали її під рукою. Уроки 1–8 є на платформі, Map codes проставлено (урок 8 — приватна чернетка; в ньому лист A підписано Sam, а не Lena: у сюжеті два покупці). Інші документи, на які посилається програма: `visual-style-guide.md`, `new-mechanics.md` (у цій теці), `../lesson-codes.md`, `../lesson-import.md`.*
 
-Оновлено: 2026-12-26. Статус: **написано всі 43 уроки** (модулі 1–10 закрито).
+Оновлено: 2026-12-26. Статус: **написано всі 43 уроки** (модулі 1–10 закрито) + 4 бонусні уроки (44–47).
 
 ## Про програму
 
@@ -130,7 +130,18 @@
 | 42 | Missed Opportunities: They Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ✅ |
 | 43 | **Final Quest: The B1 Life Challenge – One Year Later** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — (змішана ревізія) | L42 | ✅ |
 
-## Деталі написаних уроків (1–43)
+### Bonus: Work & Real Life
+
+Окремий модуль поза основною послідовністю: вчитель бере урок, коли групі потрібна ця тема. Уроки закривають вміння, яких курс не тренував.
+
+| # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
+|---|---|---|---|---|---|
+| 44 | You're on Mute!: Surviving Online Calls and Work Emails | фрази для дзвінків, ввічливі листи, непрямі питання, Would you mind + -ing | F11.1 W2.1 W2.4 G11.3 G13.1 | нове | ✅ |
+| 45 | The Lost Laptop: Whose Is It and Who Picked It Up? | whose, фразові дієслова офісу й стосунків | G12.2 L4.1 L4.3 L4.4 | нове | ✅ |
+| 46 | Unbelievable, Unforgettable, Unacceptable: Hotel Reviews That Went Viral | un- / dis- / in- / im-, -ment, сполучення слів | L5.4 L5.3 L3.5 | нове | ✅ |
+| 47 | The Longest Read: The Man Who Sold the Eiffel Tower | довгий текст без словника (486 слів), значення з контексту, however / despite, I think / I'm thinking | R1.5 R1.3 L6.2 L6.3 G1.6 | нове | ✅ |
+
+## Деталі написаних уроків (1–47)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -183,6 +194,10 @@
 | 41 | Multiple Choice (голосування про жалі) → Reading (Bronnie Ware, Daniel Pink, Gilovich & Medvec) → 📋 → Sorting (wish тепер / минуле, G8) → Talk Time → Translate It (G8.4) → Complete the Chat (G8.3) → Hidden Role | Hidden Role «The Ten-Year Reunion» (Jordan вдає ідеальне життя) | — |
 | 42 | **Задача першою:** Debate Roulette (перша спроба: оцінити рішення) → Jigsaw Reading (Decca і Beatles, Blockbuster і Netflix, Kodak, Ronald Wayne — з джерелами) → 📋 → Word Choice (G8.5) → Use the Word → Correct the Mistake → Complete the Chat (ввічлива критика) → Mission Briefing (друга спроба) | Mission Briefing «The Board Reviews NorthStar's Year» | — |
 | 43 | Talk Time (ті самі питання, що в уроці 1 — «до / після») → Reading (лист продюсерів Life Swap) → 📋 → Rephrase → Find the Mistake → Complete the Chat (станції, весь курс, без кодів) → Hidden Role | Hidden Role «Life Swap Reunion Live» (Kai знову вигадує — як в уроці 1) | Alex, Sasha, Robin, Kai |
+| 44 | Speaking Challenge → Reading («7 гріхів онлайн-дзвінків») → 📋 → Speed Match → Word Choice (непрямі питання, G11.3) → Talk Time → Rephrase (Would you mind, G13.1) → Drama Event | Drama Event «The Call From Hell» + спільний лист після дзвінка | Sam, Alex |
+| 45 | Talk Time → Reading (звіт охорони) → 📋 → Speed Match → Sentence Builder (whose, G12.2) → Use the Word → Swipe Battle (фразові дієслова, L4.1) → Hidden Role | Hidden Role «The Lost Laptop» | Robin, Charlie, Morgan, Jess |
+| 46 | Speaking Challenge → Reading (три відгуки + відповідь менеджера) → 📋 → Sorting (un- / dis- / in- / im-, L5.4) → Use the Word → Word Choice (сполучення, L3.5) → Odd One Out (-ment, L5.3) → Mission Briefing | Mission Briefing «Hotel Managers: Save the Reputation» | Ana, Mark, Yuki |
+| 47 | Talk Time → Reading (Victor Lustig, 1925, з джерелом) → 📋 → Multiple Choice (головне в тексті, R1.5) → Speed Match (значення з контексту, R1.3) → Rephrase (however / despite, L6.2) → Speaking Challenge (I think / I'm thinking) → Jigsaw | Jigsaw «Detectives in 1925 Paris» | Lustig, Poisson (реальні) |
 
 **Дорослий тон (26.12, Сергій: «дорослий, але цікавий»):** урок 9 отримав кут «хобі проти вигорання» (новий заголовок, клуб метання сокир замість равликових перегонів); у 15 — історії реальних стартапів замість фейкових застосунків; у 16 — витік з камери замість 40 піц; у 17 — правдоподібні робочі винаходи; у 20 — реальність власника тварини замість фактів про золоту рибку. Далі: робота, гроші, стосунки, рішення — без «мультяшних» сюжетів.
 
