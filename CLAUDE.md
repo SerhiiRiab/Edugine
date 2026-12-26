@@ -642,10 +642,13 @@ the trial card (`#trial`) while there is no request.
   signed-in student (`joinAs`; also one with no name — they then type one
   to join) gets the save buttons. Guests get none, but a line «Sign in as a
   student to add words to My Vocabulary» (`signInHint`, English). **Compact
-  rows** (owner, 2026-12-26: the full cards were too much): word ·
-  translation · a round «+» (✓ when saved), two columns on wide screens;
-  a tap on the word opens its meaning and example, «Усі пояснення» / «Show
-  details» opens all. White header, same window for host and students.
+  tiles** (owner, 2026-12-26: the full cards were too much, then a long
+  list looked bad with many words): 🔊 · word with the translation under
+  it · a round «+» (✓ when saved), 1 / 2 / 3 columns; a tap on the word
+  opens its meaning and example across the whole row (`col-span-full`,
+  dense grid, no holes), «Усі пояснення» / «Show details» opens all. White
+  header; the host's title + a green «Students see this now» badge
+  (`live`). Same window for host and students.
   **🔊 for every word** (owner, 2026-12-26): `SpeakButton`
   (`components/vocab/speak-button.tsx`) in that window, «Матеріали уроку»
   and My Vocabulary — plays `vocabulary[].audio_url` (lesson-audio bucket,
