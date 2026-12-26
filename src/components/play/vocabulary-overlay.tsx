@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { SpeakButton } from '@/components/vocab/speak-button'
 import { BookOpen, Check, ChevronDown, Plus, X } from 'lucide-react'
-import { highlightSegments, vocabDisplay, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { highlightSegments, isPhrase, vocabDisplay, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 /**
  * The lesson's words (111) over the live lesson: the host shows them to
@@ -54,6 +54,61 @@ export function VocabularyOverlay({
     if (allOpen) { setAllOpen(false); setOpenRows(new Set(entries.map((_, k) => k).filter(k => k !== i))); return }
     setOpenRows(s => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n })
   }
+  const indexed = entries.map((e, i) => ({ e, i }))
+  const words = indexed.filter(x => !isPhrase(x.e))
+  const phrases = indexed.filter(x => isPhrase(x.e))
+  const tile = (e: VocabEntry, i: number, phrase: boolean) => {
+              const d = vocabDisplay(e, lang)
+              const saved = myWords?.saved.has(e.word.toLowerCase()) ?? false
+              const more = !!(d.note || e.example)
+              const open = allOpen || openRows.has(i)
+              return (
+                <li
+                  key={i}
+                  className={`rounded-2xl bg-white ring-1 transition-all ${open && !allOpen ? 'col-span-full' : ''} ${
+                    open ? 'ring-violet-200 shadow-md shadow-violet-500/5' : saved ? 'ring-emerald-200' : 'ring-slate-200/70 hover:ring-violet-200 hover:shadow-sm'
+                  }`}
+                >
+                  <div className="flex items-center gap-1 pl-1.5 pr-2 py-2">
+                    <SpeakButton word={e.word} audioUrl={e.audio_url} />
+                    <button
+                      type="button"
+                      disabled={!more}
+                      onClick={() => toggle(i)}
+                      aria-expanded={more ? open : undefined}
+                      title={more ? (chrome === 'en' ? 'Meaning and example' : 'Пояснення й приклад') : undefined}
+                      className="flex-1 min-w-0 text-left disabled:cursor-default"
+                    >
+                      <span className={`block text-[17px] font-bold tracking-tight text-slate-900 leading-tight ${phrase ? '' : 'truncate'}`}>{e.word}</span>
+                      <span className={`block text-sm leading-snug text-slate-500 ${open || phrase ? '' : 'truncate'}`}>{d.main}</span>
+                    </button>
+                    {myWords && (saved ? (
+                      <span className="shrink-0 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center" title="In My Vocabulary" aria-label="In My Vocabulary">
+                        <Check className="w-4 h-4" strokeWidth={3} />
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={myWords.busy}
+                        onClick={() => myWords.onAdd([e])}
+                        title="Add to My Vocabulary"
+                        aria-label={`Add ${e.word} to My Vocabulary`}
+                        className="shrink-0 w-8 h-8 rounded-full ring-1 ring-violet-200 text-violet-600 bg-white hover:bg-violet-600 hover:text-white hover:ring-violet-600 flex items-center justify-center transition-colors disabled:opacity-50"
+                      >
+                        <Plus className="w-4 h-4" strokeWidth={2.5} />
+                      </button>
+                    ))}
+                  </div>
+                  {more && open && (
+                    <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 border-t border-slate-100 mx-1.5">
+                      {d.note && <p className="pt-2 text-sm text-slate-600 leading-snug">{d.note}</p>}
+                      {e.example && <Example text={e.example} word={e.word} className="!mt-0 !text-sm !py-1.5" />}
+                    </div>
+                  )}
+                </li>
+              )
+  }
+
   return (
     <div
       className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
@@ -80,7 +135,11 @@ export function VocabularyOverlay({
                 )}
               </div>
               <p className="text-sm text-slate-500 mt-0.5">
-                {entries.length} {wordsLabel(entries.length, chrome)}
+                {phrases.length && words.length
+                  ? `${words.length} ${wordsLabel(words.length, chrome)} · ${phrases.length} ${phrasesLabel(phrases.length, chrome)}`
+                  : phrases.length
+                    ? `${phrases.length} ${phrasesLabel(phrases.length, chrome)}`
+                    : `${entries.length} ${wordsLabel(entries.length, chrome)}`}
                 {myWords && savedCount > 0 && <> · <span className="text-emerald-600 font-medium">у My Vocabulary: {savedCount}</span></>}
               </p>
               {!myWords && signInHint && (
@@ -136,64 +195,32 @@ export function VocabularyOverlay({
           </div>
 
           {/* Word tiles: word, translation under it, 🔊 and add. A tap opens the
-              meaning and the example across the whole row (no gaps). */}
-          <ul className="overflow-y-auto p-3 sm:p-4 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 grid-flow-row-dense gap-2 sm:gap-2.5 content-start bg-slate-50/70">
-            {entries.map((e, i) => {
-              const d = vocabDisplay(e, lang)
-              const saved = myWords?.saved.has(e.word.toLowerCase()) ?? false
-              const more = !!(d.note || e.example)
-              const open = allOpen || openRows.has(i)
-              return (
-                <li
-                  key={i}
-                  className={`rounded-2xl bg-white ring-1 transition-all ${open && !allOpen ? 'col-span-full' : ''} ${
-                    open ? 'ring-violet-200 shadow-md shadow-violet-500/5' : saved ? 'ring-emerald-200' : 'ring-slate-200/70 hover:ring-violet-200 hover:shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center gap-1 pl-1.5 pr-2 py-2">
-                    <SpeakButton word={e.word} audioUrl={e.audio_url} />
-                    <button
-                      type="button"
-                      disabled={!more}
-                      onClick={() => toggle(i)}
-                      aria-expanded={more ? open : undefined}
-                      title={more ? (chrome === 'en' ? 'Meaning and example' : 'Пояснення й приклад') : undefined}
-                      className="flex-1 min-w-0 text-left disabled:cursor-default"
-                    >
-                      <span className="block text-[17px] font-bold tracking-tight text-slate-900 leading-tight truncate">{e.word}</span>
-                      <span className={`block text-sm leading-snug text-slate-500 ${open ? '' : 'truncate'}`}>{d.main}</span>
-                    </button>
-                    {myWords && (saved ? (
-                      <span className="shrink-0 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center" title="In My Vocabulary" aria-label="In My Vocabulary">
-                        <Check className="w-4 h-4" strokeWidth={3} />
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={myWords.busy}
-                        onClick={() => myWords.onAdd([e])}
-                        title="Add to My Vocabulary"
-                        aria-label={`Add ${e.word} to My Vocabulary`}
-                        className="shrink-0 w-8 h-8 rounded-full ring-1 ring-violet-200 text-violet-600 bg-white hover:bg-violet-600 hover:text-white hover:ring-violet-600 flex items-center justify-center transition-colors disabled:opacity-50"
-                      >
-                        <Plus className="w-4 h-4" strokeWidth={2.5} />
-                      </button>
-                    ))}
-                  </div>
-                  {more && open && (
-                    <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 border-t border-slate-100 mx-1.5">
-                      {d.note && <p className="pt-2 text-sm text-slate-600 leading-snug">{d.note}</p>}
-                      {e.example && <Example text={e.example} word={e.word} className="!mt-0 !text-sm !py-1.5" />}
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+              meaning and the example across the whole row (no gaps). Useful
+              phrases (kind 'phrase') get their own block below, wider tiles. */}
+          <div className="overflow-y-auto p-3 sm:p-4 bg-slate-50/70 space-y-3">
+            {words.length > 0 && phrases.length > 0 && <SectionTitle>{chrome === 'en' ? 'Words' : 'Слова'}</SectionTitle>}
+            {words.length > 0 && (
+              <ul className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 grid-flow-row-dense gap-2 sm:gap-2.5">
+                {words.map(({ e, i }) => tile(e, i, false))}
+              </ul>
+            )}
+            {phrases.length > 0 && (
+              <>
+                <SectionTitle>{chrome === 'en' ? 'Useful phrases' : 'Корисні фрази'}</SectionTitle>
+                <ul className="grid grid-cols-1 md:grid-cols-2 grid-flow-row-dense gap-2 sm:gap-2.5">
+                  {phrases.map(({ e, i }) => tile(e, i, true))}
+                </ul>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
   )
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-400">{children}</h3>
 }
 
 /** The example with the word itself highlighted (shared with My Vocabulary). */
@@ -205,6 +232,14 @@ export function Example({ text, word, className = '' }: { text: string; word: st
         : <span key={k}>{s.text}</span>)}
     </p>
   )
+}
+
+function phrasesLabel(n: number, chrome: 'uk' | 'en'): string {
+  if (chrome === 'en') return n === 1 ? 'phrase' : 'phrases'
+  const m10 = n % 10, m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return 'фраза'
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'фрази'
+  return 'фраз'
 }
 
 function wordsLabel(n: number, chrome: 'uk' | 'en'): string {

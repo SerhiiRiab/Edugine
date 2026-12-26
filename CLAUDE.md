@@ -528,7 +528,7 @@ the trial card (`#trial`) while there is no request.
 
 ## Lesson vocabulary (stage 4·0, 111)
 - `lessons.vocabulary` jsonb `[{ word, meaning, example?, translations? }]`,
-  max 40 (DB check), word ≤ 80 / meaning ≤ 200 / example ≤ 300; a repeated
+  max 40 words + 20 phrases (DB check 60, 155), word ≤ 80 / meaning ≤ 200 / example ≤ 300; a repeated
   word is a warning. **meaning = a short explanation in simple English**;
   **translations = `{ "uk": "…" }` by language code** (owner's wish,
   2026-12-18: Ukrainian now, lessons must be localizable later — add `pl`,
@@ -550,6 +550,16 @@ the trial card (`#trial`) while there is no request.
   the host hides it. The player page never gets the words otherwise (owner's
   choice: students don't see them before the host shows them). Also listed on
   the lesson page (`LessonPreviewBody`).
+- **Useful phrases (155, owner 2026-12-26):** an entry with `kind:
+  'phrase'` (`isPhrase`; absent = a word) — 40 words + 20 phrases
+  (`VOCAB_LIMITS.phrases`; the DB check is 60 since 155). Editor: a Word /
+  Phrase chip per row, «Add phrase», paste lines starting «phrase:».
+  Students see «Слова» tiles, then «Корисні фрази» (wider, 2 columns) in
+  the Lesson words window; «Матеріали уроку» and the lesson page list them
+  after the words. `student_words.kind` (155) keeps it when saved
+  (`addLessonWords`; before 155 saved without it), else read from the
+  word's lesson; My Vocabulary gets «Усе / Слова / Фрази» once there is a
+  phrase. Content: 5–8 phrases per lesson, from its speaking tasks.
 - **The words step (115):** the words are part of the lesson flow, not only a
   button (owner's choice, 2026-12-18: warm-up → lesson words → the rest).
   `lessons.vocabulary_after` (smallint, default 1 = after the first
