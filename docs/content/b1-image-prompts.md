@@ -1,4 +1,4 @@
-# B1 «Life Happens in English» — промпти картинок (уроки 9–30)
+# B1 «Life Happens in English» — промпти картинок (уроки 9–34)
 
 Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
 або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
@@ -137,3 +137,27 @@
 **COVER.** Scene: At 3 am in a co-working space during a startup hackathon, a 26-year-old man with tousled red hair and freckles, in a black zip hoodie, stands in front of a glass wall covered with colourful sticky notes (no readable text), holding a marker and a cup of coffee, smiling with tired excitement; laptops and empty pizza boxes softly blurred behind.
 
 **SCENE — Roleplay Quest «Sunday, 5 PM: One Hour Before the Final Pitch».** Scene: A busy startup weekend venue on the last day: team tables with laptops, a simple phone prototype on a stand, a printed pitch deck spread out (no readable text), a small stage with a blank screen in the background; a mixed team of four young adults huddle around one laptop, talking fast, one checking a watch, energetic and focused, daylight.
+
+## 31. Helicopter or Free-Range? Parenting Styles Today
+
+**COVER.** Scene: At a busy school gate in the morning, a 38-year-old parent with a short silver-streaked bob and round glasses, in a navy wool coat, holds a takeaway coffee and watches with a mix of pride and worry as their 10-year-old walks into school alone, backpack on, without looking back; other parents and children softly blurred, cool morning light.
+
+**SCENE — Hidden Role «The Class Parents' Chat».** Scene: A cosy evening meeting in a school classroom after hours: small chairs pushed together, a table with printed trip leaflets showing mountains (no readable text), paper cups of tea, a generic phone lying face down; four parents in casual after-work clothes lean in and argue politely, one taking notes, another quietly watching the others a little too closely; warm lamp light.
+
+## 32. Great Expectations: Who Sets the Rules When You Move Back Home?
+
+**COVER.** Scene: In a family kitchen in the evening, a 29-year-old person with shoulder-length wavy chestnut hair, in a grey hoodie and jeans, sits at the table with a moving box beside them, holding up a printed sheet of house rules (unreadable lines) with a raised eyebrow and a half-amused, half-annoyed smile; a parent's arm placing a cup of tea in the blurred foreground, warm light.
+
+**SCENE — Roleplay Quest «The Family Meeting».** Scene: A family meeting around a kitchen table at night: a sheet of paper titled with blank lines, pens, a laptop, mugs and a bowl of fruit; two parents in their late fifties, a 28-year-old and a 19-year-old student, all in comfortable home clothes, mid-negotiation — one counting on their fingers, one laughing, one with arms crossed; warm pendant light.
+
+## 33. Screen Time for Kids: Is There a Right Answer?
+
+**COVER.** Scene: On a sofa in a bright living room, a 36-year-old parent with a dark undercut and a short beard, in a mustard knit sweater, gently holds out a hand for a tablet while their 9-year-old child clutches it with a pleading look; a pile of board games and a book on the coffee table, soft afternoon light.
+
+**SCENE — Mission Briefing «The Family Tech Plan».** Scene: A home office table turned into a planning space: a big sheet of paper with simple drawn icons of a phone, a clock, a bed and a dinner plate (no text), sticky notes, three generic devices placed in a basket labelled with a blank tag; four advisers in smart-casual clothes discuss and point at the plan, natural daylight from a window.
+
+## 34. Late Bloomers or Early Starters: Is There a Right Age to Succeed?
+
+**COVER.** Scene: In a small, light-filled bakery at dawn, a 52-year-old woman with cropped grey curls and laugh lines, in a flour-dusted apron over a striped shirt, proudly places a tray of fresh bread on the counter of her own new shop, smiling with quiet confidence; shelves with loaves and a blank chalkboard behind, warm golden light.
+
+**SCENE — Elevator Pitch «My Bold New Start».** Scene: A modern co-working event space with a small stage and a blank screen: a mixed-age audience on stools, from a 25-year-old to a 60-year-old, listens as a speaker in their forties in a denim jacket pitches with open hands; a timer on a stand (no numbers visible), bright, energetic daylight.
