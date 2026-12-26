@@ -49,7 +49,9 @@ function lessonList(raw: unknown, path: string, errors: ProgramProblem[]): strin
     return []
   }
   const out: string[] = []
-  raw.forEach((id, i) => {
+  raw.forEach((entry, i) => {
+    // A lesson id, or `{ id }` as GET returns it (so an export can be sent back).
+    const id = typeof entry === 'object' && entry !== null ? (entry as { id?: unknown }).id : entry
     if (typeof id !== 'string' || !UUID_RE.test(id.trim())) {
       errors.push({ path: `${path}[${i}]`, message: 'Not a lesson id (UUID).' })
     } else out.push(id.trim().toLowerCase())

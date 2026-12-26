@@ -19,6 +19,11 @@ describe('validateProgramInput', () => {
     }
   })
 
+  it('takes lessons as { id } objects from the export', () => {
+    const r = validateProgramInput({ lessons: [{ id: L1, title: 'x' }, L2] }, { requireTitle: false })
+    expect(r.ok && r.lessonIds).toEqual([L1, L2])
+  })
+
   it('needs a title on create, not on edit', () => {
     expect(validateProgramInput({}, { requireTitle: true }).ok).toBe(false)
     expect(validateProgramInput({}, { requireTitle: false }).ok).toBe(true)

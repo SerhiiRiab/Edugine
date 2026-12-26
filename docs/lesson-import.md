@@ -479,7 +479,7 @@ The key owner's own programs, the same tables the editor writes
   Lessons not listed anywhere leave the program (the lesson itself is not
   touched). Answers with the program as `GET` shows it. To add new lessons
   to a module: `GET`, add the ids to that module's `lessons`, `PUT` back
-  (lessons may be given as ids or as `{ id }` from the export — send ids).
+  (a lesson may be an id or `{ id, … }` as the export gives it).
 - Both take `"dry_run": true` / `?dry_run=true`.
 - Refused: a lesson that isn't the key owner's, a homework lesson (it goes
   with its lesson), a lesson listed twice (a lesson sits in a program once),
