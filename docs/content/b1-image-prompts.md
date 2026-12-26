@@ -1,4 +1,4 @@
-# B1 «Life Happens in English» — промпти картинок (уроки 9–25)
+# B1 «Life Happens in English» — промпти картинок (уроки 9–30)
 
 Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
 або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
@@ -6,11 +6,11 @@
 Сцена потрібна для кожної симуляції. Файли в Drive: `Title (B1).png`,
 сцени `S01 Title (B1).png`.
 
-## 9. Weird Hobbies: Would You Try Extreme Ironing?
+## 9. Weird Hobbies, Serious Benefits: Would You Try Extreme Ironing?
 
 **COVER.** Scene: On a rocky mountain ridge above the clouds, a 27-year-old East Asian man with a short undercut, in a grey technical hiking jacket, climbing harness and trail shoes, calmly irons a white shirt on a small ironing board balanced on a flat rock, concentrating with a quiet half-smile; behind him, soft morning mist over distant peaks.
 
-**SCENE — Roleplay Quest «Hobby Fair».** Scene: A bright community hall turned into a hobby fair: simple wooden tables with a beekeeping frame, a stack of handmade board games, a small model railway and a tray of sourdough loaves; a mixed group of young adults in casual layers walks between the tables, chatting, pointing and laughing, daylight from tall windows.
+**SCENE — Roleplay Quest «Hobby Fair».** Scene: A bright industrial-style hall turned into an adult hobby fair: stands with a wooden axe-throwing target, a folded ironing board with climbing ropes, an underwater hockey stick with a snorkel, and a chess board next to boxing gloves; a mixed group of young professionals in casual after-work layers walks between the tables, chatting, pointing and laughing, daylight from tall windows.
 
 ## 10. Find Your Passion: How People Discover What They Love
 
@@ -107,3 +107,33 @@
 **COVER.** Scene: In a minimalist café, a 37-year-old man with a short beard and a denim shirt and a 21-year-old woman with bleached cropped hair, silver ear cuffs and an oversized black blazer sit opposite each other at a small table with coffee and juice, both mid-laugh in a friendly argument, each holding up a generic smartphone towards the other; muted neutral colours, soft daylight.
 
 **SCENE — Drama Event «Live TV: The Great Generations Debate».** Scene: A modern TV studio set: two low curved sofas facing each other, a host's stool between them, studio lights and cameras at the edges, a large screen with abstract shapes behind; two mixed-age teams of guests in smart-casual outfits lean forward, gesturing and smiling, in a lively but friendly debate.
+
+## 26. Small Talk at a Conference: Beyond the Weather
+
+**COVER.** Scene: At a coffee station during a busy tech conference, a 31-year-old man of South Asian heritage with a neat side part and a light-grey suit jacket over a black T-shirt, a blank conference lanyard around his neck, holds a coffee cup and turns towards someone off-camera with a warm, open smile, mid-introduction; blurred attendees and soft daylight from a glass atrium behind.
+
+**SCENE — Hidden Role «Coffee Break at FutureTech».** Scene: A bright conference foyer during the coffee break: high round tables with coffee cups and small pastries, blank lanyards, a large window with a city view; small groups of young professionals in smart-casual outfits chat, one person glancing a little too long at someone else's laptop screen, natural daylight.
+
+## 27. Could You Tell Me…? Asking Politely Without Sounding Rude
+
+**COVER.** Scene: At the elegant reception desk of a boutique hotel, a 29-year-old woman with short black braids, in a camel trench coat with a small travel bag on her shoulder, leans slightly forward with a polite, curious smile, asking the receptionist a question; warm wood, marble and fresh flowers softly blurred, cool daylight.
+
+**SCENE — Roleplay Quest «Mystery Guests at the Grand Aurora Hotel».** Scene: The lobby of a luxurious modern hotel: a long marble reception desk, a bell, a small vase of white flowers, two staff members in smart dark uniforms behind it, and two guests in stylish travel clothes with suitcases, one taking subtle notes on a phone; calm atmosphere, natural daylight through tall windows.
+
+## 28. Office Gossip: Guess What She Told Me!
+
+**COVER.** Scene: In a modern office kitchen, a 34-year-old woman with a sleek low bun and gold hoop earrings, in a rust-coloured blouse, leans towards a colleague by the coffee machine and whispers behind her hand with raised eyebrows, while the colleague, a 30-year-old man with curly hair in a navy knit polo, looks surprised and amused; blurred office behind.
+
+**SCENE — Mission Briefing «Who Started the Rumour?».** Scene: A small glass-walled meeting room in a busy office: a whiteboard with arrows and simple drawn faces connected by lines (no text), laptops, printed chat screenshots with blurred unreadable lines, coffee cups; four colleagues in smart-casual clothes stand around the table piecing the story together, one pointing at the whiteboard, others thinking, daylight.
+
+## 29. You Won't Believe What Happened: Telling a Great Story
+
+**COVER.** Scene: In a nearly empty airport departure hall at night, a 29-year-old person with a short platinum crop, in an oversized olive parka over a grey hoodie, sits on a suitcase holding up a passport and a generic smartphone, recording a selfie video with a tired but amused, theatrical eye-roll; a blurred departures area with no readable screens behind, cool artificial light.
+
+**SCENE — Drama Event «The Dinner Party Story Battle».** Scene: A stylish dinner party in a loft flat: a long wooden table with candles, plates, glasses of sparkling water and juice and half-finished desserts; a mixed group of friends in their late 20s and 30s lean in towards one guest who is telling a story with big hand gestures, others laughing or covering their mouths in surprise, soft evening light from the windows.
+
+## 30. Midway Quest 2: Startup Weekend – 48 Hours to Launch
+
+**COVER.** Scene: At 3 am in a co-working space during a startup hackathon, a 26-year-old man with tousled red hair and freckles, in a black zip hoodie, stands in front of a glass wall covered with colourful sticky notes (no readable text), holding a marker and a cup of coffee, smiling with tired excitement; laptops and empty pizza boxes softly blurred behind.
+
+**SCENE — Roleplay Quest «Sunday, 5 PM: One Hour Before the Final Pitch».** Scene: A busy startup weekend venue on the last day: team tables with laptops, a simple phone prototype on a stand, a printed pitch deck spread out (no readable text), a small stage with a blank screen in the background; a mixed team of four young adults huddle around one laptop, talking fast, one checking a watch, energetic and focused, daylight.
