@@ -371,6 +371,11 @@ curl -X PUT "https://www.edugine.app/api/sets/<id>?dry_run=true" \
   | Story Builder | the story prompt |
   | other mechanics | whatever their editor keeps there (Predict & Verify stores its mode + questions in its own format): GET it first and keep the format |
 
+- `swipe_labels` (Swipe Battle only): `{ "left": "Myth", "right": "Fact" }`
+  — what swiping left / right means on every card (≤ 40 characters each; a
+  side left out or `""` = the default Wrong / Correct). Can be sent alone.
+  GET shows the current labels. A new Swipe Battle from the import starts
+  with the defaults: set its labels with this PUT right after.
 - Settings (instructions, timer), mode and position in lessons are kept.
 - A Reading / Video activity has exactly one item.
 - Refused: `409` if any lesson using it is a student test; `400` for a

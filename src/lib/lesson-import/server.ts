@@ -397,6 +397,8 @@ type SetRow = {
   description: string | null
   mechanic_id: string
   scene_image_url: string | null
+  swipe_left_label: string | null
+  swipe_right_label: string | null
   content_items: StoredItem[]
   lesson_activities: { lesson_id: string; lessons: { title: string; visibility: string | null; self_serve: boolean | null } | null }[]
 }
@@ -404,7 +406,7 @@ type SetRow = {
 async function loadSet(setId: string) {
   const { data } = await createAdminClient()
     .from('content_sets')
-    .select('id, owner_id, title, description, mechanic_id, scene_image_url, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
+    .select('id, owner_id, title, description, mechanic_id, scene_image_url, swipe_left_label, swipe_right_label, content_items(data, position, item_code, cluster_code), lesson_activities(lesson_id, lessons(title, visibility, self_serve))')
     .eq('id', setId)
     .maybeSingle()
   return data as unknown as SetRow | null
@@ -440,6 +442,8 @@ export async function exportSet(owner: Owner, setId: string) {
         title: set.title,
         // Read-only (PUT ignores it): set in the editor, simulations only.
         ...(SCENE_IMAGE_MECHANICS.has(set.mechanic_id) ? { scene_image_url: set.scene_image_url ?? null } : {}),
+        // "" = the default label (Wrong / Correct).
+        ...(set.mechanic_id === 'swipe_battle' ? { swipe_labels: { left: set.swipe_left_label ?? '', right: set.swipe_right_label ?? '' } } : {}),
         ...(set.mechanic_id === 'lesson_board' ? {} : { description: set.description ?? '', items: items.map(exportItem) }),
       },
     },
@@ -501,6 +505,7 @@ export async function updateSetFromJson(owner: Owner, setId: string, body: unkno
     title: result.title,
     items: result.items ? result.items.length : 'kept',
     description: result.description === undefined ? 'kept' : result.description === '' ? 'cleared' : `${result.description.length} characters`,
+    ...(result.swipe_labels ? { swipe_labels: result.swipe_labels } : {}),
     used_in: lessons,
   }
   if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, activity: summary, warnings: result.warnings } }
@@ -518,6 +523,15 @@ export async function updateSetFromJson(owner: Owner, setId: string, body: unkno
     return {
       status: 500 as const,
       body: { ok: false as const, errors: [{ message: 'The activity could not be saved; nothing was changed. Try again.' }], warnings: result.warnings },
+    }
+  }
+  if (result.swipe_labels) {
+    const { error: labelErr } = await createAdminClient().from('content_sets')
+      .update({ swipe_left_label: result.swipe_labels.left, swipe_right_label: result.swipe_labels.right })
+      .eq('id', setId).eq('owner_id', owner.id)
+    if (labelErr) {
+      console.error('[lesson-import] swipe labels failed:', labelErr.code, labelErr.message)
+      result.warnings.push('The swipe labels were not saved; the rest was. Try again with only "swipe_labels".')
     }
   }
   return { status: 200 as const, body: { ok: true as const, set_id: setId, activity: summary, warnings: result.warnings } }
