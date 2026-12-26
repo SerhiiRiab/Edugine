@@ -1,4 +1,4 @@
-# B1 «Life Happens in English» — промпти картинок (уроки 9–34)
+# B1 «Life Happens in English» — промпти картинок (уроки 9–43)
 
 Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
 або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
@@ -120,7 +120,7 @@
 
 **SCENE — Roleplay Quest «Mystery Guests at the Grand Aurora Hotel».** Scene: The lobby of a luxurious modern hotel: a long marble reception desk, a bell, a small vase of white flowers, two staff members in smart dark uniforms behind it, and two guests in stylish travel clothes with suitcases, one taking subtle notes on a phone; calm atmosphere, natural daylight through tall windows.
 
-## 28. Office Gossip: Guess What She Told Me!
+## 28. Office Rumours: How One Sentence Changed by Lunchtime
 
 **COVER.** Scene: In a modern office kitchen, a 34-year-old woman with a sleek low bun and gold hoop earrings, in a rust-coloured blouse, leans towards a colleague by the coffee machine and whispers behind her hand with raised eyebrows, while the colleague, a 30-year-old man with curly hair in a navy knit polo, looks surprised and amused; blurred office behind.
 
@@ -161,3 +161,57 @@
 **COVER.** Scene: In a small, light-filled bakery at dawn, a 52-year-old woman with cropped grey curls and laugh lines, in a flour-dusted apron over a striped shirt, proudly places a tray of fresh bread on the counter of her own new shop, smiling with quiet confidence; shelves with loaves and a blank chalkboard behind, warm golden light.
 
 **SCENE — Elevator Pitch «My Bold New Start».** Scene: A modern co-working event space with a small stage and a blank screen: a mixed-age audience on stools, from a 25-year-old to a 60-year-old, listens as a speaker in their forties in a denim jacket pitches with open hands; a timer on a stand (no numbers visible), bright, energetic daylight.
+
+## 35. Name That Feeling: Why Your Emotional Vocabulary Matters
+
+**COVER.** Scene: In a calm, plant-filled office corner, a 33-year-old woman of Middle Eastern heritage with long dark hair in a loose braid, in a sage-green linen shirt, holds a mug with both hands and looks thoughtfully out of the window, her face showing a quiet mix of tiredness and relief; a notebook with a hand-drawn circle of blank segments (no text) on the table, soft daylight.
+
+**SCENE — Roleplay Quest «The Retrospective».** Scene: A small meeting room after a failed product launch: a wall screen showing a simple flat downward line chart with no numbers, sticky notes in three colours on a glass wall (no readable text), laptops and coffee cups; four colleagues in smart-casual clothes sit around the table — one with head in hands, one speaking openly, one listening with a sympathetic expression — calm daylight.
+
+## 36. Speak Up, Stay Calm: How to Say What You Need at Work
+
+**COVER.** Scene: In a bright glass-walled meeting room, a 29-year-old man with short dreadlocks, in a navy overshirt over a white T-shirt, sits across from his manager (seen from behind, softly blurred) with a laptop open, one hand raised in a calm, open gesture as he explains; his face is confident and composed, a small smile; warm morning light, plants and a whiteboard with blank sticky notes behind.
+
+**SCENE — Drama Event «The Team Meeting Before the Big Launch».** Scene: A product team's meeting room two weeks before an app launch: a wall screen with a simple timeline of coloured blocks (no text), a table with laptops, phone mock-ups and coffee cups; five colleagues in smart-casual clothes — one presenting calmly at the screen, one with arms crossed, one taking notes, one laughing, a manager listening — energetic but positive mood, daylight.
+
+## 37. Why Do We React Like That? The Science of Losing Your Temper
+
+**COVER.** Scene: In an open-plan office in the late afternoon, a 35-year-old person with a red buzz cut and freckles, in a black turtleneck, sits at a desk with an empty lunch box and a half-eaten sandwich, eyes closed and fingers pressed to their temples, clearly about to snap; colleagues softly blurred behind, warm low sun through the windows.
+
+**SCENE — Hidden Role «The Reply-All Incident».** Scene: A glass-walled meeting room the morning after: a laptop on the table shows an open email with a big red-flagged message (no readable text), a phone face-up with missed calls, coffee cups and printed notes; four colleagues in smart-casual clothes sit around the table exchanging suspicious glances, one leaning back with arms crossed, one pointing at the screen, cool neutral daylight.
+
+## 38. React or Respond? Keeping Calm Under Pressure
+
+**COVER.** Scene: In a busy hotel corridor before a wedding, a 30-year-old wedding planner with a sleek high ponytail and a headset, in a smart black jumpsuit, holds a clipboard and takes a slow deep breath with eyes closed, calm in the middle of chaos; staff carrying flowers and chairs rush past in a soft blur, warm daylight.
+
+**SCENE — Mission Briefing «The Wedding Day Crisis».** Scene: A country hotel's back office turned into a crisis room three hours before a wedding: a table with a seating plan of blank boxes, a weather radar on a laptop with dark clouds (no text), a phone on speaker, a box of white flowers; four wedding planners in smart black outfits huddle around the plan, one on the phone, one pointing at the window where storm clouds gather over a garden with chairs.
+
+## 39. If I Were You…: Giving Advice on Big Career Decisions
+
+**COVER.** Scene: At a small table in a sunlit co-working café, a 32-year-old person with a short silver-dyed bob and round glasses, in a camel blazer over a black T-shirt, holds two printed job offers (no readable text) side by side and looks up thoughtfully, half-smiling, as if asking for advice; a laptop and a flat white on the table, warm morning light, plants softly blurred.
+
+**SCENE — Roleplay Quest «The Mentoring Session».** Scene: A calm, modern mentoring lounge in an office: low armchairs around a coffee table with notebooks, a tablet and glasses of water; four professionals of different ages in smart-casual clothes — one explaining with open hands, two listening and leaning in, one writing a pros-and-cons list on a small whiteboard (lines only, no text); soft afternoon light through tall windows.
+
+## 40. What If I Had Said No? Sliding Doors Moments That Changed Careers
+
+**COVER.** Scene: On a busy city platform, a 30-year-old woman of South Asian heritage with a sleek low bun, in a charcoal trench coat, stands exactly between two open train doors going in different directions, glancing at both with a thoughtful expression; motion-blurred commuters around her, golden late-afternoon light, a subtle feeling of a life-changing choice.
+
+**SCENE — Drama Event «The Post-Mortem».** Scene: A creative agency's meeting room the week after losing a big client: a wall of mood boards for a sports brand (no logos or text), a long table with laptops, sticky notes and an empty pitch folder; five team members in stylish casual clothes — one at a whiteboard drawing a simple timeline, others discussing calmly, one with a hand on their chin; cool daylight, focused mood.
+
+## 41. I Wish I'd Known: What People Regret Most – and Why
+
+**COVER.** Scene: On a quiet balcony at golden hour, a 50-year-old man with a neat grey beard and a navy knitted jumper leans on the railing holding an old printed photo of young colleagues (faces small and blurred), looking out over a city skyline with a reflective, gentle smile; warm light, a cup of tea on the ledge.
+
+**SCENE — Hidden Role «The Ten-Year Reunion».** Scene: An elegant rooftop bar at dusk with string lights and a city view: four former colleagues in their mid-thirties in smart evening clothes stand around a high table with drinks, laughing and talking; one of them, very polished in a designer suit, gestures a bit too confidently while another raises an eyebrow; warm, stylish atmosphere.
+
+## 42. Missed Opportunities: They Should Have Said Yes
+
+**COVER.** Scene: In a dimly lit, empty retro video-rental shop with half-empty shelves of plastic cases (no readable titles), a 40-year-old manager with rolled-up shirt sleeves and loosened tie sits on the counter looking at a smartphone showing a glowing streaming-style screen (no logo), with an ironic, rueful expression; neon light from the window, cinematic mood.
+
+**SCENE — Mission Briefing «The Board Reviews NorthStar's Year».** Scene: A sleek boardroom high above a city: a long table with tablets, printed reports with simple bar charts going down and one bar going up (no numbers), a wall screen with a travel map; four board members in sharp business clothes — one presenting, one challenging with a raised hand, two taking notes; cool blue evening light through floor-to-ceiling windows.
+
+## 43. Final Quest: The B1 Life Challenge – One Year Later
+
+**COVER.** Scene: On a bright TV studio set decorated with world-map motifs, four former reality-show contestants of different ages and backgrounds sit on a curved sofa under warm stage lights, smiling and greeting each other, one holding a surfboard-shaped trophy; a host with a microphone in the foreground, softly blurred cameras, festive but stylish mood.
+
+**SCENE — Hidden Role «Life Swap Reunion Live».** Scene: The live reunion show: a studio with a large screen showing four travel photos (a surf village, a Seoul street, an Icelandic cabin, a Lisbon café, no text), a live audience in soft focus holding voting paddles; four contestants on stage — one telling an animated story about their new restaurant while the others exchange knowing looks; dramatic studio lighting.
