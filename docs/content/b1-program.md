@@ -115,10 +115,10 @@
 
 | # | Урок | Граматика / фокус | Map codes | Джерело | Статус |
 |---|---|---|---|---|---|
-| 35 | Name That Feeling: Your Emotional Vocabulary | Emotion adjectives + prepositions | F1.3 L5.1 (adj + prep — чекає коду) | L37 | ⬜ |
-| 36 | Say It Without Exploding: Expressing Emotions Calmly | What-clauses: What I need is… | G17.1 F4.1 (G17.1 — вузол C1, тут базова форма) | L39 | ⬜ |
-| 37 | Why Do We React Like That? | blame sb for, apologise for, lose one's temper | G13.4 L4.3 | L40 | ⬜ |
-| 38 | React or Respond? Keeping Calm Under Pressure | Imperatives, try + -ing for strategies | G13.3 | L41 | ⬜ |
+| 35 | Name That Feeling: Why Your Emotional Vocabulary Matters | Emotion adjectives + prepositions | G16.3 L5.2 F1.3 | L37 | ✅ |
+| 36 | Say It Without Exploding: How to Express Emotions Calmly | What-clauses: What I need is… | G17.1 L6.2 F4.1 (G17.1 — вузол C1, тут базова форма) | L39 | ✅ |
+| 37 | Why Do We React Like That? The Science of Losing Your Temper | blame sb for, apologise for, lose one's temper | G13.4 L4.3 L4.4 | L40 | ✅ |
+| 38 | React or Respond? Keeping Calm Under Pressure | Imperatives, try + -ing for strategies | G13.3 | L41 | ✅ |
 
 ### Module 10: Choices & Regrets
 
@@ -130,7 +130,7 @@
 | 42 | Missed Opportunities: I Should Have Said Yes | should have / shouldn't have | G8.5 | нове | ⬜ |
 | 43 | **Final Quest: The B1 Life Challenge** | Ревізія всього курсу; повтор завдання уроку 1 для «до/після» | — | L42 | ⬜ |
 
-## Деталі написаних уроків (1–34)
+## Деталі написаних уроків (1–38)
 
 | # | Активності (механіки) | Симуляція / сцена | Персонажі текстів |
 |---|---|---|---|
@@ -174,11 +174,23 @@
 | 33 | Debate Roulette → Jigsaw (Morgan, Sasha, Jamie, Dr Ari Hale) → 📋 → Fill the Gap → Find the Mistake → Translate It → Mission Briefing | Mission Briefing «The Family Tech Plan» | — |
 | 34 | Predict & Verify (Julia Child, Harland Sanders, Vera Wang, Malala) → 📋 → Use the Word → Word Bank → Sentence Builder (can / could, G10.10) → Correct the Mistake (be able to / managed to, без коду) → Elevator Pitch | Elevator Pitch «My Bold New Start» | Taylor |
 
+| 35 | Speaking Challenge → Reading (emotional granularity, Lisa Feldman Barrett) → 📋 → Word Choice (adj + prep, G16.3) → Talk Time → Word Formation (-ful / -less, L5.2) → Roleplay Quest | Roleplay Quest «The Retrospective: How Did the Failed Launch Really Feel?» | — |
+| 36 | **Задача першою:** Elevator Pitch (перша спроба) → Reading (дві версії сварки Sky і Robin; Rosenberg, NVC) → 📋 → Sentence Builder (What-clauses) → Use the Word → Rephrase → Complete the Chat (доречність тону) → Drama Event (друга спроба) | Drama Event «The Flat-Share Showdown» | Sky, Robin |
+| 37 | Swipe Battle (Myth / Fact про гнів, з джерелами) → Reading (голод, сон, Bushman, Gottman) → 📋 → Fill the Gap (prep + -ing) → Talk Time → Sentence Builder (займенник посередині, L4.4) → Complete the Chat (L4.3) → Hidden Role | Hidden Role «The Office Incident» (Jordan = винуватець) | — |
+| 38 | Speed Debate → Reading (5 способів заспокоїтися: UCLA 2007, Stanford 2023, Gross) → 📋 → Word Choice (stop / remember / try) → Use the Word → Rephrase → Translate It → Mission Briefing | Mission Briefing «The Wedding Day Crisis» | Noa, Kai |
+
 **Дорослий тон (26.12, Сергій: «дорослий, але цікавий»):** урок 9 отримав кут «хобі проти вигорання» (новий заголовок, клуб метання сокир замість равликових перегонів); у 15 — історії реальних стартапів замість фейкових застосунків; у 16 — витік з камери замість 40 піц; у 17 — правдоподібні робочі винаходи; у 20 — реальність власника тварини замість фактів про золоту рибку. Далі: робота, гроші, стосунки, рішення — без «мультяшних» сюжетів.
+
+**Правила з модуля 9 (Сергій, 26.12: «так» на пропозицію):**
+- граматичні вправи не йдуть трьома підряд: між ними коротка розмова про себе (Talk Time, Use the Word, Speaking Challenge) на ту саму граматику;
+- неправильні варіанти — помилки, які роблять україномовні студенти (We work since…, She said me…, make him to…, can для можливості), а не вигадані форми; у Complete the Chat перевіряється й доречність тону (грубо / холодно / обриває розмову);
+- приблизно кожен третій урок — «задача першою»: перша спроба без підготовки, потім текст і граматика, наприкінці друга спроба (перший такий — 36);
+- справжні факти, дослідження й історії реальних людей у текстах — з рядком *Source: …* наприкінці; вигадані персонажі без джерел. У Swipe Battle Myth / Fact пояснення містить, хто це дослідив.
+- уроки 26–34 підтягнуто: шість наборів Complete the Chat / Word Choice отримали реальні помилки замість вигаданих.
 
 **Програма на платформі:** «Life Happens in English: B1» (приватна, `7aa99b32-6ff7-4d3d-9d12-4e659c825c42`), 10 модулів як тут; кожен збережений урок додається у свій модуль через `PUT /api/programs/<id>`.
 
-**Домашні (уроки 9–34):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–34 — `b1-image-prompts.md`.
+**Домашні (уроки 9–38):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–38 — `b1-image-prompts.md`.
 
 **Картинки:** промпти обкладинок і сцен для уроків 1–7 написані в старих стилях (v4–v6) — перегенерувати у v7. Урок 8 — промпт обкладинки у v7.
 

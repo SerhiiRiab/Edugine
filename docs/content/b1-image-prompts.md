@@ -1,4 +1,4 @@
-# B1 «Life Happens in English» — промпти картинок (уроки 9–34)
+# B1 «Life Happens in English» — промпти картинок (уроки 9–38)
 
 Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
 або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
@@ -161,3 +161,27 @@
 **COVER.** Scene: In a small, light-filled bakery at dawn, a 52-year-old woman with cropped grey curls and laugh lines, in a flour-dusted apron over a striped shirt, proudly places a tray of fresh bread on the counter of her own new shop, smiling with quiet confidence; shelves with loaves and a blank chalkboard behind, warm golden light.
 
 **SCENE — Elevator Pitch «My Bold New Start».** Scene: A modern co-working event space with a small stage and a blank screen: a mixed-age audience on stools, from a 25-year-old to a 60-year-old, listens as a speaker in their forties in a denim jacket pitches with open hands; a timer on a stand (no numbers visible), bright, energetic daylight.
+
+## 35. Name That Feeling: Why Your Emotional Vocabulary Matters
+
+**COVER.** Scene: In a calm, plant-filled office corner, a 33-year-old woman of Middle Eastern heritage with long dark hair in a loose braid, in a sage-green linen shirt, holds a mug with both hands and looks thoughtfully out of the window, her face showing a quiet mix of tiredness and relief; a notebook with a hand-drawn circle of blank segments (no text) on the table, soft daylight.
+
+**SCENE — Roleplay Quest «The Retrospective».** Scene: A small meeting room after a failed product launch: a wall screen showing a simple flat downward line chart with no numbers, sticky notes in three colours on a glass wall (no readable text), laptops and coffee cups; four colleagues in smart-casual clothes sit around the table — one with head in hands, one speaking openly, one listening with a sympathetic expression — calm daylight.
+
+## 36. Say It Without Exploding: How to Express Emotions Calmly
+
+**COVER.** Scene: In a small shared-flat kitchen, a 27-year-old man with short dreadlocks and a grey T-shirt stands by a sink full of dishes, one hand raised in a calm, open gesture as he talks to a flatmate off-camera; his face is serious but controlled, not angry; warm evening light and a cluttered counter softly blurred.
+
+**SCENE — Drama Event «The Flat-Share Showdown».** Scene: A flat meeting in a lively city-centre living room at night: four flatmates in their twenties and thirties sit on a sofa and floor cushions around a coffee table with a sheet of paper and a pen, an electricity bill (unreadable) and takeaway boxes; one is gesturing calmly, one has arms crossed, one is laughing, one listens; string lights and lamp light.
+
+## 37. Why Do We React Like That? The Science of Losing Your Temper
+
+**COVER.** Scene: In an open-plan office in the late afternoon, a 35-year-old person with a red buzz cut and freckles, in a black turtleneck, sits at a desk with an empty lunch box and a half-eaten sandwich, eyes closed and fingers pressed to their temples, clearly about to snap; colleagues softly blurred behind, warm low sun through the windows.
+
+**SCENE — Hidden Role «The Office Incident».** Scene: A small HR meeting room the next morning: a table with a broken coffee mug in a clear evidence bag, a laptop with a cracked screen, printed notes (unreadable) and a glass of water; four colleagues sit facing an empty chair, exchanging suspicious glances, one pointing at another, cool neutral light.
+
+## 38. React or Respond? Keeping Calm Under Pressure
+
+**COVER.** Scene: In a busy hotel corridor before a wedding, a 30-year-old wedding planner with a sleek high ponytail and a headset, in a smart black jumpsuit, holds a clipboard and takes a slow deep breath with eyes closed, calm in the middle of chaos; staff carrying flowers and chairs rush past in a soft blur, warm daylight.
+
+**SCENE — Mission Briefing «The Wedding Day Crisis».** Scene: A country hotel's back office turned into a crisis room three hours before a wedding: a table with a seating plan of blank boxes, a weather radar on a laptop with dark clouds (no text), a phone on speaker, a box of white flowers; four wedding planners in smart black outfits huddle around the plan, one on the phone, one pointing at the window where storm clouds gather over a garden with chairs.
