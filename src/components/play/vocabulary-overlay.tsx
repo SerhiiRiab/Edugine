@@ -23,6 +23,7 @@ export function VocabularyOverlay({
   signInHint = false,
   primaryAction,
   tip,
+  live,
 }: {
   entries: VocabEntry[]
   title: string
@@ -40,6 +41,8 @@ export function VocabularyOverlay({
   primaryAction?: { label: string; hint?: string; onClick: () => void; disabled?: boolean }
   /** The host's tip card (lib/host-tips.ts), above the window. */
   tip?: ReactNode
+  /** The host: a small «live» badge next to the title (students see the words now). */
+  live?: string
 }) {
   const notSaved = myWords ? entries.filter(e => !myWords.saved.has(e.word.toLowerCase())) : []
   const savedCount = myWords ? entries.length - notSaved.length : 0
@@ -58,7 +61,7 @@ export function VocabularyOverlay({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-4xl max-h-[92vh] flex flex-col gap-3">
+      <div className="w-full max-w-5xl max-h-[92vh] flex flex-col gap-3">
         {tip}
         <div className="min-h-0 flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl shadow-black/30">
           {/* Header */}
@@ -67,7 +70,15 @@ export function VocabularyOverlay({
               <BookOpen className="w-5 h-5" />
             </span>
             <div className="flex-1 min-w-[10rem]">
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">{title}</h2>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">{title}</h2>
+                {live && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                    <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-emerald-500" /></span>
+                    {live}
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-slate-500 mt-0.5">
                 {entries.length} {wordsLabel(entries.length, chrome)}
                 {myWords && savedCount > 0 && <> · <span className="text-emerald-600 font-medium">у My Vocabulary: {savedCount}</span></>}
@@ -124,32 +135,36 @@ export function VocabularyOverlay({
               </button>
           </div>
 
-          {/* Words: word · translation · add. Tap a word for the meaning and the example. */}
-          <ul className="overflow-y-auto px-3 sm:px-4 py-3 md:columns-2 md:gap-x-4">
+          {/* Word tiles: word, translation under it, 🔊 and add. A tap opens the
+              meaning and the example across the whole row (no gaps). */}
+          <ul className="overflow-y-auto p-3 sm:p-4 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 grid-flow-row-dense gap-2 sm:gap-2.5 content-start bg-slate-50/70">
             {entries.map((e, i) => {
               const d = vocabDisplay(e, lang)
               const saved = myWords?.saved.has(e.word.toLowerCase()) ?? false
               const more = !!(d.note || e.example)
               const open = allOpen || openRows.has(i)
               return (
-                <li key={i} className={`break-inside-avoid rounded-2xl transition-colors ${open ? 'bg-violet-50/70' : 'hover:bg-slate-50'}`}>
-                  <div className="flex items-center gap-1.5 px-2 py-2.5">
+                <li
+                  key={i}
+                  className={`rounded-2xl bg-white ring-1 transition-all ${open && !allOpen ? 'col-span-full' : ''} ${
+                    open ? 'ring-violet-200 shadow-md shadow-violet-500/5' : saved ? 'ring-emerald-200' : 'ring-slate-200/70 hover:ring-violet-200 hover:shadow-sm'
+                  }`}
+                >
+                  <div className="flex items-center gap-1 pl-1.5 pr-2 py-2">
                     <SpeakButton word={e.word} audioUrl={e.audio_url} />
                     <button
                       type="button"
                       disabled={!more}
                       onClick={() => toggle(i)}
                       aria-expanded={more ? open : undefined}
-                      className="flex-1 min-w-0 flex items-center gap-2 text-left disabled:cursor-default"
+                      title={more ? (chrome === 'en' ? 'Meaning and example' : 'Пояснення й приклад') : undefined}
+                      className="flex-1 min-w-0 text-left disabled:cursor-default"
                     >
-                      <span className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2.5">
-                        <span className="text-lg font-bold tracking-tight text-slate-900 break-words leading-snug">{e.word}</span>
-                        <span className="text-base text-slate-500 leading-snug">{d.main}</span>
-                      </span>
-                      {more && <ChevronDown className={`w-4 h-4 shrink-0 text-slate-300 transition-transform ${open ? 'rotate-180 text-violet-500' : ''}`} />}
+                      <span className="block text-[17px] font-bold tracking-tight text-slate-900 leading-tight truncate">{e.word}</span>
+                      <span className={`block text-sm leading-snug text-slate-500 ${open ? '' : 'truncate'}`}>{d.main}</span>
                     </button>
                     {myWords && (saved ? (
-                      <span className="shrink-0 w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center" title="In My Vocabulary" aria-label="In My Vocabulary">
+                      <span className="shrink-0 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center" title="In My Vocabulary" aria-label="In My Vocabulary">
                         <Check className="w-4 h-4" strokeWidth={3} />
                       </span>
                     ) : (
@@ -159,16 +174,16 @@ export function VocabularyOverlay({
                         onClick={() => myWords.onAdd([e])}
                         title="Add to My Vocabulary"
                         aria-label={`Add ${e.word} to My Vocabulary`}
-                        className="shrink-0 w-9 h-9 rounded-full ring-1 ring-violet-200 text-violet-600 bg-white hover:bg-violet-600 hover:text-white hover:ring-violet-600 flex items-center justify-center transition-colors disabled:opacity-50"
+                        className="shrink-0 w-8 h-8 rounded-full ring-1 ring-violet-200 text-violet-600 bg-white hover:bg-violet-600 hover:text-white hover:ring-violet-600 flex items-center justify-center transition-colors disabled:opacity-50"
                       >
                         <Plus className="w-4 h-4" strokeWidth={2.5} />
                       </button>
                     ))}
                   </div>
                   {more && open && (
-                    <div className="px-3 pb-3 -mt-1 space-y-1.5">
-                      {d.note && <p className="text-sm text-slate-600 leading-snug">{d.note}</p>}
-                      {e.example && <Example text={e.example} word={e.word} className="!mt-0 !text-sm !py-1.5 !bg-white" />}
+                    <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 border-t border-slate-100 mx-1.5">
+                      {d.note && <p className="pt-2 text-sm text-slate-600 leading-snug">{d.note}</p>}
+                      {e.example && <Example text={e.example} word={e.word} className="!mt-0 !text-sm !py-1.5" />}
                     </div>
                   )}
                 </li>

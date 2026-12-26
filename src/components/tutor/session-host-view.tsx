@@ -4506,7 +4506,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       {vocabShown && (
         <VocabularyOverlay
           entries={vocabulary}
-          title={wordsStep ? 'Lesson words · students see them now' : 'Lesson vocabulary · students see this now'}
+          title={wordsStep ? 'Lesson words' : 'Lesson vocabulary'}
+          live="Students see this now"
           chrome="en"
           closeLabel="Hide for everyone"
           tip={wordsStep && (wordsGuide || tipCard)
