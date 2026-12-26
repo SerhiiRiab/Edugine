@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -288,6 +289,7 @@ export function WordBankPlayerPanel({
     })
     const correctBlanks = blankResults.filter(Boolean).length
     const allCorrect = blankResults.every(Boolean)
+    playAnswer(allCorrect)
     scoreRef.current = correctBlanks
     setScore(correctBlanks)
     setResults(blankResults)

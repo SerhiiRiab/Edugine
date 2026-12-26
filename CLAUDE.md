@@ -567,6 +567,22 @@ the trial card (`#trial`) while there is no request.
   the list shows «Lesson words» there to show them again. Before 115 the
   host page reads it as 1. The student's own word list: 9a. No summary after ordinary lessons (plan changed 2026-12-18). `word_bank` / `word_cards` untouched.
 
+## Answer sounds (owner, 2026-12-26)
+- `lib/sound/feedback.ts` (Web Audio, no files; shares the output and the
+  per-device mute with `lib/sound/spin-sounds.ts` via `soundOut()`):
+  `playAnswer(correct)` — a bright ding / a soft low thud, a rising sparkle
+  on runs of 3, 5, 8, 12… right answers; `playFinish(ratio)` — a short tune
+  when an activity ends (brighter ≥ 80 %); `resetStreak()` on a new
+  activity. Only on the **student's live screen**: `useIndividualQuiz.answer`
+  (every new individual mechanic gets it for free) and the older individual
+  panels (True/False, Multiple Choice, Swipe Battle, Word Choice, Fill the
+  Gap, Correct the Mistake, Word Bank, Speed Match); `playFinish` in
+  `PlayerView.handlePanelComplete`; `bindAudioUnlock` there too. The student
+  mutes with `PlayerSoundToggle` (bottom left). **Never** on the host's
+  screen (it is often shared on Zoom), in the map test or in homework (they
+  don't show right / wrong while answering). A new individual panel that
+  doesn't use `useIndividualQuiz` calls `playAnswer` itself.
+
 ## Live lesson tips for the host (117)
 - `lib/host-tips.ts` (tested): `HOST_TIPS` keyed `mechanic_id:mode` with the
   mode the activity really runs in (`hostTipKey` → `effectiveMode`; a

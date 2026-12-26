@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -112,6 +113,7 @@ export function WordChoicePlayerPanel({
     if (!item) return
     const blankResults = item.blanks.map((blank, i) => selections[i] === blank.correctIndex)
     const allCorrect = blankResults.every(Boolean)
+    playAnswer(allCorrect)
     const correctBlanks = blankResults.filter(Boolean).length
     const newScore = scoreRef.current + correctBlanks
     scoreRef.current = newScore

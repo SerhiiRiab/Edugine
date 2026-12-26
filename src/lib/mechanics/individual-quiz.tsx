@@ -6,6 +6,7 @@
 // host as `quizAnswer`, shown by QuizIndividualHostPanel.
 
 import { useEffect, useRef, useState } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import { motion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -82,6 +83,7 @@ export function useIndividualQuiz<Item extends { id: string }>(props: Individual
 
   /** Records one answer, shows the result, then moves on. */
   function answer(correct: boolean, payload: Record<string, unknown>) {
+    playAnswer(correct)
     if (done.current || lastResult !== null) return
     const item = items[currentIndex]
     if (!item) return

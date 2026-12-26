@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { playAnswer } from '@/lib/sound/feedback'
 import {
   motion,
   AnimatePresence,
@@ -206,6 +207,7 @@ export function SwipeBattlePlayerPanel({
     if (!item) { isProcessingRef.current = false; setIsProcessing(false); return }
 
     const correct = swipedRight === item.isCorrect
+    playAnswer(correct)
     const newScore = Math.max(0, scoreRef.current + (correct ? 10 : -5))
     scoreRef.current = newScore
     setScore(newScore)
