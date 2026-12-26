@@ -1,0 +1,61 @@
+# B1 «Life Happens in English» — промпти картинок (уроки 9–17)
+
+Стиль v7 (`visual-style-guide.md`). Кожен промпт = **STYLE BLOCK** (COVER
+або SCENE, без змін) + рядок `Scene:` звідси + рядок `Format:` з гайду.
+Обкладинка з двома й більше людьми — заміна фрази в COVER-блоці (див. гайд).
+Сцена потрібна для кожної симуляції. Файли в Drive: `Title (B1).png`,
+сцени `S01 Title (B1).png`.
+
+## 9. Weird Hobbies: Would You Try Extreme Ironing?
+
+**COVER.** Scene: On a rocky mountain ridge above the clouds, a 27-year-old East Asian man with a short undercut, in a grey technical hiking jacket, climbing harness and trail shoes, calmly irons a white shirt on a small ironing board balanced on a flat rock, concentrating with a quiet half-smile; behind him, soft morning mist over distant peaks.
+
+**SCENE — Roleplay Quest «Hobby Fair».** Scene: A bright community hall turned into a hobby fair: simple wooden tables with a beekeeping frame, a stack of handmade board games, a small model railway and a tray of sourdough loaves; a mixed group of young adults in casual layers walks between the tables, chatting, pointing and laughing, daylight from tall windows.
+
+## 10. Find Your Passion: How People Discover What They Love
+
+**COVER.** Scene: In a sunlit pottery studio, a 34-year-old Black woman with short natural curls, in a rust-coloured linen apron over a striped T-shirt, sits at a potter's wheel shaping her first bowl, clay on her hands, looking down at it with surprised, quiet delight; shelves of unglazed pots softly blurred behind her.
+
+**SCENE — Mission Briefing «Passion Workshop».** Scene: A cosy weekend workshop space with a long table holding a guitar, a sketchbook, a camera and a pair of running shoes; four young adults with different styles sit around it with coffee cups, one gesturing while the others listen and take notes, soft window light.
+
+## 11. Small Changes, Big Results: Building Healthy Habits
+
+**COVER.** Scene: Early morning in a minimalist flat, a 25-year-old South Asian man with a neat beard, in a navy hoodie and light-grey joggers, ties his running shoes on the doorstep, a full glass of water and a small paper habit tracker with tick marks (no readable text) on the shelf beside him; cool dawn light from the doorway.
+
+**SCENE — Drama Event «30-Day Office Challenge».** Scene: A modern open-plan office kitchen where a team takes a break: a fruit bowl, reusable water bottles, a simple wall chart with coloured dots (no text); colleagues in smart-casual clothes stand around a high table, some stretching, some laughing, natural daylight.
+
+## 12. Nomophobia: Can You Survive Without Your Phone?
+
+**COVER.** Scene: At a quiet café table by a large window, a 29-year-old woman with long red hair in a loose braid, in a cream knit sweater, reaches towards a generic smartphone with no recognisable brand design lying face down in a small wooden box, then stops herself, looking amused at her own hand; soft daylight, muted tones.
+
+**SCENE — Hidden Role «Digital Detox Retreat».** Scene: A wooden lodge in a pine forest at a digital detox retreat: a basket of switched-off generic phones on a side table by the door, young adults in fleeces and wool socks sitting on cushions around a low table with tea and a board game, relaxed but curious faces, soft daylight through big windows.
+
+## 13. Midway Quest: The Weekend Festival Challenge
+
+**COVER.** Scene: At a small riverside city festival, a 31-year-old Latino man with a curly top and round glasses, in a crew T-shirt with no print, a lanyard and a walkie-talkie on his belt, carries a stack of folding chairs while looking back over his shoulder with a laugh at something off-camera; colourful plain stalls and string lights blurred behind him in late-afternoon light.
+
+**SCENE — Roleplay Quest «Festival Crew: Save the Weekend».** Scene: Behind the main stage of a small park festival, under a white crew tent: cables, a few road cases, a rack of plain festival wristbands, a laptop showing an abstract graphic; a mixed crew of young adults in plain dark T-shirts and rain jackets gathers around a folding table, talking fast and pointing in different directions, light rain outside.
+
+## 14. Career Pivot: Your Next Move in an AI World
+
+**COVER.** Scene: In a light-filled training workshop, a 47-year-old white man with salt-and-pepper hair and a trimmed beard, in a checked flannel shirt with rolled sleeves and safety glasses pushed up on his head, learns electrical wiring at a practice board, looking up with a proud, slightly surprised smile; workbench and cable reels softly blurred.
+
+**SCENE — Mission Briefing «Plan B: Help Charlie».** Scene: An evening in a small, tidy flat: four friends sit on a sofa and floor cushions around a coffee table with a laptop, a notebook, mugs of tea and a plate of homemade bread; they lean in towards each other, supportive and focused, warm table lamp and cool window light balanced.
+
+## 15. App Wars: Pitch the App of the Future
+
+**COVER.** Scene: On a small stage at a startup night in a converted warehouse, a 23-year-old woman of mixed heritage with a sleek high ponytail, in an oversized beige blazer over a black T-shirt and white trainers, holds up a generic smartphone towards the audience mid-pitch, confident and slightly nervous; blurred audience silhouettes and a large blank screen behind her.
+
+**SCENE — Elevator Pitch «App Wars».** Scene: A modern co-working space set up for a pitch event: rows of chairs, a low stage with a stool and a blank screen, laptops and sticky notes with no readable text on tables; a mixed group of young founders rehearse in pairs, one holding a phone up, another timing with a watch, daylight from industrial windows.
+
+## 16. AI in Your Daily Life: What Happens Next?
+
+**COVER.** Scene: In a bright minimalist kitchen, a 26-year-old man with a buzz cut and warm brown skin, in a mustard sweatshirt, crouches down looking with raised eyebrows at a round robot vacuum that has pushed his shoe into the middle of the floor; a small smart speaker on the counter, morning light.
+
+**SCENE — Drama Event «The Smartest Flat in Town».** Scene: A stylish open-plan smart flat just before a dinner party: a long table half laid with plates and glasses of juice, a robot vacuum stuck under a chair, a small smart speaker glowing softly on a shelf, flatmates in casual-smart outfits gathered around a phone, puzzled and laughing, evening window light with cool tones.
+
+## 17. Happy Accidents: Inventions Nobody Planned
+
+**COVER.** Scene: In a 1940s-style laboratory recreated in a science museum, a 30-year-old woman with a short silver-dyed bob, in a vintage white lab coat over a dark turtleneck, holds a half-melted chocolate bar up to the light next to an old metal machine, looking at it with curious surprise; brass dials and glass tubes softly blurred.
+
+**SCENE — Hidden Role «The Museum of Happy Accidents».** Scene: The opening night of a small museum hall: glass display cases with an old microwave, a petri dish and a stack of sticky notes (no text), soft spotlights, guests in smart-casual outfits holding glasses of sparkling juice, chatting in small groups and listening to each other's stories with curious faces.
