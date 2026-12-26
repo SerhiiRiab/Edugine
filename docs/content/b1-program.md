@@ -214,6 +214,12 @@
 - у домашніх уроків 1–25 замінено неправильні варіанти в Complete the Chat і Word Choice (були обрізані фрази на кшталт «Overall.») на типові помилки й недоречні за тоном відповіді; з уроку 1 прибрано повтори в Word Choice;
 - «задача першою» в уроках 1–25 не перероблялася: це зміна будови уроку, а не вправ.
 
+**Перевірка фактів (26.12).** Звірено всі тексти з реальними фактами (уроки 35, 37, 38, 40, 41, 42, 47) з джерелами. Підтвердилися: Barrett, Anglia Ruskin 2022 (hangry, PLOS ONE), Bushman 2002, Gottman, Pennebaker, Lieberman 2007, Stanford 2023 (cyclic sighing, Cell Reports Medicine), Jobs 2005, Bronnie Ware, Gilovich & Medvec 1995, Netflix і Blockbuster ($50 млн, за спогадами Randolph), Decca 1962 (фраза про гітарні гурти за Epstein). Виправлено:
+- урок 40: Rowling — «about a dozen» відмов замість «twelve» (цифра різниться); WhatsApp — «up to» $19 млрд; додано джерела до історій Ford і Rowling;
+- урок 41: World Regret Survey — «more than 20,000 people in over 100 countries» (фінальна цифра Pink — понад 26 000 із 130+ країн; 16 000 була ранньою);
+- урок 42: Kodak — «first handheld digital camera»; Wayne — «left the partnership and gave up his share for $800» і примітка, що сам Wayne не вважає це продажем;
+- урок 47: «five or six businessmen», «more than 7,000 tonnes», «some time later» (джерела розходяться), джерело — Smithsonian Magazine з приміткою про розбіжності.
+
 **Програма на платформі:** «Life Happens in English: B1» (приватна, `7aa99b32-6ff7-4d3d-9d12-4e659c825c42`), 10 модулів як тут; кожен збережений урок додається у свій модуль через `PUT /api/programs/<id>`.
 
 **Домашні (уроки 9–43):** у кожного уроку окреме домашнє (`homework_for`) — 4 соло-вправи з кодами, різні механіки від уроку до уроку (Word Formation, Rephrase, Odd One Out, Complete the Chat, Translate It, Sentence Builder, Fill the Gap, Correct / Find the Mistake, Speed Match, Word Choice). Промпти картинок для уроків 9–43 — `b1-image-prompts.md`.
