@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { createClient } from '@/lib/supabase/server'
-import { validateVocabulary, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { isPhrase, validateVocabulary, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 // «Мій словник» (112, stage 9a): the student's own word list. Students only,
 // own rows only (RLS too). Words come from a lesson's vocabulary (the live
@@ -45,14 +45,21 @@ export async function addLessonWords(entries: unknown, lessonId: string | null):
   for (const e of v.entries) if (!existing.has(e.word.toLowerCase())) fresh.set(e.word.toLowerCase(), e)
   if (existing.size + fresh.size > MAX_MY_WORDS) return { ok: false, error: `У словнику може бути до ${MAX_MY_WORDS} слів.` }
   if (fresh.size) {
-    const { error } = await supabase.from('student_words').insert([...fresh.values()].map(e => ({
+    const rows = [...fresh.values()].map(e => ({
       student_id: me.user.id,
       word: e.word,
       meaning: e.meaning,
       example: e.example ?? '',
       translations: e.translations ?? {},
       lesson_id: lessonId && UUID_RE.test(lessonId) ? lessonId : null,
-    })))
+      ...(isPhrase(e) ? { kind: 'phrase' } : {}),
+    }))
+    let { error } = await supabase.from('student_words').insert(rows)
+    // 42703: before 155 there is no `kind` column — save without it (the
+    // lesson still tells it apart while the word keeps its lesson_id).
+    if (error?.code === '42703' || (error && /kind/.test(error.message ?? ''))) {
+      ({ error } = await supabase.from('student_words').insert(rows.map(({ kind: _k, ...r }: Record<string, unknown>) => r)))
+    }
     // 23505: added a moment ago in another tab — it is in the list anyway.
     if (error && error.code !== '23505') return { ok: false, error: 'Не вдалося зберегти. Спробуйте ще раз.' }
   }

@@ -10,6 +10,7 @@ import { Example } from '@/components/play/vocabulary-overlay'
 import type { MyWord } from '@/lib/my-words'
 
 type Filter = 'all' | 'learning' | 'known'
+type Kind = 'all' | 'words' | 'phrases'
 
 /**
  * «Мій словник» (112): the student's own words — progress, filter, search,
@@ -17,6 +18,8 @@ type Filter = 'all' | 'learning' | 'known'
  */
 export function MyWordsManager({ words }: { words: MyWord[] }) {
   const [filter, setFilter] = useState<Filter>('all')
+  const [kind, setKind] = useState<Kind>('all')
+  const phraseCount = words.filter(w => w.phrase).length
   const [query, setQuery] = useState('')
   const [adding, setAdding] = useState(words.length === 0)
   const known = words.filter(w => w.known).length
@@ -28,11 +31,13 @@ export function MyWordsManager({ words }: { words: MyWord[] }) {
     return words.filter(w => {
       if (filter === 'learning' && w.known) return false
       if (filter === 'known' && !w.known) return false
+      if (kind === 'words' && w.phrase) return false
+      if (kind === 'phrases' && !w.phrase) return false
       if (!q) return true
       const d = vocabDisplay(w)
       return w.word.toLowerCase().includes(q) || d.main.toLowerCase().includes(q) || (d.note ?? '').toLowerCase().includes(q)
     })
-  }, [words, filter, query])
+  }, [words, filter, kind, query])
 
   const tabs: { key: Filter; label: string; count: number }[] = [
     { key: 'all', label: 'Усі', count: words.length },
@@ -88,6 +93,23 @@ export function MyWordsManager({ words }: { words: MyWord[] }) {
             </button>
           ))}
         </div>
+        {phraseCount > 0 && (
+          <div className="inline-flex p-1 rounded-2xl bg-white ring-1 ring-slate-200">
+            {([['all', 'Усе', words.length], ['words', 'Слова', words.length - phraseCount], ['phrases', 'Фрази', phraseCount]] as const).map(([key, label, n]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setKind(key)}
+                aria-pressed={kind === key}
+                className={`px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
+                  kind === key ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {label} <span className={`tabular-nums ${kind === key ? 'text-amber-100' : 'text-slate-400'}`}>{n}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {words.length > 0 && (
           <label className="relative flex-1 min-w-[10rem]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -197,6 +219,7 @@ function WordCard({ w }: { w: MyWord }) {
         <div className="flex items-center gap-1">
           <p className="text-xl font-extrabold tracking-tight text-slate-900 break-words leading-tight">{w.word}</p>
           <SpeakButton word={w.word} audioUrl={w.audioUrl} size="sm" />
+          {w.phrase && <span className="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">фраза</span>}
         </div>
         <p className="mt-1 font-semibold text-violet-700 leading-snug">{d.main}</p>
         {d.note && <p className="text-sm text-slate-500 leading-snug">{d.note}</p>}

@@ -4,15 +4,15 @@ import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, BookOpen, ChevronDown, Plus, X } from 'lucide-react'
 import { updateLessonVocabulary } from '@/lib/actions/lessons'
-import { parseVocabularyLines, VOCAB_LIMITS, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { isPhrase, parseVocabularyLines, VOCAB_LIMITS, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 /** `uk` = the translation column; other languages ride along untouched. */
-type Row = { key: number; word: string; meaning: string; example: string; uk: string; other: Record<string, string> }
+type Row = { key: number; word: string; meaning: string; example: string; uk: string; other: Record<string, string>; phrase: boolean }
 
 let nextKey = 1
 const toRow = (e: VocabEntry): Row => {
   const { [VOCAB_UI_LANG]: uk = '', ...other } = e.translations ?? {}
-  return { key: nextKey++, word: e.word, meaning: e.meaning, example: e.example ?? '', uk, other }
+  return { key: nextKey++, word: e.word, meaning: e.meaning, example: e.example ?? '', uk, other, phrase: isPhrase(e) }
 }
 const complete = (r: Row) => r.word.trim() !== '' && r.meaning.trim() !== ''
 const blank = (r: Row) => !r.word.trim() && !r.meaning.trim() && !r.example.trim() && !r.uk.trim()
@@ -65,6 +65,7 @@ export function LessonVocabulary({
     const entries = next.filter(complete).map(r => ({
       word: r.word, meaning: r.meaning, example: r.example,
       translations: { ...r.other, [VOCAB_UI_LANG]: r.uk },
+      ...(r.phrase ? { kind: 'phrase' as const } : {}),
     }))
     onSaving()
     updateLessonVocabulary(lessonId, entries)
@@ -101,9 +102,15 @@ export function LessonVocabulary({
     change(next)
   }
 
-  function add() {
-    if (rows.length >= VOCAB_LIMITS.words) { toast.error(`Up to ${VOCAB_LIMITS.words} words`); return }
-    change([...rows, { key: nextKey++, word: '', meaning: '', example: '', uk: '', other: {} }], false)
+  function add(phrase = false) {
+    const have = rows.filter(r => r.phrase === phrase).length
+    const max = phrase ? VOCAB_LIMITS.phrases : VOCAB_LIMITS.words
+    if (have >= max) { toast.error(`Up to ${max} ${phrase ? 'phrases' : 'words'}`); return }
+    change([...rows, { key: nextKey++, word: '', meaning: '', example: '', uk: '', other: {}, phrase }], false)
+  }
+
+  function toggleKind(key: number) {
+    change(rows.map(r => (r.key === key ? { ...r, phrase: !r.phrase } : r)))
   }
 
   function addPasted() {
@@ -111,7 +118,10 @@ export function LessonVocabulary({
     if (r.errors.length) { toast.error(r.errors[0]); return }
     if (!r.entries.length) return
     const kept = rows.filter(x => !blank(x))
-    if (kept.length + r.entries.length > VOCAB_LIMITS.words) { toast.error(`Up to ${VOCAB_LIMITS.words} words`); return }
+    const all = [...kept.map(x => x.phrase), ...r.entries.map(isPhrase)]
+    if (all.filter(x => !x).length > VOCAB_LIMITS.words || all.filter(Boolean).length > VOCAB_LIMITS.phrases) {
+      toast.error(`Up to ${VOCAB_LIMITS.words} words and ${VOCAB_LIMITS.phrases} phrases`); return
+    }
     change([...kept, ...r.entries.map(toRow)])
     setPaste('')
     setPasteOpen(false)
@@ -120,6 +130,8 @@ export function LessonVocabulary({
   const input = 'w-full bg-transparent border-b border-slate-200 focus:border-violet-400 outline-none text-sm py-1 placeholder:text-slate-300'
 
   const count = rows.filter(complete).length
+  const phraseCount = rows.filter(r => complete(r) && r.phrase).length
+  const wordCount = count - phraseCount
   const slots = Math.max(activityTitles.length - 1, 0)
   const where = after === null ? null
     : after > 0 && slots > 0 ? `Shown after activity ${Math.min(after, slots)}`
@@ -142,7 +154,9 @@ export function LessonVocabulary({
             Lesson words
           </span>
           <span className={`text-sm font-semibold ${count ? 'text-slate-700' : 'text-amber-600'}`}>
-            {count ? `${count} ${count === 1 ? 'word' : 'words'}` : 'No words yet'}
+            {count
+              ? `${wordCount} ${wordCount === 1 ? 'word' : 'words'}${phraseCount ? ` · ${phraseCount} ${phraseCount === 1 ? 'phrase' : 'phrases'}` : ''}`
+              : 'No words yet'}
           </span>
           {where && <span className="text-xs text-slate-400">{where}</span>}
         </button>
@@ -160,10 +174,10 @@ export function LessonVocabulary({
       <div className="px-4 pb-4 space-y-3 border-t border-slate-100 pt-3">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-xs text-slate-400">
-          The lesson&apos;s key words. Meaning = a short explanation in simple English; Translation = what students see first.
+          The lesson&apos;s key words and useful phrases (mark a row «Phrase»: students see phrases in their own block). Meaning = a short explanation in simple English; Translation = what students see first.
           In the live lesson they get their own step — drag this card to move it — and the Vocabulary button shows them any time.
         </p>
-        <p className="text-xs text-slate-400 tabular-nums shrink-0">{count}/{VOCAB_LIMITS.words}</p>
+        <p className="text-xs text-slate-400 tabular-nums shrink-0">{wordCount}/{VOCAB_LIMITS.words} words · {phraseCount}/{VOCAB_LIMITS.phrases} phrases</p>
       </div>
       {after !== null && (
         <label className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
@@ -193,8 +207,8 @@ export function LessonVocabulary({
                   maxLength={VOCAB_LIMITS.word}
                   onChange={e => edit(r.key, 'word', e.target.value)}
                   onBlur={() => persist(rows)}
-                  placeholder="word"
-                  aria-label={`Word ${i + 1}`}
+                  placeholder={r.phrase ? 'phrase' : 'word'}
+                  aria-label={`${r.phrase ? 'Phrase' : 'Word'} ${i + 1}`}
                   className={`${input} font-medium text-slate-800`}
                 />
                 <input
@@ -229,6 +243,14 @@ export function LessonVocabulary({
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-0.5 pt-1 text-slate-400">
+                <button
+                  type="button"
+                  onClick={() => toggleKind(r.key)}
+                  title={r.phrase ? 'A useful phrase — click to make it a word' : 'A word — click to make it a phrase'}
+                  className={`mr-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${r.phrase ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-violet-300'}`}
+                >
+                  {r.phrase ? 'Phrase' : 'Word'}
+                </button>
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="p-1 rounded hover:bg-slate-100 disabled:opacity-30" aria-label="Move up">
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
@@ -245,8 +267,11 @@ export function LessonVocabulary({
       )}
 
       <div className="flex flex-wrap gap-3 text-sm">
-        <button type="button" onClick={add} className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline">
+        <button type="button" onClick={() => add(false)} className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline">
           <Plus className="w-4 h-4" /> Add word
+        </button>
+        <button type="button" onClick={() => add(true)} className="inline-flex items-center gap-1 font-medium text-amber-700 hover:underline">
+          <Plus className="w-4 h-4" /> Add phrase
         </button>
         <button type="button" onClick={() => setPasteOpen(o => !o)} className="font-medium text-slate-500 hover:text-violet-700 hover:underline">
           Paste lines
@@ -259,10 +284,10 @@ export function LessonVocabulary({
             value={paste}
             onChange={e => setPaste(e.target.value)}
             rows={4}
-            placeholder={'commute | the trip to work every day | My commute takes an hour. | поїздка на роботу\nrun late | to be late | | запізнюватися'}
+            placeholder={'commute | the trip to work every day | My commute takes an hour. | поїздка на роботу\nphrase: I\'m running late | I will be late | Sorry, I\'m running late! | я запізнююся'}
             className="w-full rounded-xl border border-slate-200 focus:border-violet-400 outline-none p-3 text-sm font-mono placeholder:text-slate-300"
           />
-          <p className="text-xs text-slate-400">One word per line: word | meaning | example | translation (example and translation are optional). Added after the words above.</p>
+          <p className="text-xs text-slate-400">One per line: word | meaning | example | translation (example and translation are optional); start a line with «phrase:» for a useful phrase. Added after the rows above.</p>
           <button type="button" onClick={addPasted} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold">
             Add
           </button>

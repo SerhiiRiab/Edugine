@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { readVocabulary } from '@/lib/lesson-vocabulary'
+import { isPhrase, readVocabulary } from '@/lib/lesson-vocabulary'
 
 // «Мій словник» (112): the student's own words, read with their client (RLS).
 
@@ -15,16 +15,23 @@ export interface MyWord {
   createdAt: string
   /** The recording from the lesson the word came from (lessons.vocabulary), if any. */
   audioUrl?: string
+  /** A useful phrase (155: student_words.kind, else the lesson's entry). */
+  phrase?: boolean
 }
 
 /** Words still being learned first, then known ones; newest first in each. [] before 112. */
 export async function loadMyWords(studentId: string): Promise<MyWord[]> {
-  const { data, error } = await (await createClient())
+  const supabase = await createClient()
+  const read = (cols: string) => supabase
     .from('student_words')
-    .select('id, word, meaning, example, translations, known, created_at, lesson_id')
+    .select(cols)
     .eq('student_id', studentId)
     .order('created_at', { ascending: false })
     .limit(2000)
+  const base = 'id, word, meaning, example, translations, known, created_at, lesson_id'
+  let res = await read(`${base}, kind`)
+  if (res.error) res = await read(base) // before 155
+  const { data, error } = res as unknown as { data: Record<string, unknown>[] | null; error: unknown }
   if (error) return []
   const rows = (data ?? []).map(r => ({
     id: r.id as string,
@@ -35,26 +42,34 @@ export async function loadMyWords(studentId: string): Promise<MyWord[]> {
     known: !!r.known,
     createdAt: r.created_at as string,
     lessonId: (r.lesson_id as string | null) ?? null,
+    kind: (r.kind as string | null | undefined) ?? null,
   }))
-  const audio = await lessonWordAudio([...new Set(rows.map(r => r.lessonId).filter((x): x is string => !!x))])
-  const withAudio = rows.map(({ lessonId, ...r }) => {
-    const url = lessonId ? audio.get(`${lessonId}:${r.word.toLowerCase()}`) : undefined
-    return url ? { ...r, audioUrl: url } : r
+  const { audio, phrases } = await lessonWordInfo([...new Set(rows.map(r => r.lessonId).filter((x): x is string => !!x))])
+  const withAudio = rows.map(({ lessonId, kind, ...r }): MyWord => {
+    const key = lessonId ? `${lessonId}:${r.word.toLowerCase()}` : ''
+    const url = key ? audio.get(key) : undefined
+    const phrase = kind === 'phrase' || (key !== '' && phrases.has(key))
+    return { ...r, ...(url ? { audioUrl: url } : {}), ...(phrase ? { phrase: true } : {}) }
   })
   return [...withAudio.filter(r => !r.known), ...withAudio.filter(r => r.known)]
 }
 
-/** Recordings of lesson words, `lessonId:word` → url. Lessons are the
- *  tutors' (private), so read with the service role, only these ids and only
- *  their vocabulary. */
-async function lessonWordAudio(lessonIds: string[]): Promise<Map<string, string>> {
-  const out = new Map<string, string>()
-  if (!lessonIds.length) return out
+/** Recordings (`lessonId:word` → url) and phrases of lesson words. Lessons
+ *  are the tutors' (private), so read with the service role, only these ids
+ *  and only their vocabulary. */
+async function lessonWordInfo(lessonIds: string[]): Promise<{ audio: Map<string, string>; phrases: Set<string> }> {
+  const audio = new Map<string, string>()
+  const phrases = new Set<string>()
+  if (!lessonIds.length) return { audio, phrases }
   const { data } = await createAdminClient().from('lessons').select('id, vocabulary').in('id', lessonIds.slice(0, 500))
   for (const l of data ?? []) {
-    for (const w of readVocabulary(l.vocabulary)) if (w.audio_url) out.set(`${l.id}:${w.word.toLowerCase()}`, w.audio_url)
+    for (const w of readVocabulary(l.vocabulary)) {
+      const key = `${l.id}:${w.word.toLowerCase()}`
+      if (w.audio_url) audio.set(key, w.audio_url)
+      if (isPhrase(w)) phrases.add(key)
+    }
   }
-  return out
+  return { audio, phrases }
 }
 
 /** For the /student card: how many words, how many known. null before 112. */

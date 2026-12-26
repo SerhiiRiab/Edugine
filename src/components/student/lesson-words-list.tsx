@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react'
 import { SpeakButton } from '@/components/vocab/speak-button'
 import { addLessonWords, myWordsAmong } from '@/lib/actions/my-words'
-import { vocabDisplay, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { isPhrase, vocabDisplay, type VocabEntry } from '@/lib/lesson-vocabulary'
 
 // The lesson's words in «Матеріали уроку», with «＋ Add to My Vocabulary».
 export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; lessonId: string }) {
@@ -20,10 +20,12 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
     else setError(r.error)
   })
   const unsaved = words.filter(w => !saved.has(w.word.toLowerCase()))
-  return (
-    <div className="space-y-2">
-      <ul className="divide-y divide-slate-100">
-        {words.map(w => {
+  const phrases = words.filter(isPhrase)
+  const groups = [
+    { key: 'w', title: phrases.length ? 'Слова' : '', list: words.filter(w => !isPhrase(w)) },
+    { key: 'p', title: 'Корисні фрази', list: phrases },
+  ]
+  const row = (w: VocabEntry) => {
           const d = vocabDisplay(w)
           const isSaved = saved.has(w.word.toLowerCase())
           return (
@@ -38,8 +40,17 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
               </button>
             </li>
           )
-        })}
-      </ul>
+  }
+  return (
+    <div className="space-y-2">
+      {groups.map(g => g.list.length > 0 && (
+        <div key={g.key}>
+          {g.title && <p className="pt-2 text-xs font-bold uppercase tracking-wider text-slate-400">{g.title}</p>}
+          <ul className="divide-y divide-slate-100">
+            {g.list.map(w => row(w))}
+          </ul>
+        </div>
+      ))}
       {unsaved.length > 1 && (
         <button type="button" disabled={pending} onClick={() => save(unsaved)} className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-60">
           Add all to My Vocabulary

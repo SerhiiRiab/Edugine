@@ -11,7 +11,25 @@ describe('validateVocabulary', () => {
   })
   it('41 words → error', () => {
     const r = validateVocabulary(Array.from({ length: 41 }, (_, i) => ({ word: `w${i}`, meaning: 'm' })))
-    expect(r.errors).toEqual(['At most 40 words in "vocabulary".'])
+    expect(r.errors).toEqual(['At most 40 words (phrases are counted apart, up to 20).'])
+  })
+  it('40 words + 20 phrases fit; 21 phrases do not', () => {
+    const words = Array.from({ length: 40 }, (_, i) => ({ word: `w${i}`, meaning: 'm' }))
+    const phrases = (n: number) => Array.from({ length: n }, (_, i) => ({ word: `p ${i}`, meaning: 'm', kind: 'phrase' }))
+    expect(validateVocabulary([...words, ...phrases(20)]).errors).toEqual([])
+    expect(validateVocabulary([...words.slice(0, 5), ...phrases(21)]).errors).toEqual(['At most 20 phrases.'])
+  })
+  it('kind: phrase is kept, word is the default, others refused', () => {
+    const r = validateVocabulary([{ word: "It's not my cup of tea", meaning: 'I don\'t like it', kind: 'phrase' }, { word: 'plot', meaning: 'story', kind: 'word' }])
+    expect(r.entries[0].kind).toBe('phrase')
+    expect(r.entries[1].kind).toBeUndefined()
+    expect(readVocabulary(r.entries)[0].kind).toBe('phrase')
+    expect(validateVocabulary([{ word: 'a', meaning: 'b', kind: 'idiom' }]).errors[0]).toContain('"kind"')
+  })
+  it('pasted «phrase:» lines are phrases', () => {
+    const r = parseVocabularyLines("phrase: It's worth watching | you should see it | | варто подивитися\nplot | the story")
+    expect(r.entries[0]).toMatchObject({ word: "It's worth watching", kind: 'phrase' })
+    expect(r.entries[1].kind).toBeUndefined()
   })
   it('missing meaning → error, nothing saved', () => {
     const r = validateVocabulary([{ word: 'a', meaning: 'b' }, { word: 'commute' }])

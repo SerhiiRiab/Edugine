@@ -21,7 +21,7 @@ import {
   ArrowRight,
   BookOpen,
 } from 'lucide-react'
-import { readVocabulary, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
+import { isPhrase, readVocabulary, VOCAB_UI_LANG, type VocabEntry } from '@/lib/lesson-vocabulary'
 import { mechanicMeta } from '@/lib/mechanics/mechanic-meta'
 
 
@@ -370,9 +370,12 @@ function LessonVocabularyList({ entries }: { entries: VocabEntry[] }) {
         Vocabulary <span className="text-slate-400 font-normal">({entries.length})</span>
       </h2>
       <ul className="mt-3 divide-y divide-slate-100">
-        {entries.map((e, i) => (
+        {[...entries.filter(e => !isPhrase(e)), ...entries.filter(isPhrase)].map((e, i) => (
           <li key={i} className="py-2 grid sm:grid-cols-[minmax(7rem,11rem)_1fr] gap-x-4 text-sm">
-            <span className="font-semibold text-violet-700 break-words">{e.word}</span>
+            <span className="font-semibold text-violet-700 break-words">
+              {e.word}
+              {isPhrase(e) && <span className="ml-1.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-amber-600">phrase</span>}
+            </span>
             <span className="text-slate-600">
               {e.meaning}
               {e.translations?.[VOCAB_UI_LANG] && <span className="text-slate-400"> · {e.translations[VOCAB_UI_LANG]}</span>}

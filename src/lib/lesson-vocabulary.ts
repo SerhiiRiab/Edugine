@@ -10,7 +10,8 @@ import { isLessonAudioUrl } from '@/lib/lesson-audio'
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 
-export const VOCAB_LIMITS = { words: 40, word: 80, meaning: 200, example: 300, languages: 10 } as const
+/** words = single words, phrases = useful phrases (owner, 2026-12-26: 40 + 20; the DB allows 60, 155). */
+export const VOCAB_LIMITS = { words: 40, phrases: 20, word: 80, meaning: 200, example: 300, languages: 10 } as const
 
 /** The school's language: the editor's translation column, shown to students first. */
 export const VOCAB_UI_LANG = 'uk'
@@ -26,7 +27,11 @@ export interface VocabEntry {
   translations?: Record<string, string>
   /** Our recording of the word (lesson-audio bucket); none = the browser's voice. */
   audio_url?: string
+  /** A useful phrase («It's not my cup of tea»), shown in its own block; absent = a word. */
+  kind?: 'phrase'
 }
+
+export const isPhrase = (e: { kind?: string }) => e.kind === 'phrase'
 
 /**
  * What a student sees for a word in their language: the translation when
@@ -53,9 +58,10 @@ function cleanTranslations(v: unknown, err: (m: string) => void): Record<string,
   return out
 }
 
-function entryOf(word: string, meaning: string, example: string, translations: Record<string, string>, audio?: unknown): VocabEntry {
+function entryOf(word: string, meaning: string, example: string, translations: Record<string, string>, audio?: unknown, kind?: unknown): VocabEntry {
   return {
     word, meaning,
+    ...(kind === 'phrase' ? { kind: 'phrase' as const } : {}),
     ...(example ? { example } : {}),
     ...(Object.keys(translations).length ? { translations } : {}),
     ...(isLessonAudioUrl(audio) ? { audio_url: audio } : {}),
@@ -87,14 +93,18 @@ export function validateVocabulary(input: unknown): VocabResult {
   const errors: string[] = []
   const warnings: string[] = []
   if (!Array.isArray(input)) return { entries: [], errors: ['"vocabulary" must be an array of { "word", "meaning", "example" }.'], warnings }
-  if (input.length > VOCAB_LIMITS.words) {
-    return { entries: [], errors: [`At most ${VOCAB_LIMITS.words} words in "vocabulary".`], warnings }
+  if (input.length > VOCAB_LIMITS.words + VOCAB_LIMITS.phrases) {
+    return { entries: [], errors: [`At most ${VOCAB_LIMITS.words} words and ${VOCAB_LIMITS.phrases} phrases in "vocabulary".`], warnings }
   }
   const entries: VocabEntry[] = []
   const seen = new Set<string>()
   input.forEach((raw, i) => {
     const at = `Word ${i + 1}`
     if (!isObj(raw)) { errors.push(`${at}: must be an object { "word", "meaning", "example" }.`); return }
+    if (raw.kind !== undefined && raw.kind !== null && raw.kind !== 'word' && raw.kind !== 'phrase') {
+      errors.push(`${at}: "kind" must be "word" or "phrase".`)
+      return
+    }
     if (raw.example !== undefined && raw.example !== null && typeof raw.example !== 'string') {
       errors.push(`${at}: "example" must be text.`)
       return
@@ -113,8 +123,11 @@ export function validateVocabulary(input: unknown): VocabResult {
     const key = word.toLowerCase()
     if (seen.has(key)) warnings.push(`${at}: "${word}" is already in the list.`)
     seen.add(key)
-    entries.push(entryOf(word, meaning, example, translations, raw.audio_url))
+    entries.push(entryOf(word, meaning, example, translations, raw.audio_url, raw.kind))
   })
+  const phrases = entries.filter(isPhrase).length
+  if (entries.length - phrases > VOCAB_LIMITS.words) errors.push(`At most ${VOCAB_LIMITS.words} words (phrases are counted apart, up to ${VOCAB_LIMITS.phrases}).`)
+  if (phrases > VOCAB_LIMITS.phrases) errors.push(`At most ${VOCAB_LIMITS.phrases} phrases.`)
   return { entries: errors.length ? [] : entries, errors, warnings }
 }
 
@@ -124,9 +137,12 @@ export function parseVocabularyLines(text: string): VocabResult {
   const errors: string[] = []
   text.split(/\r?\n/).forEach((line, i) => {
     if (!line.trim()) return
-    const [word, meaning, example, uk] = line.split('|')
+    const [first, meaning, example, uk] = line.split('|')
     if (meaning === undefined) { errors.push(`Line ${i + 1}: use «word | meaning | example | Ukrainian».`); return }
-    rows.push({ word, meaning, example: example ?? '', translations: { [VOCAB_UI_LANG]: uk ?? '' } })
+    // «phrase: It's not my cup of tea | …» = a useful phrase.
+    const m = /^\s*phrase\s*:\s*/i.exec(first)
+    const word = m ? first.slice(m[0].length) : first
+    rows.push({ word, meaning, example: example ?? '', translations: { [VOCAB_UI_LANG]: uk ?? '' }, ...(m ? { kind: 'phrase' } : {}) })
   })
   if (errors.length) return { entries: [], errors, warnings: [] }
   return validateVocabulary(rows)
@@ -137,9 +153,9 @@ export function readVocabulary(value: unknown): VocabEntry[] {
   if (!Array.isArray(value)) return []
   return value
     .filter(isObj)
-    .map(v => ({ word: clean(v.word), meaning: clean(v.meaning), example: clean(v.example), translations: cleanTranslations(v.translations, () => {}) ?? {}, audio: v.audio_url }))
+    .map(v => ({ word: clean(v.word), meaning: clean(v.meaning), example: clean(v.example), translations: cleanTranslations(v.translations, () => {}) ?? {}, audio: v.audio_url, kind: v.kind }))
     .filter(v => v.word && v.meaning)
-    .map(v => entryOf(v.word, v.meaning, v.example, v.translations, v.audio))
+    .map(v => entryOf(v.word, v.meaning, v.example, v.translations, v.audio, v.kind))
 }
 
 /** Id of the «Lesson words» card in the editor's activity list. */
