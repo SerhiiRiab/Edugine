@@ -37,6 +37,8 @@ import { ListenTypePlayerPanel } from '@/lib/mechanics/listen-type/PlayerCompone
 import { TranslateItPlayerPanel } from '@/lib/mechanics/translate-it/PlayerComponent'
 import { LabelItPlayerPanel } from '@/lib/mechanics/label-it/PlayerComponent'
 import { CompleteChatPlayerPanel } from '@/lib/mechanics/complete-chat/PlayerComponent'
+import { OddOneOutPlayerPanel } from '@/lib/mechanics/odd-one-out/PlayerComponent'
+import { WordFormationPlayerPanel, RephrasePlayerPanel } from '@/lib/mechanics/word-formation/PlayerComponent'
 import { ListenQuizPlayerPanel } from '@/lib/mechanics/listen-quiz/PlayerComponent'
 import { ListenMatchPlayerPanel } from '@/lib/mechanics/listen-match/PlayerComponent'
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
@@ -170,6 +172,10 @@ interface CardItem {
   // Sentence Builder
   extras?: string[]
   prompt?: string
+  // Word Formation: base word; Rephrase: original sentence + keyword (sentence = with ___, answer)
+  base?: string
+  original?: string
+  keyword?: string
   // Complete the Chat: the chat; options + correctIndex, or answer (the reply students write)
   chat?: Array<{ name: string; text: string; me?: boolean }>
   answer?: string
@@ -1623,6 +1629,53 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
             />
           )}
 
+          {/* Odd One Out / Word Formation / Rephrase */}
+          {currentMechanicId === 'odd_one_out' && participantId && (
+            <OddOneOutPlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+              items={currentItems.map(i => ({ id: i.id, options: i.options ?? [], correctIndex: i.correctIndex ?? 0, explanation: i.explanation }))}
+            />
+          )}
+          {currentMechanicId === 'word_formation' && participantId && (
+            <WordFormationPlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+              items={currentItems.map(i => ({ id: i.id, sentence: i.sentence ?? '', answer: i.answer ?? '', base: i.base }))}
+            />
+          )}
+          {currentMechanicId === 'rephrase' && participantId && (
+            <RephrasePlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+              items={currentItems.map(i => ({ id: i.id, sentence: i.sentence ?? '', answer: i.answer ?? '', original: i.original, keyword: i.keyword }))}
+            />
+          )}
+
           {/* Complete the Chat */}
           {currentMechanicId === 'complete_chat' && participantId && (
             <CompleteChatPlayerPanel
@@ -2227,7 +2280,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

@@ -91,6 +91,33 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
+  'odd_one_out:individual': {
+    title: 'Odd One Out',
+    students: 'Students see 3–6 words and tap the one that doesn\'t belong, at their own pace; then they see why.',
+    you: 'The words each student sees, the word they tapped and the odd one with why, green / red.',
+    next: 'The value is in "why": ask a few students to explain their choice — another answer can be fine if they can defend it. Move on with "Next activity →".',
+    buttons: [
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
+  'word_formation:individual': {
+    title: 'Word Formation',
+    students: 'Students see a sentence with a gap and a word in capitals and type its right form, at their own pace.',
+    you: 'The sentence each student is on, what they typed and the right form, green / red after Check.',
+    next: 'Collect the wrong forms on the board (successfull, succesful…) and go over the suffixes. Move on when most say "Done": "Next activity →".',
+    buttons: [
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
+  'rephrase:individual': {
+    title: 'Rephrase',
+    students: 'Students see a sentence, a key word and a second sentence with a gap; they fill the gap with 2–5 words using the key word, at their own pace.',
+    you: 'The task each student is on, what they wrote and the answer, green / red after Check.',
+    next: 'A different answer can still be right: read wrong ones aloud and decide together; add good alternatives to the activity later. Move on with "Next activity →".',
+    buttons: [
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
   'complete_chat:individual': {
     title: 'Complete the Chat',
     students: 'Students read a short messenger chat and give the next reply — pick it from options or write it — at their own pace.',

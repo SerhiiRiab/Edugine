@@ -73,6 +73,40 @@ He asked me where I lived. | did, live | He asked me: "Where do you live?" {A25 
 не писати (перший рядок). Роздільник — Pipe. Учень складає
 речення з плиток, серед яких є зайві.
 
+## Odd One Out
+
+```
+apple | banana | *carrot | cherry | why: carrot is a vegetable
+make | *do | take | have | why: we say do homework, not make
+```
+
+3–6 слів, зайве позначено `*` | `why: …` — пояснення, учень бачить його
+після відповіді (необов'язково). Роздільник — Pipe. Головне — «чому?»:
+викладач питає учнів пояснити вибір.
+
+## Word Formation
+
+```
+She was very ___ in her new job. | SUCCESS | successful
+The ___ of the bridge took two years. | CONSTRUCT | construction
+```
+
+речення з `___` на місці пропуску | слово-основа | правильна форма (інші
+через `/`). Правопис рахується, великі літери — ні.
+
+## Rephrase
+
+```
+I haven't seen him for years. | LAST | The ___ him was years ago. | last time I saw
+It isn't necessary to bring food. | HAVE | You ___ food. | don't have to bring/do not have to bring
+```
+
+перше речення | ключове слово (одне; учень має його використати, не
+змінюючи) | друге речення з `___` | слова для пропуску (інші варіанти через
+`/`; кожен має містити ключове слово). Скорочення зараховуються в обидва
+боки (`don't` = `do not`). Додавайте всі розумні варіанти: інакше правильна
+відповідь учня може не зарахуватися.
+
 ## Complete the Chat
 
 ```

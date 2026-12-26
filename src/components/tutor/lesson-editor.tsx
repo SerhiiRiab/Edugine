@@ -58,7 +58,7 @@ import {
   ListOrdered,
   Layers,
   Clapperboard,
-  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, CircleSlash, Shapes, Repeat2,
 } from 'lucide-react'
 import {
   DndContext,
@@ -237,6 +237,21 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Complete the Chat',
     Icon: MessagesSquare,
     classes: 'bg-sky-100 text-sky-700 border-sky-200',
+  },
+  odd_one_out: {
+    label: 'Odd One Out',
+    Icon: CircleSlash,
+    classes: 'bg-rose-100 text-rose-700 border-rose-200',
+  },
+  word_formation: {
+    label: 'Word Formation',
+    Icon: Shapes,
+    classes: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  },
+  rephrase: {
+    label: 'Rephrase',
+    Icon: Repeat2,
+    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
   },
   listen_type: {
     label: 'Listen & Type',

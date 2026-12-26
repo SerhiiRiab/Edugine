@@ -196,7 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
-  'translate_it', 'label_it', 'complete_chat', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
+  'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
 ])
 
 /**
@@ -212,6 +212,9 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   translate_it: 'production',
   label_it: 'recognition',
   complete_chat: 'recognition',
+  odd_one_out: 'recognition',
+  word_formation: 'production',
+  rephrase: 'production',
   word_choice: 'recognition',
   find_the_mistake: 'recognition',
   speed_match: 'recognition',
@@ -234,6 +237,9 @@ export type ItemAnswer =
   | { mechanic: 'label_it'; text: string }
   /** Picked reply: its stored index; written reply: text (choice null). */
   | { mechanic: 'complete_chat'; choice: number | null; text?: string }
+  /** Stored index of the word tapped. */
+  | { mechanic: 'odd_one_out'; choice: number | null }
+  | { mechanic: 'word_formation' | 'rephrase'; text: string }
   /** Index of the tapped word in the incorrect sentence. */
   | { mechanic: 'find_the_mistake'; word: number | null }
   /** The opaque token of the chosen meaning (see matchToken in self-test actions). */
@@ -257,6 +263,11 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
       return isSkipText(answer.text)
     case 'complete_chat':
       return answer.choice === null && isSkipText(answer.text ?? '')
+    case 'odd_one_out':
+      return answer.choice === null
+    case 'word_formation':
+    case 'rephrase':
+      return isSkipText(answer.text)
     case 'find_the_mistake':
       return answer.word === null
     case 'speed_match':
@@ -297,6 +308,11 @@ export function gradeItemAnswer(
       return Array.isArray(data.options)
         ? answer.choice !== null && answer.choice === data.correctIndex
         : isListenTypeCorrect(answer.text ?? '', String(data.answer ?? ''))
+    case 'odd_one_out':
+      return answer.choice === data.correctIndex
+    case 'word_formation':
+    case 'rephrase':
+      return isFillTheGapBlankCorrect(answer.text, String(data.answer ?? ''))
     case 'find_the_mistake':
       return answer.word !== null
         && mistakeWordIndexes(String(data.incorrect ?? ''), String(data.correct ?? '')).includes(answer.word)

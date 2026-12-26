@@ -55,6 +55,8 @@ import { ListenTypeHostPanel } from '@/lib/mechanics/listen-type/HostComponent'
 import { TranslateItHostPanel } from '@/lib/mechanics/translate-it/HostComponent'
 import { LabelItHostPanel } from '@/lib/mechanics/label-it/HostComponent'
 import { CompleteChatHostPanel } from '@/lib/mechanics/complete-chat/HostComponent'
+import { OddOneOutHostPanel } from '@/lib/mechanics/odd-one-out/HostComponent'
+import { WordFormationHostPanel, RephraseHostPanel } from '@/lib/mechanics/word-formation/HostComponent'
 import { ListenQuizHostPanel, sheetBlocks } from '@/lib/mechanics/listen-quiz/HostComponent'
 import { ListeningStudentPreview } from '@/lib/mechanics/listen-quiz/listening-sheet'
 import { displayAnswer } from '@/lib/self-test/grading'
@@ -239,6 +241,10 @@ interface CardItem {
   blanks?: Array<{ answer: string; options?: string[] }>
   // Sentence Builder
   prompt?: string
+  // Word Formation / Rephrase
+  base?: string
+  original?: string
+  keyword?: string
   // Complete the Chat
   chat?: Array<{ name: string; text: string; me?: boolean }>
   answer?: string
@@ -420,6 +426,9 @@ const MECHANIC_NAMES: Record<string, string> = {
   translate_it:       'Translate It',
   label_it:           'Label It',
   complete_chat:      'Complete the Chat',
+  odd_one_out:        'Odd One Out',
+  word_formation:     'Word Formation',
+  rephrase:           'Rephrase',
   listen_type:        'Listen & Type',
   listen_quiz:        'Listening Quiz',
   listen_choose:      'Listen & Choose',
@@ -5118,6 +5127,45 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── LISTEN & TYPE — what each student heard and typed ──────── */}
+            {currentMechanicId === 'odd_one_out' && (
+              <OddOneOutHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({ id: i.id, options: i.options ?? [], correctIndex: i.correctIndex ?? 0, explanation: i.explanation }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
+            {currentMechanicId === 'word_formation' && (
+              <WordFormationHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({ id: i.id, sentence: i.sentence ?? '', answer: i.answer ?? '', base: i.base }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
+            {currentMechanicId === 'rephrase' && (
+              <RephraseHostPanel
+                participants={participants}
+                items={currentActivityItems.map(i => ({ id: i.id, sentence: i.sentence ?? '', answer: i.answer ?? '', original: i.original, keyword: i.keyword }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
             {currentMechanicId === 'complete_chat' && (
               <CompleteChatHostPanel
                 participants={participants}
@@ -5721,7 +5769,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

@@ -1,6 +1,7 @@
 'use client'
 
 import { AudioPlayButton } from '@/components/play/audio-play-button'
+import { GapSentence } from '@/lib/mechanics/word-formation/gap-sentence'
 import { ChatView } from '@/lib/mechanics/complete-chat/chat-view'
 import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
@@ -52,6 +53,9 @@ const INSTRUCTIONS: Record<string, string> = {
   speed_match: 'З\u2019єднайте кожне слово з його значенням.',
   true_false: 'Правда чи неправда?',
   listen_type: 'Прослухайте й запишіть, що почули.',
+  odd_one_out: 'Яке слово зайве? Торкніться його.',
+  word_formation: 'Утворіть від слова великими літерами потрібну форму й впишіть її.',
+  rephrase: 'Допишіть друге речення, щоб воно означало те саме, що перше. Використайте слово великими літерами, не змінюючи його.',
   complete_chat: 'Прочитайте переписку й оберіть найкращу наступну відповідь.',
   label_it: 'Оберіть слово для номера, що блимає на картинці.',
   translate_it: 'Перекладіть англійською: складіть речення з плиток. Деякі плитки зайві.',
@@ -482,6 +486,11 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
         return { mechanic: 'sentence_builder', text: skip ? '' : built.map(i => item.tiles?.[i] ?? '').join(' ') }
       case 'listen_type':
         return { mechanic: 'listen_type', text: skip ? '' : item.tiles ? built.map(i => item.tiles?.[i] ?? '').join(' ') : fixed }
+      case 'odd_one_out':
+        return { mechanic: 'odd_one_out', choice: skip ? null : choice }
+      case 'word_formation':
+      case 'rephrase':
+        return { mechanic: mechanicId, text: skip ? '' : fixed }
       case 'complete_chat':
         return item.choices
           ? { mechanic: 'complete_chat', choice: skip ? null : choice }
@@ -547,6 +556,25 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
                 className="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-violet-400 focus:outline-none px-3 py-2.5 text-base text-white"
               />
             )}
+          </div>
+        ) : mechanicId === 'odd_one_out' ? (
+          <div className="grid grid-cols-2 gap-2">
+            {(item.choices ?? []).map(c => (
+              <button key={c.index} type="button" onClick={() => setChoice(c.index)}
+                className={`rounded-xl border-2 px-3 py-4 text-base font-semibold transition-colors ${
+                  choice === c.index ? 'border-violet-400 bg-violet-500/15 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
+                }`}>
+                {c.text}
+              </button>
+            ))}
+          </div>
+        ) : mechanicId === 'word_formation' || mechanicId === 'rephrase' ? (
+          <div className="space-y-4">
+            {item.original && <p className="text-slate-300 text-base">{item.original}</p>}
+            <div className="flex justify-center">
+              <span className="rounded-xl bg-amber-400 px-3 py-1 text-sm font-black tracking-wider text-slate-900">{item.base ?? item.keyword}</span>
+            </div>
+            <GapSentence sentence={item.sentence ?? ''} value={fixed} onChange={setFixed} onEnter={() => { if (!busy) onSubmit(answer(false)) }} wide={mechanicId === 'rephrase'} />
           </div>
         ) : mechanicId === 'complete_chat' ? (
           <div className="space-y-4">

@@ -1,4 +1,5 @@
 import { Check, X, Video, PenTool } from 'lucide-react'
+import type { OddOneOutItem } from '@/lib/mechanics/odd-one-out/types'
 import type { MechanicId } from '@/lib/mechanics/types'
 import { BulletList, FormattedText, InlineText } from '@/components/ui/formatted-text'
 import { ScenarioBlock, NumberedList, EmptyNote, TrueFalseTag, type RendererProps } from './atoms'
@@ -522,6 +523,48 @@ function UseTheWord({ items }: RendererProps) {
   )
 }
 
+function OddOneOut({ items, hideAnswers }: RendererProps) {
+  const rows = items.map(i => i.data as unknown as OddOneOutItem)
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r, i) => (
+        <li key={i} className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm space-y-1.5">
+          <div className="flex flex-wrap gap-1.5">
+            {(r.options ?? []).map((w, k) => (
+              <span key={k} className={!hideAnswers && k === r.correctIndex
+                ? 'px-2 py-0.5 rounded-md border border-rose-300 bg-rose-50 text-rose-700 text-xs font-semibold line-through'
+                : 'px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-sm'}>{w}</span>
+            ))}
+          </div>
+          {!hideAnswers && r.explanation && <p className="text-xs text-slate-500">{r.explanation}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function GapItems({ items, hideAnswers, kind }: RendererProps & { kind: 'word_formation' | 'rephrase' }) {
+  const rows = items.map(i => i.data as Record<string, unknown>)
+  if (!rows.length) return <EmptyNote />
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r, i) => (
+        <li key={i} className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm space-y-1">
+          {kind === 'rephrase' && <p className="text-slate-600">{String(r.original ?? '')}</p>}
+          <p className="text-slate-800">
+            {String(r.sentence ?? '').replace('___', '_____')}{' '}
+            <span className="ml-1 rounded bg-amber-300 px-1.5 py-0.5 text-[11px] font-black text-slate-900">{String((kind === 'word_formation' ? r.base : r.keyword) ?? '')}</span>
+          </p>
+          {!hideAnswers && <p className="text-emerald-700 font-medium">{displayAnswer(String(r.answer ?? ''))}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+const WordFormation = (p: RendererProps) => <GapItems {...p} kind="word_formation" />
+const Rephrase = (p: RendererProps) => <GapItems {...p} kind="rephrase" />
+
 function CompleteChat({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as CompleteChatItem)
   if (!rows.length) return <EmptyNote />
@@ -980,6 +1023,9 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   translate_it: TranslateIt,
   label_it: LabelIt,
   complete_chat: CompleteChat,
+  odd_one_out: OddOneOut,
+  word_formation: WordFormation,
+  rephrase: Rephrase,
   listen_type: ListenType,
   listen_quiz: ListenQuiz,
   listen_choose: ListenChoose,

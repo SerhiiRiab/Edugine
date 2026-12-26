@@ -55,7 +55,7 @@ export interface ItemReportRow {
   wrongTyped: WrongAnswer[]
 }
 
-const TYPED = new Set(['fill_the_gap', 'correct_the_mistake', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat'])
+const TYPED = new Set(['fill_the_gap', 'correct_the_mistake', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'word_formation', 'rephrase'])
 
 /** The text a student typed, for the typed mechanics; null otherwise. */
 export function typedAnswerText(mechanic: string | null, raw: unknown): string | null {

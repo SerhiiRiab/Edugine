@@ -203,8 +203,9 @@ Claude до кожного уроку пише скрипт для запису 
 - **12б. Translate It з плиток** — з українського речення скласти англійське (✅ 151).
 - **12в. Picture Quiz і Label It** — слова з картинками (✅ Label It, 152: вибрати слово з банку або написати; Picture Quiz відкладено — забагато картинок, рішення Сергія 2026-12-26).
 - **12г. Complete the Chat** — вибрати або написати наступну репліку (✅ 153).
-- **12д. Короткі ігрові вправи на лексику:** Spell It, Memory, Crossword,
-  Hangman, Odd One Out.
+- **12д. Замість ігор (рішення Сергія 2026-12-26):** Odd One Out, Word
+  Formation, Rephrase (✅ 154). Hangman, Memory, Spell It не робимо (мало
+  користі або дублюють наявні); Crossword — можливо пізніше для домашнього.
 - **Пізніше:** вправи з AI (Chat Mission, Write & Fix), Say It, Branching
   Story, Escape Room.
 
