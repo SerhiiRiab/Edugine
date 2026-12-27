@@ -190,8 +190,25 @@ export const READING_SIZES = [
 ] as const
 export const DEFAULT_READING_SIZE = 1
 
-/** Picks the renderer by format: Markdown only when the text opted in;
- *  otherwise the old FormattedText parsing, unchanged. */
+/**
+ * Whether a text should render as Markdown: it opted in (saved from the
+ * toolbar editor), or it plainly uses Markdown the old parser can't show —
+ * a ==highlight==, a "## " heading, a "> " quote or an inline *italic*.
+ * Texts imported through the API carry no textFormat, so without this they
+ * showed the raw marks. Legacy texts have none of these, so they keep the
+ * old parsing. Pure; tested in reading-text.test.ts.
+ */
+export function usesMarkdown(text: unknown, textFormat?: string | null): boolean {
+  if (textFormat === 'markdown') return true
+  const t = asText(text)
+  return /==(?=[^\s=])[^\n]*?[^\s=]==/.test(t)
+    || /^\s{0,3}#{1,3}\s+\S/m.test(t)
+    || /^\s{0,3}>\s?\S/m.test(t)
+    || /(?<![*\w])\*(?=[^\s*])[^*\n]*?[^\s*]\*(?![*\w])/.test(t)
+}
+
+/** Picks the renderer by format: Markdown when the text opted in or uses
+ *  Markdown marks (`usesMarkdown`); otherwise the old FormattedText parsing. */
 export function ContentBlockText({
   text,
   markdown,
@@ -201,7 +218,8 @@ export function ContentBlockText({
   markdown: boolean
   className?: string
 }) {
-  return markdown
+  // Also catches texts with Markdown marks but no flag (homework, tests).
+  return markdown || usesMarkdown(text)
     ? <ReadingText text={text} className={className} />
     : <FormattedText text={typeof text === 'string' ? text : text == null ? '' : String(text)} className={className} />
 }
@@ -227,7 +245,7 @@ export function ReadingPaper({
         markdown={markdown}
         // Legacy FormattedText sets its own space-y-2; the paper adds the
         // reading rhythm on top without changing what gets parsed.
-        className={`max-w-[70ch] mx-auto leading-[1.6] break-words ${sizeClass} ${markdown ? '' : 'space-y-[0.9em]'}`}
+        className={`max-w-[70ch] mx-auto leading-[1.6] break-words ${sizeClass} ${markdown || usesMarkdown(text) ? '' : 'space-y-[0.9em]'}`}
       />
     </div>
   )

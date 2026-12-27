@@ -35,7 +35,7 @@ import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { displayAnswer, findTheMistakeWords, mistakeWordIndexes, sentenceTiles } from '@/lib/self-test/grading'
 import type { MultipleChoiceItem } from '@/lib/mechanics/multiple-choice/types'
 import type { ContentBlockItem } from '@/lib/mechanics/content-block/types'
-import { ContentBlockText, InstructionCard } from '@/lib/mechanics/content-block/reading-text'
+import { ContentBlockText, InstructionCard, usesMarkdown } from '@/lib/mechanics/content-block/reading-text'
 import { hasVisibleVideoIntro, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import type { ElevatorPitchItem } from '@/lib/mechanics/elevator-pitch/types'
 import type { TabooItem } from '@/lib/mechanics/taboo/types'
@@ -727,7 +727,7 @@ function ContentBlock({ items, hideAnswers }: RendererProps) {
   return (
     <div className="space-y-3">
       {c.text && c.type !== 'video' && (
-        <ContentBlockText text={c.text} markdown={c.textFormat === 'markdown'} className="text-sm text-slate-700" />
+        <ContentBlockText text={c.text} markdown={usesMarkdown(c.text, c.textFormat)} className="text-sm text-slate-700" />
       )}
       {/* Video intro: only once saved from the Markdown editor, same as in sessions. */}
       {c.type === 'video' && hasVisibleVideoIntro(c) && <InstructionCard text={c.text} tone="light" />}
