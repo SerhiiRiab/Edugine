@@ -241,10 +241,10 @@ function CircleTimer({ timeLeft, total, running }: { timeLeft: number; total: nu
 // ── Host Panel ─────────────────────────────────────────────────────────────────
 
 const DURATION_OPTIONS = [
+  { label: 'No timer', value: 0 },
   { label: '30s', value: 30 },
   { label: '1 min', value: 60 },
   { label: '2 min', value: 120 },
-  { label: 'Manual', value: 0 },
 ]
 
 export interface DebateRouletteHostPanelProps {

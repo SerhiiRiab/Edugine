@@ -199,7 +199,7 @@ export const HOST_STEPS: Record<string, Steps> = {
     active: {
       title: 'Pitches',
       now: 'One student pitches at a time; pick a topic for them.',
-      next: '"Start pitch" starts their timer; after they finish, "Next pitcher".',
+      next: 'When they finish, "Next pitcher". With a timer picked, "Start pitch" first.',
     },
   },
 }

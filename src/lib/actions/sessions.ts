@@ -972,7 +972,9 @@ export async function initDebateRouletteState(
   const turnOrder = (participantRows ?? []).map(p => p.id)
 
   let contentSetId: string
-  let timerDuration = 60
+  // No timer unless the teacher picks one (owner, 2026-12-27: fewer
+  // countdowns); a timer set in the activity's settings still wins.
+  let timerDuration = 0
 
   if (session.lesson_id) {
     const { data: activities } = await supabase
@@ -986,7 +988,7 @@ export async function initDebateRouletteState(
     timerDuration =
       typeof (activity.config as Record<string, unknown>)?.timerSeconds === 'number'
         ? ((activity.config as Record<string, unknown>).timerSeconds as number)
-        : 60
+        : 0
   } else {
     if (!session.set_id) throw new Error('No set_id for single session')
     contentSetId = session.set_id
@@ -1419,7 +1421,9 @@ export async function initElevatorPitchState(
   const turnOrder = (participantRows ?? []).map(p => p.id)
 
   let contentSetId: string
-  let turnDuration = 60
+  // No timer unless the teacher picks one (owner, 2026-12-27: fewer
+  // countdowns); a timer set in the activity's settings still wins.
+  let turnDuration = 0
 
   if (session.lesson_id) {
     const { data: activities } = await supabase
@@ -1433,7 +1437,7 @@ export async function initElevatorPitchState(
     turnDuration =
       typeof (activity.config as Record<string, unknown>)?.timerSeconds === 'number'
         ? ((activity.config as Record<string, unknown>).timerSeconds as number)
-        : 60
+        : 0
   } else {
     if (!session.set_id) throw new Error('No set_id for single session')
     contentSetId = session.set_id
