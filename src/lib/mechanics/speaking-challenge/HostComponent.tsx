@@ -25,6 +25,25 @@ function ProgressBar({ value, max, low }: { value: number; max: number; low?: bo
   )
 }
 
+function TimingRow({ label, value, options, disabled, onPick }: {
+  label: string; value: number; options: number[]; disabled: boolean; onPick: (s: number) => void
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-xs text-slate-500 font-semibold flex-1">{label}</span>
+      <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-semibold">
+        {[...options, 0].map(s => (
+          <button key={s} type="button" disabled={disabled} onClick={() => onPick(s)}
+            className={`px-2.5 py-1 border-r border-slate-200 last:border-r-0 transition-colors ${
+              value === s ? 'bg-violet-100 text-violet-700' : 'text-slate-400 hover:bg-slate-50'
+            }`}
+          >{s === 0 ? 'Manual' : s < 60 ? `${s}s` : `${s / 60}m`}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export interface SpeakingChallengeHostPanelProps {
   state: SpeakingChallengeState
   participants: { id: string; nickname: string; online: boolean }[]
@@ -110,12 +129,14 @@ export function SpeakingChallengeHostPanel({
 
   // ── Setup ─────────────────────────────────────────────────────────────────────
   if (state.status === 'setup') {
-    const WORD_OPTIONS = [5, 10, 15]
+    const WORD_OPTIONS = [10, 15, 20]
     const TURN_OPTIONS = [30, 60, 120]
     return (
       <div className="space-y-4">
         <div className="bg-slate-800 rounded-2xl border border-slate-700 px-5 py-4">
-          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Ready to launch</p>
+          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1">
+            {participants.length === 0 ? 'Waiting for students' : 'Ready to launch'}
+          </p>
           <p className="text-white text-sm font-medium">
             {state.words.length} word{state.words.length !== 1 ? 's' : ''} in pool
             {' · '}
@@ -338,6 +359,18 @@ export function SpeakingChallengeHostPanel({
           </div>
         </div>
       )}
+
+      {/* Timing — the challenge starts by itself, so the teacher adjusts here */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 space-y-2">
+        <TimingRow
+          label="New word every" value={state.wordInterval} options={[10, 15, 20]} disabled={isBusy}
+          onPick={s => busy(() => onSetWordInterval(s))}
+        />
+        <TimingRow
+          label="Each student speaks" value={state.turnDuration} options={[30, 60, 120]} disabled={isBusy}
+          onPick={s => busy(() => onSetTurnDuration(s))}
+        />
+      </div>
 
       {/* End button — ends this activity early (shows the finish screen), not the whole lesson */}
       <button

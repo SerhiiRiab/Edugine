@@ -8,6 +8,18 @@ import type { SpeakingChallengeState } from './types'
 import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 
+// The one rule of the game, shown before and during the challenge so nobody
+// has to guess what the word on the screen is for.
+function HowItWorks() {
+  return (
+    <ol className="text-left text-sm text-slate-300 space-y-1.5 bg-slate-800/60 border border-slate-700/60 rounded-xl px-4 py-3">
+      <li><span className="text-violet-400 font-bold mr-1.5">1</span>A word appears on the screen.</li>
+      <li><span className="text-violet-400 font-bold mr-1.5">2</span>When it&apos;s your turn, say a sentence with it.</li>
+      <li><span className="text-violet-400 font-bold mr-1.5">3</span>New word? Keep talking – use that one too.</li>
+    </ol>
+  )
+}
+
 export interface SpeakingChallengePlayerPanelProps {
   participantId: string
   state: SpeakingChallengeState
@@ -69,9 +81,13 @@ export function SpeakingChallengePlayerPanel({
         <div className="w-16 h-16 rounded-full bg-violet-900/50 border border-violet-700/50 flex items-center justify-center">
           <span className="text-3xl">🎤</span>
         </div>
-        <div className="text-center">
-          <h2 className="text-xl font-bold text-white mb-1">Speaking Challenge</h2>
-          <p className="text-slate-400 text-sm">Your teacher is setting up the activity…</p>
+        <div className="text-center max-w-sm">
+          <h2 className="text-xl font-bold text-white mb-3">Speaking Challenge</h2>
+          <HowItWorks />
+          {state.instructions && (
+            <p className="text-slate-300 text-sm mt-3">{state.instructions}</p>
+          )}
+          <p className="text-slate-500 text-xs mt-4">Your teacher will start it in a moment.</p>
         </div>
       </div>
     )
@@ -94,7 +110,7 @@ export function SpeakingChallengePlayerPanel({
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <span className="text-emerald-300 font-black text-lg leading-tight">Your turn!</span>
             </div>
-            <p className="text-emerald-500 text-sm mt-0.5 ml-5">Use the word in your speech</p>
+            <p className="text-emerald-400 text-sm mt-0.5 ml-5">Say a sentence with this word – about you or your life</p>
           </motion.div>
         ) : (
           <motion.div
@@ -105,7 +121,7 @@ export function SpeakingChallengePlayerPanel({
           >
             <div className="w-2 h-2 rounded-full bg-slate-600 shrink-0" />
             <span className="text-slate-500 text-sm">
-              {currentSpeaker ? `${currentSpeaker.nickname}'s turn — listen` : 'Listening…'}
+              {currentSpeaker ? `${currentSpeaker.nickname} is speaking – listen. Your word is coming soon.` : 'Listen…'}
             </span>
           </motion.div>
         )}
@@ -141,7 +157,7 @@ export function SpeakingChallengePlayerPanel({
       {state.instructions && (
         <div className="px-4 py-2.5 border-b border-slate-800/50">
           <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-2.5 text-center">
-            <p className="text-[10px] text-violet-400 font-semibold uppercase tracking-wide mb-0.5">Task</p>
+            <p className="text-[10px] text-violet-400 font-semibold uppercase tracking-wide mb-0.5">Topic</p>
             <p className="text-sm text-slate-200 leading-snug">{state.instructions}</p>
           </div>
         </div>

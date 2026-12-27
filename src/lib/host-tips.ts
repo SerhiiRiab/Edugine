@@ -401,17 +401,20 @@ export const HOST_TIPS: Record<string, HostTip> = {
   },
   'speaking_challenge:shared': {
     title: 'Speaking Challenge',
-    students: 'A word appears; the student whose turn it is uses it in a sentence before the time runs out.',
-    you: 'The word, the turn order and the timer.',
-    next: '"Start Challenge"; "Got it!" when they used it well, "Next Word" to skip, "Next Student" to pass. "Next activity →" when all have had turns.',
+    students: 'A word appears; the student whose turn it is says a sentence with it. A new word comes every 15 seconds.',
+    you: 'The word, the turn order and the timers. It starts by itself as soon as you open it.',
+    next: '"Got it!" when they used it well, "Next Word" to skip, "Next Student" to pass. Change the timing at the bottom. "Next activity →" when all have had turns.',
     buttons: [
-      ['Start Challenge', 'shows the first word and starts the clock'],
       ['Got it!', 'the student used the word well: next word'],
       ['Next Word', 'skips to another word'],
       ['Next Student', 'passes the turn'],
+      ['New word every', 'changes how often a new word appears, while it runs'],
+      ['Each student speaks', 'changes how long each turn lasts'],
+      ['Start Challenge', 'only if nobody had joined when you opened it'],
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
+
   'taboo:shared': {
     title: 'Taboo',
     students: 'The describer sees the word and the forbidden words; the others guess.',
