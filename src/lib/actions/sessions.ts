@@ -1013,7 +1013,9 @@ export async function initDebateRouletteState(
     timerStartedAt: null,
     timeLeftAtStart: timerDuration,
     turnDuration: timerDuration,
-    status: 'waiting',
+    // Start at once (as Speaking Challenge does): the waiting screen only
+    // picked a turn length, which the running screen also offers.
+    status: turnOrder.length > 0 ? 'active' : 'waiting',
     usefulPhrases,
     currentRound: 1,
   }
@@ -1274,7 +1276,9 @@ export async function initDramaEventState(
     builtInDisabled,
     timerExpired: false,
     eventHistory: [],
-    status: 'waiting',
+    // Start at once: the waiting screen only showed the scenario and the
+    // timer length, both on the running screen too.
+    status: 'active',
     debriefNote: '',
   }
 
@@ -1350,15 +1354,18 @@ export async function initTabooState(
 
   const cardOrder = allItems.map((_, i) => i).sort(() => Math.random() - 0.5)
 
+  // Start at once when there are cards and players: the setup screen only
+  // picked a turn length, which the running screen also offers.
+  const autoStart = allItems.length > 0 && turnOrder.length > 0
   const state: TabooState = {
-    phase: 'setup',
+    phase: autoStart ? 'active' : 'setup',
     turnOrder,
     currentSpeakerIndex: 0,
     cardOrder,
     currentCardPosition: 0,
     turnDuration,
-    timerRunning: false,
-    timerStartedAt: null,
+    timerRunning: autoStart && turnDuration > 0,
+    timerStartedAt: autoStart && turnDuration > 0 ? new Date().toISOString() : null,
     timeLeftAtStart: turnDuration,
     scores: Object.fromEntries(turnOrder.map(id => [id, 0])),
     lastCorrectGuesserId: null,
@@ -1439,8 +1446,11 @@ export async function initElevatorPitchState(
   const shuffledIndices = allItems.map((_, i) => i).sort(() => Math.random() - 0.5)
   const firstTopicIndex = shuffledIndices[0] ?? 0
 
+  // Open on the first speaker at once: the setup screen only picked a pitch
+  // length (also on the running screen); the speaker's timer still waits
+  // for "Start pitch".
   const state: ElevatorPitchState = {
-    phase: 'setup',
+    phase: allItems.length > 0 && turnOrder.length > 0 ? 'active' : 'setup',
     turnOrder,
     currentSpeakerIndex: 0,
     currentTopicIndex: firstTopicIndex,
