@@ -16,7 +16,7 @@ import type { SpeedDebateState } from '@/lib/mechanics/speed-debate/types'
 import type { RoleplayQuestState } from '@/lib/mechanics/roleplay-quest/types'
 import type { SpeakingChallengeState } from '@/lib/mechanics/speaking-challenge/types'
 import { mainCardKind } from '@/lib/mechanics/speaking-challenge/card-kind'
-import { makeInitialShuffleQueue } from '@/lib/mechanics/speaking-challenge/types'
+import { makeInitialShuffleQueue, turnStartAfterPrep } from '@/lib/mechanics/speaking-challenge/types'
 import type { DebateRouletteState } from '@/lib/mechanics/debate-roulette/types'
 import type { HiddenRoleState } from '@/lib/mechanics/hidden-role/types'
 import type { MissionBriefingState } from '@/lib/mechanics/mission-briefing/types'
@@ -818,7 +818,8 @@ export async function initSpeakingChallengeState(
   // the setup screen stays, and the teacher starts it by hand.
   const canAutoStart = words.length > 0 && turnOrder.length > 0
   const queue = makeInitialShuffleQueue(words.length)
-  const now = new Date().toISOString()
+  // The first speaker gets the same few seconds to get ready as everyone after.
+  const now = turnStartAfterPrep()
   const initialState: SpeakingChallengeState = {
     words,
     shuffleQueue: canAutoStart ? queue.slice(1) : queue,

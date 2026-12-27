@@ -8,7 +8,7 @@ import {
   SkipForward, RefreshCw, Timer, CheckCircle2,
 } from 'lucide-react'
 import type { SpeakingChallengeState } from './types'
-import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
+import { computePrepLeft, computeTurnTimeLeft, computeWordTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 import { CARD_COPY, cardKind, cardText } from './card-kind'
 
@@ -69,6 +69,11 @@ export function SpeakingChallengeHostPanel({
 }: SpeakingChallengeHostPanelProps) {
   const [isBusy, setIsBusy] = useState(false)
   const isBusyRef = useRef(false)
+  const prepLeft = useRafTimer(
+    () => computePrepLeft(state),
+    computePrepLeft(state) > 0,
+    [state.status, state.turnStartedAt],
+  )
   const wordTime = useRafTimer(
     () => computeWordTimeLeft(state),
     state.status === 'active' && state.wordInterval !== 0 && !!state.wordChangedAt,
@@ -221,6 +226,14 @@ export function SpeakingChallengeHostPanel({
 
   return (
     <div className="space-y-3">
+      {prepLeft > 0 && (
+        <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+          <span className="w-9 h-9 rounded-full bg-amber-400 text-white font-black text-lg flex items-center justify-center tabular-nums shrink-0">{prepLeft}</span>
+          <p className="text-sm text-amber-800">
+            <span className="font-semibold">Get ready:</span> {currentSpeaker?.nickname ?? 'The student'} reads the card; the clocks start in {prepLeft}s.
+          </p>
+        </div>
+      )}
       {/* Instructions */}
       {state.instructions && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">

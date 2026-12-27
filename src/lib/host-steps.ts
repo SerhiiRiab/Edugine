@@ -157,12 +157,12 @@ export const HOST_STEPS: Record<string, Steps> = {
     idle: {
       title: 'Talk Time',
       now: 'The prompt and the speaker are on every screen.',
-      next: 'Press "Start" to give the speaker their time. "Next turn" passes to the next student, "Next prompt" changes the question; "Finish Talk Time" at the end.',
+      next: 'Press "Start" to give the speaker their time. "Next turn" passes to the next student (their timer starts by itself), "Next question" changes the question; "Finish Talk Time" at the end.',
     },
     speaking: {
       title: 'Speaking',
       now: 'The student is speaking; the timer runs on every screen.',
-      next: 'When the time is up, press "Next turn".',
+      next: 'When the time is up, press "Next turn": the next student gets 5 s to get ready, then their time starts.',
     },
   },
   speed_debate: {

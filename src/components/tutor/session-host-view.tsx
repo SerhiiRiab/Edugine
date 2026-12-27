@@ -39,7 +39,7 @@ import { DEFAULT_RIGHT_LABEL, DEFAULT_LEFT_LABEL } from '@/lib/mechanics/swipe-b
 import type { TalkTimeState } from '@/lib/mechanics/talk-time/types'
 import { TalkTimeHostPanel, } from '@/lib/mechanics/talk-time/HostComponent'
 import { TalkTimePlayerPanel } from '@/lib/mechanics/talk-time/PlayerComponent'
-import { computeTimeLeft } from '@/lib/mechanics/talk-time/types'
+import { computeTimeLeft, talkStartAfterPrep } from '@/lib/mechanics/talk-time/types'
 import type { ContentBlockState } from '@/lib/mechanics/content-block/types'
 import { ContentBlockHostPanel } from '@/lib/mechanics/content-block/HostComponent'
 import { ContentBlockPlayerPanel } from '@/lib/mechanics/content-block/PlayerComponent'
@@ -120,7 +120,7 @@ import { computeTimeLeft as computeRoleplayTimeLeft, getClaimedRoleIndex } from 
 import type { SpeakingChallengeState } from '@/lib/mechanics/speaking-challenge/types'
 import { SpeakingChallengeHostPanel } from '@/lib/mechanics/speaking-challenge/HostComponent'
 import { SpeakingChallengePlayerPanel } from '@/lib/mechanics/speaking-challenge/PlayerComponent'
-import { pickNextWord as pickSpeakingWord } from '@/lib/mechanics/speaking-challenge/types'
+import { pickNextWord as pickSpeakingWord, turnStartAfterPrep } from '@/lib/mechanics/speaking-challenge/types'
 import type { SortingBlock, SortingSharedState } from '@/lib/mechanics/sorting/types'
 import { SortingIndividualHostPanel, SortingSharedHostPanel } from '@/lib/mechanics/sorting/HostComponent'
 import type { SequenceSharedState } from '@/lib/mechanics/sequence/types'
@@ -488,6 +488,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   const [showActivityList, setShowActivityList] = useState(false)
   const [pendingJumpIndex, setPendingJumpIndex] = useState<number | null>(null)
   const [showStudentView, setShowStudentView] = useState(false)
+  // Turn-taking activities: the mirror shows the speaker's screen or a listener's.
+  const [mirrorAs, setMirrorAs] = useState<'speaker' | 'listener'>('speaker')
   // «Vocabulary» (111): shown to everyone until the host hides it. The words
   // go out only in this broadcast, so students can't open them earlier.
   const [vocabShown, setVocabShown] = useState(false)
@@ -2646,7 +2648,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleTalkTimeTimerStart() {
     if (!talkTimeState) return
     const timeLeft = computeTimeLeft(talkTimeState)
-    const now = new Date().toISOString()
+    // A fresh turn gets the same short "get ready" as one passed on; Resume starts at once.
+    const now = timeLeft >= talkTimeState.timerDuration ? talkStartAfterPrep() : new Date().toISOString()
     await talkTimeStateUpdate({
       ...talkTimeState,
       timerRunning: true,
@@ -2679,13 +2682,23 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleTalkTimeNextTurn() {
     if (!talkTimeState) return
     const next = (talkTimeState.currentTurnIndex + 1) % Math.max(talkTimeState.turnOrder.length, 1)
+    // The next student's time starts by itself after a few seconds to get ready.
     await talkTimeStateUpdate({
       ...talkTimeState,
       currentTurnIndex: next,
-      timerRunning: false,
-      timerStartedAt: null,
+      timerRunning: true,
+      timerStartedAt: talkStartAfterPrep(),
       timeLeftAtStart: talkTimeState.timerDuration,
     })
+  }
+
+  async function handleTalkTimeSetDuration(seconds: number) {
+    if (!talkTimeState) return
+    // Running: the new length counts from now; otherwise the clock shows it in full.
+    const restart = talkTimeState.timerRunning
+      ? { timerStartedAt: new Date().toISOString(), timeLeftAtStart: seconds }
+      : { timeLeftAtStart: seconds }
+    await talkTimeStateUpdate({ ...talkTimeState, timerDuration: seconds, ...restart })
   }
 
   async function handleTalkTimeNextPrompt() {
@@ -2719,8 +2732,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     await talkTimeStateUpdate({
       ...talkTimeState,
       currentTurnIndex: idx,
-      timerRunning: false,
-      timerStartedAt: null,
+      timerRunning: true,
+      timerStartedAt: talkStartAfterPrep(),
       timeLeftAtStart: talkTimeState.timerDuration,
     })
   }
@@ -4166,7 +4179,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleSpeakingChallengeStart() {
     if (!speakingChallengeState) return
     const { word, shuffleQueue, seenBy } = pickSpeakingWord(speakingChallengeState, speakingChallengeState.turnOrder[0])
-    const now = new Date().toISOString()
+    const now = turnStartAfterPrep()
     await speakingChallengeStateUpdate({
       ...speakingChallengeState,
       seenBy,
@@ -4185,7 +4198,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     const { word, shuffleQueue, seenBy } = pickSpeakingWord(speakingChallengeState, speakingChallengeState.turnOrder[speakingChallengeState.currentSpeakerIndex])
     const wordHistory = [speakingChallengeState.currentWord, ...speakingChallengeState.wordHistory]
       .filter(Boolean).slice(0, 4)
-    const now = new Date().toISOString()
+    // A new card during "get ready" still waits for the turn to start.
+    const turnStart = speakingChallengeState.turnStartedAt ? new Date(speakingChallengeState.turnStartedAt).getTime() : 0
+    const now = new Date(Math.max(Date.now(), turnStart)).toISOString()
     await speakingChallengeStateUpdate({
       ...speakingChallengeState,
       currentWord: word,
@@ -4211,7 +4226,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     const { word, shuffleQueue, seenBy } = pickSpeakingWord(speakingChallengeState, speakingChallengeState.turnOrder[nextIdx])
     const wordHistory = [speakingChallengeState.currentWord, ...speakingChallengeState.wordHistory]
       .filter(Boolean).slice(0, 4)
-    const now = new Date().toISOString()
+    const now = turnStartAfterPrep()
     await speakingChallengeStateUpdate({
       ...speakingChallengeState,
       seenBy,
@@ -4544,6 +4559,16 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               <Eye className="w-4 h-4 text-slate-400" />
               <p className="text-sm font-semibold text-slate-500">What students see right now</p>
               <span className="text-xs text-slate-400">{LISTENING.has(currentMechanicId ?? '') ? '(each student is on their own task: browse them with ‹ › and play the recordings)' : '(preview — not interactive)'}</span>
+              {(currentMechanicId === 'talk_time' || currentMechanicId === 'speaking_challenge') && (
+                <div className="ml-auto flex rounded-lg border border-slate-300 bg-white overflow-hidden text-xs font-semibold">
+                  {(['speaker', 'listener'] as const).map(v => (
+                    <button key={v} type="button" onClick={() => setMirrorAs(v)}
+                      className={`px-3 py-1.5 transition-colors ${mirrorAs === v ? 'bg-violet-100 text-violet-700' : 'text-slate-500 hover:bg-slate-50'}`}>
+                      {v === 'speaker' ? 'The speaker' : 'Everyone else'}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="mx-auto w-full max-w-sm rounded-[2rem] border-8 border-slate-800 bg-slate-950 shadow-xl overflow-hidden">
               <div className={`h-[560px] overflow-y-auto flex flex-col ${LISTENING.has(currentMechanicId ?? '') ? '' : 'pointer-events-none select-none'}`}>
@@ -4573,7 +4598,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 )}
                 {currentMechanicId === 'talk_time' && talkTimeState && (
                   <TalkTimePlayerPanel
-                    participantId="" nickname="Preview"
+                    participantId={mirrorAs === 'speaker' ? (talkTimeState.turnOrder[talkTimeState.currentTurnIndex] ?? '') : ''} nickname="Preview"
                     state={talkTimeState} participants={participants}
                     instructions={lesson?.activities[currentActivityIndex]?.instructions ?? null}
                   />
@@ -4699,7 +4724,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 )}
                 {currentMechanicId === 'speaking_challenge' && speakingChallengeState && (
                   <SpeakingChallengePlayerPanel
-                    participantId="" state={speakingChallengeState} participants={participants}
+                    participantId={mirrorAs === 'speaker' ? (speakingChallengeState.turnOrder[speakingChallengeState.currentSpeakerIndex] ?? '') : ''}
+                    state={speakingChallengeState} participants={participants}
                   />
                 )}
                 {currentMechanicId === 'lesson_board' && (
@@ -5036,6 +5062,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 onNextPrompt={handleTalkTimeNextPrompt}
                 onSkipTurn={handleTalkTimeSkipTurn}
                 onAssignTurn={handleTalkTimeAssignTurn}
+                onSetDuration={handleTalkTimeSetDuration}
                 onFinish={handleTalkTimeFinish}
               />
             )}

@@ -69,6 +69,25 @@ export function pickNextWord(
   return { word, shuffleQueue: queue, seenBy }
 }
 
+/**
+ * A short "get ready" before each turn: the turn's clocks start this many
+ * seconds after the card appears, so the speaker can read it and think, and
+ * the class sees whose turn it is. Stored as start times in the future, so
+ * old states (and the timers) need nothing else.
+ */
+export const PREP_SECONDS = 5
+
+/** When a turn that begins now should start counting. */
+export function turnStartAfterPrep(nowMs = Date.now()): string {
+  return new Date(nowMs + PREP_SECONDS * 1000).toISOString()
+}
+
+/** Seconds of "get ready" left (0 once the turn is running). */
+export function computePrepLeft(state: SpeakingChallengeState, nowMs = Date.now()): number {
+  if (state.status !== 'active' || !state.turnStartedAt) return 0
+  return Math.max(0, Math.ceil((new Date(state.turnStartedAt).getTime() - nowMs) / 1000))
+}
+
 export function computeTurnTimeLeft(state: SpeakingChallengeState): number {
   if (state.turnDuration === 0 || !state.turnStartedAt) return state.turnDuration
   const elapsed = Math.max(0, Math.floor((Date.now() - new Date(state.turnStartedAt).getTime()) / 1000))

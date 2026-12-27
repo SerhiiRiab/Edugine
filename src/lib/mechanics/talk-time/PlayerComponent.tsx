@@ -6,19 +6,19 @@ import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PartyPopper, Headphones } from 'lucide-react'
 import type { TalkTimeState } from './types'
-import { computeTimeLeft } from './types'
+import { computeTalkPrepLeft, computeTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 
-function CircleTimer({ timeLeft, total, running, isMyTurn }: {
-  timeLeft: number; total: number; running: boolean; isMyTurn: boolean
+function CircleTimer({ timeLeft, total, running, isMyTurn, prep }: {
+  timeLeft: number; total: number; running: boolean; isMyTurn: boolean; prep: number
 }) {
-  useTimerTicks(timeLeft, total, running)
+  useTimerTicks(timeLeft, total, running && prep === 0)
   const r = 42
   const circumference = 2 * Math.PI * r
   const progress = total > 0 ? Math.max(0, timeLeft) / total : 0
   const offset = circumference * (1 - progress)
   const isLow = timeLeft <= Math.min(10, Math.floor(total * 0.2))
-  const stroke = isLow && running ? '#ef4444' : isMyTurn && running ? '#7c3aed' : '#475569'
+  const stroke = prep > 0 ? '#f59e0b' : isLow && running ? '#ef4444' : isMyTurn && running ? '#7c3aed' : '#475569'
 
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -34,10 +34,10 @@ function CircleTimer({ timeLeft, total, running, isMyTurn }: {
         style={{ transition: 'stroke-dashoffset 0.9s linear, stroke 0.3s' }}
       />
       <text x="50" y="47" textAnchor="middle" fill={stroke} fontSize="24" fontWeight="bold" fontFamily="inherit">
-        {timeLeft}
+        {prep > 0 ? prep : timeLeft}
       </text>
-      <text x="50" y="63" textAnchor="middle" fill="#64748b" fontSize="11" fontFamily="inherit">
-        sec
+      <text x="50" y="63" textAnchor="middle" fill="#64748b" fontSize="10" fontFamily="inherit">
+        {prep > 0 ? 'get ready' : 'sec'}
       </text>
     </svg>
   )
@@ -63,6 +63,14 @@ export function TalkTimePlayerPanel({
     [state.timerRunning, state.timerStartedAt, state.timeLeftAtStart],
   )
 
+  const prep = useRafTimer(
+    () => computeTalkPrepLeft(state),
+    computeTalkPrepLeft(state) > 0,
+    [state.timerRunning, state.timerStartedAt],
+  )
+  const speaking = state.timerRunning && prep === 0
+  const timeUp = !state.timerRunning && displayTime === 0
+
   const myPosition = state.turnOrder.indexOf(participantId)
   const isMyTurn = state.currentTurnIndex === myPosition && myPosition >= 0
   const currentPlayerId = state.turnOrder[state.currentTurnIndex] ?? null
@@ -70,6 +78,8 @@ export function TalkTimePlayerPanel({
     ?? (currentPlayerId === participantId ? 'You' : 'Someone')
   const currentPrompt = state.prompts[state.currentPromptIndex] ?? ''
   const pIdx = participants.findIndex(p => p.id === currentPlayerId)
+  const n = state.turnOrder.length
+  const amNext = n > 1 && myPosition >= 0 && !isMyTurn && myPosition === (state.currentTurnIndex + 1) % n
 
   // ── Finish screen ────────────────────────────────────────────────────────────
   if (state.status === 'finished') {
@@ -111,7 +121,7 @@ export function TalkTimePlayerPanel({
       {/* Progress bar */}
       <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-end">
         <span className="text-xs text-slate-400 font-medium">
-          Prompt {state.currentPromptIndex + 1}/{state.prompts.length}
+          Question {state.currentPromptIndex + 1}/{state.prompts.length}
         </span>
       </div>
 
@@ -125,6 +135,7 @@ export function TalkTimePlayerPanel({
             total={state.timerDuration}
             running={state.timerRunning}
             isMyTurn={isMyTurn}
+            prep={prep}
           />
         </div>
 
@@ -141,7 +152,7 @@ export function TalkTimePlayerPanel({
             >
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-emerald-300 font-bold text-sm">
-                {state.timerRunning ? 'Your turn — speak now!' : 'Your turn — get ready'}
+                {speaking ? 'Your turn — speak now!' : prep > 0 ? `Your turn — start in ${prep}` : timeUp ? "Time's up – well done!" : 'Your turn — get ready'}
               </span>
             </motion.div>
           ) : (
@@ -159,7 +170,7 @@ export function TalkTimePlayerPanel({
               </div>
               <Headphones className="w-3.5 h-3.5 text-slate-400" />
               <span className="text-slate-300 text-sm font-medium">
-                Listening to {currentPlayerId === participantId ? 'you' : currentPlayerName}...
+                {prep > 0 ? `${currentPlayerName} starts in ${prep}` : timeUp ? `${currentPlayerName} has finished` : `Listening to ${currentPlayerId === participantId ? 'you' : currentPlayerName}...`}
               </span>
             </motion.div>
           )}
@@ -168,10 +179,16 @@ export function TalkTimePlayerPanel({
         {/* What to do now, in one line */}
         <p className="text-center text-sm text-slate-400 max-w-sm -mt-2">
           {isMyTurn
-            ? state.timerRunning
+            ? speaking
               ? 'Answer the question below and keep talking until the timer ends.'
-              : 'Read the question below. Start speaking when your teacher starts the timer.'
-            : 'Listen. Then you can ask a follow-up question or say if you agree.'}
+              : prep > 0
+                ? 'Read the question and think. Your time starts in a moment.'
+                : timeUp
+                  ? 'Your teacher will pass the turn to the next student.'
+                  : 'Read the question below. Start speaking when your teacher starts the timer.'
+            : amNext
+              ? "Listen – you're next. Think about your own answer too."
+              : 'Listen. Then you can ask a follow-up question or say if you agree.'}
         </p>
 
         {/* Instructions (above the prompt card) */}

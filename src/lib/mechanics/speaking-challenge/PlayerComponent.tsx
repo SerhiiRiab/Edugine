@@ -4,7 +4,7 @@ import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PartyPopper, Mic, Ear, Timer } from 'lucide-react'
 import type { SpeakingChallengeState } from './types'
-import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
+import { computePrepLeft, computeTurnTimeLeft, computeWordTimeLeft } from './types'
 import { CARD_COPY, cardKind, cardText, mainCardKind } from './card-kind'
 import { avatarBg } from '@/lib/avatar-colors'
 
@@ -61,6 +61,11 @@ export function SpeakingChallengePlayerPanel({
     state.status === 'active' && state.wordInterval !== 0,
     [state.status, state.wordInterval, state.wordChangedAt],
   )
+  const prepLeft = useRafTimer(
+    () => computePrepLeft(state),
+    computePrepLeft(state) > 0,
+    [state.status, state.turnStartedAt],
+  )
 
   // ── Finished ──────────────────────────────────────────────────────────────────
   if (state.status === 'finished') {
@@ -113,6 +118,7 @@ export function SpeakingChallengePlayerPanel({
   const turnLow = state.turnDuration > 0 && turnTime <= Math.min(10, Math.floor(state.turnDuration * 0.2))
   const wordPct = state.wordInterval > 0 ? Math.max(0, wordTime / state.wordInterval) * 100 : 0
 
+  const preparing = prepLeft > 0
   const waitLine = myPlace < 0 || turnsUntilMine < 0
     ? 'Listen and help with ideas.'
     : turnsUntilMine === 1 ? "You're next – get ready!" : `Your turn is coming (${turnsUntilMine} more before you).`
@@ -137,13 +143,15 @@ export function SpeakingChallengePlayerPanel({
           </div>
           <div className="flex-1 min-w-0">
             <p className={`font-black leading-tight ${isMyTurn ? 'text-emerald-200 text-lg' : 'text-slate-200 text-base'}`}>
-              {isMyTurn ? 'Your turn!' : `${currentSpeaker?.nickname ?? 'Someone'} is speaking`}
+              {preparing
+                ? (isMyTurn ? 'Your turn – get ready!' : `${currentSpeaker?.nickname ?? 'Someone'} is getting ready`)
+                : isMyTurn ? 'Your turn!' : `${currentSpeaker?.nickname ?? 'Someone'} is speaking`}
             </p>
             <p className={`text-sm leading-snug ${isMyTurn ? 'text-emerald-300/90' : 'text-slate-400'}`}>
-              {isMyTurn ? copy.yourTurn : waitLine}
+              {preparing && isMyTurn ? 'Read your card and think. You start speaking in a moment.' : isMyTurn ? copy.yourTurn : waitLine}
             </p>
           </div>
-          {state.turnDuration > 0 && (
+          {!preparing && state.turnDuration > 0 && (
             <div className={`shrink-0 flex items-center gap-1 text-sm font-bold tabular-nums px-2.5 py-1 rounded-full border ${
               turnLow ? 'bg-red-900/40 border-red-600/50 text-red-300'
                 : isMyTurn ? 'bg-emerald-900/40 border-emerald-600/50 text-emerald-200'
@@ -157,6 +165,30 @@ export function SpeakingChallengePlayerPanel({
 
       {/* The card */}
       <div className="flex-1 flex flex-col items-center justify-center px-5 py-5 gap-5 overflow-y-auto">
+        {/* Get ready: a big countdown over the card */}
+        <AnimatePresence>
+          {preparing && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }}
+              className="flex flex-col items-center gap-1"
+            >
+              <span className={`text-[11px] font-bold uppercase tracking-[0.2em] ${isMyTurn ? 'text-emerald-300' : 'text-slate-400'}`}>
+                {isMyTurn ? 'Start speaking in' : 'Starting in'}
+              </span>
+              <AnimatePresence mode="popLayout">
+                <motion.span
+                  key={prepLeft}
+                  initial={{ opacity: 0, scale: 1.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.3 }}
+                  className={`text-6xl font-black tabular-nums leading-none ${isMyTurn ? 'text-emerald-300' : 'text-violet-300'}`}
+                >
+                  {prepLeft}
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <AnimatePresence mode="wait">
           <motion.div
             key={state.wordChangedAt ?? state.currentWord}
@@ -164,7 +196,7 @@ export function SpeakingChallengePlayerPanel({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -24, scale: 0.94 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className={`w-full max-w-md rounded-3xl border px-6 pt-4 pb-6 text-center shadow-xl ${
+            className={`w-full max-w-md rounded-3xl border px-6 pt-4 pb-6 text-center shadow-xl [container-type:inline-size] ${
               isMyTurn ? 'bg-gradient-to-br from-violet-600/30 to-indigo-700/20 border-violet-400/50 shadow-violet-900/40'
                 : 'bg-slate-800/60 border-slate-700 shadow-black/20'
             }`}
@@ -181,9 +213,12 @@ export function SpeakingChallengePlayerPanel({
                 card.length > 40 ? 'font-semibold leading-relaxed' : card.length > 18 ? 'font-bold leading-snug' : 'font-bold leading-tight'
               } ${isMyTurn ? 'text-white' : 'text-slate-200'}`}
               style={{
-                fontSize: card.length > 40 ? 'clamp(1.2rem, 4.8vw, 1.55rem)'
-                  : card.length > 18 ? 'clamp(1.5rem, 6.5vw, 2.2rem)'
-                    : 'clamp(2.2rem, 10vw, 3.75rem)',
+                // Sized to the card, not the window, so a word never breaks
+                // in the middle (the host's phone preview is narrow on a wide screen).
+                fontSize: card.length > 40 ? 'clamp(1.1rem, 5.5cqw, 1.55rem)'
+                  : card.length > 18 ? 'clamp(1.3rem, 7.5cqw, 2.2rem)'
+                    : card.length > 9 ? 'clamp(1.6rem, 10cqw, 3rem)'
+                      : 'clamp(1.8rem, 14cqw, 3.75rem)',
               }}
             >
               {card || '—'}
@@ -192,7 +227,7 @@ export function SpeakingChallengePlayerPanel({
         </AnimatePresence>
 
         {/* Time to the next card */}
-        {state.wordInterval > 0 && (
+        {!preparing && state.wordInterval > 0 && (
           <div className="w-full max-w-md">
             <div className="flex justify-between text-[11px] text-slate-500 mb-1">
               <span>Next card</span><span className="tabular-nums">{wordTime}s</span>
