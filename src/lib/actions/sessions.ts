@@ -829,9 +829,10 @@ export async function initSpeakingChallengeState(
     turnStartedAt: canAutoStart ? now : null,
     turnDuration: 60,
     wordChangedAt: canAutoStart ? now : null,
-    // Words come fast; a sentence to finish needs a little longer; a topic
+    // Words come fast; a sentence to finish or a phrase to work in needs time
+    // to think and say a couple of sentences; a topic
     // stays for the whole turn (the next student gets a new one).
-    wordInterval: { word: 15, starter: 20, phrase: 20, topic: 0 }[mainCardKind(words)],
+    wordInterval: { word: 15, starter: 30, phrase: 30, topic: 0 }[mainCardKind(words)],
     status: canAutoStart ? 'active' : 'setup',
     instructions,
   }

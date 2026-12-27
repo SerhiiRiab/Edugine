@@ -408,7 +408,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Got it!', 'the student used the word well: next word'],
       ['Next Word', 'skips to another word'],
       ['Next Student', 'passes the turn'],
-      ['New word every', 'changes how often a new word appears, while it runs'],
+      ['New card every', 'changes how often a new card appears, while it runs'],
       ['Each student speaks', 'changes how long each turn lasts'],
       ['Start Challenge', 'only if nobody had joined when you opened it'],
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],

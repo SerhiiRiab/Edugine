@@ -130,7 +130,7 @@ export function SpeakingChallengeHostPanel({
 
   // ── Setup ─────────────────────────────────────────────────────────────────────
   if (state.status === 'setup') {
-    const WORD_OPTIONS = [10, 15, 20]
+    const WORD_OPTIONS = [15, 20, 30, 45]
     const TURN_OPTIONS = [30, 60, 120]
     return (
       <div className="space-y-4">
@@ -147,7 +147,7 @@ export function SpeakingChallengeHostPanel({
 
         {/* Word interval */}
         <div className="bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm space-y-3">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Word interval</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">New card every</p>
           <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-semibold w-fit">
             {WORD_OPTIONS.map(s => (
               <button key={s} type="button" disabled={isBusy}
@@ -165,7 +165,7 @@ export function SpeakingChallengeHostPanel({
             >Manual</button>
           </div>
           <p className="text-xs text-slate-400">
-            {state.wordInterval === 0 ? 'You control when to show the next word.' : `New word every ${state.wordInterval}s automatically.`}
+            {state.wordInterval === 0 ? 'You control when to show the next card.' : `New card every ${state.wordInterval}s automatically.`}
           </p>
         </div>
 
@@ -367,7 +367,7 @@ export function SpeakingChallengeHostPanel({
       {/* Timing — the challenge starts by itself, so the teacher adjusts here */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 space-y-2">
         <TimingRow
-          label="New word every" value={state.wordInterval} options={[10, 15, 20]} disabled={isBusy}
+          label="New card every" value={state.wordInterval} options={[15, 20, 30, 45]} disabled={isBusy}
           onPick={s => busy(() => onSetWordInterval(s))}
         />
         <TimingRow
