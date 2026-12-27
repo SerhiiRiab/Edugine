@@ -17,6 +17,9 @@ export interface SpeakingChallengeState {
   wordInterval: number         // seconds between words; 0 = manual
   status: 'setup' | 'active' | 'finished'
   instructions: string         // from content_set.description — shown above word display
+  /** Cards each student has already had (participantId → words). Absent in
+   *  states saved before it existed. */
+  seenBy?: Record<string, string[]>
 }
 
 function shuffleIndices(n: number, avoidLeading?: number): number[] {
@@ -35,15 +38,35 @@ export function makeInitialShuffleQueue(n: number): number[] {
   return shuffleIndices(n)
 }
 
-export function pickNextWord(state: SpeakingChallengeState): { word: string; shuffleQueue: number[] } {
-  if (state.words.length === 0) return { word: '', shuffleQueue: [] }
-  let queue = [...state.shuffleQueue]
-  if (queue.length === 0) {
-    const curIdx = state.words.indexOf(state.currentWord)
-    queue = shuffleIndices(state.words.length, curIdx >= 0 ? curIdx : undefined)
+/**
+ * The next card for `speakerId`. Cards go round in a shuffled queue that
+ * refills when it runs out; once cards come round again, each student gets
+ * one they haven't had themselves, so a big group repeats less. Only when a
+ * student has had every card do they see one again. Pure; tested.
+ */
+export function pickNextWord(
+  state: SpeakingChallengeState,
+  speakerId?: string,
+): { word: string; shuffleQueue: number[]; seenBy: Record<string, string[]> } {
+  const seenBy = { ...(state.seenBy ?? {}) }
+  if (state.words.length === 0) return { word: '', shuffleQueue: [], seenBy }
+  const seen = new Set(speakerId ? seenBy[speakerId] ?? [] : [])
+  const curIdx = state.words.indexOf(state.currentWord)
+  const refill = () => shuffleIndices(state.words.length, curIdx >= 0 ? curIdx : undefined)
+  let queue = state.shuffleQueue.length > 0 ? [...state.shuffleQueue] : refill()
+  const fresh = (q: number[]) => q.findIndex(i => !seen.has(state.words[i]) && i !== curIdx)
+  let at = fresh(queue)
+  if (at < 0) {
+    // Nothing new left in this round for this student: start the next round.
+    queue = refill()
+    at = fresh(queue)
+    if (at < 0) at = 0
   }
-  const idx = queue[0]
-  return { word: state.words[idx], shuffleQueue: queue.slice(1) }
+  const idx = queue[at]
+  queue.splice(at, 1)
+  const word = state.words[idx]
+  if (speakerId) seenBy[speakerId] = [...(seenBy[speakerId] ?? []), word]
+  return { word, shuffleQueue: queue, seenBy }
 }
 
 export function computeTurnTimeLeft(state: SpeakingChallengeState): number {

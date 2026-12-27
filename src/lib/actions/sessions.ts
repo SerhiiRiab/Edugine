@@ -835,6 +835,8 @@ export async function initSpeakingChallengeState(
     wordInterval: { word: 15, starter: 30, phrase: 30, topic: 0 }[mainCardKind(words)],
     status: canAutoStart ? 'active' : 'setup',
     instructions,
+    // The first card counts as seen by the first speaker.
+    seenBy: canAutoStart ? { [turnOrder[0]]: [words[queue[0]]] } : {},
   }
 
   await supabase.from('shared_activity_state').upsert(
