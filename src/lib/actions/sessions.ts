@@ -350,7 +350,10 @@ export async function initTalkTimeState(
   const turnOrder = (participantRows ?? []).map(p => p.id)
 
   let contentSetId: string
-  let timerDuration = 60
+  // No time set in the lesson: one student talks with the teacher without
+  // a clock; a group gets 90 s each, enough for a real B1 answer.
+  const defaultTimer = turnOrder.length <= 1 ? 0 : 90
+  let timerDuration = defaultTimer
 
   if (session.lesson_id) {
     const { data: activities } = await supabase
@@ -366,7 +369,7 @@ export async function initTalkTimeState(
     timerDuration =
       typeof (activity.config as Record<string, unknown>)?.timerSeconds === 'number'
         ? ((activity.config as Record<string, unknown>).timerSeconds as number)
-        : 60
+        : defaultTimer
   } else {
     if (!session.set_id) throw new Error('No set_id for single session')
     contentSetId = session.set_id

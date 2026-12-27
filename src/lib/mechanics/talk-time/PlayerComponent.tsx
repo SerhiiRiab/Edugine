@@ -68,8 +68,9 @@ export function TalkTimePlayerPanel({
     computeTalkPrepLeft(state) > 0,
     [state.timerRunning, state.timerStartedAt],
   )
-  const speaking = state.timerRunning && prep === 0
-  const timeUp = !state.timerRunning && displayTime === 0
+  const noTimer = state.timerDuration === 0
+  const speaking = noTimer || (state.timerRunning && prep === 0)
+  const timeUp = !noTimer && !state.timerRunning && displayTime === 0
 
   const myPosition = state.turnOrder.indexOf(participantId)
   const isMyTurn = state.currentTurnIndex === myPosition && myPosition >= 0
@@ -128,8 +129,8 @@ export function TalkTimePlayerPanel({
       {/* Main content */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-4 gap-6">
 
-        {/* Timer */}
-        <div className="w-36 h-36">
+        {/* Timer (none when the teacher runs it without one) */}
+        {!noTimer && <div className="w-36 h-36">
           <CircleTimer
             timeLeft={displayTime}
             total={state.timerDuration}
@@ -137,7 +138,7 @@ export function TalkTimePlayerPanel({
             isMyTurn={isMyTurn}
             prep={prep}
           />
-        </div>
+        </div>}
 
         {/* Turn indicator */}
         <AnimatePresence mode="wait">
@@ -180,7 +181,7 @@ export function TalkTimePlayerPanel({
         <p className="text-center text-sm text-slate-400 max-w-sm -mt-2">
           {isMyTurn
             ? speaking
-              ? 'Answer the question below and keep talking until the timer ends.'
+              ? noTimer ? 'Answer the question below. Say as much as you can.' : 'Answer the question below and keep talking until the timer ends.'
               : prep > 0
                 ? 'Read the question and think. Your time starts in a moment.'
                 : timeUp
