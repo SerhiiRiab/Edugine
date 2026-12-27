@@ -10,6 +10,7 @@ import {
 import type { SpeakingChallengeState } from './types'
 import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
+import { CARD_COPY, cardKindInSet, cardText } from './card-kind'
 
 function ProgressBar({ value, max, low }: { value: number; max: number; low?: boolean }) {
   const pct = max > 0 ? Math.max(0, value / max) * 100 : 0
@@ -224,24 +225,27 @@ export function SpeakingChallengeHostPanel({
       {state.instructions && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
           <p className="text-xs font-medium text-emerald-700">
-            <span className="font-semibold">Task:</span> {state.instructions}
+            <span className="font-semibold">Topic:</span> {state.instructions}
           </p>
         </div>
       )}
 
       {/* Current word */}
       <div className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-2xl border border-violet-200 px-5 py-5 text-center">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-violet-500 mb-1">
+          {currentSpeaker ? `${currentSpeaker.nickname}: ` : ''}{CARD_COPY[cardKindInSet(state.currentWord ?? '', state.words)].label.toLowerCase()}
+        </p>
         <AnimatePresence mode="wait">
           <motion.p
             key={state.wordChangedAt ?? state.currentWord}
             initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.1 }}
             transition={{ duration: 0.22 }}
-            className={`font-black tracking-tight text-slate-900 mb-4 leading-tight ${
+            className={`font-bold tracking-normal text-slate-900 mb-4 leading-snug [text-wrap:balance] ${
               (state.currentWord?.length ?? 0) > 30 ? 'text-xl' :
               (state.currentWord?.length ?? 0) > 15 ? 'text-3xl' : 'text-5xl'
             }`}
           >
-            {state.currentWord || '—'}
+            {cardText(state.currentWord ?? '') || '—'}
           </motion.p>
         </AnimatePresence>
         <button
@@ -257,8 +261,8 @@ export function SpeakingChallengeHostPanel({
         {state.wordHistory.length > 0 && (
           <div className="flex flex-wrap justify-center gap-1.5">
             {state.wordHistory.map((w, i) => (
-              <span key={i} className="text-xs text-violet-400 font-medium bg-violet-100 px-2 py-0.5 rounded-full">
-                {w}
+              <span key={i} className="text-xs text-violet-400 font-medium bg-violet-100 px-2 py-0.5 rounded-full max-w-[14rem] truncate">
+                {cardText(w)}
               </span>
             ))}
           </div>

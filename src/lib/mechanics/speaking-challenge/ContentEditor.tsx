@@ -17,6 +17,7 @@ import {
 import { createSession } from '@/lib/actions/sessions'
 import { BulkImportModal } from '@/components/tutor/bulk-import-modal'
 import { speakingChallengeDefinition } from '@/lib/mechanics/speaking-challenge/index'
+import { CARD_COPY, cardKindInSet } from '@/lib/mechanics/speaking-challenge/card-kind'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -203,7 +204,7 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
             onChange={e => setNewWord(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAdd() } }}
             placeholder='e.g. "adventure"'
-            maxLength={50}
+            maxLength={100}
             className="flex-1 text-sm text-slate-800 bg-white rounded-xl border-2 border-slate-200
               focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 outline-none px-4 py-2.5
               transition-colors placeholder:text-slate-300"
@@ -221,6 +222,15 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
           >
             <ClipboardList className="w-4 h-4" />Bulk
           </button>
+        </div>
+
+        {/* How cards read to students: the screen labels each one by its kind */}
+        <div className="rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3 text-xs text-slate-600 space-y-1">
+          <p className="font-semibold text-violet-700">Students see a label on every card, picked from how it is written:</p>
+          <p><span className="font-semibold">1–4 words</span> → «{CARD_COPY.word.label}» (relieved, on mute, used to)</p>
+          <p><span className="font-semibold">Ends with ...</span> → «{CARD_COPY.starter.label}» (The first thing I would do is...)</p>
+          <p><span className="font-semibold">A longer sentence ending with . ? !</span> → «{CARD_COPY.phrase.label}» (Can I ask what&apos;s driving that hesitation?)</p>
+          <p><span className="font-semibold">Longer, no end punctuation</span> → «{CARD_COPY.topic.label}» (your city in 20 years) — a topic stays for the whole turn. Once a set has a topic, its short cards read as topics too.</p>
         </div>
 
         {rows.length === 0 ? (
@@ -247,6 +257,11 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
                   placeholder="word"
                   className="flex-1 text-sm font-semibold text-slate-800 border-0 outline-none bg-transparent placeholder:text-slate-300 min-w-0"
                 />
+                {row.word.trim() && (
+                  <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-violet-400" title={CARD_COPY[cardKindInSet(row.word, rows.map(r => r.word))].label}>
+                    {cardKindInSet(row.word, rows.map(r => r.word))}
+                  </span>
+                )}
                 <button onClick={() => handleDelete(row.id)}
                   className="opacity-0 group-hover:opacity-100 w-6 h-6 rounded-md flex items-center
                     justify-center text-slate-300 hover:text-red-500 hover:bg-red-50 transition-all shrink-0"
@@ -260,17 +275,17 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
 
         {/* Instructions for students */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Instructions for students</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Topic for students</p>
           <textarea
             value={instructions}
             onChange={e => handleInstructionsChange(e.target.value)}
-            placeholder="e.g. Use each word in a sentence about the future of work..."
+            placeholder="e.g. Talk about online calls and emails at work."
             rows={3}
             className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700
               focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20
               resize-none transition-colors placeholder:text-slate-300"
           />
-          <p className="text-[10px] text-slate-400">Optional — shown above the word display during gameplay</p>
+          <p className="text-[10px] text-slate-400">Optional, one short sentence — students see it under the card as «Topic». The screen already tells them what to do with each card.</p>
         </div>
       </div>
 

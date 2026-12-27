@@ -401,8 +401,8 @@ export const HOST_TIPS: Record<string, HostTip> = {
   },
   'speaking_challenge:shared': {
     title: 'Speaking Challenge',
-    students: 'A word appears; the student whose turn it is says a sentence with it. A new word comes every 15 seconds.',
-    you: 'The word, the turn order and the timers. It starts by itself as soon as you open it.',
+    students: 'A card appears, labelled with what to do: use this word / phrase, finish this sentence or talk about this. The student whose turn it is speaks; the others listen.',
+    you: 'The card, the turn order and the timers. It starts by itself as soon as you open it; topic cards stay for the whole turn.',
     next: '"Got it!" when they used it well, "Next Word" to skip, "Next Student" to pass. Change the timing at the bottom. "Next activity →" when all have had turns.',
     buttons: [
       ['Got it!', 'the student used the word well: next word'],
