@@ -215,3 +215,27 @@
 **COVER.** Scene: On a bright TV studio set decorated with world-map motifs, four former reality-show contestants of different ages and backgrounds sit on a curved sofa under warm stage lights, smiling and greeting each other, one holding a surfboard-shaped trophy; a host with a microphone in the foreground, softly blurred cameras, festive but stylish mood.
 
 **SCENE — Hidden Role «Life Swap Reunion Live».** Scene: The live reunion show: a studio with a large screen showing four travel photos (a surf village, a Seoul street, an Icelandic cabin, a Lisbon café, no text), a live audience in soft focus holding voting paddles; four contestants on stage — one telling an animated story about their new restaurant while the others exchange knowing looks; dramatic studio lighting.
+
+## 44. You're on Mute!: Surviving Online Calls and Work Emails
+
+**COVER.** Scene: A stylish home office at golden hour: a 35-year-old professional in a smart blazer over a T-shirt leans towards a laptop on a video call, laughing with a hand over their face, while a ginger cat walks calmly across the keyboard; the laptop screen shows a grid of colleagues' faces in soft focus (no text, no icons), plants and a coffee cup, warm and witty mood.
+
+**SCENE — Drama Event «The Call From Hell».** Scene: An open-plan modern office meeting pod at morning: a small team of four of different ages gathered around one large monitor showing a video call with a client in a Singapore skyline office (faces softly blurred, no text), one person urgently pointing at their own microphone, another holding a phone to their ear, a third typing notes; glass walls, city light, tense but comic energy.
+
+## 45. The Lost Laptop: Whose Is It and Who Picked It Up?
+
+**COVER.** Scene: A sleek, empty corporate reception at night after a party: a silver laptop glowing on the marble desk, a forgotten lanyard badge beside it, a few deflated balloons and paper cups in the background, cool blue light from the lobby windows and one warm desk lamp, noir mystery mood, no readable text.
+
+**SCENE — Hidden Role «The Lost Laptop».** Scene: A modern glass-walled HR meeting room on Monday morning: four colleagues of different ages and styles sit around a round table — one leaning back with arms crossed, one gesturing as they explain, one nervously holding a coffee cup, one with a DJ-style T-shirt under a jacket; an HR manager with a notebook; a printed floor plan and a laptop in the centre, detective-drama lighting.
+
+## 46. Unbelievable, Unforgettable, Unacceptable: Hotel Reviews That Went Viral
+
+**COVER.** Scene: A split composition of one elegant lakeside hotel room in Italy: the left half bright and perfect — spotless white bed, open balcony with a breathtaking view of Lake Garda and mountains; the right half the same room seen by an unlucky guest — curtains open onto a car park, a tiny expensive water bottle on the minibar; a traveller with a suitcase in the doorway looking amused, stylish and light-hearted, no text.
+
+**SCENE — Mission Briefing «Hotel Managers: Save the Reputation».** Scene: A boutique hotel back office with vintage keys on a wall board and a window onto the lake: four hotel managers in smart uniforms gathered around a laptop and printed guest reviews with star symbols (no readable text), one drafting a reply, one on the phone, one pointing at a tablet, calm professional crisis mood, warm afternoon light.
+
+## 47. The Longest Read: The Man Who Sold the Eiffel Tower
+
+**COVER.** Scene: Paris, 1925: an elegant con man in a perfect 1920s three-piece suit and hat stands on a misty street holding a rolled-up document, with the Eiffel Tower rising behind him in soft evening fog; vintage cars, gas lamps, sepia-tinged palette with one rich accent colour, cinematic period mood, no text.
+
+**SCENE — Jigsaw «Detectives in 1925 Paris».** Scene: A 1920s Paris detective office: a large wooden table covered with evidence — a hotel register, a train timetable to Vienna, sheets of official letterhead, a black-and-white photo of the Eiffel Tower, a magnifying glass; four detectives in period clothes leaning over the table, one pinning notes on a cork board connected with red string; warm lamp light, vintage mystery mood, no readable text.
