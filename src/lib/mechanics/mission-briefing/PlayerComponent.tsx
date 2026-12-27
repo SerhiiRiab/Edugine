@@ -102,6 +102,9 @@ export function MissionBriefingPlayerPanel({ participantId, state, items, partic
               ? 'All briefings are taken — join one to share it with its holder.'
               : 'Tap a card to claim it. Your full briefing is revealed after claiming.'}
           </p>
+          <p className="text-center text-slate-300 text-sm">
+            Each card has secret information. Only together can you complete the mission.
+          </p>
 
           <div className="space-y-2">
             {items.map((item, idx) => {
@@ -221,7 +224,9 @@ export function MissionBriefingPlayerPanel({ participantId, state, items, partic
             ))}
           </div>
 
-          <div className="text-center text-slate-400 text-sm py-2">Waiting for host to start the mission…</div>
+          <div className="text-center text-slate-300 text-sm py-2">
+            Read your briefing and remember the key facts. Don&apos;t show your card – soon you will tell the others in your own words.
+          </div>
         </div>
       )}
 
@@ -263,7 +268,7 @@ export function MissionBriefingPlayerPanel({ participantId, state, items, partic
           </div>
 
           <div className="text-center py-2">
-            <p className="text-slate-400 text-sm">Share your briefing. Work together to complete the mission.</p>
+            <p className="text-slate-300 text-sm">Tell the others what your briefing says, in your own words – don&apos;t read it out. Together, decide what to do.</p>
           </div>
 
           {/* Own briefing reminder — collapsible */}

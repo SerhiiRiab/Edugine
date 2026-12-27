@@ -29,7 +29,7 @@ export const LESSON_WORDS_TIP_KEY = 'lesson_words'
 const contentBlock: HostTip = {
   title: 'Reading / Video',
   students: 'Everyone sees the same text or video; discussion questions and True / False cards come up when you start them.',
-  you: 'The material, then the questions one by one and who has clicked "Got it".',
+  you: 'The material, then the questions one by one and who has finished reading or watching.',
   next: 'Give them time to read or watch, then "Start Discussion" or "Start Comprehension Check" ("Reveal Answer" after each card). Then "Next activity →".',
   buttons: [
     ['Start Discussion', 'shows the discussion questions to everyone, one by one'],

@@ -346,7 +346,7 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
             {gotIt ? (
               <div className="flex items-center justify-center gap-2 py-4 text-emerald-400 font-semibold text-sm">
                 <CheckCircle2 className="w-5 h-5" />
-                Got it! Waiting for teacher to continue...
+                Done! Your teacher will continue in a moment.
               </div>
             ) : (
               <button
@@ -356,7 +356,7 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
                   text-white font-bold text-base transition-all shadow-lg"
               >
                 <CheckCircle2 className="w-5 h-5" />
-                Got it!
+                {content.type === 'video' ? "I've watched it" : content.type === 'text' ? "I've read it" : 'Got it!'}
               </button>
             )}
           </motion.div>

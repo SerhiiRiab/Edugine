@@ -184,7 +184,7 @@ export function ContentBlockHostPanel({
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
         <div className="flex items-center gap-3">
           <Eye className="w-4 h-4 text-slate-400 shrink-0" />
-          <span className="text-sm font-semibold text-slate-700">Students who clicked &quot;Got it&quot;</span>
+          <span className="text-sm font-semibold text-slate-700">Students who have finished</span>
           <span className="ml-auto text-sm font-bold text-slate-800 tabular-nums">
             {viewedCount}
             <span className="text-slate-400 font-normal">/{totalCount}</span>

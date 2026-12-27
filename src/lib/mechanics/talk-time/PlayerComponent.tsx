@@ -140,7 +140,9 @@ export function TalkTimePlayerPanel({
                 rounded-full px-4 py-2"
             >
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-emerald-300 font-bold text-sm">Your turn — speak now!</span>
+              <span className="text-emerald-300 font-bold text-sm">
+                {state.timerRunning ? 'Your turn — speak now!' : 'Your turn — get ready'}
+              </span>
             </motion.div>
           ) : (
             <motion.div
@@ -162,6 +164,15 @@ export function TalkTimePlayerPanel({
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* What to do now, in one line */}
+        <p className="text-center text-sm text-slate-400 max-w-sm -mt-2">
+          {isMyTurn
+            ? state.timerRunning
+              ? 'Answer the question below and keep talking until the timer ends.'
+              : 'Read the question below. Start speaking when your teacher starts the timer.'
+            : 'Listen. Then you can ask a follow-up question or say if you agree.'}
+        </p>
 
         {/* Instructions (above the prompt card) */}
         {instructions && (
