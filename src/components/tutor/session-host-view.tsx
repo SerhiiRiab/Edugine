@@ -4165,10 +4165,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
 
   async function handleSpeakingChallengeStart() {
     if (!speakingChallengeState) return
-    const { word, shuffleQueue } = pickSpeakingWord(speakingChallengeState)
+    const { word, shuffleQueue, seenBy } = pickSpeakingWord(speakingChallengeState, speakingChallengeState.turnOrder[0])
     const now = new Date().toISOString()
     await speakingChallengeStateUpdate({
       ...speakingChallengeState,
+      seenBy,
       status: 'active',
       currentSpeakerIndex: 0,
       currentWord: word,
@@ -4181,7 +4182,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
 
   async function handleSpeakingChallengeNextWord() {
     if (!speakingChallengeState) return
-    const { word, shuffleQueue } = pickSpeakingWord(speakingChallengeState)
+    const { word, shuffleQueue, seenBy } = pickSpeakingWord(speakingChallengeState, speakingChallengeState.turnOrder[speakingChallengeState.currentSpeakerIndex])
     const wordHistory = [speakingChallengeState.currentWord, ...speakingChallengeState.wordHistory]
       .filter(Boolean).slice(0, 4)
     const now = new Date().toISOString()
@@ -4189,6 +4190,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       ...speakingChallengeState,
       currentWord: word,
       shuffleQueue,
+      seenBy,
       wordHistory,
       wordChangedAt: now,
     })
@@ -4206,12 +4208,13 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       })
       return
     }
-    const { word, shuffleQueue } = pickSpeakingWord(speakingChallengeState)
+    const { word, shuffleQueue, seenBy } = pickSpeakingWord(speakingChallengeState, speakingChallengeState.turnOrder[nextIdx])
     const wordHistory = [speakingChallengeState.currentWord, ...speakingChallengeState.wordHistory]
       .filter(Boolean).slice(0, 4)
     const now = new Date().toISOString()
     await speakingChallengeStateUpdate({
       ...speakingChallengeState,
+      seenBy,
       currentSpeakerIndex: nextIdx,
       currentWord: word,
       shuffleQueue,
