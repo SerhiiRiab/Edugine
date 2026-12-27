@@ -214,7 +214,6 @@ export function MultipleChoicePlayerPanel({
           <div className="mb-3">
             <div className="flex justify-between text-xs text-slate-500 mb-1">
               <span>Activity {activityIndex + 1} of {totalActivities}</span>
-              <span className="text-violet-400 font-semibold">{accumulatedScore + score} pts total</span>
             </div>
             <div className="flex gap-1">
               {Array.from({ length: totalActivities }, (_, i) => (
@@ -233,7 +232,6 @@ export function MultipleChoicePlayerPanel({
           <span className="text-sm text-slate-400">
             Question {currentIndex + 1}/{items.length}
           </span>
-          <span className="text-lg font-black text-violet-400">{score} pts</span>
         </div>
 
         <div className="h-1.5 rounded-full bg-slate-700 overflow-hidden">

@@ -355,10 +355,6 @@ export function SpeedMatchPlayerPanel({
               <Timer className="w-3.5 h-3.5" />
               <span className="font-mono font-semibold text-slate-200">{formatTime(elapsed)}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-yellow-400 text-sm font-black">
-              <Trophy className="w-3.5 h-3.5" />
-              {score}
-            </div>
           </div>
         </div>
 

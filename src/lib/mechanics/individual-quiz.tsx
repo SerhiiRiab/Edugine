@@ -138,7 +138,6 @@ export function QuizHeader({ isLesson, activityIndex, totalActivities, accumulat
         <div className="mb-3">
           <div className="flex justify-between text-xs text-slate-500 mb-1">
             <span>Activity {activityIndex + 1} of {totalActivities}</span>
-            <span className="text-violet-400 font-semibold">{accumulatedScore + score} pts total</span>
           </div>
           <div className="flex gap-1">
             {Array.from({ length: totalActivities }, (_, i) => (
@@ -151,7 +150,6 @@ export function QuizHeader({ isLesson, activityIndex, totalActivities, accumulat
       )}
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm text-slate-400">Question {Math.min(currentIndex + 1, total)}/{total}</span>
-        <span className="text-lg font-black text-sky-400">{score} pts</span>
       </div>
       <div className="h-1.5 rounded-full bg-slate-700 overflow-hidden">
         <motion.div className="h-full rounded-full bg-sky-500"
