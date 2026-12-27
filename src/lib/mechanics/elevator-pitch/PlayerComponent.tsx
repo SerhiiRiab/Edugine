@@ -101,6 +101,11 @@ export function ElevatorPitchPlayerPanel({
         {/* Banner */}
         <div className="bg-amber-500/20 border border-amber-500/40 rounded-2xl px-4 py-3 text-center">
           <p className="text-amber-300 text-sm font-bold uppercase tracking-wide">🎤 Your turn to pitch!</p>
+          <p className="text-amber-100/80 text-sm mt-1">
+            {state.timerRunning
+              ? 'Sell this idea before the timer ends: what it is, who it is for and why it is great.'
+              : 'Read the topic and get ready. Your timer starts when your teacher says go.'}
+          </p>
         </div>
 
         {/* Topic card */}
@@ -153,6 +158,7 @@ export function ElevatorPitchPlayerPanel({
       <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 text-center space-y-0.5">
         <p className="text-slate-400 text-xs">Pitching now:</p>
         <p className="text-white font-bold text-lg">{pitcherParticipant?.nickname ?? '…'}</p>
+        <p className="text-slate-400 text-sm pt-1">Listen. Would you say yes? Think of one question to ask at the end.</p>
       </div>
 
       {/* Topic so audience can follow along */}

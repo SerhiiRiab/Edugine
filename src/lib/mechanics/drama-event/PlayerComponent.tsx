@@ -126,12 +126,23 @@ export function DramaEventPlayerPanel({ state, channelRef }: DramaEventPlayerPan
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
-      {/* Scenario strip */}
-      <div className="bg-slate-800/60 border-b border-slate-700 px-4 py-2.5 shrink-0 max-h-32 overflow-y-auto">
-        <FormattedText text={state.scenario} className="text-slate-400 text-xs leading-relaxed" />
-      </div>
+      {/* Scenario strip (once events start; before that it is the big card below) */}
+      {(state.eventHistory.length > 0 || state.spinState !== 'idle') && (
+        <div className="bg-slate-800/60 border-b border-slate-700 px-4 py-2.5 shrink-0 max-h-32 overflow-y-auto">
+          <FormattedText text={state.scenario} className="text-slate-400 text-xs leading-relaxed" />
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col gap-4 px-4 py-4">
+
+        {/* Before the first event: the situation, big, and what to do */}
+        {state.eventHistory.length === 0 && state.spinState === 'idle' && (
+          <div className="bg-sky-900/30 border border-sky-700/50 rounded-2xl px-5 py-4 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-sky-300">The situation</p>
+            <FormattedText text={state.scenario} className="text-white text-base leading-relaxed" />
+            <p className="text-sky-100/80 text-sm pt-1">Talk together: what do you do first? Then draw an event and see what happens next.</p>
+          </div>
+        )}
 
         {/* Key words panel */}
         {(state.wordlist ?? []).length > 0 && (

@@ -116,11 +116,21 @@ export function DebateRoulettePlayerPanel({
       {isMyTurn && (
         <div className="bg-violet-600 px-4 py-3 text-center shrink-0">
           <p className="text-white font-bold text-sm">🎤 Your turn!</p>
+          <p className="text-violet-100 text-sm mt-0.5">
+            {state.spinState === 'done'
+              ? 'Argue your side until the timer ends: give reasons and an example.'
+              : 'Press Spin! to get a topic and your side: for or against.'}
+          </p>
         </div>
       )}
       {isUpNext && !isMyTurn && (
         <div className="bg-slate-700 px-4 py-2.5 text-center shrink-0">
-          <p className="text-slate-300 text-xs font-medium">You&apos;re up next</p>
+          <p className="text-slate-300 text-xs font-medium">You&apos;re up next – think about what you could say.</p>
+        </div>
+      )}
+      {!isMyTurn && !isUpNext && (
+        <div className="bg-slate-800 px-4 py-2.5 text-center shrink-0">
+          <p className="text-slate-300 text-xs">The speaker spins a topic and argues one side. Listen – would you agree?</p>
         </div>
       )}
 

@@ -148,6 +148,7 @@ export function TabooPlayerPanel({
       <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-4">
         <div className="bg-violet-900/30 border border-violet-700/50 rounded-2xl px-4 py-3 text-center">
           <p className="text-violet-300 text-xs font-bold uppercase tracking-wide">Your turn — describe it!</p>
+          <p className="text-violet-100/80 text-sm mt-1">Explain the word in English so the others guess it. Don&apos;t say the word or the red ones.</p>
         </div>
 
         {currentItem && (
@@ -187,6 +188,7 @@ export function TabooPlayerPanel({
       <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 text-center space-y-0.5">
         <p className="text-slate-400 text-xs">Describing:</p>
         <p className="text-white font-bold">{describerParticipant?.nickname ?? '…'}</p>
+        <p className="text-slate-400 text-sm pt-1">Listen and type the word you think it is. A right guess = a point for you both.</p>
       </div>
 
       {/* Correct feedback */}
