@@ -1,5 +1,6 @@
 'use client'
 
+import { ActivityDone } from './activity-done'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerSoundToggle } from '@/components/play/player-sound-toggle'
 import { bindAudioUnlock } from '@/lib/sound/spin-sounds'
@@ -13,7 +14,7 @@ import { BackToCabinet } from './back-to-cabinet'
 import { LessonComplete } from './lesson-complete'
 import { useMutation, useOthers, useSelf, useStorage } from '@liveblocks/react/suspense'
 import type { Json } from '@liveblocks/client'
-import { BookOpen, Target, Rocket, BookText, Star, Trophy, PartyPopper, Dumbbell, User, XCircle, X } from 'lucide-react'
+import { BookOpen, Target, Rocket, BookText, Trophy, PartyPopper, Dumbbell, User, XCircle, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
@@ -2316,52 +2317,12 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
 
       {/* ── ACTIVITY TRANSITION (lesson only) ────────────────────────────────── */}
       {phase === 'activity_transition' && isLesson && (
-        <div className="flex-1 flex items-center justify-center p-6">
-          <div className="text-center space-y-5 w-full max-w-sm">
-            <div className="text-amber-400"><Star className="w-12 h-12 inline fill-current" /></div>
-            <h2 className="text-2xl font-bold">Activity complete!</h2>
-            <div className="bg-slate-800 rounded-2xl p-5 space-y-2">
-              <p className="text-xs text-slate-400 uppercase tracking-wide font-semibold">This activity</p>
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/20">
-                  <div className="text-2xl font-black text-emerald-400">
-                    {lastActivityResult?.correct ?? 0}
-                  </div>
-                  <div className="text-xs text-emerald-500 mt-0.5">{resultLabels(lastActivityMechanicId).correct}</div>
-                </div>
-                <div className="bg-red-500/10 rounded-xl p-3 border border-red-500/20">
-                  <div className="text-2xl font-black text-red-400">
-                    {lastActivityResult?.incorrect ?? 0}
-                  </div>
-                  <div className="text-xs text-red-400 mt-0.5">{resultLabels(lastActivityMechanicId).incorrect}</div>
-                </div>
-                <div className="bg-violet-500/10 rounded-xl p-3 border border-violet-500/20">
-                  <div className="text-2xl font-black text-violet-400">
-                    {lastActivityResult?.score ?? 0}
-                  </div>
-                  <div className="text-xs text-violet-400 mt-0.5">Points</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-2 justify-center">
-              {lesson.activities.map((_, i) => (
-                <div
-                  key={i}
-                  className={`w-3 h-3 rounded-full transition-colors ${
-                    i < currentActivityIndex + 1
-                      ? 'bg-emerald-500'
-                      : 'bg-slate-700'
-                  }`}
-                />
-              ))}
-            </div>
-
-            <p className="text-slate-400 text-sm animate-pulse">
-              Waiting for teacher to continue...
-            </p>
-          </div>
-        </div>
+        <ActivityDone
+          result={lastActivityResult}
+          mechanicId={lastActivityMechanicId}
+          activityIndex={currentActivityIndex}
+          totalActivities={lesson.activities.length}
+        />
       )}
 
       {/* ── FINISHED ─────────────────────────────────────────────────────────── */}
@@ -2395,11 +2356,8 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
                       : <Dumbbell className="w-12 h-12 inline text-slate-400" />}
                   </div>
                   <h2 className="text-2xl font-black">
-                    {lastActivityResult.correct}/{lastActivityResult.totalCards} {resultLabels(lastActivityMechanicId).heading}!
+                    {lastActivityResult.correct} of {lastActivityResult.totalCards} {resultLabels(lastActivityMechanicId).heading}
                   </h2>
-                  <p className="text-slate-400">
-                    You scored <span className="text-violet-400 font-bold">{lastActivityResult.score} points</span>
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 text-center">

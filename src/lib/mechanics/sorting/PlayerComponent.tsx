@@ -405,7 +405,6 @@ export function SortingPlayerPanel({
           <div className="mb-3">
             <div className="flex justify-between text-xs text-slate-500 mb-1">
               <span>Activity {activityIndex + 1} of {totalActivities}</span>
-              <span className="text-violet-400 font-semibold">{accumulatedScore + score} pts total</span>
             </div>
             <div className="flex gap-1">
               {Array.from({ length: totalActivities }, (_, i) => (
@@ -420,7 +419,6 @@ export function SortingPlayerPanel({
           <span className="text-sm text-slate-400">
             {selectedId ? 'Tap a category to place it' : 'Drag a block into its category, or tap it'}
           </span>
-          <span className="text-lg font-black text-sky-400">{score} pts</span>
         </div>
       </div>
 

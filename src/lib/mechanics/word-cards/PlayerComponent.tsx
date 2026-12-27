@@ -156,7 +156,6 @@ export function WordCardsPlayerPanel({
           <div className="mb-3">
             <div className="flex justify-between text-xs text-slate-500 mb-1">
               <span>Activity {activityIndex + 1} of {totalActivities}</span>
-              <span className="text-violet-400 font-semibold">{accumulatedScore + known} pts total</span>
             </div>
             <div className="flex gap-1">
               {Array.from({ length: totalActivities }, (_, i) => (

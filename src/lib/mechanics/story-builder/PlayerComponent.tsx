@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import type { StoryBuilderState, StorySentence, StoryWordEntry } from './types'
-import { BookOpen, Check, Send, Trophy, PartyPopper, BookText } from 'lucide-react'
+import { BookOpen, Check, Send, PartyPopper, BookText } from 'lucide-react'
 import { avatarBg } from '@/lib/avatar-colors'
 import { FormattedText } from '@/components/ui/formatted-text'
 
@@ -189,21 +189,6 @@ export function StoryBuilderPlayerPanel({
           </motion.p>
         </div>
 
-        {/* Team score */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.4 }}
-          className="mx-4 mb-3 bg-gradient-to-r from-violet-900/60 to-purple-900/60
-            border border-violet-700/50 rounded-2xl px-5 py-4 flex items-center gap-4"
-        >
-          <Trophy className="w-8 h-8 text-yellow-400 shrink-0" />
-          <div>
-            <p className="text-xs text-violet-300 font-semibold uppercase tracking-wide">Team Score</p>
-            <p className="text-3xl font-bold text-white">{teamScore} <span className="text-lg text-violet-300">pts</span></p>
-          </div>
-        </motion.div>
-
         {/* Words used */}
         {hasWordBank && (
           <motion.div
@@ -279,12 +264,9 @@ export function StoryBuilderPlayerPanel({
     <div className="flex-1 flex flex-col gap-0 overflow-hidden">
 
       {/* Team score bar */}
-      {(hasWordBank || teamScore > 0) && (
+      {hasWordBank && (
         <div className="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Trophy className="w-3.5 h-3.5 text-yellow-400" />
-            <span className="text-xs font-bold text-white">Team: {teamScore} pts</span>
-          </div>
+          <span className="text-xs font-semibold text-slate-300">Target words</span>
           {hasWordBank && (
             <span className="text-xs text-slate-400 font-medium">
               Words: {usedCount}/{totalWords}
