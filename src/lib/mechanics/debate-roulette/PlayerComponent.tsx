@@ -1,5 +1,6 @@
 'use client'
 
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import type { MechanicPlayerProps } from '@/lib/mechanics/types'
@@ -106,6 +107,7 @@ export function DebateRoulettePlayerPanel({
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
+      <GetReadyBanner timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} isMe={isMyTurn} name={currentParticipant?.nickname} />
 
       {/* Round indicator */}
       <div className="bg-slate-800/60 border-b border-slate-700 px-4 py-1.5 text-center shrink-0">

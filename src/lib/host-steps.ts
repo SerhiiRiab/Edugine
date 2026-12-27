@@ -174,7 +174,7 @@ export const HOST_STEPS: Record<string, Steps> = {
     active: {
       title: 'Debate',
       now: 'The speaker argues their side of the statement.',
-      next: 'Press "Start" for the speaker\'s timer, then the next speaker (→). "Next statement" for a new one; "Finish debate" at the end.',
+      next: 'Press "Start" for the speaker\'s timer, then "Next speaker" (their time starts after 5 s). "Next statement" for a new one; "Finish debate" at the end.',
     },
   },
   roleplay_quest: {

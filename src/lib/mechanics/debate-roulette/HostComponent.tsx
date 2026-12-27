@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
+import { TurnPicker } from '@/components/tutor/turn-picker'
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { Play, Pause, RotateCcw, ChevronRight, StopCircle, Dices, Timer, Users, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react'
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { DebateRouletteState } from './types'
@@ -262,13 +264,14 @@ export interface DebateRouletteHostPanelProps {
   onStart: () => Promise<void>
   onFinish: () => Promise<void>
   onEndGame: () => void
+  onAssignTurn?: (participantId: string) => Promise<void>
 }
 
 export function DebateRouletteHostPanel({
   state, participants, isLastActivity, isAdvancing, isLesson = true,
   onNextActivity, onEndLesson, onEndGame,
   onSpin, onTimerStart, onTimerPause, onTimerReset,
-  onNextTurn, onSetDuration, onStart, onFinish,
+  onNextTurn, onSetDuration, onStart, onFinish, onAssignTurn,
 }: DebateRouletteHostPanelProps) {
   const [isBusy, setIsBusy] = useState(false)
   const displayTime = useRafTimer(
@@ -364,7 +367,8 @@ export function DebateRouletteHostPanel({
 
       {state.status === 'active' && (
         <>
-          {/* Current speaker */}
+          <GetReadyBanner tone="light" timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} name={currentParticipant?.nickname} />
+          {/* Current speaker, side and the clock */}
           <div className="flex items-center gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shrink-0 ${avatarBg(currentParticipantIndex)}`}>
               {(currentParticipant?.nickname ?? '?')[0].toUpperCase()}
@@ -381,6 +385,11 @@ export function DebateRouletteHostPanel({
               }`}>
                 {state.currentPosition === 'for' ? '🟢 For' : '🔴 Against'}
               </span>
+            )}
+            {state.turnDuration > 0 && state.spinState === 'done' && (
+              <div className="w-16 h-16 shrink-0">
+                <CircleTimer timeLeft={displayTime} total={state.turnDuration} running={state.timerRunning} />
+              </div>
             )}
           </div>
 
@@ -421,17 +430,17 @@ export function DebateRouletteHostPanel({
 
           {/* Controls */}
           <div className="space-y-2">
-            {/* Spin */}
-            <button
+            {/* Spin (gone once spun) */}
+            {state.spinState !== 'done' && <button
               onClick={wrap(onSpin)}
-              disabled={isBusy || state.spinState === 'spinning' || state.spinState === 'done'}
+              disabled={isBusy || state.spinState === 'spinning'}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl
                 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed
                 text-white font-bold text-sm transition-colors shadow-sm"
             >
               <Dices className="w-4 h-4" />
-              {state.spinState === 'spinning' ? 'Spinning…' : state.spinState === 'done' ? 'Spun ✓' : 'Spin!'}
-            </button>
+              {state.spinState === 'spinning' ? 'Spinning…' : `Spin for ${currentParticipant?.nickname ?? 'the speaker'}!`}
+            </button>}
 
             {/* Timer controls */}
             {state.spinState === 'done' && state.turnDuration > 0 && (
@@ -453,20 +462,14 @@ export function DebateRouletteHostPanel({
             {state.spinState === 'done' && (
               <button onClick={wrap(onNextTurn)} disabled={isBusy}
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl
-                  bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white font-bold text-sm transition-colors">
-                <ChevronRight className="w-4 h-4" />Next Student
+                  bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-bold text-sm transition-colors shadow-sm">
+                {state.currentSpeakerIndex + 1 < state.turnOrder.length
+                  ? `Next student: ${participants.find(p => p.id === state.turnOrder[state.currentSpeakerIndex + 1])?.nickname ?? ''}`
+                  : 'Next student (new round)'}
+                <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
-
-          {/* Timer display */}
-          {state.turnDuration > 0 && state.spinState === 'done' && (
-            <div className="flex justify-center">
-              <div className="w-24 h-24">
-                <CircleTimer timeLeft={displayTime} total={state.turnDuration} running={state.timerRunning} />
-              </div>
-            </div>
-          )}
 
           {/* Duration picker (compact, during active) */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -483,30 +486,10 @@ export function DebateRouletteHostPanel({
             ))}
           </div>
 
-          {/* Turn order */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Turn order</p>
-            <div className="space-y-1.5">
-              {state.turnOrder.map((pid, idx) => {
-                const p = participants.find(x => x.id === pid)
-                const isCurrent = idx === state.currentSpeakerIndex
-                const pIdx = participants.findIndex(x => x.id === pid)
-                return (
-                  <div key={pid} className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                    isCurrent ? 'bg-violet-50 border border-violet-200' : 'bg-slate-50'
-                  }`}>
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(pIdx)}`}>
-                      {(p?.nickname ?? '?')[0].toUpperCase()}
-                    </div>
-                    <span className={`text-sm font-medium flex-1 truncate ${isCurrent ? 'text-violet-700 font-bold' : 'text-slate-600'}`}>
-                      {p?.nickname ?? pid}
-                    </span>
-                    {isCurrent && <span className="text-xs text-violet-500 font-semibold shrink-0">Speaking</span>}
-                    {!p?.online && <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />}
-                  </div>
-                )
-              })}
-            </div>
+          {/* Students as buttons: a click gives them the turn (and a fresh spin) */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+            <TurnPicker turnOrder={state.turnOrder} currentIndex={state.currentSpeakerIndex} participants={participants}
+              onPick={onAssignTurn ? pid => void wrap(() => onAssignTurn(pid))() : undefined} disabled={isBusy || state.spinState === 'spinning'} />
           </div>
 
           {/* Useful phrases — collapsible */}

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
+import { TurnPicker } from '@/components/tutor/turn-picker'
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { Play, ChevronRight, StopCircle, Timer, ChevronDown, ChevronUp } from 'lucide-react'
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { ElevatorPitchState, ElevatorPitchItem } from './types'
@@ -61,13 +63,14 @@ export interface ElevatorPitchHostPanelProps {
   onSetDuration: (seconds: number) => Promise<void>
   onTimerExpired: () => Promise<void>
   onFinish: () => void
+  onAssignTurn?: (participantId: string) => Promise<void>
 }
 
 export function ElevatorPitchHostPanel({
   state, items, participants,
   isLastActivity, isAdvancing, isLesson = true,
   onNextActivity, onEndLesson,
-  onStart, onStartPitch, onNextTurn, onSelectTopic, onSetDuration, onTimerExpired, onFinish,
+  onStart, onStartPitch, onNextTurn, onSelectTopic, onSetDuration, onTimerExpired, onFinish, onAssignTurn,
 }: ElevatorPitchHostPanelProps) {
   const [isBusy, setIsBusy] = useState(false)
   const [timeUp, setTimeUp] = useState(false)
@@ -166,8 +169,11 @@ export function ElevatorPitchHostPanel({
   }
 
   // ── Active ───────────────────────────────────────────────────────────────────
+  const isLastPitcher = state.currentSpeakerIndex + 1 >= state.turnOrder.length
+  const nextSpeaker = isLastPitcher ? undefined : participants.find(p => p.id === state.turnOrder[state.currentSpeakerIndex + 1])
   return (
     <div className="space-y-4">
+      <GetReadyBanner tone="light" timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} name={currentSpeaker?.nickname} />
 
       {/* Current topic — always visible */}
       {currentItem && (
@@ -177,31 +183,6 @@ export function ElevatorPitchHostPanel({
           {currentItem.context && (
             <p className="text-sm text-slate-500 italic">{currentItem.context}</p>
           )}
-        </div>
-      )}
-
-      {/* Topic picker — host chooses which topic to assign */}
-      {items.length > 1 && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Assign a topic</p>
-          </div>
-          <div className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
-            {items.map((item, i) => {
-              const isSelected = i === state.currentTopicIndex
-              const isUsed = state.usedTopicIndices.includes(i) && !isSelected
-              return (
-                <button key={i} type="button" onClick={wrap(() => onSelectTopic(i))} disabled={isBusy}
-                  className={`w-full text-left flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 ${
-                    isSelected ? 'bg-violet-50 text-violet-700' : isUsed ? 'text-slate-400 hover:bg-slate-50' : 'text-slate-600 hover:bg-slate-50'
-                  }`}>
-                  <span className="flex-1 truncate">{item.topic}</span>
-                  {isUsed && <span className="text-[10px] uppercase tracking-wide text-slate-300 font-bold shrink-0">Used</span>}
-                  {isSelected && <span className="text-[10px] bg-violet-100 text-violet-700 font-bold px-2 py-0.5 rounded-full shrink-0">Selected</span>}
-                </button>
-              )
-            })}
-          </div>
         </div>
       )}
 
@@ -235,10 +216,43 @@ export function ElevatorPitchHostPanel({
           </button>
         )}
         <button onClick={async () => { setTimeUp(false); await wrap(onNextTurn)() }} disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors disabled:opacity-40">
-          <ChevronRight className="w-4 h-4" />Next pitcher
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40 shadow-sm">
+          {isLastPitcher ? 'Everyone has pitched – finish' : <>Next pitcher{nextSpeaker ? `: ${nextSpeaker.nickname}` : ''}<ChevronRight className="w-4 h-4" /></>}
         </button>
       </div>
+
+      {/* Students as buttons: a click gives them the turn */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <TurnPicker turnOrder={state.turnOrder} currentIndex={state.currentSpeakerIndex} participants={participants}
+          onPick={onAssignTurn ? pid => { setTimeUp(false); void wrap(() => onAssignTurn(pid))() } : undefined} disabled={isBusy} busyLabel="pitching" />
+      </div>
+
+      {/* Topic picker — host chooses which topic to assign */}
+      {items.length > 1 && (
+        <details className="group bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <summary className="px-4 py-3 border-b border-slate-100 cursor-pointer list-none flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Assign a topic</span>
+            <span className="text-xs text-violet-600 font-semibold group-open:hidden">Change topic</span>
+          </summary>
+          <div className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+            {items.map((item, i) => {
+              const isSelected = i === state.currentTopicIndex
+              const isUsed = state.usedTopicIndices.includes(i) && !isSelected
+              return (
+                <button key={i} type="button" onClick={wrap(() => onSelectTopic(i))} disabled={isBusy}
+                  className={`w-full text-left flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 ${
+                    isSelected ? 'bg-violet-50 text-violet-700' : isUsed ? 'text-slate-400 hover:bg-slate-50' : 'text-slate-600 hover:bg-slate-50'
+                  }`}>
+                  <span className="flex-1 truncate">{item.topic}</span>
+                  {isUsed && <span className="text-[10px] uppercase tracking-wide text-slate-300 font-bold shrink-0">Used</span>}
+                  {isSelected && <span className="text-[10px] bg-violet-100 text-violet-700 font-bold px-2 py-0.5 rounded-full shrink-0">Selected</span>}
+                </button>
+              )
+            })}
+          </div>
+        </details>
+      )}
+
 
       {/* Duration picker */}
       <div className="flex items-center gap-2 flex-wrap">
@@ -272,26 +286,6 @@ export function ElevatorPitchHostPanel({
           )}
         </div>
       )}
-
-      {/* Turn order */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Turn order</p>
-        </div>
-        <div className="divide-y divide-slate-100">
-          {state.turnOrder.map((pid, i) => {
-            const p = participants.find(x => x.id === pid)
-            const isCurrent = i === state.currentSpeakerIndex
-            return (
-              <div key={pid} className={`flex items-center gap-3 px-4 py-2.5 ${isCurrent ? 'bg-violet-50' : ''}`}>
-                <span className={`text-xs font-bold w-5 text-center ${isCurrent ? 'text-violet-600' : 'text-slate-300'}`}>{i + 1}</span>
-                <span className={`flex-1 text-sm font-semibold ${isCurrent ? 'text-violet-700' : 'text-slate-600'}`}>{p?.nickname ?? pid}</span>
-                {isCurrent && <span className="text-[10px] bg-violet-100 text-violet-700 font-bold px-2 py-0.5 rounded-full">Pitching</span>}
-              </div>
-            )
-          })}
-        </div>
-      </div>
 
       {/* Finish this activity — same Next activity / End lesson choice as the
           game-over screen, so ending Elevator Pitch early never silently jumps
