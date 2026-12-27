@@ -15,6 +15,7 @@ import type { VoteState } from '@/lib/mechanics/vote/types'
 import type { SpeedDebateState } from '@/lib/mechanics/speed-debate/types'
 import type { RoleplayQuestState } from '@/lib/mechanics/roleplay-quest/types'
 import type { SpeakingChallengeState } from '@/lib/mechanics/speaking-challenge/types'
+import { mainCardKind } from '@/lib/mechanics/speaking-challenge/card-kind'
 import { makeInitialShuffleQueue } from '@/lib/mechanics/speaking-challenge/types'
 import type { DebateRouletteState } from '@/lib/mechanics/debate-roulette/types'
 import type { HiddenRoleState } from '@/lib/mechanics/hidden-role/types'
@@ -828,7 +829,10 @@ export async function initSpeakingChallengeState(
     turnStartedAt: canAutoStart ? now : null,
     turnDuration: 60,
     wordChangedAt: canAutoStart ? now : null,
-    wordInterval: 15,
+    // Words come fast; a sentence to finish or a phrase to work in needs time
+    // to think and say a couple of sentences; a topic
+    // stays for the whole turn (the next student gets a new one).
+    wordInterval: { word: 15, starter: 30, phrase: 30, topic: 0 }[mainCardKind(words)],
     status: canAutoStart ? 'active' : 'setup',
     instructions,
   }

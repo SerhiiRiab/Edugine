@@ -10,6 +10,7 @@ import {
 import type { SpeakingChallengeState } from './types'
 import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
+import { CARD_COPY, cardKind, cardText } from './card-kind'
 
 function ProgressBar({ value, max, low }: { value: number; max: number; low?: boolean }) {
   const pct = max > 0 ? Math.max(0, value / max) * 100 : 0
@@ -129,7 +130,7 @@ export function SpeakingChallengeHostPanel({
 
   // ── Setup ─────────────────────────────────────────────────────────────────────
   if (state.status === 'setup') {
-    const WORD_OPTIONS = [10, 15, 20]
+    const WORD_OPTIONS = [15, 20, 30, 45]
     const TURN_OPTIONS = [30, 60, 120]
     return (
       <div className="space-y-4">
@@ -146,7 +147,7 @@ export function SpeakingChallengeHostPanel({
 
         {/* Word interval */}
         <div className="bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm space-y-3">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Word interval</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">New card every</p>
           <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-semibold w-fit">
             {WORD_OPTIONS.map(s => (
               <button key={s} type="button" disabled={isBusy}
@@ -164,7 +165,7 @@ export function SpeakingChallengeHostPanel({
             >Manual</button>
           </div>
           <p className="text-xs text-slate-400">
-            {state.wordInterval === 0 ? 'You control when to show the next word.' : `New word every ${state.wordInterval}s automatically.`}
+            {state.wordInterval === 0 ? 'You control when to show the next card.' : `New card every ${state.wordInterval}s automatically.`}
           </p>
         </div>
 
@@ -231,17 +232,20 @@ export function SpeakingChallengeHostPanel({
 
       {/* Current word */}
       <div className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-2xl border border-violet-200 px-5 py-5 text-center">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-violet-500 mb-1">
+          {currentSpeaker ? `${currentSpeaker.nickname}: ` : ''}{CARD_COPY[cardKind(state.currentWord ?? '')].label.toLowerCase()}
+        </p>
         <AnimatePresence mode="wait">
           <motion.p
             key={state.wordChangedAt ?? state.currentWord}
             initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.1 }}
             transition={{ duration: 0.22 }}
-            className={`font-black tracking-tight text-slate-900 mb-4 leading-tight ${
+            className={`font-bold tracking-normal text-slate-900 mb-4 leading-snug [text-wrap:balance] ${
               (state.currentWord?.length ?? 0) > 30 ? 'text-xl' :
               (state.currentWord?.length ?? 0) > 15 ? 'text-3xl' : 'text-5xl'
             }`}
           >
-            {state.currentWord || '—'}
+            {cardText(state.currentWord ?? '') || '—'}
           </motion.p>
         </AnimatePresence>
         <button
@@ -257,8 +261,8 @@ export function SpeakingChallengeHostPanel({
         {state.wordHistory.length > 0 && (
           <div className="flex flex-wrap justify-center gap-1.5">
             {state.wordHistory.map((w, i) => (
-              <span key={i} className="text-xs text-violet-400 font-medium bg-violet-100 px-2 py-0.5 rounded-full">
-                {w}
+              <span key={i} className="text-xs text-violet-400 font-medium bg-violet-100 px-2 py-0.5 rounded-full max-w-[14rem] truncate">
+                {cardText(w)}
               </span>
             ))}
           </div>
@@ -363,7 +367,7 @@ export function SpeakingChallengeHostPanel({
       {/* Timing — the challenge starts by itself, so the teacher adjusts here */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 space-y-2">
         <TimingRow
-          label="New word every" value={state.wordInterval} options={[10, 15, 20]} disabled={isBusy}
+          label="New card every" value={state.wordInterval} options={[15, 20, 30, 45]} disabled={isBusy}
           onPick={s => busy(() => onSetWordInterval(s))}
         />
         <TimingRow
