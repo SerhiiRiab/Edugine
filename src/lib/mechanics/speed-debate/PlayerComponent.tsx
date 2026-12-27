@@ -117,7 +117,15 @@ export function SpeedDebatePlayerPanel({
         </div>
         <div className="text-center">
           <h2 className="text-xl font-bold text-white mb-2">Speed Debate</h2>
-          <p className="text-slate-400 text-sm">Your teacher is setting up the debate…</p>
+          <p className="text-slate-400 text-sm">Your teacher is giving everyone a side…</p>
+        </div>
+        <div className="max-w-xs bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 text-left space-y-2">
+          <p className="text-xs font-semibold text-violet-400 uppercase tracking-wide">How it works</p>
+          <ol className="text-slate-300 text-sm leading-relaxed list-decimal pl-4 space-y-1">
+            <li>You get a side: For, Against or Neutral.</li>
+            <li>A statement appears on the screen.</li>
+            <li>On your turn, argue your side until the timer ends. Neutral: weigh both sides.</li>
+          </ol>
         </div>
         {myDebatePosition && (
           <div className={`flex items-center gap-2 px-5 py-3 rounded-2xl border text-lg font-bold ${
@@ -195,6 +203,15 @@ export function SpeedDebatePlayerPanel({
             {isMyTurn ? `You are: ${POSITION_STYLES[myDebatePosition].label}` : POSITION_STYLES[myDebatePosition].label}
           </div>
         )}
+
+        {/* What to do now */}
+        <p className="text-center text-sm text-slate-400 max-w-sm -mt-2">
+          {isMyTurn
+            ? myDebatePosition === 'neutral'
+              ? 'Weigh both sides of the statement below: one point for, one against, then your view.'
+              : `Argue ${myDebatePosition === 'against' ? 'against' : 'for'} the statement below: give a reason and an example.`
+            : 'Listen. On your turn, you can answer what they said.'}
+        </p>
 
         {/* Statement */}
         <AnimatePresence mode="wait">

@@ -313,6 +313,12 @@ export function RoleplayQuestPlayerPanel({
           </div>
         )}
 
+        {myRole && (
+          <p className="w-full max-w-sm text-center text-sm text-slate-300">
+            Act out the scene in your role. Try to reach your secret goal – but don&apos;t say it straight out.
+          </p>
+        )}
+
         {/* Other players' roles (names only) */}
         {state.roles.length > 1 && (
           <div className="w-full max-w-sm space-y-1.5">

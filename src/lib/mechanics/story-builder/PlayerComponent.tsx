@@ -340,6 +340,13 @@ export function StoryBuilderPlayerPanel({
             ? '🟢 Your turn! Write the next sentence.'
             : `⏳ Waiting for ${currentPlayerName}...`}
         </div>
+        <p className="text-xs text-slate-400 mt-0.5">
+          {isMyTurn
+            ? hasWordBank
+              ? 'Add one sentence that continues the story. Try to use a word from the word bank.'
+              : 'Add one sentence that continues the story.'
+            : 'Read the story as it grows. On your turn, you add the next sentence.'}
+        </p>
         {showTypingIndicator && (
           <div className="flex items-center gap-1.5 mt-1">
             <span className="text-xs text-slate-500">{typingUser!.name} is typing</span>

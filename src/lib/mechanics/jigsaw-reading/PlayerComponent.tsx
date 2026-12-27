@@ -175,6 +175,12 @@ export function JigsawReadingPlayerPanel({
           </div>
         )}
 
+        {myFragmentIndices.length > 0 && (
+          <p className="text-center text-sm text-slate-300">
+            Read your part and remember the main points. Soon you will tell the group about it in your own words.
+          </p>
+        )}
+
         {myFragmentIndices.length > 0 ? (
           myFragmentIndices.map(idx => {
             const frag = items[idx]
@@ -215,6 +221,7 @@ export function JigsawReadingPlayerPanel({
         <p className="text-slate-400 text-xs mt-0.5">
           {canShare ? 'All fragments are taken — join one to read it together' : 'Pick the text(s) you want to read'}
         </p>
+        <p className="text-slate-300 text-sm mt-2">Everyone reads a different part. Then you tell the group about yours, so together you know the whole story.</p>
       </div>
 
       <div className="space-y-2">

@@ -112,6 +112,9 @@ export function HiddenRolePlayerPanel({ participantId, state, items, participant
               ? 'All roles are taken — join one to play it together with its holder.'
               : 'Tap a role to claim it. Your full card is revealed after claiming.'}
           </p>
+          <p className="text-center text-slate-300 text-sm">
+            One of the roles is secretly a spy. Play your role in the talk, find out who the spy is, then vote.
+          </p>
 
           <div className="space-y-2">
             {items.map((item, idx) => {
@@ -247,7 +250,7 @@ export function HiddenRolePlayerPanel({ participantId, state, items, participant
             </button>
           )}
           {state.readyParticipants.includes(participantId) && (
-            <div className="text-center text-emerald-400 text-sm font-semibold py-2">✓ Waiting for others and host to start…</div>
+            <div className="text-center text-emerald-400 text-sm font-semibold py-2">✓ Ready. The talk starts when everyone has read their role.</div>
           )}
         </div>
       )}
@@ -272,7 +275,11 @@ export function HiddenRolePlayerPanel({ participantId, state, items, participant
           </div>
 
           <div className="text-center py-2">
-            <p className="text-slate-400 text-sm">Discuss! Use your role to guide the conversation.</p>
+            <p className="text-slate-300 text-sm">
+              {myItem?.isSpy
+                ? 'You are the spy: blend in and reach your secret goal without getting caught.'
+                : 'Talk in your role and reach your goal. Listen closely: who sounds different? That could be the spy.'}
+            </p>
           </div>
 
           {/* Own role reminder */}
