@@ -10,7 +10,7 @@ import {
 import type { SpeakingChallengeState } from './types'
 import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
-import { CARD_COPY, cardKindInSet, cardText } from './card-kind'
+import { CARD_COPY, cardKind, cardText } from './card-kind'
 
 function ProgressBar({ value, max, low }: { value: number; max: number; low?: boolean }) {
   const pct = max > 0 ? Math.max(0, value / max) * 100 : 0
@@ -225,7 +225,7 @@ export function SpeakingChallengeHostPanel({
       {state.instructions && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
           <p className="text-xs font-medium text-emerald-700">
-            <span className="font-semibold">Topic:</span> {state.instructions}
+            <span className="font-semibold">Task:</span> {state.instructions}
           </p>
         </div>
       )}
@@ -233,7 +233,7 @@ export function SpeakingChallengeHostPanel({
       {/* Current word */}
       <div className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-2xl border border-violet-200 px-5 py-5 text-center">
         <p className="text-[11px] font-bold uppercase tracking-wider text-violet-500 mb-1">
-          {currentSpeaker ? `${currentSpeaker.nickname}: ` : ''}{CARD_COPY[cardKindInSet(state.currentWord ?? '', state.words)].label.toLowerCase()}
+          {currentSpeaker ? `${currentSpeaker.nickname}: ` : ''}{CARD_COPY[cardKind(state.currentWord ?? '')].label.toLowerCase()}
         </p>
         <AnimatePresence mode="wait">
           <motion.p

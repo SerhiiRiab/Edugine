@@ -20,21 +20,10 @@ export function cardKind(card: string): CardKind {
   return /[.!?]$/.test(text) ? 'phrase' : 'topic'
 }
 
-/**
- * The kind to show for a card of this set. Topic sets mix long topics with
- * short ones ("a vampire", "last weekend"), which on their own read as words:
- * once a set has a topic, its short cards are topics too.
- */
-export function cardKindInSet(card: string, cards: string[]): CardKind {
-  const kind = cardKind(card)
-  if (kind === 'word' && cards.some(c => cardKind(c) === 'topic')) return 'topic'
-  return kind
-}
-
 /** The kind most cards of a set have; a tie goes to the first in this order. */
 export function mainCardKind(cards: string[]): CardKind {
   const count: Record<CardKind, number> = { word: 0, starter: 0, phrase: 0, topic: 0 }
-  for (const c of cards) if (c.trim()) count[cardKindInSet(c, cards)]++
+  for (const c of cards) if (c.trim()) count[cardKind(c)]++
   const order: CardKind[] = ['word', 'starter', 'phrase', 'topic']
   return order.reduce((best, k) => (count[k] > count[best] ? k : best), 'word')
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardKind, cardKindInSet, cardText, mainCardKind } from './card-kind'
+import { cardKind, cardText, mainCardKind } from './card-kind'
 
 describe('cardKind', () => {
   it('a word or a short phrase is a word', () => {
@@ -41,13 +41,3 @@ describe('cardText', () => {
   })
 })
 
-describe('cardKindInSet', () => {
-  it('short cards of a topic set are topics', () => {
-    const set = ['last weekend', 'my first day at work', 'my last holiday']
-    expect(cardKindInSet('last weekend', set)).toBe('topic')
-    expect(mainCardKind(set)).toBe('topic')
-  })
-  it('a word set stays words', () => {
-    expect(cardKindInSet('relieved', ['relieved', 'proud', 'If I hadn\'t…'])).toBe('word')
-  })
-})

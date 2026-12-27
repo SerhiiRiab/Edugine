@@ -17,7 +17,7 @@ import {
 import { createSession } from '@/lib/actions/sessions'
 import { BulkImportModal } from '@/components/tutor/bulk-import-modal'
 import { speakingChallengeDefinition } from '@/lib/mechanics/speaking-challenge/index'
-import { CARD_COPY, cardKindInSet } from '@/lib/mechanics/speaking-challenge/card-kind'
+import { CARD_COPY, cardKind } from '@/lib/mechanics/speaking-challenge/card-kind'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -230,7 +230,7 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
           <p><span className="font-semibold">1–4 words</span> → «{CARD_COPY.word.label}» (relieved, on mute, used to)</p>
           <p><span className="font-semibold">Ends with ...</span> → «{CARD_COPY.starter.label}» (The first thing I would do is...)</p>
           <p><span className="font-semibold">A longer sentence ending with . ? !</span> → «{CARD_COPY.phrase.label}» (Can I ask what&apos;s driving that hesitation?)</p>
-          <p><span className="font-semibold">Longer, no end punctuation</span> → «{CARD_COPY.topic.label}» (your city in 20 years) — a topic stays for the whole turn. Once a set has a topic, its short cards read as topics too.</p>
+          <p><span className="font-semibold">Longer, no end punctuation</span> → «{CARD_COPY.topic.label}» (your city in 20 years) — a topic stays for the whole turn.</p>
         </div>
 
         {rows.length === 0 ? (
@@ -258,8 +258,8 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
                   className="flex-1 text-sm font-semibold text-slate-800 border-0 outline-none bg-transparent placeholder:text-slate-300 min-w-0"
                 />
                 {row.word.trim() && (
-                  <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-violet-400" title={CARD_COPY[cardKindInSet(row.word, rows.map(r => r.word))].label}>
-                    {cardKindInSet(row.word, rows.map(r => r.word))}
+                  <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-violet-400" title={CARD_COPY[cardKind(row.word)].label}>
+                    {cardKind(row.word)}
                   </span>
                 )}
                 <button onClick={() => handleDelete(row.id)}
@@ -275,7 +275,7 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
 
         {/* Instructions for students */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Topic for students</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Task for students</p>
           <textarea
             value={instructions}
             onChange={e => handleInstructionsChange(e.target.value)}
@@ -285,7 +285,7 @@ export function SpeakingChallengeContentEditor({ set, initialItems }: Props) {
               focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20
               resize-none transition-colors placeholder:text-slate-300"
           />
-          <p className="text-[10px] text-slate-400">Optional, one short sentence — students see it under the card as «Topic». The screen already tells them what to do with each card.</p>
+          <p className="text-[10px] text-slate-400">Optional, one short sentence — students see it under the card as «Task». The screen already tells them what to do with each card.</p>
         </div>
       </div>
 

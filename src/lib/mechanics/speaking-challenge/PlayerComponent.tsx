@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { PartyPopper, Mic, Ear, Timer } from 'lucide-react'
 import type { SpeakingChallengeState } from './types'
 import { computeTurnTimeLeft, computeWordTimeLeft } from './types'
-import { CARD_COPY, cardKindInSet, cardText, mainCardKind } from './card-kind'
+import { CARD_COPY, cardKind, cardText, mainCardKind } from './card-kind'
 import { avatarBg } from '@/lib/avatar-colors'
 
 export interface SpeakingChallengePlayerPanelProps {
@@ -42,7 +42,7 @@ function HowItWorks({ words }: { words: string[] }) {
 function TopicBox({ text }: { text: string }) {
   return (
     <div className="w-full max-w-md mx-auto rounded-xl bg-slate-800/50 border border-slate-700/50 px-4 py-2.5">
-      <p className="text-[10px] text-violet-400 font-semibold uppercase tracking-wider mb-0.5">Topic</p>
+      <p className="text-[10px] text-violet-400 font-semibold uppercase tracking-wider mb-0.5">Task</p>
       <p className="text-sm text-slate-300 leading-snug">{text}</p>
     </div>
   )
@@ -107,7 +107,7 @@ export function SpeakingChallengePlayerPanel({
   const currentSpeaker = participants.find(p => p.id === currentSpeakerId)
   const myPlace = state.turnOrder.indexOf(participantId)
   const turnsUntilMine = myPlace - state.currentSpeakerIndex
-  const kind = cardKindInSet(state.currentWord ?? '', state.words)
+  const kind = cardKind(state.currentWord ?? '')
   const copy = CARD_COPY[kind]
   const card = cardText(state.currentWord ?? '')
   const turnLow = state.turnDuration > 0 && turnTime <= Math.min(10, Math.floor(state.turnDuration * 0.2))
