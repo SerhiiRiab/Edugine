@@ -14,11 +14,11 @@ export function ElevatorPitchHostComponent(_props: MechanicHostProps<ElevatorPit
 }
 
 const DURATION_OPTIONS = [
+  { label: 'No timer', value: 0 },
   { label: '30s', value: 30 },
   { label: '60s', value: 60 },
   { label: '90s', value: 90 },
   { label: '2min', value: 120 },
-  { label: 'Manual', value: 0 },
 ]
 
 function CircleTimer({ timeLeft, total, running }: { timeLeft: number; total: number; running: boolean }) {
