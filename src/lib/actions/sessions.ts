@@ -811,18 +811,25 @@ export async function initSpeakingChallengeState(
 
   const instructions = (contentSet?.description ?? '').trim()
 
+  // Start at once when there is someone to speak and something to say: the
+  // teacher already chose this activity, so a second "Start" click only left
+  // students staring at a waiting screen. With no students yet (or no words)
+  // the setup screen stays, and the teacher starts it by hand.
+  const canAutoStart = words.length > 0 && turnOrder.length > 0
+  const queue = makeInitialShuffleQueue(words.length)
+  const now = new Date().toISOString()
   const initialState: SpeakingChallengeState = {
     words,
-    shuffleQueue: makeInitialShuffleQueue(words.length),
-    currentWord: '',
+    shuffleQueue: canAutoStart ? queue.slice(1) : queue,
+    currentWord: canAutoStart ? words[queue[0]] : '',
     wordHistory: [],
     turnOrder,
     currentSpeakerIndex: 0,
-    turnStartedAt: null,
+    turnStartedAt: canAutoStart ? now : null,
     turnDuration: 60,
-    wordChangedAt: null,
-    wordInterval: 10,
-    status: 'setup',
+    wordChangedAt: canAutoStart ? now : null,
+    wordInterval: 15,
+    status: canAutoStart ? 'active' : 'setup',
     instructions,
   }
 

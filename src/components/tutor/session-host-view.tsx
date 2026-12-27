@@ -4152,12 +4152,15 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
 
   async function handleSpeakingChallengeSetWordInterval(seconds: number) {
     if (!speakingChallengeState) return
-    await speakingChallengeStateUpdate({ ...speakingChallengeState, wordInterval: seconds })
+    // While running, restart the word clock so the new interval counts from now.
+    const restart = speakingChallengeState.status === 'active' ? { wordChangedAt: new Date().toISOString() } : {}
+    await speakingChallengeStateUpdate({ ...speakingChallengeState, wordInterval: seconds, ...restart })
   }
 
   async function handleSpeakingChallengeSetTurnDuration(seconds: number) {
     if (!speakingChallengeState) return
-    await speakingChallengeStateUpdate({ ...speakingChallengeState, turnDuration: seconds })
+    const restart = speakingChallengeState.status === 'active' ? { turnStartedAt: new Date().toISOString() } : {}
+    await speakingChallengeStateUpdate({ ...speakingChallengeState, turnDuration: seconds, ...restart })
   }
 
   async function handleSpeakingChallengeStart() {
