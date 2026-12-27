@@ -351,14 +351,15 @@ export const HOST_TIPS: Record<string, HostTip> = {
   // ── Speaking and group work (you lead) ────────────────────────────────────
   'talk_time:shared': {
     title: 'Talk Time',
-    students: 'The prompt and whose turn it is, with a timer.',
-    you: 'The prompt, the turn order and the timer.',
-    next: '"Start" the timer; "Next turn" passes to the next student, "Next prompt" changes the question. "Finish Talk Time" when done.',
+    students: 'The question, whose turn it is and the timer; the next student is told they are next.',
+    you: 'The speaker, the question and the timer, the turn order and the time per turn.',
+    next: '"Start" the first speaker. "Next turn" passes on: the next timer starts by itself after 5 s. "Finish Talk Time" when done.',
     buttons: [
-      ['Start', 'starts the speaker\'s timer (Pause / Resume)'],
-      ['Next turn', 'passes the word to the next student'],
-      ['Skip turn', 'skips a student who isn\'t ready'],
-      ['Next prompt', 'a new question'],
+      ['Start', 'starts the speaker\'s timer after a 5-second get ready (Pause / Resume)'],
+      ['Next turn', 'the next student; their timer starts by itself after 5 s'],
+      ['a student\'s name', 'gives that student the turn'],
+      ['Next question', 'a new question for the same speaker'],
+      ['Reset', 'back to the full time'],
       ['Finish Talk Time', 'ends the activity'],
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
