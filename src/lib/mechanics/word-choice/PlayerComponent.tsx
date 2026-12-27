@@ -195,6 +195,9 @@ export function WordChoicePlayerPanel({
               transition={{ duration: 0.2 }}
               className="space-y-5"
             >
+              {!submitted && (
+                <p className="text-center text-sm text-slate-400">Choose the right word for each gap, then press «Check answers».</p>
+              )}
               <div className="bg-slate-800 rounded-3xl border border-slate-700 px-6 py-5 shadow-xl">
                 <SentenceDropdowns
                   sentence={item.sentence}

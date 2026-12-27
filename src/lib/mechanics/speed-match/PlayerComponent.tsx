@@ -378,6 +378,7 @@ export function SpeedMatchPlayerPanel({
 
       {/* Grid — two columns */}
       <div className="flex-1 overflow-y-auto px-3 py-4">
+        <p className="text-center text-sm text-slate-400 mb-3">Tap a word, then its match in the other column. Be quick!</p>
         <div className="grid grid-cols-2 gap-2">
           {/* Left column (fronts) */}
           <div className="space-y-2">
