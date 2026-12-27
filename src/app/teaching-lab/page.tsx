@@ -261,7 +261,7 @@ export default async function TeachingLabPage() {
                   <MechanicLink slug="drama-event">Drama Event</MechanicLink> works well when energy drops — the
                   unexpected always wakes people up
                 </TipItem>
-                <TipItem>Let students see their score at the end — even adults respond to points</TipItem>
+                <TipItem>Let students see how many they got right at the end — even adults like to see their progress</TipItem>
                 <TipItem>
                   The <MechanicLink slug="lesson-board">Lesson Board</MechanicLink> keeps visual learners anchored
                   during explanation-heavy moments

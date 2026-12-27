@@ -347,7 +347,7 @@ export function SwipeBattleHostPanel({
                     </div>
                     <div className="flex justify-between text-xs text-slate-500">
                       <span>Card {p.cardIndex}/{currentActivityItems.length}</span>
-                      <span className="font-semibold text-violet-600">{p.score} pts</span>
+                      <span className="font-semibold text-violet-600">{p.correctCount}/{p.totalSwipes} right</span>
                     </div>
                     {p.totalSwipes > 0 && (
                       <div className="mt-1.5 h-1 rounded-full bg-slate-100 overflow-hidden">
@@ -404,15 +404,15 @@ export function SwipeBattleHostPanel({
                   </div>
                   <div className="text-right shrink-0">
                     <motion.div
-                      key={selectedParticipant.score}
+                      key={selectedParticipant.correctCount}
                       initial={{ scale: 1.3, color: '#7c3aed' }}
                       animate={{ scale: 1, color: '#7c3aed' }}
                       transition={{ duration: 0.3 }}
                       className="text-2xl font-black text-violet-600 tabular-nums"
                     >
-                      {selectedParticipant.score}
+                      {selectedParticipant.correctCount}<span className="text-base text-slate-400 font-semibold">/{selectedParticipant.totalSwipes}</span>
                     </motion.div>
-                    <div className="text-xs text-slate-400">pts</div>
+                    <div className="text-xs text-slate-400">right</div>
                   </div>
                 </div>
               </div>

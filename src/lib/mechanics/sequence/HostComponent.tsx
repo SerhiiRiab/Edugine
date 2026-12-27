@@ -202,10 +202,6 @@ export function SequenceIndividualHostPanel({
                       : <span className="text-slate-400">Ordering…</span>}
                   </p>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-base font-black text-violet-600 tabular-nums">{p.score}</p>
-                  <p className="text-[10px] text-slate-400">pts</p>
-                </div>
               </div>
               <StudentOrder order={p.seqOrder ?? p.seqLive} items={items} checked={p.seqOrder !== undefined} />
               <div className="flex items-center gap-1.5">

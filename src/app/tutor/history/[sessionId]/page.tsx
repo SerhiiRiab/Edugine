@@ -108,7 +108,7 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
                         {c ? (
                           <>
                             {correctLabel(c.correct, c.total) && <span className="font-semibold">{correctLabel(c.correct, c.total)}</span>}
-                            <span className="block text-xs text-slate-400">{c.score} pts</span>
+                            {(c.total ?? 0) > 0 && <span className="block text-xs text-slate-400">{Math.round(((c.correct ?? 0) / c.total!) * 100)}%</span>}
                           </>
                         ) : <span className="text-slate-300">—</span>}
                       </td>
@@ -116,7 +116,7 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
                   })}
                   <td className="px-4 py-3 text-slate-800">
                     {correctLabel(p.correct, p.total) && <span className="font-semibold">{correctLabel(p.correct, p.total)}</span>}
-                    <span className="block text-xs text-slate-400">{p.score} pts</span>
+                    {(p.total ?? 0) > 0 && <span className="block text-xs text-slate-400">{Math.round(((p.correct ?? 0) / p.total!) * 100)}%</span>}
                   </td>
                 </tr>
               )

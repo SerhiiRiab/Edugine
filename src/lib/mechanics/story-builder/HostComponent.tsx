@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, Check, ChevronRight, SkipForward, StopCircle, Trophy, Users, PartyPopper, PenLine } from 'lucide-react'
+import { BookOpen, Check, ChevronRight, SkipForward, StopCircle, Users, PartyPopper, PenLine } from 'lucide-react'
 import type { StoryBuilderState } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 
@@ -35,7 +35,7 @@ export function StoryBuilderHostPanel({
 }: StoryBuilderHostPanelProps) {
   const [isBusy, setIsBusy] = useState(false)
 
-  const teamScore = storyState.teamScore ?? 0
+  const sentenceCount = storyState.sentences.length
   const usedWords = storyState.usedWords ?? []
   const hasWordBank = storyState.wordBank.length > 0
   const usedCount = storyState.wordBank.filter(w => w.used).length
@@ -61,13 +61,13 @@ export function StoryBuilderHostPanel({
           <p className="text-slate-500 text-sm mt-1">{storyState.sentences.length} sentences written together</p>
         </div>
 
-        {/* Team score */}
+        {/* Story so far */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4
           flex items-center gap-4">
-          <Trophy className="w-10 h-10 text-yellow-500 shrink-0" />
+          <BookOpen className="w-10 h-10 text-emerald-500 shrink-0" />
           <div className="flex-1">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Team Score</p>
-            <p className="text-3xl font-bold text-slate-800">{teamScore} <span className="text-lg text-slate-400">pts</span></p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Sentences</p>
+            <p className="text-3xl font-bold text-slate-800">{sentenceCount}</p>
           </div>
           {hasWordBank && (
             <div className="text-right">
@@ -162,14 +162,14 @@ export function StoryBuilderHostPanel({
     <div className="max-w-3xl mx-auto space-y-4">
 
       {/* Team score + words bar */}
-      {(hasWordBank || teamScore > 0) && (
+      {(hasWordBank || sentenceCount > 0) && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-3
           flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-yellow-500 shrink-0" />
+            <BookOpen className="w-5 h-5 text-emerald-500 shrink-0" />
             <div>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide leading-none mb-0.5">Team Score</p>
-              <p className="text-xl font-bold text-slate-800 leading-none">{teamScore} <span className="text-sm text-slate-400">pts</span></p>
+              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide leading-none mb-0.5">Sentences</p>
+              <p className="text-xl font-bold text-slate-800 leading-none">{sentenceCount}</p>
             </div>
           </div>
           {hasWordBank && (

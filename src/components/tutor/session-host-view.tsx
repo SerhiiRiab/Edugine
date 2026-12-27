@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft, Copy, Check,
   PlayCircle, StopCircle, RotateCcw, Users,
-  ChevronRight, Trophy, PartyPopper, CheckCircle2,
+  ChevronRight, PartyPopper, CheckCircle2,
   ListOrdered, ChevronDown, X, AlertTriangle,
   Eye, EyeOff, BookOpen, Lightbulb,
 } from 'lucide-react'
@@ -5843,11 +5843,14 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                   .map((student, originalIndex) => {
                     const r = perStudentResults[student.id]
                       ?.find(x => x.activityIndex === currentActivityIndex)
-                    const lessonTotal = (perStudentResults[student.id] ?? [])
-                      .reduce((s, x) => s + x.score, 0)
+                    const all = perStudentResults[student.id] ?? []
+                    const lessonTotal = {
+                      correct: all.reduce((s, x) => s + x.correct, 0),
+                      total: all.reduce((s, x) => s + x.totalCards, 0),
+                    }
                     return { student, originalIndex, r, lessonTotal }
                   })
-                  .sort((a, b) => (b.r?.score ?? -1) - (a.r?.score ?? -1))
+                  .sort((a, b) => (b.r && b.r.totalCards ? b.r.correct / b.r.totalCards : -1) - (a.r && a.r.totalCards ? a.r.correct / a.r.totalCards : -1))
                   .map(({ student, originalIndex, r, lessonTotal }) => {
                     const acc = r && r.totalCards > 0
                       ? Math.round((r.correct / r.totalCards) * 100)
@@ -5868,13 +5871,13 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             </div>
                             <div className="text-xs text-slate-400 mt-0.5">
                               {r
-                                ? `${r.correct}/${r.totalCards} correct${acc !== null ? ` (${acc}%)` : ''} · lesson total: ${lessonTotal} pts`
+                                ? `${r.correct}/${r.totalCards} correct${lessonTotal.total > 0 ? ` · lesson: ${lessonTotal.correct}/${lessonTotal.total}` : ''}`
                                 : 'not finished yet'}
                             </div>
                           </div>
                           {r ? (
                             <span className="text-violet-600 font-black tabular-nums text-lg">
-                              {r.score} pts
+                              {acc !== null ? `${acc}%` : '—'}
                             </span>
                           ) : (
                             <span className="text-slate-300 text-sm">—</span>
@@ -6017,11 +6020,13 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             ?? { activityIndex: i, score: 0, correct: 0, incorrect: 0, totalCards: 0 }
                         })
                         .filter((r): r is ActivityResult => r !== null)
-                      const total = results.reduce((s, r) => s + r.score, 0)
-                      return { student, originalIndex, results, total }
+                      const right = results.reduce((s, r) => s + r.correct, 0)
+                      const asked = results.reduce((s, r) => s + r.totalCards, 0)
+                      const total = asked > 0 ? Math.round((right / asked) * 100) : 0
+                      return { student, originalIndex, results, total, right, asked }
                     })
                     .sort((a, b) => b.total - a.total)
-                    .map(({ student, originalIndex, results, total }) => (
+                    .map(({ student, originalIndex, results, total, right, asked }) => (
                       <div key={student.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center gap-3 mb-4">
                           <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0 ${avatarBg(originalIndex)}`}>
@@ -6029,7 +6034,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-bold text-slate-800 truncate">{student.nickname}</div>
-                            <div className="text-sm text-violet-600 font-semibold">{total} pts</div>
+                            <div className="text-sm text-violet-600 font-semibold">{asked > 0 ? `${right}/${asked} right · ${total}%` : 'No scored answers'}</div>
                           </div>
                         </div>
                         {results.length > 0 ? (
@@ -6049,8 +6054,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                                     <span className="flex-1 text-slate-600 truncate">
                                       {act?.content_set_title ?? `Activity ${r.activityIndex + 1}`}
                                     </span>
-                                    <span className="text-emerald-600 text-xs tabular-nums">{r.correct}/{r.totalCards} ({acc}%)</span>
-                                    <span className="text-violet-600 font-bold tabular-nums">{r.score} pts</span>
+                                    <span className="text-emerald-600 text-xs tabular-nums">{r.correct}/{r.totalCards}</span>
+                                    <span className="text-violet-600 font-bold tabular-nums w-11 text-right">{acc}%</span>
                                     {hasSwipes && (
                                       <button
                                         type="button"
@@ -6068,7 +6073,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             })}
                             <div className="border-t border-slate-100 pt-2 flex justify-between text-sm font-bold">
                               <span className="text-slate-600">Total</span>
-                              <span className="text-violet-600">{total} pts</span>
+                              <span className="text-violet-600">{right}/{asked} · {total}%</span>
                             </div>
                           </div>
                         ) : (
@@ -6106,11 +6111,6 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                               </div>
                             )}
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <Trophy className="w-4 h-4 text-yellow-500" />
-                            <span className="text-lg font-bold text-violet-600 tabular-nums">{r.teamScore}</span>
-                            <span className="text-sm text-slate-400">pts</span>
-                          </div>
                         </div>
                       </div>
                     )
@@ -6144,9 +6144,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                         {r ? (
                           <>
                             <span className="text-emerald-600 text-xs tabular-nums">
-                              {r.correct}/{r.totalCards} ({acc}%)
+                              {r.correct}/{r.totalCards}
                             </span>
-                            <span className="text-violet-600 font-bold tabular-nums">{r.score} pts</span>
+                            <span className="text-violet-600 font-bold tabular-nums w-11 text-right">{acc}%</span>
                             {hasSwipes && (
                               <button
                                 type="button"
