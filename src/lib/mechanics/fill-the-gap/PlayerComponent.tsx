@@ -289,6 +289,10 @@ export function FillTheGapPlayerPanel({
               transition={{ duration: 0.2 }}
               className="space-y-5"
             >
+              {!submitted && (
+                <p className="text-center text-sm text-slate-400">Fill in the gaps, then press «Check answers».</p>
+              )}
+
               {/* Sentence */}
               <div className="bg-slate-800 rounded-3xl border border-slate-700 px-6 py-5 shadow-xl">
                 <SentenceWithBlanks
