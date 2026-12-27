@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
+import { TurnPicker } from '@/components/tutor/turn-picker'
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { Play, Pause, RotateCcw, SkipForward, ChevronRight, StopCircle, Timer, Trophy } from 'lucide-react'
 import type { MechanicHostProps } from '@/lib/mechanics/types'
 import type { TabooState, TabooItem } from './types'
@@ -59,13 +61,14 @@ export interface TabooHostPanelProps {
   onSetDuration: (seconds: number) => Promise<void>
   onTimerExpired: () => Promise<void>
   onFinish: () => void
+  onAssignTurn?: (participantId: string) => Promise<void>
 }
 
 export function TabooHostPanel({
   state, items, participants,
   isLastActivity, isAdvancing, isLesson = true,
   onNextActivity, onEndLesson,
-  onStart, onSkip, onNextTurn, onSetDuration, onTimerExpired, onFinish,
+  onStart, onSkip, onNextTurn, onSetDuration, onTimerExpired, onFinish, onAssignTurn,
 }: TabooHostPanelProps) {
   const [isBusy, setIsBusy] = useState(false)
   const displayTime = useRafTimer(
@@ -175,8 +178,12 @@ export function TabooHostPanel({
   }
 
   // ── Active ───────────────────────────────────────────────────────────────────
+  const nextSpeaker = state.turnOrder.length > 1
+    ? participants.find(p => p.id === state.turnOrder[(state.currentSpeakerIndex + 1) % state.turnOrder.length])
+    : undefined
   return (
     <div className="space-y-4">
+      <GetReadyBanner tone="light" timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} name={currentSpeaker?.nickname} />
 
       {/* Current card — host always sees */}
       {currentItem && (
@@ -213,19 +220,20 @@ export function TabooHostPanel({
 
       {/* Action buttons */}
       <div className="space-y-2">
-        <button onClick={wrap(onSkip)} disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-sm transition-colors disabled:opacity-40">
-          <SkipForward className="w-4 h-4" />Mistake (forbidden word used)
-        </button>
-
-        <button onClick={wrap(onSkip)} disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm transition-colors disabled:opacity-40">
-          <SkipForward className="w-4 h-4" />Next word / Skip
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={wrap(onSkip)} disabled={isBusy}
+            className="flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-sm transition-colors disabled:opacity-40">
+            <SkipForward className="w-4 h-4" />Mistake (forbidden word used)
+          </button>
+          <button onClick={wrap(onSkip)} disabled={isBusy}
+            className="flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm transition-colors disabled:opacity-40">
+            <SkipForward className="w-4 h-4" />Next word / Skip
+          </button>
+        </div>
 
         <button onClick={wrap(onNextTurn)} disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors disabled:opacity-40">
-          <ChevronRight className="w-4 h-4" />Next player
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors disabled:opacity-40 shadow-sm">
+          Next player{nextSpeaker ? `: ${nextSpeaker.nickname}` : ''}<ChevronRight className="w-4 h-4" />
         </button>
       </div>
 
@@ -244,25 +252,10 @@ export function TabooHostPanel({
         ))}
       </div>
 
-      {/* Turn order + scores */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Turn order &amp; scores</p>
-        </div>
-        <div className="divide-y divide-slate-100">
-          {state.turnOrder.map((pid, i) => {
-            const p = participants.find(x => x.id === pid)
-            const isCurrent = i === state.currentSpeakerIndex
-            return (
-              <div key={pid} className={`flex items-center gap-3 px-4 py-2.5 ${isCurrent ? 'bg-violet-50' : ''}`}>
-                <span className={`text-xs font-bold w-5 text-center ${isCurrent ? 'text-violet-600' : 'text-slate-300'}`}>{i + 1}</span>
-                <span className={`flex-1 text-sm font-semibold ${isCurrent ? 'text-violet-700' : 'text-slate-600'}`}>{p?.nickname ?? pid}</span>
-                {isCurrent && <span className="text-[10px] bg-violet-100 text-violet-700 font-bold px-2 py-0.5 rounded-full">Describing</span>}
-                <span className="text-sm font-bold text-slate-700 tabular-nums">{state.scores[pid] ?? 0}</span>
-              </div>
-            )
-          })}
-        </div>
+      {/* Students as buttons, with their scores: a click gives the turn */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <TurnPicker turnOrder={state.turnOrder} currentIndex={state.currentSpeakerIndex} participants={participants}
+          onPick={onAssignTurn ? pid => wrap(() => onAssignTurn(pid))() : undefined} disabled={isBusy} scores={state.scores} />
       </div>
 
       {/* Recent correct guesses */}

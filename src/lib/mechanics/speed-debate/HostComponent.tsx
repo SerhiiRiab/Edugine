@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Play, Pause, RotateCcw, ChevronRight, ChevronLeft,
@@ -89,6 +90,9 @@ export function SpeedDebateHostPanel({
 
   const currentPlayerId = state.turnOrder[state.currentTurnIndex] ?? null
   const currentPlayer = participants.find(p => p.id === currentPlayerId)
+  const nextPlayer = state.turnOrder.length > 1
+    ? participants.find(p => p.id === state.turnOrder[(state.currentTurnIndex + 1) % state.turnOrder.length])
+    : undefined
   const currentStatement = state.statements[state.currentStatementIndex] ?? ''
   const hasMoreStatements = state.currentStatementIndex < state.statements.length - 1
   const activePhrases = getActivePhrases(state)
@@ -260,6 +264,7 @@ export function SpeedDebateHostPanel({
   // ── Active ────────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
+      <GetReadyBanner tone="light" timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} name={currentPlayer?.nickname} />
       {/* Statement + timer */}
       <div className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-2xl border border-violet-200 px-5 py-4">
         <div className="flex items-start gap-4">
@@ -307,10 +312,17 @@ export function SpeedDebateHostPanel({
           >
             <RotateCcw className="w-3.5 h-3.5" />Reset
           </button>
-          <span className="ml-auto flex items-center gap-1 text-xs text-slate-400">
-            <Timer className="w-3 h-3" />{state.timerDuration}s per turn
-          </span>
+          {state.turnOrder.length > 1 && (
+            <button type="button" onClick={() => busy(onNextTurn)} disabled={isBusy}
+              title={`Next speaker; their ${state.timerDuration}s start after a 5-second get ready`}
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm disabled:opacity-50 transition-colors">
+              Next speaker{nextPlayer ? `: ${nextPlayer.nickname}` : ''}<ChevronRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
+        <p className="mt-2 flex items-center gap-1 text-xs text-slate-400">
+          <Timer className="w-3 h-3" />{state.timerDuration}s per turn · the next speaker&apos;s time starts by itself after 5 s
+        </p>
       </div>
 
       {/* Turn order */}
@@ -377,8 +389,9 @@ export function SpeedDebateHostPanel({
                     speaking
                   </span>
                 ) : (
-                  <span className="text-[10px] text-slate-300 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                    tap to activate
+                  <span className="flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 shrink-0">
+                    {pid === nextPlayer?.id && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-500 mr-1">next</span>}
+                    Give turn<ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 )}
               </button>
@@ -392,20 +405,6 @@ export function SpeedDebateHostPanel({
           )}
         </div>
       </div>
-
-      {/* Current speaker highlight */}
-      {currentPlayer && (
-        <p className="text-center text-sm text-slate-400">
-          Currently speaking: <span className="font-semibold text-slate-700">{currentPlayer.nickname}</span>
-          {state.positions[currentPlayerId!] && (
-            <span className={`ml-2 text-xs font-bold px-2 py-0.5 rounded-full border ${
-              POSITION_STYLES[state.positions[currentPlayerId!]].badge
-            }`}>
-              {POSITION_STYLES[state.positions[currentPlayerId!]].label}
-            </span>
-          )}
-        </p>
-      )}
 
       {/* Useful phrases — collapsible */}
       {activePhrases.length > 0 && (
@@ -451,9 +450,9 @@ export function SpeedDebateHostPanel({
           <button
             onClick={() => busy(onNextStatement)}
             disabled={isBusy}
-            className="flex-1 flex items-center justify-center gap-2 bg-emerald-600
-              hover:bg-emerald-700 disabled:opacity-50 text-white font-bold
-              px-6 py-3 rounded-xl text-sm transition-colors shadow-sm"
+            className="flex-1 flex items-center justify-center gap-2 border border-emerald-300 bg-emerald-50
+              hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 font-bold
+              px-6 py-3 rounded-xl text-sm transition-colors"
           >
             Next statement <ChevronRight className="w-4 h-4" />
           </button>

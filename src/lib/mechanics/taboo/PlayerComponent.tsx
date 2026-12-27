@@ -1,5 +1,6 @@
 'use client'
 
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { useState, useEffect, useRef } from 'react'
 import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
@@ -146,6 +147,7 @@ export function TabooPlayerPanel({
   if (isDescriber) {
     return (
       <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-4">
+        <div className="rounded-xl overflow-hidden empty:hidden"><GetReadyBanner timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} isMe={true} name={describerParticipant?.nickname} /></div>
         <div className="bg-violet-900/30 border border-violet-700/50 rounded-2xl px-4 py-3 text-center">
           <p className="text-violet-300 text-xs font-bold uppercase tracking-wide">Your turn — describe it!</p>
           <p className="text-violet-100/80 text-sm mt-1">Explain the word in English so the others guess it. Don&apos;t say the word or the red ones.</p>
@@ -184,6 +186,7 @@ export function TabooPlayerPanel({
   // ── Active — Guesser ──────────────────────────────────────────────────────
   return (
     <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-4">
+      <div className="rounded-xl overflow-hidden empty:hidden"><GetReadyBanner timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} isMe={false} name={describerParticipant?.nickname} /></div>
       {/* Describer info */}
       <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 text-center space-y-0.5">
         <p className="text-slate-400 text-xs">Describing:</p>

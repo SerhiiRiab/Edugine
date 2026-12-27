@@ -1,5 +1,6 @@
 'use client'
 
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { useState } from 'react'
 import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
@@ -98,6 +99,7 @@ export function ElevatorPitchPlayerPanel({
   if (isPitcher) {
     return (
       <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-4">
+        <div className="rounded-xl overflow-hidden empty:hidden"><GetReadyBanner timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} isMe={true} name={pitcherParticipant?.nickname} /></div>
         {/* Banner */}
         <div className="bg-amber-500/20 border border-amber-500/40 rounded-2xl px-4 py-3 text-center">
           <p className="text-amber-300 text-sm font-bold uppercase tracking-wide">🎤 Your turn to pitch!</p>
@@ -154,6 +156,7 @@ export function ElevatorPitchPlayerPanel({
   // ── Active — Audience ─────────────────────────────────────────────────────
   return (
     <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-4">
+      <div className="rounded-xl overflow-hidden empty:hidden"><GetReadyBanner timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} isMe={false} name={pitcherParticipant?.nickname} /></div>
       {/* Who is pitching */}
       <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 text-center space-y-0.5">
         <p className="text-slate-400 text-xs">Pitching now:</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { GetReadyBanner } from '@/components/play/get-ready-banner'
 import { useState } from 'react'
 import { useTimerTicks } from '@/lib/sound/use-timer-ticks'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
@@ -141,6 +142,7 @@ export function SpeedDebatePlayerPanel({
   // ── Active ────────────────────────────────────────────────────────────────────
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-slate-900">
+      <GetReadyBanner timerRunning={state.timerRunning} timerStartedAt={state.timerStartedAt} isMe={isMyTurn} name={currentPlayerName} />
 
       {/* Top bar */}
       <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">

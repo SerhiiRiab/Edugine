@@ -40,6 +40,7 @@ import type { TalkTimeState } from '@/lib/mechanics/talk-time/types'
 import { TalkTimeHostPanel, } from '@/lib/mechanics/talk-time/HostComponent'
 import { TalkTimePlayerPanel } from '@/lib/mechanics/talk-time/PlayerComponent'
 import { computeTimeLeft, talkStartAfterPrep } from '@/lib/mechanics/talk-time/types'
+import { startAfterGetReady } from '@/lib/live/get-ready'
 import type { ContentBlockState } from '@/lib/mechanics/content-block/types'
 import { ContentBlockHostPanel } from '@/lib/mechanics/content-block/HostComponent'
 import { ContentBlockPlayerPanel } from '@/lib/mechanics/content-block/PlayerComponent'
@@ -2915,7 +2916,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     setTimeout(async () => {
       const latest = debateRouletteStateRef.current
       if (!latest || latest.spinState !== 'spinning') return
-      const now = latest.turnDuration > 0 ? new Date().toISOString() : null
+      // The speaker reads the topic and side, then their time starts.
+      const now = latest.turnDuration > 0 ? startAfterGetReady() : null
       const done: DebateRouletteState = {
         ...latest,
         spinState: 'done',
@@ -2982,6 +2984,24 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         timeLeftAtStart: cur.turnDuration,
       })
     }
+  }
+
+  async function handleDebateRouletteAssignTurn(participantId: string) {
+    const cur = debateRouletteStateRef.current
+    if (!cur) return
+    const idx = cur.turnOrder.indexOf(participantId)
+    if (idx === -1 || idx === cur.currentSpeakerIndex) return
+    // Same as the next student, but this one: a fresh spin for them.
+    await drStateUpdate({
+      ...cur,
+      currentSpeakerIndex: idx,
+      spinState: 'idle',
+      currentPosition: null,
+      spinTargetIndex: null,
+      timerRunning: false,
+      timerStartedAt: null,
+      timeLeftAtStart: cur.turnDuration,
+    })
   }
 
   async function handleDebateRouletteSetDuration(seconds: number) {
@@ -3484,13 +3504,25 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleTabooNextTurn() {
     const cur = tabooStateRef.current
     if (!cur || cur.phase !== 'active') return
-    const nextSpeaker = (cur.currentSpeakerIndex + 1) % Math.max(cur.turnOrder.length, 1)
-    const now = cur.turnDuration > 0 ? new Date().toISOString() : null
+    await tabooGiveTurn(cur, (cur.currentSpeakerIndex + 1) % Math.max(cur.turnOrder.length, 1))
+  }
+
+  async function handleTabooAssignTurn(participantId: string) {
+    const cur = tabooStateRef.current
+    if (!cur || cur.phase !== 'active') return
+    const idx = cur.turnOrder.indexOf(participantId)
+    if (idx === -1 || idx === cur.currentSpeakerIndex) return
+    await tabooGiveTurn(cur, idx)
+  }
+
+  // The describer's time starts after a few seconds to read the card.
+  async function tabooGiveTurn(cur: TabooState, speakerIndex: number) {
+    const timed = cur.turnDuration > 0
     await tabooStateUpdate({
       ...cur,
-      currentSpeakerIndex: nextSpeaker,
-      timerRunning: cur.turnDuration > 0,
-      timerStartedAt: now,
+      currentSpeakerIndex: speakerIndex,
+      timerRunning: timed,
+      timerStartedAt: timed ? startAfterGetReady() : null,
       timeLeftAtStart: cur.turnDuration,
       lastCorrectGuesserId: null,
     })
@@ -3505,16 +3537,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleTabooTimerExpired() {
     const cur = tabooStateRef.current
     if (!cur || cur.phase !== 'active') return
-    const nextSpeaker = (cur.currentSpeakerIndex + 1) % Math.max(cur.turnOrder.length, 1)
-    const now = cur.turnDuration > 0 ? new Date().toISOString() : null
-    await tabooStateUpdate({
-      ...cur,
-      currentSpeakerIndex: nextSpeaker,
-      timerRunning: cur.turnDuration > 0,
-      timerStartedAt: now,
-      timeLeftAtStart: cur.turnDuration,
-      lastCorrectGuesserId: null,
-    })
+    await tabooGiveTurn(cur, (cur.currentSpeakerIndex + 1) % Math.max(cur.turnOrder.length, 1))
   }
 
   function handleTabooEndGame() {
@@ -3549,7 +3572,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleElevatorPitchStartPitch() {
     const cur = elevatorPitchStateRef.current
     if (!cur) return
-    const now = new Date().toISOString()
+    const now = startAfterGetReady()
     await elevatorPitchStateUpdate({
       ...cur,
       timerRunning: true,
@@ -3585,6 +3608,15 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       timerStartedAt: null,
       timeLeftAtStart: cur.turnDuration,
     })
+  }
+
+  async function handleElevatorPitchAssignTurn(participantId: string) {
+    const cur = elevatorPitchStateRef.current
+    if (!cur) return
+    const idx = cur.turnOrder.indexOf(participantId)
+    if (idx === -1 || idx === cur.currentSpeakerIndex) return
+    // The topic stays: the teacher can change it in "Assign a topic".
+    await elevatorPitchStateUpdate({ ...cur, currentSpeakerIndex: idx, timerRunning: false, timerStartedAt: null, timeLeftAtStart: cur.turnDuration })
   }
 
   async function handleElevatorPitchSelectTopic(topicIndex: number) {
@@ -3990,11 +4022,13 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleSpeedDebateNextTurn() {
     if (!speedDebateState) return
     const next = (speedDebateState.currentTurnIndex + 1) % Math.max(speedDebateState.turnOrder.length, 1)
-    const now = speedDebateState.timerRunning ? new Date().toISOString() : null
+    // The next speaker's time starts by itself after a few seconds to get ready.
+    const timed = speedDebateState.timerDuration > 0
+    const now = timed ? startAfterGetReady() : null
     await speedDebateStateUpdate({
       ...speedDebateState,
       currentTurnIndex: next,
-      timerRunning: speedDebateState.timerRunning,
+      timerRunning: timed,
       timerStartedAt: now,
       timeLeftAtStart: speedDebateState.timerDuration,
     })
@@ -4004,11 +4038,12 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     if (!speedDebateState) return
     const idx = speedDebateState.turnOrder.indexOf(participantId)
     if (idx === -1 || idx === speedDebateState.currentTurnIndex) return
-    const now = speedDebateState.timerRunning ? new Date().toISOString() : null
+    const timed = speedDebateState.timerDuration > 0
+    const now = timed ? startAfterGetReady() : null
     await speedDebateStateUpdate({
       ...speedDebateState,
       currentTurnIndex: idx,
-      timerRunning: speedDebateState.timerRunning,
+      timerRunning: timed,
       timerStartedAt: now,
       timeLeftAtStart: speedDebateState.timerDuration,
     })
@@ -5538,6 +5573,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 onSetDuration={handleDebateRouletteSetDuration}
                 onStart={handleDebateRouletteStart}
                 onFinish={handleDebateRouletteFinish}
+                onAssignTurn={handleDebateRouletteAssignTurn}
               />
             )}
 
@@ -5640,6 +5676,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 onSetDuration={handleTabooSetDuration}
                 onTimerExpired={handleTabooTimerExpired}
                 onFinish={handleEndGame}
+                onAssignTurn={handleTabooAssignTurn}
               />
             )}
 
@@ -5662,6 +5699,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 onSetDuration={handleElevatorPitchSetDuration}
                 onTimerExpired={handleElevatorPitchTimerExpired}
                 onFinish={handleEndGame}
+                onAssignTurn={handleElevatorPitchAssignTurn}
               />
             )}
 
