@@ -157,7 +157,7 @@ export const HOST_STEPS: Record<string, Steps> = {
     idle: {
       title: 'Talk Time',
       now: 'The prompt and the speaker are on every screen.',
-      next: 'Press "Start" to give the speaker their time. "Next turn" passes to the next student (their timer starts by itself), "Next question" changes the question; "Finish Talk Time" at the end.',
+      next: 'With a timer, press "Start" for the speaker\'s time (or pick "No timer"). "Next turn" or a student\'s name passes the turn, "Next question" changes the question; "Finish Talk Time" at the end.',
     },
     speaking: {
       title: 'Speaking',
@@ -221,7 +221,7 @@ export function hostStepKey(mechanicId: string, state: unknown): string | null {
         : s.discussionIndex !== null && s.discussionIndex !== undefined ? 'discussion'
         : 'material'
     case 'talk_time':
-      return s.status === 'finished' ? null : s.timerRunning ? 'speaking' : 'idle'
+      return s.status === 'finished' ? null : s.timerRunning && s.timerDuration !== 0 ? 'speaking' : 'idle'
     case 'speed_debate':
     case 'roleplay_quest':
       return s.status === 'setup' || s.status === 'claiming' || s.status === 'active' ? String(s.status) : null

@@ -11,7 +11,8 @@ import { computeTalkPrepLeft, computeTimeLeft } from './types'
 import { avatarBg } from '@/lib/avatar-colors'
 import { NextStepLabel } from '@/components/tutor/host-step-guide'
 
-const DURATIONS = [30, 60, 90, 120]
+/** 0 = no timer: the teacher just passes the turn. */
+const DURATIONS = [0, 30, 60, 90, 120]
 
 function CircleTimer({ timeLeft, total, running, prep }: { timeLeft: number; total: number; running: boolean; prep: number }) {
   const r = 42
@@ -92,8 +93,9 @@ export function TalkTimeHostPanel({
   const nextPlayer = participants.find(p => p.id === nextPlayerId)
   const currentPrompt = state.prompts[state.currentPromptIndex] ?? ''
   const hasMorePrompts = state.currentPromptIndex < state.prompts.length - 1
-  const fresh = !state.timerRunning && displayTime >= state.timerDuration
-  const timeUp = !state.timerRunning && displayTime === 0
+  const noTimer = state.timerDuration === 0
+  const fresh = !noTimer && !state.timerRunning && displayTime >= state.timerDuration
+  const timeUp = !noTimer && !state.timerRunning && displayTime === 0
   const speaking = state.timerRunning && prep === 0
 
   // ── Finish screen ────────────────────────────────────────────────────────────
@@ -124,6 +126,7 @@ export function TalkTimeHostPanel({
   const status = prep > 0
     ? `${currentPlayer?.nickname ?? 'The student'} is getting ready`
     : speaking ? `${currentPlayer?.nickname ?? 'The student'} is speaking`
+      : noTimer ? `${currentPlayer?.nickname ?? 'Someone'}'s turn`
       : timeUp ? "Time's up"
         : fresh ? `${currentPlayer?.nickname ?? 'Someone'}'s turn` : 'Paused'
 
@@ -140,9 +143,11 @@ export function TalkTimeHostPanel({
         </div>
 
         <div className="px-5 py-5 flex items-start gap-5">
-          <div className="w-28 h-28 shrink-0">
-            <CircleTimer timeLeft={displayTime} total={state.timerDuration} running={state.timerRunning} prep={prep} />
-          </div>
+          {!noTimer && (
+            <div className="w-28 h-28 shrink-0">
+              <CircleTimer timeLeft={displayTime} total={state.timerDuration} running={state.timerRunning} prep={prep} />
+            </div>
+          )}
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-center gap-2">
               {currentPlayer && (
@@ -182,6 +187,7 @@ export function TalkTimeHostPanel({
         {/* Main controls */}
         <div className="px-5 pb-5 space-y-3">
           <div className="flex items-stretch gap-2">
+            {!noTimer && <>
             <button type="button"
               onClick={() => busy(state.timerRunning ? onTimerPause : onTimerStart)}
               disabled={isBusy || (timeUp && !state.timerRunning) || !currentPlayer}
@@ -198,11 +204,12 @@ export function TalkTimeHostPanel({
               className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 text-sm font-semibold hover:bg-slate-50 disabled:opacity-40 transition-colors">
               <RotateCcw className="w-3.5 h-3.5" />Reset
             </button>
+            </>}
             {n > 1 && (
               <div className="flex-1 flex flex-col">
                 <button type="button" onClick={() => busy(onNextTurn)} disabled={isBusy}
                   className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors disabled:opacity-50 ${
-                    fresh ? 'border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'
+                    fresh && !noTimer ? 'border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'
                   }`}
                 >
                   Next turn{nextPlayer ? `: ${nextPlayer.nickname}` : ''}<ChevronRight className="w-4 h-4" />
@@ -212,7 +219,7 @@ export function TalkTimeHostPanel({
           </div>
           {timeUp && n > 1 && <NextStepLabel text={`Next: ${nextPlayer?.nickname ?? 'the next student'}`} />}
           {/* Students as buttons: a click passes the turn to them */}
-          {n > 0 && (
+          {n > 1 && (
             <div className="pt-3 border-t border-slate-100">
               <p className="text-xs font-semibold text-slate-400 mb-2">Pass the turn to:</p>
               <div className="flex flex-wrap gap-2">
@@ -257,16 +264,18 @@ export function TalkTimeHostPanel({
                 {DURATIONS.map(s => (
                   <button key={s} type="button" disabled={isBusy} onClick={() => busy(() => onSetDuration(s))}
                     className={`px-3 py-1.5 transition-colors ${state.timerDuration === s ? 'bg-violet-100 text-violet-700' : 'text-slate-400 hover:bg-slate-50'}`}>
-                    {s < 60 ? `${s}s` : s % 60 ? `${s / 60}m` : `${s / 60} min`}
+                    {s === 0 ? 'No timer' : s < 60 ? `${s}s` : s % 60 ? `${s / 60}m` : `${s / 60} min`}
                   </button>
                 ))}
               </div>
             </div>
           )}
           <p className="text-xs text-slate-400">
-            {n > 1
-              ? `"Next turn" gives the next student ${state.timerDuration}s; their timer starts by itself after a 5-second get ready.`
-              : 'One student: "Start" gives them the time; "Next question" for a new one.'}
+            {noTimer
+              ? (n > 1 ? 'No timer: pass the turn with "Next turn" when the answer is done.' : 'No timer: talk it through, then "Next question".')
+              : n > 1
+                ? `"Next turn" gives the next student ${state.timerDuration}s; their timer starts by itself after a 5-second get ready.`
+                : 'One student: "Start" gives them the time; "Next question" for a new one.'}
           </p>
         </div>
       </div>

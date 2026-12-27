@@ -2682,12 +2682,14 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleTalkTimeNextTurn() {
     if (!talkTimeState) return
     const next = (talkTimeState.currentTurnIndex + 1) % Math.max(talkTimeState.turnOrder.length, 1)
-    // The next student's time starts by itself after a few seconds to get ready.
+    // The next student's time starts by itself after a few seconds to get ready
+    // (with no timer the turn just passes).
+    const timed = talkTimeState.timerDuration > 0
     await talkTimeStateUpdate({
       ...talkTimeState,
       currentTurnIndex: next,
-      timerRunning: true,
-      timerStartedAt: talkStartAfterPrep(),
+      timerRunning: timed,
+      timerStartedAt: timed ? talkStartAfterPrep() : null,
       timeLeftAtStart: talkTimeState.timerDuration,
     })
   }
@@ -2695,9 +2697,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   async function handleTalkTimeSetDuration(seconds: number) {
     if (!talkTimeState) return
     // Running: the new length counts from now; otherwise the clock shows it in full.
-    const restart = talkTimeState.timerRunning
-      ? { timerStartedAt: new Date().toISOString(), timeLeftAtStart: seconds }
-      : { timeLeftAtStart: seconds }
+    const restart = seconds === 0
+      ? { timerRunning: false, timerStartedAt: null, timeLeftAtStart: 0 }
+      : talkTimeState.timerRunning
+        ? { timerStartedAt: new Date().toISOString(), timeLeftAtStart: seconds }
+        : { timeLeftAtStart: seconds }
     await talkTimeStateUpdate({ ...talkTimeState, timerDuration: seconds, ...restart })
   }
 
@@ -2732,8 +2736,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     await talkTimeStateUpdate({
       ...talkTimeState,
       currentTurnIndex: idx,
-      timerRunning: true,
-      timerStartedAt: talkStartAfterPrep(),
+      timerRunning: talkTimeState.timerDuration > 0,
+      timerStartedAt: talkTimeState.timerDuration > 0 ? talkStartAfterPrep() : null,
       timeLeftAtStart: talkTimeState.timerDuration,
     })
   }
