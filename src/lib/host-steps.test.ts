@@ -90,3 +90,11 @@ describe('hostGuideFor', () => {
     }
   })
 })
+
+describe('content_block material step', () => {
+  it('says read for a text and watch for a video', () => {
+    const base = { status: 'active', discussionIndex: null, tfIndex: null }
+    expect(hostStepFor('content_block', { ...base, content: { type: 'text' } })?.now).toBe('Students read the text.')
+    expect(hostStepFor('content_block', { ...base, content: { type: 'video' } })?.now).toBe('Students watch the video.')
+  })
+})

@@ -232,6 +232,25 @@ export function hostStepKey(mechanicId: string, state: unknown): string | null {
   }
 }
 
+// Reading or video: the first step names what students really do, not both.
+const MATERIAL_STEPS: Record<'read' | 'watch', HostStep> = {
+  read: {
+    title: 'Read',
+    now: 'Students read the text.',
+    next: 'When they have finished, press "Start Discussion" (or "Start Comprehension Check" for the True / False cards).',
+  },
+  watch: {
+    title: 'Watch',
+    now: 'Students watch the video.',
+    next: 'When it has finished, press "Start Discussion" (or "Start Comprehension Check" for the True / False cards).',
+  },
+}
+
+function materialStep(state: unknown): HostStep {
+  const type = (state as { content?: { type?: string } } | null)?.content?.type
+  return MATERIAL_STEPS[type === 'video' ? 'watch' : 'read']
+}
+
 export interface HostStepView extends HostStep {
   /** 1-based. */
   index: number
@@ -245,7 +264,8 @@ export function hostStepFor(mechanicId: string | null | undefined, state: unknow
   if (!steps || key === null || !steps[key]) return null
   // «Done» isn't a step of its own: it shows as the last one.
   const keys = Object.keys(steps).filter(k => k !== 'done')
-  return { ...steps[key], index: key === 'done' ? keys.length : keys.indexOf(key) + 1, total: keys.length }
+  const step = mechanicId === 'content_block' && key === 'material' ? materialStep(state) : steps[key]
+  return { ...step, index: key === 'done' ? keys.length : keys.indexOf(key) + 1, total: keys.length }
 }
 
 /** A finished step-by-step activity. */

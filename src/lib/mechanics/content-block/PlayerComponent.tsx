@@ -7,7 +7,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
 import { FormattedText } from '@/components/ui/formatted-text'
-import { ReadingPaper, InstructionCard, READING_SIZES, DEFAULT_READING_SIZE } from './reading-text'
+import { ReadingPaper, InstructionCard, READING_SIZES, DEFAULT_READING_SIZE, usesMarkdown } from './reading-text'
 import { hasVisibleVideoIntro, VIDEO_INTRO_COLLAPSE_CHARS } from './display-type'
 
 /** Video intro on an instruction card. Mobile: a long intro collapses to
@@ -228,7 +228,7 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
                       </button>
                     </div>
                   </div>
-                  <ReadingPaper text={content.text} markdown={content.textFormat === 'markdown'} size={textSize} />
+                  <ReadingPaper text={content.text} markdown={usesMarkdown(content.text, content.textFormat)} size={textSize} />
                 </>
               ) : (
                 <p className="text-slate-500 italic">No content</p>
