@@ -211,6 +211,11 @@ import text, a self-test, items for the bank — not only to the platform code.
   (`/student/map` h1 + Ukrainian subtitle, the `/student` card, tab titles;
   `/start` invites with «Build your English Map»). In sentences and buttons it
   stays «карта» («Відкрити карту», «Повернутися до карти»).
+- **Words for the parts of a lesson** (owner, 2026-12-27): English UI says
+  **activity**. Ukrainian text says **«вправа»** for one with right answers
+  (Fill the Gap, Sorting, listening…) and **«завдання»** for any part of a
+  lesson, scored or not (discussion, roleplay, reading); never
+  «активність» (a calque).
 - Language: **student-facing screens in Ukrainian** (`/start`, `/student`,
   `/test`, self-test player chrome); staff-facing UI (tutor, school cabinet,
   role names) in English.
