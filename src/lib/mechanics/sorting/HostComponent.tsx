@@ -209,10 +209,6 @@ export function SortingIndividualHostPanel({
                       : <span className="text-slate-400">Sorting…</span>}
                   </p>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-base font-black text-violet-600 tabular-nums">{p.score}</p>
-                  <p className="text-[10px] text-slate-400">pts</p>
-                </div>
               </div>
 
               {blocks.length > 0 && (

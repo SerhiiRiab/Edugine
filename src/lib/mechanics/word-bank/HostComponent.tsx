@@ -300,10 +300,6 @@ function StudentCard({ p, index, text, blanks }: {
               : <span className="text-slate-400">{placed === 0 ? 'Not started' : `Placed ${placed}/${total}`}</span>}
           </p>
         </div>
-        <div className="text-right shrink-0">
-          <p className="text-lg font-black text-violet-600 tabular-nums">{p.score}</p>
-          <p className="text-[10px] text-slate-400">pts</p>
-        </div>
       </div>
 
       <div>

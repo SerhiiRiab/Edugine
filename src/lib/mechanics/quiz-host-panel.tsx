@@ -112,8 +112,8 @@ function QuizParticipantCard<Item>({ p, index, items, renderTask, renderCorrect,
           </p>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-lg font-black text-violet-600 tabular-nums">{p.score}</p>
-          <p className="text-xs text-slate-400">pts</p>
+          <p className="text-lg font-black text-violet-600 tabular-nums">{p.correctCount}<span className="text-sm text-slate-400 font-semibold">/{p.totalSwipes}</span></p>
+          <p className="text-xs text-slate-400">right</p>
         </div>
       </div>
 
