@@ -192,9 +192,9 @@ export const HOST_STEPS: Record<string, Steps> = {
   },
   elevator_pitch: {
     setup: {
-      title: 'Set up',
-      now: 'Pick how long each pitch lasts.',
-      next: 'Press "Start".',
+      title: 'Waiting for students',
+      now: 'Nobody had joined when you opened it.',
+      next: 'Once students are in, press "Start".',
     },
     active: {
       title: 'Pitches',
