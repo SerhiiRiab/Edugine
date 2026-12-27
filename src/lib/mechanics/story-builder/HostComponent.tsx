@@ -220,7 +220,20 @@ export function StoryBuilderHostPanel({
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
         <div className="flex items-center justify-between mb-3">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Turn Order</p>
-          <p className="text-xs text-slate-400">Click a student to give them the turn</p>
+          <div className="flex items-center gap-3">
+            <p className="hidden sm:block text-xs text-slate-400">Click a student to give them the turn</p>
+            <button
+              onClick={() => busy(() => onSkipTurn())}
+              disabled={isBusy || storyState.turnOrder.length < 2}
+              title="Skip to the next player's turn"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border
+                border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold
+                hover:bg-slate-100 disabled:opacity-50 transition-colors"
+            >
+              <SkipForward className="w-3.5 h-3.5" />
+              Skip turn
+            </button>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {storyState.turnOrder.map((pid, i) => {
@@ -317,24 +330,6 @@ export function StoryBuilderHostPanel({
               })}
             </AnimatePresence>
           </div>
-        </div>
-      </div>
-
-      {/* Tutor controls */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">Tutor Controls</p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => busy(() => onSkipTurn())}
-            disabled={isBusy || storyState.turnOrder.length < 2}
-            title="Skip to the next player's turn"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border
-              border-slate-200 bg-slate-50 text-slate-600 text-sm font-semibold
-              hover:bg-slate-100 disabled:opacity-50 transition-colors"
-          >
-            <SkipForward className="w-3.5 h-3.5" />
-            Skip turn
-          </button>
         </div>
       </div>
 

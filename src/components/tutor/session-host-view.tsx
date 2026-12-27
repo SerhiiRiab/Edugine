@@ -4537,10 +4537,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       )}
 
       {/* ── Student view preview ────────────────────────────────────────────── */}
+      {/* Wide screens: the phone sits on the right, so the host's controls stay at the top. */}
       {showStudentView && phase === 'active' && !lessonBetween && (
-        <div className="border-b border-slate-200 bg-slate-100">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-            <div className="flex items-center gap-2 mb-3">
+        <div className="border-b border-slate-200 bg-slate-100 xl:border-0 xl:bg-transparent xl:fixed xl:right-4 xl:top-24 xl:bottom-4 xl:w-[360px] xl:z-30 xl:overflow-y-auto">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 xl:p-0">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               <Eye className="w-4 h-4 text-slate-400" />
               <p className="text-sm font-semibold text-slate-500">What students see right now</p>
               <span className="text-xs text-slate-400">{LISTENING.has(currentMechanicId ?? '') ? '(each student is on their own task: browse them with ‹ › and play the recordings)' : '(preview — not interactive)'}</span>
@@ -4760,7 +4761,9 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <div className={`max-w-6xl mx-auto px-4 sm:px-6 py-6 ${
+        showStudentView && phase === 'active' && !lessonBetween ? 'xl:ml-4 xl:mr-[392px] 2xl:ml-[max(1rem,calc((100vw-1152px-392px)/2))]' : ''
+      }`}>
 
         {/* ── WAITING PHASE ──────────────────────────────────────────────────── */}
         {phase === 'waiting' && isLessonImageUrl(lesson?.coverImageUrl) && (
