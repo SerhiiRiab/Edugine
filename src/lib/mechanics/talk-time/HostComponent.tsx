@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRafTimer } from '@/lib/hooks/useRafTimer'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Mic, Play, Pause, RotateCcw, ChevronRight, StopCircle, PartyPopper, Users, MessageCircle,
+  Mic, Play, Pause, RotateCcw, ChevronRight, StopCircle, PartyPopper, MessageCircle,
 } from 'lucide-react'
 import type { TalkTimeState } from './types'
 import { computeTalkPrepLeft, computeTimeLeft } from './types'
@@ -137,10 +137,6 @@ export function TalkTimeHostPanel({
           <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <MessageCircle className="w-3.5 h-3.5" />Question {state.currentPromptIndex + 1} of {state.prompts.length}
           </span>
-          <button type="button" onClick={() => busy(onNextPrompt)} disabled={isBusy || !hasMorePrompts}
-            className="flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 disabled:text-slate-300 transition-colors">
-            Next question<ChevronRight className="w-3.5 h-3.5" />
-          </button>
         </div>
 
         <div className="px-5 py-5 flex items-start gap-5">
@@ -159,16 +155,24 @@ export function TalkTimeHostPanel({
               </span>
               {speaking && <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />}
             </div>
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={state.currentPromptIndex}
-                initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className="text-slate-900 font-semibold text-lg leading-snug [text-wrap:balance]"
-              >
-                {currentPrompt || <span className="text-slate-400 italic">No prompts in this set</span>}
-              </motion.p>
-            </AnimatePresence>
+            {/* The question, with "Next question" right next to it */}
+            <div className="flex items-center gap-3">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={state.currentPromptIndex}
+                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="flex-1 min-w-0 text-slate-900 font-semibold text-lg leading-snug [text-wrap:balance]"
+                >
+                  {currentPrompt || <span className="text-slate-400 italic">No prompts in this set</span>}
+                </motion.p>
+              </AnimatePresence>
+              <button type="button" onClick={() => busy(onNextPrompt)} disabled={isBusy || !hasMorePrompts}
+                title={hasMorePrompts ? 'Show the next question to everyone' : 'This is the last question'}
+                className="shrink-0 flex items-center gap-1 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-700 text-sm font-semibold hover:bg-emerald-100 disabled:opacity-40 transition-colors">
+                {hasMorePrompts ? 'Next question' : 'Last question'}{hasMorePrompts && <ChevronRight className="w-4 h-4" />}
+              </button>
+            </div>
             {instructions && (
               <p className="text-xs text-slate-500"><span className="font-semibold text-slate-600">Task:</span> {instructions}</p>
             )}
@@ -207,61 +211,64 @@ export function TalkTimeHostPanel({
             )}
           </div>
           {timeUp && n > 1 && <NextStepLabel text={`Next: ${nextPlayer?.nickname ?? 'the next student'}`} />}
+          {/* Students as buttons: a click passes the turn to them */}
+          {n > 0 && (
+            <div className="pt-3 border-t border-slate-100">
+              <p className="text-xs font-semibold text-slate-400 mb-2">Pass the turn to:</p>
+              <div className="flex flex-wrap gap-2">
+                {state.turnOrder.map((pid, i) => {
+                  const p = participants.find(x => x.id === pid)
+                  const isCurrent = i === state.currentTurnIndex
+                  const isNext = pid === nextPlayerId && !isCurrent
+                  const pIdx = participants.findIndex(x => x.id === pid)
+                  if (isCurrent) {
+                    return (
+                      <span key={pid} className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl border-2 border-emerald-400 bg-emerald-50">
+                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 ${avatarBg(pIdx >= 0 ? pIdx : i)}`}>
+                          {(p?.nickname ?? '?')[0].toUpperCase()}
+                        </span>
+                        <span className="text-sm font-semibold text-emerald-700">{p?.nickname ?? '???'}</span>
+                        <Mic className="w-3.5 h-3.5 text-emerald-600" />
+                      </span>
+                    )
+                  }
+                  return (
+                    <button key={pid} type="button" disabled={isBusy}
+                      onClick={() => busy(() => onAssignTurn(pid))}
+                      title={`Give the turn to ${p?.nickname ?? '???'}: their timer starts after 5 s`}
+                      className="group flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-xl border border-slate-300 bg-white shadow-sm hover:border-violet-400 hover:bg-violet-50 hover:shadow active:scale-95 disabled:opacity-50 transition-all"
+                    >
+                      <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 ${avatarBg(pIdx >= 0 ? pIdx : i)}`}>
+                        {(p?.nickname ?? '?')[0].toUpperCase()}
+                      </span>
+                      <span className="text-sm font-semibold text-slate-700 group-hover:text-violet-700">{p?.nickname ?? '???'}</span>
+                      {isNext && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-500">next</span>}
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-violet-600" />
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+          {onSetDuration && (
+            <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+              <span className="text-xs text-slate-400">Time per turn</span>
+              <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-semibold">
+                {DURATIONS.map(s => (
+                  <button key={s} type="button" disabled={isBusy} onClick={() => busy(() => onSetDuration(s))}
+                    className={`px-3 py-1.5 transition-colors ${state.timerDuration === s ? 'bg-violet-100 text-violet-700' : 'text-slate-400 hover:bg-slate-50'}`}>
+                    {s < 60 ? `${s}s` : s % 60 ? `${s / 60}m` : `${s / 60} min`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="text-xs text-slate-400">
             {n > 1
               ? `"Next turn" gives the next student ${state.timerDuration}s; their timer starts by itself after a 5-second get ready.`
               : 'One student: "Start" gives them the time; "Next question" for a new one.'}
           </p>
         </div>
-      </div>
-
-      {/* Students: who speaks, who is next; a click gives the turn */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Turn order</p>
-          <p className="text-xs text-slate-400">Click a student to give them the turn</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {state.turnOrder.map((pid, i) => {
-            const p = participants.find(x => x.id === pid)
-            const isCurrent = i === state.currentTurnIndex
-            const isNext = pid === nextPlayerId && !isCurrent
-            const pIdx = participants.findIndex(x => x.id === pid)
-            return (
-              <button key={pid} type="button" disabled={isCurrent || isBusy}
-                onClick={() => busy(() => onAssignTurn(pid))}
-                title={isCurrent ? undefined : `Give the turn to ${p?.nickname ?? '???'}`}
-                className={`flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border-2 transition-all ${
-                  isCurrent ? 'border-emerald-400 bg-emerald-50 cursor-default'
-                    : 'border-slate-100 bg-white hover:border-violet-300 hover:bg-violet-50 active:scale-95 disabled:opacity-50'
-                }`}
-              >
-                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 ${avatarBg(pIdx >= 0 ? pIdx : i)}`}>
-                  {(p?.nickname ?? '?')[0].toUpperCase()}
-                </span>
-                <span className={`text-sm font-semibold ${isCurrent ? 'text-emerald-700' : 'text-slate-600'}`}>{p?.nickname ?? '???'}</span>
-                {isCurrent && <Mic className="w-3.5 h-3.5 text-emerald-600" />}
-                {isNext && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-500">next</span>}
-              </button>
-            )
-          })}
-          {n === 0 && (
-            <div className="flex items-center gap-2 text-slate-400"><Users className="w-4 h-4" /><span className="text-sm">No participants</span></div>
-          )}
-        </div>
-        {onSetDuration && (
-          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
-            <span className="text-xs text-slate-400">Time per turn</span>
-            <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-semibold">
-              {DURATIONS.map(s => (
-                <button key={s} type="button" disabled={isBusy} onClick={() => busy(() => onSetDuration(s))}
-                  className={`px-3 py-1.5 transition-colors ${state.timerDuration === s ? 'bg-violet-100 text-violet-700' : 'text-slate-400 hover:bg-slate-50'}`}>
-                  {s < 60 ? `${s}s` : s % 60 ? `${s / 60}m` : `${s / 60} min`}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Finish */}
