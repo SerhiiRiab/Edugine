@@ -247,6 +247,26 @@ A scene image belongs to the activity's set, so every lesson using that set
 shows it — the response lists them in `used_in`. `"dry_run": true` checks
 everything and writes nothing.
 
+### Lesson Board pictures (admin key)
+
+`PUT /api/lessons/<id>/image` with `{ "target": "<lesson_board activity id>", "image": "<base64 WebP / JPEG>" }`
+puts the picture on the lesson's **prepared board** — the board every live
+session starts from (what the class draws is still never saved). Options:
+
+- `"board": "replace"` (default) — the board becomes only this picture;
+  `"add"` — the picture goes under what is already there (a second picture
+  for the same board).
+- `"locked": true` (default) — the picture can't be moved by accident while
+  the class draws on it; the teacher can unlock it on the board.
+
+The picture is stored in the `lesson-board-images` bucket (like the board
+editor's own uploads) and placed at most 1600 units wide; the board zooms
+to fit when it opens. Every lesson using that board set changes (`used_in`).
+`"dry_run": true` checks it (size, type, the board) and writes nothing.
+File names in the owner's Drive folder: `B01 Title (LEVEL).png` (a second
+picture for the same board: `B02 …`), next to covers `Title (LEVEL).png`
+and scenes `S01 Title (LEVEL).png`.
+
 ```bash
 curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/lessons/<id> > lesson.json
 # edit lesson.json, then:

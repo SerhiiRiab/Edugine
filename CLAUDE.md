@@ -490,6 +490,11 @@ the trial card (`#trial`) while there is no request.
   owner's photos for lessons are in their Google Drive folder «фото до
   уроків» (files named `Title (LEVEL).png`, scenes `S01 …`): Claude
   downloads, compresses (covers 1280 px, scenes 1920 px, WebP q75) and sets them.
+  **Lesson Board pictures (2026-12-28):** the same `PUT …/image` with the
+  board activity as `target` puts a picture on the prepared board
+  (`"board": "replace" | "add"`, `"locked"`; pure `lib/lesson-import/board.ts`,
+  tested; bucket `lesson-board-images`). Drive names: `B01 Title (LEVEL).png`
+  (`B02` = a second picture on that board).
   **Programs (2026-12-26):** `GET` / `POST /api/programs`, `GET` / `PUT
   /api/programs/<id>` (modules in order with their lessons; PUT replaces
   the structure given, parts left out kept) — Claude adds every new school
