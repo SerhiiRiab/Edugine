@@ -87,7 +87,7 @@ export default async function ProgramsPage() {
         </div>
       )}
 
-      <SharedProgramsSection programs={shared} />
+      <SharedProgramsSection programs={shared} school={!!me && canShareSchoolPrograms(me.role)} />
     </div>
   )
 }

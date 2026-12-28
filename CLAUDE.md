@@ -258,6 +258,12 @@ import text, a self-test, items for the bank — not only to the platform code.
   program_modules, lessons, lesson_activities, content_sets, content_items —
   writes stay owner-only. A share counts only while the tutor is still the
   school's: unmarking them in Users hides everything at once.
+  **Coordinators / admins see every school program** (157, owner
+  2026-12-28): `sharedProgramIds` (and `my_shared_program_ids()` in the DB)
+  also return, for a coordinator / admin, every program owned by another
+  coordinator / admin — «School programs» on `/tutor/programs` (with the
+  author), the same read-only view, Preview and Launch; no share needed.
+  Only the author edits.
 
 ## Student self-registration (stage 1)
 `/start` (or `/test/<slug>`): name + email + consent →

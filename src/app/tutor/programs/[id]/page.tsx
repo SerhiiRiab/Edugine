@@ -123,6 +123,7 @@ export default async function ProgramDetailPage({
 /** Service role after isProgramSharedWith: the school's program, its modules and lessons. */
 async function SharedProgramPage({ programId }: { programId: string }) {
   const admin = createAdminClient()
+  const me = await getCurrentProfile()
   const [{ data: program }, { data: rawModules }, { data: rawLessons }] = await Promise.all([
     admin.from('programs').select('title, description').eq('id', programId).maybeSingle(),
     admin.from('program_modules').select('id, title').eq('program_id', programId).order('position'),
@@ -158,6 +159,7 @@ async function SharedProgramPage({ programId }: { programId: string }) {
         program={{ title: program.title as string, description: (program.description as string | null) ?? null }}
         modules={(rawModules ?? []) as { id: string; title: string }[]}
         lessons={lessons}
+        school={!!me && canShareSchoolPrograms(me.role)}
       />
     </div>
   )
