@@ -1,6 +1,6 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isSchoolStaff, toRole } from '@/lib/auth/roles'
+import { canShareSchoolPrograms, isSchoolStaff, toRole } from '@/lib/auth/roles'
 
 // School programs shared with Englobal tutors, read-only (114). Service-role
 // reads; callers check who is asking. The same rule lives in the DB
@@ -41,17 +41,25 @@ export async function loadEnglobalTutors(): Promise<SharedTutor[]> {
   return (data ?? []).map(t => ({ id: t.id as string, name: personName(t) }))
 }
 
-async function stillSchoolStaff(userId: string): Promise<boolean> {
-  const { data } = await createAdminClient().from('profiles').select('role, school_tutor').eq('id', userId).maybeSingle()
-  return !!data && isSchoolStaff(toRole(data.role), data.school_tutor as boolean | null)
-}
-
-/** Ids of the programs shared with this user (none if no longer the school's). */
+/** Ids of the programs shared with this user (none if no longer the school's).
+ *  Coordinators / admins also get every other school program — owned by a
+ *  coordinator or an admin (owner, 2026-12-28; 157 does the same in the DB). */
 export async function sharedProgramIds(userId: string): Promise<string[]> {
-  const { data, error } = await createAdminClient().from('program_shares').select('program_id').eq('tutor_id', userId)
-  if (error || !data?.length) return []
-  if (!(await stillSchoolStaff(userId))) return []
-  return data.map(r => r.program_id as string)
+  const admin = createAdminClient()
+  const { data: me } = await admin.from('profiles').select('role, school_tutor').eq('id', userId).maybeSingle()
+  if (!me || !isSchoolStaff(toRole(me.role), me.school_tutor as boolean | null)) return []
+  const ids = new Set<string>()
+  const { data, error } = await admin.from('program_shares').select('program_id').eq('tutor_id', userId)
+  if (!error) for (const r of data ?? []) ids.add(r.program_id as string)
+  if (canShareSchoolPrograms(toRole(me.role))) {
+    const { data: owners } = await admin.from('profiles').select('id').in('role', ['coordinator', 'admin']).neq('id', userId)
+    const ownerIds = (owners ?? []).map(o => o.id as string)
+    if (ownerIds.length) {
+      const { data: programs } = await admin.from('programs').select('id').in('tutor_id', ownerIds)
+      for (const p of programs ?? []) ids.add(p.id as string)
+    }
+  }
+  return [...ids]
 }
 
 export interface SharedProgramCard {
@@ -59,6 +67,8 @@ export interface SharedProgramCard {
   title: string
   description: string | null
   lessonCount: number
+  /** Who made it (shown to coordinators / admins, who see every school program). */
+  ownerName: string
 }
 
 export async function loadSharedPrograms(userId: string): Promise<SharedProgramCard[]> {
@@ -66,10 +76,16 @@ export async function loadSharedPrograms(userId: string): Promise<SharedProgramC
   if (!ids.length) return []
   const { data } = await createAdminClient()
     .from('programs')
-    .select('id, title, description, program_lessons(lesson_id)')
+    .select('id, title, description, tutor_id, program_lessons(lesson_id)')
     .in('id', ids)
     .order('title', { ascending: true })
+  const ownerIds = [...new Set((data ?? []).map(p => p.tutor_id as string))]
+  const { data: owners } = ownerIds.length
+    ? await createAdminClient().from('profiles').select('id, full_name, email').in('id', ownerIds)
+    : { data: [] as { id: string; full_name: string | null; email: string | null }[] }
+  const ownerName = new Map((owners ?? []).map(o => [o.id as string, personName(o)]))
   return (data ?? []).map(p => ({
+    ownerName: ownerName.get(p.tutor_id as string) ?? '',
     id: p.id as string,
     title: p.title as string,
     description: (p.description as string | null) ?? null,

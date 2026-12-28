@@ -5,14 +5,19 @@ import type { SharedLesson, SharedProgramCard } from '@/lib/programs/shared'
 
 // School programs shared with this tutor, read-only (114). Staff-facing → English.
 
-export function SharedProgramsSection({ programs }: { programs: SharedProgramCard[] }) {
+/** `school`: the viewer is a coordinator / admin and sees every school program. */
+export function SharedProgramsSection({ programs, school = false }: { programs: SharedProgramCard[]; school?: boolean }) {
   if (programs.length === 0) return null
   return (
     <section className="mt-12">
       <h2 className="flex items-center gap-2 text-lg font-bold text-slate-800 mb-1">
-        <Lock className="w-4 h-4 text-slate-400" />Shared by the school
+        <Lock className="w-4 h-4 text-slate-400" />{school ? 'School programs' : 'Shared by the school'}
       </h2>
-      <p className="text-sm text-slate-400 mb-4">Read-only: you can run these lessons, but only the school edits them.</p>
+      <p className="text-sm text-slate-400 mb-4">
+        {school
+          ? 'Programs of the other coordinators and admins. Read-only: you can preview and run their lessons; only the author edits them.'
+          : 'Read-only: you can run these lessons, but only the school edits them.'}
+      </p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {programs.map(p => (
           <Link
@@ -28,7 +33,7 @@ export function SharedProgramsSection({ programs }: { programs: SharedProgramCar
             <div className="flex-1" />
             <div className="flex items-center gap-1.5 text-xs text-slate-400 pt-3 border-t border-slate-100 mt-3">
               <LayoutList className="w-3.5 h-3.5" />
-              {p.lessonCount} {p.lessonCount === 1 ? 'lesson' : 'lessons'} · School · read-only
+              {p.lessonCount} {p.lessonCount === 1 ? 'lesson' : 'lessons'} · {school && p.ownerName ? p.ownerName : 'School'} · read-only
             </div>
           </Link>
         ))}
@@ -66,10 +71,11 @@ export function SharedLessonsSection({ lessons }: { lessons: SharedLesson[] }) {
 interface SharedProgramLesson { lessonId: string; moduleId: string | null; title: string; activityCount: number }
 
 /** /tutor/programs/<id> for a program shared with this tutor: lessons + Launch, nothing to edit. */
-export function SharedProgramView({ program, modules, lessons }: {
+export function SharedProgramView({ program, modules, lessons, school = false }: {
   program: { title: string; description: string | null }
   modules: { id: string; title: string }[]
   lessons: SharedProgramLesson[]
+  school?: boolean
 }) {
   const groups: { title: string | null; lessons: SharedProgramLesson[] }[] = [
     { title: null, lessons: lessons.filter(l => !l.moduleId || !modules.some(m => m.id === l.moduleId)) },
@@ -80,7 +86,7 @@ export function SharedProgramView({ program, modules, lessons }: {
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-6">
       <div>
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full mb-2">
-          <Lock className="w-3 h-3" />Shared by the school · read-only
+          <Lock className="w-3 h-3" />{school ? 'School program' : 'Shared by the school'} · read-only
         </p>
         <h1 className="text-2xl font-extrabold text-slate-800">{program.title}</h1>
         {program.description && <p className="text-slate-500 mt-1">{program.description}</p>}
