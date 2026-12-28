@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Ear, X } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
-import { QuizHeader, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
+import { QuizHeader, QuizNextButton, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import { Stats } from '@/lib/mechanics/sentence-builder/PlayerComponent'
 
 export interface ListenMatchLiveItem { id: string; target: string; audio_url?: string }
@@ -16,7 +16,7 @@ export interface ListenMatchLiveItem { id: string; target: string; audio_url?: s
  *  sheet), topped up with earlier ones so there is always a real choice. */
 export function ListenMatchPlayerPanel(props: IndividualQuizPanelProps<ListenMatchLiveItem>) {
   const { items, activityIndex } = props
-  const quiz = useIndividualQuiz(props)
+  const quiz = useIndividualQuiz(props, { manualNext: true })
   const item = items[quiz.currentIndex]
   const targets = useMemo(() => shuffled(items.map((it, i) => ({ i, text: it.target })), `${props.participantId}:${items[0]?.id ?? ''}`), [items, props.participantId])
   const [picked, setPicked] = useState<number | null>(null)
@@ -75,6 +75,7 @@ export function ListenMatchPlayerPanel(props: IndividualQuizPanelProps<ListenMat
                     : <><X className="w-4 h-4 text-red-400" /><span className="text-red-300">Answer: <span className="font-semibold">{item.target}</span></span></>}
                 </div>
               )}
+              {checked && <QuizNextButton onClick={quiz.next} isLast={quiz.isLast} />}
             </motion.div>
           )}
         </AnimatePresence>

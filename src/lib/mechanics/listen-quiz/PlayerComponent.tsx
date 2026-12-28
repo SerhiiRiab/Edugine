@@ -6,7 +6,7 @@ import { Check, Ear, X } from 'lucide-react'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
-import { QuizHeader, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
+import { QuizHeader, QuizNextButton, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import { Stats } from '@/lib/mechanics/sentence-builder/PlayerComponent'
 
 export interface ListenQuizLiveItem {
@@ -24,7 +24,7 @@ export interface ListenQuizLiveItem {
  *  (it plays by itself once per clip); pick an option, see right / wrong. */
 export function ListenQuizPlayerPanel(props: IndividualQuizPanelProps<ListenQuizLiveItem>) {
   const { items, activityIndex } = props
-  const quiz = useIndividualQuiz(props)
+  const quiz = useIndividualQuiz(props, { manualNext: true })
   const item = items[quiz.currentIndex]
   const [picked, setPicked] = useState<number | null>(null)
   useEffect(() => { setPicked(null) }, [quiz.currentIndex])
@@ -97,6 +97,7 @@ export function ListenQuizPlayerPanel(props: IndividualQuizPanelProps<ListenQuiz
                     : <><X className="w-4 h-4 text-red-400" /><span className="text-red-300">Answer: <span className="font-semibold">{item.options[item.correctIndex]}</span></span></>}
                 </div>
               )}
+              {checked && <QuizNextButton onClick={quiz.next} isLast={quiz.isLast} />}
             </motion.div>
           )}
         </AnimatePresence>

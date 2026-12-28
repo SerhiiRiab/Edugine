@@ -6,7 +6,7 @@ import { Check, Ear, X } from 'lucide-react'
 import { displayAnswer, isListenTypeCorrect, sentenceTiles } from '@/lib/self-test/grading'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
-import { QuizHeader, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
+import { QuizHeader, QuizNextButton, shuffled, useIndividualQuiz, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import { Stats } from '@/lib/mechanics/sentence-builder/PlayerComponent'
 
 export interface ListenTypeLiveItem {
@@ -21,7 +21,7 @@ export interface ListenTypeLiveItem {
  *  item has none), type the phrase or build it from tiles, check. */
 export function ListenTypePlayerPanel(props: IndividualQuizPanelProps<ListenTypeLiveItem>) {
   const { items, activityIndex } = props
-  const quiz = useIndividualQuiz(props)
+  const quiz = useIndividualQuiz(props, { manualNext: true })
   const item = items[quiz.currentIndex]
 
   const tiles = useMemo(
@@ -122,6 +122,7 @@ export function ListenTypePlayerPanel(props: IndividualQuizPanelProps<ListenType
                     : <><X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" /><span className="text-red-300">Answer: <span className="font-semibold">{displayAnswer(item.text)}</span></span></>}
                 </div>
               )}
+              {checked && <QuizNextButton onClick={quiz.next} isLast={quiz.isLast} />}
             </motion.div>
           )}
         </AnimatePresence>

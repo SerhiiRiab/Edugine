@@ -1154,6 +1154,12 @@ the trial card (`#trial`) while there is no request.
   `listen-quiz/listening-sheet.tsx`; blocks from `sheetBlocks`): ‹ › through
   the tasks, recordings playable (the phone is interactive only for these),
   the right option marked, the script under it for the host.
+- **«Next →» after each answer (owner, 2026-12-28):** live listening
+  panels (Listen & Type, Listening Quiz / Listen & Choose, Listen & Match)
+  call `useIndividualQuiz(props, { manualNext: true })`: the result and the
+  right answer stay until the student presses «Next →» (`QuizNextButton`,
+  focused, Enter works; «Finish» on the last). Other quizzes still move on
+  after 2 s.
 - **Own group «Listening» (142, owner 2026-12-25):** the four listening
   mechanics are in skill category `listening` (Headphones, cyan; after
   Knowledge Check) — `skill-categories.ts`, each `index.ts`, the colour maps
