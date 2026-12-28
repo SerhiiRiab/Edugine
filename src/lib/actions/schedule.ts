@@ -12,6 +12,7 @@ import { loadOccurrences, loadSlot, mayStartLesson } from '@/lib/schedule/server
 import { canStartNow, kyivDate, pastOccurrences, slotProblem, upcoming, weekdayOf } from '@/lib/schedule/core'
 import { TRIAL_MINUTES } from '@/lib/schedule/trials'
 import { isSchoolProgram } from '@/lib/trial/result-server'
+import { reuseOrCloseOpen } from '@/lib/live/open-sessions'
 
 // Weekly timetable (146). Coordinators / admins set slots; the slot's tutor
 // (or a coordinator / admin) starts a lesson from it. Service-role writes
@@ -86,21 +87,24 @@ export async function startScheduledLesson(slotId: string, date: string, lessonI
   const admin = createAdminClient()
   const { data: first } = await admin.from('lesson_activities').select('mechanic_id').eq('lesson_id', lessonId).order('position').limit(1).maybeSingle()
   if (!first) return { ok: false, error: 'This lesson has no activities yet.' }
-  const { data: session, error } = await admin.from('sessions').insert({
+  // Already open (the teacher left the host page): back to it, the invites topped up.
+  const reuse = await reuseOrCloseOpen(me.user.id, { lessonId }, admin)
+  const created = reuse ? null : await admin.from('sessions').insert({
     host_id: me.user.id,
     mechanic_id: first.mechanic_id,
     lesson_id: lessonId,
     current_activity_index: 0,
     status: 'waiting',
   }).select('id').single()
-  if (error || !session) return { ok: false, error: 'Could not start the lesson. Try again.' }
+  const session = reuse ? { id: reuse } : created?.data
+  if (!session) return { ok: false, error: 'Could not start the lesson. Try again.' }
   if (slot.memberIds.length) {
     await admin.from('session_invites').upsert(
       slot.memberIds.map(id => ({ session_id: session.id, student_id: id, invited_by: me.user.id })),
       { onConflict: 'session_id,student_id', ignoreDuplicates: true },
     )
   }
-  after(() => trackEvent(me.user.id, 'session_started', { session_id: session.id, kind: 'lesson', lesson_id: lessonId, mechanic_id: first.mechanic_id, source: 'schedule' }))
+  if (!reuse) after(() => trackEvent(me.user.id, 'session_started', { session_id: session.id, kind: 'lesson', lesson_id: lessonId, mechanic_id: first.mechanic_id, source: 'schedule' }))
   redirect(`/tutor/sessions/${session.id}/host`)
 }
 
@@ -180,12 +184,14 @@ export async function startTrialLesson(trialId: string, lessonId: string): Promi
   if (!(await mayStartLesson(me, lessonId))) return { ok: false, error: 'You can’t start this lesson.' }
   const { data: first } = await admin.from('lesson_activities').select('mechanic_id').eq('lesson_id', lessonId).order('position').limit(1).maybeSingle()
   if (!first) return { ok: false, error: 'This lesson has no activities yet.' }
-  const { data: session, error } = await admin.from('sessions').insert({
+  const reuse = await reuseOrCloseOpen(me.user.id, { lessonId }, admin)
+  const created = reuse ? null : await admin.from('sessions').insert({
     host_id: me.user.id, mechanic_id: first.mechanic_id, lesson_id: lessonId, current_activity_index: 0, status: 'waiting',
   }).select('id').single()
-  if (error || !session) return { ok: false, error: 'Could not start the lesson. Try again.' }
+  const session = reuse ? { id: reuse } : created?.data
+  if (!session) return { ok: false, error: 'Could not start the lesson. Try again.' }
   await admin.from('session_invites').upsert({ session_id: session.id, student_id: trial.student_id, invited_by: me.user.id }, { onConflict: 'session_id,student_id', ignoreDuplicates: true })
-  after(() => trackEvent(me.user.id, 'session_started', { session_id: session.id, kind: 'lesson', lesson_id: lessonId, mechanic_id: first.mechanic_id, source: 'trial' }))
+  if (!reuse) after(() => trackEvent(me.user.id, 'session_started', { session_id: session.id, kind: 'lesson', lesson_id: lessonId, mechanic_id: first.mechanic_id, source: 'trial' }))
   redirect(`/tutor/sessions/${session.id}/host`)
 }
 

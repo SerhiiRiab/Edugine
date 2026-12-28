@@ -28,6 +28,7 @@ import type { JigsawReadingState } from '@/lib/mechanics/jigsaw-reading/types'
 import type { PredictVerifyState } from '@/lib/mechanics/predict-verify/types'
 import { parsePredictVerifyDescription } from '@/lib/mechanics/predict-verify/types'
 import type { LessonBoardState } from '@/lib/mechanics/lesson-board/types'
+import { reuseOrCloseOpen } from '@/lib/live/open-sessions'
 
 // Silently delete this host's abandoned waiting/active sessions older than 2 hours.
 // Called before creating a new session so stale sessions don't accumulate.
@@ -99,6 +100,10 @@ export async function createLessonSession(lessonId: string) {
     throw new Error('Lesson has no activities')
   }
 
+  // This lesson is already open: back to it, no second session / invitation.
+  const reuse = await reuseOrCloseOpen(user.id, { lessonId })
+  if (reuse) redirect(`/tutor/sessions/${reuse}/host`)
+
   const { data: session, error } = await supabase
     .from('sessions')
     .insert({
@@ -158,6 +163,10 @@ export async function createSession(
     after(() => trackEvent(user.id, 'session_start_failed', { stage: 'create_activity_session', reason: 'set_not_found', set_id: contentSetId }))
     throw new Error('Content set not found')
   }
+
+  // Testing one activity never ends anything else.
+  const reuse = await reuseOrCloseOpen(user.id, { setId: contentSetId }, undefined, false)
+  if (reuse) redirect(`/tutor/sessions/${reuse}/host`)
 
   const config: Record<string, unknown> = { ...mechanicConfig }
   if (instructions) config.instructions = instructions
