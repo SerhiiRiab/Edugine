@@ -30,6 +30,22 @@ Cinematic realistic lifestyle photograph, like an authentic candid shot from a h
 Cinematic realistic lifestyle photograph, like an authentic candid shot from a high-end travel, lifestyle or editorial magazine, taken on 35mm by a professional photographer. Ultra-photorealistic, natural human appearance: realistic faces, skin texture, anatomy and body proportions. Natural daylight or soft golden-hour light (through windows if indoors), slightly cool neutral colour grading, balanced white balance, realistic skin tones, muted sophisticated colours, soft highlights and realistic shadows, subtle cinematic depth of field. Stylish, contemporary people with distinctive faces, hairstyles and outfits, in a lively, spontaneous moment with natural body language — not posing, not theatrical. One clean, believable location with realistic details and natural depth, no unnecessary clutter. No cartoon, illustration, 3D or CGI look, no plastic skin or beauty filters, no oversaturation or warm orange cast, no HDR or artificial sharpness, no distorted hands or faces, no AI artefacts, no readable text, no logos, no watermarks.
 ```
 
+## STYLE BLOCK — BOARD (інфографіка для Lesson Board, 2026-12-28)
+
+Інфографіка — це не фото: тут потрібен текст, тому стиль v7 до неї не застосовується.
+
+```
+Clean modern educational infographic for adult learners of English, like a premium slide from an editorial design studio. Flat vector design: soft rounded cards on a warm off-white background, deep navy text, one calm accent colour per card (teal, coral, amber, violet), simple thin line icons, generous white space, clear hierarchy: a large title, short card headings, example sentences in a highlighted strip with the key words in bold. Large, highly legible sans-serif typography. Use ONLY the text given below, spelled exactly as written, in English; no other words, no placeholder text, no gibberish letters. No photos, no people, no logos, no watermarks, no 3D, no clutter.
+```
+
+Далі: «Text on the image (exactly):» — заголовок, 2–5 карток (заголовок + 1–3 рядки), смуга з 3 прикладами з персонажів уроку, рядок «Watch out:» з типовою помилкою; до ~80 слів. Формат:
+
+```
+Format: wide 16:9 (1920×1080), readable on a shared screen in a video call; the title on top, the cards in a row or a 2×2 grid, the examples strip and the "Watch out" line at the bottom.
+```
+
+Перевірка: кожне слово збігається з промптом. Файли: `B01 Title (LEVEL).png` (друга картинка на ту саму дошку — `B02 …`), поруч з обкладинками `Title (LEVEL).png` і сценами `S01 Title (LEVEL).png`. Claude ставить їх через `PUT /api/lessons/<id>/image` з активністю дошки як `target`. Промпти B1: Word-документ «Lesson Board — промпти інфографіки, B1» (2026-12-28).
+
 ## Промпт-шаблон
 
 ```
