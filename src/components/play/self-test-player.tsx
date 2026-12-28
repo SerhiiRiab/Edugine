@@ -8,8 +8,8 @@ import { ChatView } from '@/lib/mechanics/complete-chat/chat-view'
 import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CheckCircle2, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react'
-import { recordItemResponse, advanceSelfTest, finishSelfTest, nextAdaptiveStep } from '@/lib/actions/self-test'
+import { CheckCircle2, ChevronDown, ChevronUp, FileText, ListChecks, Loader2, Pause } from 'lucide-react'
+import { recordItemResponse, advanceSelfTest, finishSelfTest, nextAdaptiveStep, openHomeworkActivity } from '@/lib/actions/self-test'
 import { finishHomework } from '@/lib/actions/homework'
 import type { AdaptiveStep } from '@/lib/self-test/adaptive'
 import type { ItemAnswer } from '@/lib/self-test/grading'
@@ -37,6 +37,10 @@ interface Props {
   answeredItemIds: string[]
   /** Homework (137): Finish saves the homework and opens its result page. */
   homeworkId?: string
+  /** Homework: the activities' names, for the «Вправи» menu. */
+  activityTitles?: string[]
+  /** Homework attempt (156; 1 = the first). */
+  attempt?: number
 }
 
 const NOOP_INPUT = {
@@ -80,32 +84,42 @@ function instructionFor(mechanicId: string, item: SelfTestItem | undefined): str
   return base
 }
 
-export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds, homeworkId }: Props) {
+export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds, homeworkId, activityTitles, attempt = 1 }: Props) {
   const router = useRouter()
-  const [index, setIndex] = useState(Math.min(Math.max(startIndex, 0), Math.max(activities.length - 1, 0)))
+  const isHomework = !!homeworkId
+  const startAt = Math.min(Math.max(startIndex, 0), Math.max(activities.length - 1, 0))
+  // Answered items (this page load and before). An activity's queue is fixed
+  // when it is opened, so its list never shifts while it is being played.
+  const [answered, setAnswered] = useState<Set<string>>(() => new Set(answeredItemIds))
+  const unansweredOf = (i: number, set: Set<string>) => {
+    const a = activities[i]
+    return a?.kind === 'items' ? a.items.filter(it => !set.has(it.id)) : []
+  }
+  const [index, setIndex] = useState(startAt)
+  const [queue, setQueue] = useState<SelfTestItem[]>(() => unansweredOf(startAt, new Set(answeredItemIds)))
   const [pos, setPos] = useState(0)
   const [done, setDone] = useState(activities.length === 0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [answeredNow, setAnsweredNow] = useState(0)
+  // Homework (owner, 2026-12-28): any activity in any order, a pause, finish early.
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [paused, setPaused] = useState(false)
+  /** Opened from the menu: show it even when it is already done (no auto-skip). */
+  const [picked, setPicked] = useState(false)
 
-  // Resume: items answered before this page load are dropped. Fixed at
-  // mount so an activity's list never shifts while it is being played.
-  const answeredAtMount = useRef(new Set(answeredItemIds))
-  const remaining = useMemo(
-    () => activities.map(a => a.kind === 'items' ? a.items.filter(i => !answeredAtMount.current.has(i.id)) : []),
-    [activities],
-  )
+  const playable = (a: SelfTestActivity) => a.kind === 'items' ? a.items.length > 0 : a.kind === 'content' ? a.texts.length > 0 : false
   const totalItems = useMemo(
     () => activities.reduce((n, a) => n + (a.kind === 'items' ? a.items.length : 0), 0),
     [activities],
   )
-  const answeredCount = Math.min(totalItems, answeredAtMount.current.size + answeredNow)
+  const answeredCount = useMemo(
+    () => activities.reduce((n, a) => n + (a.kind === 'items' ? a.items.filter(it => answered.has(it.id)).length : 0), 0),
+    [activities, answered],
+  )
+  const left = totalItems - answeredCount
 
   const activity = activities[index]
-  const isEmptyHere = !!activity && (activity.kind === 'skip'
-    || (activity.kind === 'items' && remaining[index].length === 0)
-    || (activity.kind === 'content' && activity.texts.length === 0))
+  const isEmptyHere = !!activity && (!playable(activity) || (activity.kind === 'items' && queue.length === 0))
 
   // A reading text stays above the questions that follow it.
   const context = useMemo<SelfTestText[] | null>(() => {
@@ -117,39 +131,67 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
     return null
   }, [activities, activity, index])
 
+  function enter(i: number, fromMenu = false) {
+    setIndex(i)
+    setQueue(unansweredOf(i, answered))
+    setPos(0)
+    setPicked(fromMenu)
+    setDone(false)
+  }
+
+  /** Something still to do there (unanswered items, or a text not passed yet). */
+  const hasWork = (i: number, after: boolean) => {
+    const a = activities[i]
+    if (!a || !playable(a)) return false
+    return a.kind === 'content' ? after : unansweredOf(i, answered).length > 0
+  }
+
   /** Move the server and the screen to the next activity that has something to do. */
   async function advance() {
     setBusy(true)
     setError('')
     let i = index
     while (true) {
-      if (i >= activities.length - 1) { setDone(true); break }
-      const res = await advanceSelfTest(sessionId, i + 1)
+      if (i >= activities.length - 1) { setDone(true); setPicked(false); break }
+      // Homework jumps straight there; the map test goes one step at a time.
+      let next = i + 1
+      if (isHomework) {
+        while (next < activities.length && !hasWork(next, true)) next++
+        if (next >= activities.length) { setDone(true); setPicked(false); break }
+      }
+      const res = isHomework ? await openHomeworkActivity(sessionId, next) : await advanceSelfTest(sessionId, next)
       if (!res.ok) {
         setError('Не вдалося перейти далі. Перевірте інтернет і спробуйте ще раз.')
-        setIndex(i)
+        enter(i)
         break
       }
-      i += 1
-      const a = activities[i]
-      const empty = a.kind === 'skip'
-        || (a.kind === 'items' && remaining[i].length === 0)
-        || (a.kind === 'content' && a.texts.length === 0)
-      if (!empty) { setIndex(i); setPos(0); break }
+      i = next
+      if (hasWork(i, true)) { enter(i); break }
     }
     setBusy(false)
+  }
+
+  async function openFromMenu(i: number) {
+    setMenuOpen(false)
+    if (i === index && !done) return
+    setBusy(true)
+    setError('')
+    const res = await openHomeworkActivity(sessionId, i)
+    setBusy(false)
+    if (!res.ok) { setError('Не вдалося відкрити вправу. Перевірте інтернет і спробуйте ще раз.'); return }
+    enter(i, true)
   }
 
   // Resuming on an activity with nothing left (or not playable): move on.
   const autoAdvanced = useRef(false)
   useEffect(() => {
-    if (!done && isEmptyHere && !autoAdvanced.current) {
+    if (!done && isEmptyHere && !picked && !autoAdvanced.current) {
       autoAdvanced.current = true
       void advance()
     }
     if (!isEmptyHere) autoAdvanced.current = false
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, isEmptyHere, index])
+  }, [done, isEmptyHere, index, picked])
 
   function save(itemId: string, answer: ItemAnswer) {
     // Fire and forget, one retry — the student is never blocked on the network.
@@ -159,17 +201,21 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
       .catch(e => console.error('[self-test] answer not saved', itemId, e))
   }
 
+  function markAnswered(ids: string[]) {
+    setAnswered(prev => { const n = new Set(prev); for (const id of ids) n.add(id); return n })
+  }
+
   function submit(item: SelfTestItem, answer: ItemAnswer) {
     save(item.id, answer)
-    setAnsweredNow(n => n + 1)
-    if (pos + 1 < remaining[index].length) setPos(pos + 1)
+    markAnswered([item.id])
+    if (pos + 1 < queue.length) setPos(pos + 1)
     else void advance()
   }
 
   /** Speed Match: the whole activity is one screen, every pair saved at once. */
   function submitAll(answers: Array<{ item: SelfTestItem; answer: ItemAnswer }>) {
     for (const a of answers) save(a.item.id, a.answer)
-    setAnsweredNow(n => n + answers.length)
+    markAnswered(answers.map(a => a.item.id))
     void advance()
   }
 
@@ -192,22 +238,83 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
     router.refresh()
   }
 
-  const item = activity?.kind === 'items' ? remaining[index][pos] : undefined
+  const item = activity?.kind === 'items' ? queue[pos] : undefined
   const percent = totalItems > 0 ? Math.round((answeredCount / totalItems) * 100) : 0
+  /** The activities a student can open from the menu, with their state. */
+  const menu = activities.map((a, i) => {
+    if (!playable(a)) return null
+    const name = activityTitles?.[i] ?? `Вправа ${i + 1}`
+    if (a.kind !== 'items') return { i, name, text: true, done: 0, total: 0 }
+    return { i, name, text: false, done: a.items.filter(it => answered.has(it.id)).length, total: a.items.length }
+  }).filter((m): m is NonNullable<typeof m> => m !== null)
+  const unfinished = menu.filter(m => !m.text && m.done < m.total)
 
   return (
     <main className="min-h-screen bg-slate-900 text-white flex flex-col">
       <header className="px-4 pt-3 pb-2 border-b border-slate-800 space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-semibold truncate">{title}</span>
-          {totalItems > 0 && <span className="text-xs text-slate-400 tabular-nums shrink-0">{answeredCount} / {totalItems}</span>}
+          <span className="font-semibold truncate">{title}{attempt > 1 && <span className="text-slate-400 font-normal"> · спроба {attempt}</span>}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            {totalItems > 0 && <span className="text-xs text-slate-400 tabular-nums">{answeredCount} / {totalItems}</span>}
+            {isHomework && (
+              <>
+                <button type="button" onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${menuOpen ? 'border-violet-400 bg-violet-500/20 text-violet-100' : 'border-slate-700 hover:bg-slate-800 text-slate-200'}`}>
+                  <ListChecks className="w-3.5 h-3.5" />Вправи
+                </button>
+                <button type="button" onClick={() => { setMenuOpen(false); setPaused(true) }} title="Пауза" aria-label="Пауза"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200">
+                  <Pause className="w-3.5 h-3.5" /><span className="hidden sm:inline">Пауза</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
         {totalItems > 0 && (
           <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
             <div className="h-full bg-violet-500 transition-all" style={{ width: `${percent}%` }} />
           </div>
         )}
+        {isHomework && menuOpen && (
+          <div className="rounded-2xl border border-slate-700 bg-slate-800/90 p-2 space-y-1 max-h-[60vh] overflow-y-auto">
+            {menu.map(m => {
+              const complete = !m.text && m.done >= m.total
+              const current = m.i === index && !done
+              return (
+                <button key={m.i} type="button" onClick={() => void openFromMenu(m.i)} disabled={busy}
+                  className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors disabled:opacity-60 ${current ? 'bg-violet-500/25 ring-1 ring-violet-400' : 'hover:bg-slate-700/70'}`}>
+                  <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${complete ? 'bg-emerald-500 text-white' : m.done > 0 ? 'bg-amber-400 text-slate-900' : 'bg-slate-700 text-slate-300'}`}>
+                    {complete ? '✓' : m.text ? <FileText className="w-3.5 h-3.5" /> : menu.filter(x => !x.text && x.i <= m.i).length}
+                  </span>
+                  <span className="flex-1 min-w-0 truncate">{m.name}</span>
+                  <span className="text-xs text-slate-400 tabular-nums shrink-0">
+                    {m.text ? 'текст' : complete ? 'зроблено' : m.done > 0 ? `${m.done} з ${m.total}` : `${m.total} завд.`}
+                  </span>
+                </button>
+              )
+            })}
+            <button type="button" onClick={() => { setMenuOpen(false); setDone(true); setPicked(false) }}
+              className="w-full mt-1 rounded-xl border border-slate-600 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-700/70">
+              Завершити домашнє…
+            </button>
+          </div>
+        )}
       </header>
+
+      {paused && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-slate-800 border border-slate-700 p-6 text-center space-y-4">
+            <Pause className="w-10 h-10 text-violet-300 inline" />
+            <h2 className="text-xl font-bold">Пауза</h2>
+            <p className="text-sm text-slate-300">Відповіді збережено. Поверніться будь-коли — продовжите з цього місця.</p>
+            <PrimaryButton onClick={() => setPaused(false)} busy={false}>Продовжити</PrimaryButton>
+            <button type="button" onClick={() => router.push('/student')}
+              className="w-full py-3 rounded-2xl font-semibold border border-slate-600 hover:bg-slate-700">
+              До кабінету
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 w-full max-w-2xl mx-auto px-4 py-6 flex flex-col gap-5">
         {error && <p className="text-sm text-red-300 bg-red-900/30 rounded-lg px-3 py-2">{error}</p>}
@@ -215,13 +322,35 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
         {done ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center space-y-5 w-full max-w-sm">
-              <CheckCircle2 className="w-12 h-12 text-emerald-400 inline" />
-              <h2 className="text-2xl font-bold">Усі завдання пройдено</h2>
-              <p className="text-slate-400 text-sm">{homeworkId ? 'Натисніть «Завершити домашнє»: побачите свій результат і правильні відповіді.' : 'Натисніть «Завершити тест», щоб зберегти результат.'}</p>
-              <PrimaryButton onClick={finish} busy={busy}>{homeworkId ? 'Завершити домашнє' : 'Завершити тест'}</PrimaryButton>
+              {isHomework && left > 0 ? (
+                <>
+                  <h2 className="text-2xl font-bold">{left === 1 ? 'Залишилося 1 завдання' : `Залишилося ${left} завдань`}</h2>
+                  <div className="space-y-2 text-left">
+                    {unfinished.map(m => (
+                      <button key={m.i} type="button" onClick={() => void openFromMenu(m.i)} disabled={busy}
+                        className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-700 hover:bg-slate-800 px-4 py-3 text-sm">
+                        <span className="truncate">{m.name}</span>
+                        <span className="text-violet-300 font-semibold shrink-0">{m.total - m.done} → </span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-slate-400 text-sm">Можна завершити й зараз: завдання без відповіді не зарахуються.</p>
+                  <button type="button" onClick={finish} disabled={busy}
+                    className="w-full py-3 rounded-2xl font-semibold border border-slate-600 hover:bg-slate-800 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+                    {busy && <Loader2 className="w-4 h-4 animate-spin" />}Завершити все одно
+                  </button>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-12 h-12 text-emerald-400 inline" />
+                  <h2 className="text-2xl font-bold">Усі завдання пройдено</h2>
+                  <p className="text-slate-400 text-sm">{homeworkId ? 'Натисніть «Завершити домашнє»: побачите свій результат і правильні відповіді.' : 'Натисніть «Завершити тест», щоб зберегти результат.'}</p>
+                  <PrimaryButton onClick={finish} busy={busy}>{homeworkId ? 'Завершити домашнє' : 'Завершити тест'}</PrimaryButton>
+                </>
+              )}
             </div>
           </div>
-        ) : !activity || isEmptyHere ? (
+        ) : !activity || (isEmptyHere && !picked) ? (
           <div className="flex-1 flex items-center justify-center">
             {busy ? <Loader2 className="w-6 h-6 animate-spin text-slate-500" /> : error && <PrimaryButton onClick={advance} busy={busy}>Спробувати ще раз</PrimaryButton>}
           </div>
@@ -232,14 +361,23 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
             </div>
             <PrimaryButton onClick={advance} busy={busy}>Далі →</PrimaryButton>
           </>
-        ) : item ? (
+        ) : isEmptyHere ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center space-y-4 w-full max-w-sm">
+              <CheckCircle2 className="w-10 h-10 text-emerald-400 inline" />
+              <h2 className="text-xl font-bold">{activityTitles?.[index] ?? 'Вправу'} зроблено</h2>
+              <p className="text-slate-400 text-sm">Відповіді й правильні варіанти побачите після завершення домашнього.</p>
+              <PrimaryButton onClick={advance} busy={busy}>Далі →</PrimaryButton>
+            </div>
+          </div>
+        ) : item && activity.kind === 'items' ? (
           <>
             {context && <ContextText key={index} texts={context} />}
             <p className="text-sm text-slate-400">{instructionFor(activity.mechanic_id, item)}</p>
             {activity.mechanic_id === 'speed_match' || activity.mechanic_id === 'listen_match' ? (
               <>
-                {activity.mechanic_id === 'listen_match' && <RecordingStrip items={remaining[index]} />}
-                <MatchCard key={index} items={remaining[index]} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll}
+                {activity.mechanic_id === 'listen_match' && <RecordingStrip items={queue} />}
+                <MatchCard key={index} items={queue} meanings={activity.meanings ?? []} busy={busy} onSubmit={submitAll}
                   mechanic={activity.mechanic_id === 'listen_match' ? 'listen_match' : 'speed_match'} />
               </>
             ) : (
@@ -250,7 +388,9 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
 
         {!done && (
           <p className="text-xs text-slate-500 text-center mt-auto pt-4">
-            Тут немає оцінок. Не знаєте — натисніть «Не знаю» або напишіть «?». Відповіді зберігаються одразу — можна закрити сторінку і продовжити пізніше.
+            {isHomework
+              ? 'Не знаєте — натисніть «Не знаю». Відповіді зберігаються одразу: «Пауза» — щоб вийти й продовжити пізніше, «Вправи» — щоб вибрати іншу.'
+              : 'Тут немає оцінок. Не знаєте — натисніть «Не знаю» або напишіть «?». Відповіді зберігаються одразу — можна закрити сторінку і продовжити пізніше.'}
           </p>
         )}
       </div>

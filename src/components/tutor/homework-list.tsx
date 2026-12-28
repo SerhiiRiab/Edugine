@@ -52,7 +52,14 @@ function Row({ h, canCancel, showBy }: { h: StaffHomework; canCancel: boolean; s
               <tr key={s.studentId}>
                 <td className="py-1.5 pr-3 text-slate-700">{s.name}</td>
                 <td className={`py-1.5 pr-3 ${STATE_STYLE[s.state]}`}>{HOMEWORK_STATE_LABELS[s.state]}{s.finishedAt && ` · ${fmt(s.finishedAt)}`}</td>
-                <td className="py-1.5 pr-3 tabular-nums text-slate-700">{s.score !== null ? `${s.score}% (${s.correct}/${s.total})` : ''}</td>
+                <td className="py-1.5 pr-3 tabular-nums text-slate-700">
+                  {s.score !== null ? `${s.score}% (${s.correct}/${s.total})` : ''}
+                  {s.attempts.length > 1 && (
+                    <span className="block text-xs text-slate-400">
+                      then {s.attempts.slice(1).map(a => a.state === 'done' ? `${a.score ?? 0}%` : '…').join(' → ')}
+                    </span>
+                  )}
+                </td>
                 <td className="py-1.5 text-right">{s.state === 'done' && <Link href={`/tutor/homework/${h.id}?student=${s.studentId}`} className="text-xs text-violet-700 hover:underline">Answers</Link>}</td>
               </tr>
             ))}

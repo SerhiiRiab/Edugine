@@ -255,6 +255,21 @@ export async function advanceSelfTest(sessionId: string, nextIndex: number): Pro
   return { ok: !error }
 }
 
+/** Homework only (owner, 2026-12-28): open any activity, in any order. */
+export async function openHomeworkActivity(sessionId: string, index: number): Promise<{ ok: boolean }> {
+  if (!Number.isInteger(index) || index < 0) return { ok: false }
+  const own = await ownActiveSession(sessionId)
+  if (!own) return { ok: false }
+  const { admin, session } = own
+  const { data: hw } = await admin.from('sessions').select('homework_id').eq('id', session.id).maybeSingle()
+  if (!hw?.homework_id) return { ok: false }
+  const { count } = await admin.from('lesson_activities').select('id', { count: 'exact', head: true }).eq('lesson_id', session.lesson_id)
+  if (count === null || index >= count) return { ok: false }
+  if (index === session.current_activity_index) return { ok: true }
+  const { error } = await admin.from('sessions').update({ current_activity_index: index }).eq('id', session.id)
+  return { ok: !error }
+}
+
 /**
  * The student pressed Finish. The session is kept (status 'finished') with
  * all its responses — cleanup jobs skip sessions that have a student_id.
