@@ -31,7 +31,12 @@ function storedNickname(sessionId: string, fallback: string): string {
 }
 
 /** Question index, score and the answer/finish side effects. */
-export function useIndividualQuiz<Item extends { id: string }>(props: IndividualQuizPanelProps<Item>) {
+export function useIndividualQuiz<Item extends { id: string }>(
+  props: IndividualQuizPanelProps<Item>,
+  /** manualNext: after an answer the result stays until the student presses
+   *  «Next» (`next()`), e.g. listening, where they need time to compare. */
+  options: { manualNext?: boolean } = {},
+) {
   const { sessionId, activityIndex, participantId, nickname, items, channelRef, isLesson, hostEnded, onComplete } = props
   const [currentIndex, setCurrentIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -117,14 +122,34 @@ export function useIndividualQuiz<Item extends { id: string }>(props: Individual
       }).then(undefined, () => {})
     }
 
-    setTimeout(() => {
-      const next = currentIndex + 1
-      if (next >= items.length) setTimeout(() => finishRef.current(), 300)
-      else { setLastResult(null); setCurrentIndex(next) }
-    }, 2000)
+    if (!options.manualNext) setTimeout(() => goNext(currentIndex), 2000)
   }
 
-  return { currentIndex, score, correctCount, lastResult, answer }
+  function goNext(from: number) {
+    const next = from + 1
+    if (next >= items.length) setTimeout(() => finishRef.current(), 300)
+    else { setLastResult(null); setCurrentIndex(next) }
+  }
+
+  /** Moves on after an answer (manualNext mode). */
+  function next() {
+    if (done.current || lastResult === null) return
+    goNext(currentIndex)
+  }
+
+  const isLast = currentIndex >= items.length - 1
+  return { currentIndex, score, correctCount, lastResult, answer, next, isLast }
+}
+
+/** «Next →» / «Finish» under the result, for manualNext quizzes; focused, so
+ *  Enter moves on too. */
+export function QuizNextButton({ onClick, isLast }: { onClick: () => void; isLast: boolean }) {
+  return (
+    <button type="button" autoFocus onClick={onClick}
+      className="w-full py-3.5 rounded-2xl font-bold text-sm bg-sky-600 hover:bg-sky-500 text-white">
+      {isLast ? 'Finish' : 'Next →'}
+    </button>
+  )
 }
 
 /** Activity strip, question counter and progress bar — as in Fill the Gap. */
