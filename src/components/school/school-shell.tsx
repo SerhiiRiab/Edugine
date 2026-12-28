@@ -1,5 +1,6 @@
 'use client'
 
+import { OpenLessonBar } from '@/components/tutor/open-lesson-bar'
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -185,7 +186,9 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
         </div>
       )}
       <main className="md:pl-60">
-        {bare ? children : <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">{children}</div>}
+        {bare
+          ? <><OpenLessonBar className="mx-auto max-w-6xl px-4 pt-4 md:px-8" />{children}</>
+          : <div className="mx-auto max-w-6xl px-4 py-8 md:px-8"><OpenLessonBar className="mb-6" />{children}</div>}
       </main>
     </div>
   )

@@ -1551,6 +1551,19 @@ the trial card (`#trial`) while there is no request.
   good; guests' (`student_id` NULL) for 90 days — `purge_old_guest_results()`,
   daily pg_cron job `purge-old-guest-results`.
 
+## Open lessons: back to them, no duplicates (owner, 2026-12-28)
+- A teacher who leaves the host page sees **«Lesson in progress: <title> ·
+  code · opened 14:05 — Return to lesson / End lesson»** on top of every
+  tutor / school cabinet page (`components/tutor/open-lesson-bar.tsx`,
+  re-read on each page change via `myOpenLessons`; hidden on the host page).
+- Starting a lesson that is already open (Launch, Schedule's Start, a trial)
+  goes back to it (invites topped up) instead of a second session; the
+  host's other open lessons **nobody joined** are ended first
+  (`reuseOrCloseOpen`, `lib/live/open-sessions.ts`). One with students is
+  never ended by a click elsewhere — the bar offers End. Testing one
+  activity (`createSession`) only reuses, never ends anything.
+- Students see only the newest invitation per teacher (`loadLiveInvites`).
+
 ## Live lesson for chosen students (107)
 - The host invites registered students from the live session's waiting
   room («Invite students», `components/tutor/session-invite-panel.tsx`;

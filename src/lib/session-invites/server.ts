@@ -91,6 +91,8 @@ export async function loadLiveInvites(studentId: string): Promise<LiveInvite[]> 
   const live = (data as unknown as Row[])
     .map(r => r.sessions)
     .filter((s): s is NonNullable<Row['sessions']> => !!s && ['waiting', 'active', 'paused'].includes(s.status))
+    // One teacher runs one lesson: their newest invitation only (rows come newest first).
+    .filter((s, i, all) => all.findIndex(x => x.host_id === s.host_id) === i)
   if (!live.length) return []
   const { data: hosts } = await admin.from('profiles').select('id, full_name').in('id', [...new Set(live.map(s => s.host_id))])
   const hostName = new Map((hosts ?? []).map(h => [h.id, (h.full_name as string | null) ?? null]))

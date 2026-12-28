@@ -1,5 +1,6 @@
 'use client'
 
+import { OpenLessonBar } from '@/components/tutor/open-lesson-bar'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -226,6 +227,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
         </div>
 
         <main>
+          <OpenLessonBar className="mx-auto max-w-6xl px-4 pt-4 md:px-8" />
           {children}
         </main>
       </div>
