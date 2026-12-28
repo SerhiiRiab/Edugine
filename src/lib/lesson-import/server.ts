@@ -16,7 +16,12 @@ import { validateLessonImport, validateSetEdit, summarizePlan, allowedModes, typ
 import { CONTENT_BLOCK_ID, primaryContentBlockItem } from '@/lib/mechanics/content-block/display-type'
 import { hashApiKey } from './keys'
 import { ITEM_IMAGE_MECHANICS, LESSON_IMAGE_BUCKET, SCENE_IMAGE_MECHANICS } from '@/lib/lesson-images'
+
+/** The bucket the board editor uploads inserted pictures to (public). */
+const BOARD_IMAGE_BUCKET = 'lesson-board-images'
 import { readImageRequest, type ImageKind } from './image'
+import { boardWithPicture, imageSize, readBoardMode, type BoardMode } from './board'
+import { isUsableLessonBoardSnapshot, type LessonBoardSnapshot } from '@/lib/mechanics/lesson-board/types'
 import { clipStarts } from '@/lib/mechanics/listen-quiz/core'
 import { keepWordAudio, readVocabulary, readVocabularyAfter } from '@/lib/lesson-vocabulary'
 import { validateTestAppend, type TestActivity } from './test-append'
@@ -665,6 +670,15 @@ export async function setLessonImage(owner: Owner, lessonId: string, body: unkno
     const act = acts.find(a => a.content_set_id === activity)
     if (!act) return { status: 400 as const, body: { ok: false as const, errors: [{ message: `${activity} is not an activity of this lesson.` }] } }
     if (req.target.item !== undefined) return setItemImage(owner, act, req.target.item, req.bytes, req.kind, dryRun)
+    if (act.mechanic_id === 'lesson_board') {
+      const b = (body ?? {}) as { board?: unknown; locked?: unknown }
+      const mode = readBoardMode(b.board)
+      if (typeof mode !== 'string') return { status: 400 as const, body: { ok: false as const, errors: [{ message: mode.error }] } }
+      if (b.locked !== undefined && typeof b.locked !== 'boolean') {
+        return { status: 400 as const, body: { ok: false as const, errors: [{ message: '"locked" must be true or false.' }] } }
+      }
+      return setBoardPicture(act.content_set_id, req.bytes, req.kind, mode, b.locked !== false, dryRun)
+    }
     if (!SCENE_IMAGE_MECHANICS.has(act.mechanic_id)) {
       return { status: 400 as const, body: { ok: false as const, errors: [{ message: `A scene image is only for ${[...SCENE_IMAGE_MECHANICS].join(', ')}.` }] } }
     }
@@ -684,6 +698,42 @@ export async function setLessonImage(owner: Owner, lessonId: string, body: unkno
     ? await admin.from('content_sets').update({ scene_image_url: url }).eq('id', setId).eq('owner_id', owner.id)
     : await admin.from('lessons').update({ cover_image_url: url }).eq('id', lessonId).eq('owner_id', owner.id)
   if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The image was uploaded but could not be saved.' }] } }
+  return { status: 200 as const, body: { ok: true as const, url, ...summary } }
+}
+
+/** A picture on the lesson's prepared Lesson Board (the scene every live
+ *  session starts from). Stored in the board bucket like the editor's own
+ *  uploads; the set's single item keeps the Excalidraw snapshot. */
+async function setBoardPicture(
+  setId: string, bytes: Uint8Array, kind: ImageKind, mode: BoardMode, locked: boolean, dryRun: boolean,
+) {
+  const bad = (status: 400 | 500, message: string) => ({ status, body: { ok: false as const, errors: [{ message }] } })
+  const size = imageSize(bytes, kind)
+  if (!size) return bad(400, 'Could not read the picture\'s size; send a normal WebP or JPEG.')
+  const admin = createAdminClient()
+  const { data: items } = await admin.from('content_items').select('id, data').eq('set_id', setId).order('position').limit(1)
+  const item = (items ?? [])[0] as { id: string; data: Record<string, unknown> } | undefined
+  const raw = item?.data?.snapshot
+  const current: LessonBoardSnapshot | null = isUsableLessonBoardSnapshot(raw) ? raw : null
+  const { data: rows } = await admin.from('lesson_activities').select('lessons(title)').eq('content_set_id', setId)
+  const usedIn = (rows ?? []).map(r => (r.lessons as unknown as { title: string } | null)?.title ?? '').filter(Boolean)
+  const summary = { target: 'board', board: mode, locked, width: size.width, height: size.height, kb: Math.round(bytes.length / 1024), type: kind.contentType, used_in: usedIn }
+  if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true, ...summary } }
+
+  const fileId = crypto.randomUUID().replace(/-/g, '')
+  const path = `${fileId}.${kind.ext}`
+  const bucket = admin.storage.from(BOARD_IMAGE_BUCKET)
+  const { error: upErr } = await bucket.upload(path, bytes, { contentType: kind.contentType, cacheControl: '31536000' })
+  if (upErr) return bad(500, `Upload failed: ${upErr.message}`)
+  const url = bucket.getPublicUrl(path).data.publicUrl
+  const snapshot = boardWithPicture(current, mode, {
+    fileId, elementId: crypto.randomUUID().replace(/-/g, '').slice(0, 20), url, mimeType: kind.contentType,
+    size, locked, now: Date.now(), seed: Math.floor(Math.random() * 2 ** 31),
+  })
+  const { error } = item
+    ? await admin.from('content_items').update({ data: { ...item.data, snapshot } }).eq('id', item.id)
+    : await admin.from('content_items').insert({ set_id: setId, position: 0, data: { snapshot } })
+  if (error) return bad(500, 'The picture was uploaded but the board could not be saved.')
   return { status: 200 as const, body: { ok: true as const, url, ...summary } }
 }
 
