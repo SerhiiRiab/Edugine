@@ -14,6 +14,7 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { SelfTestPlayer, AdaptiveTestPlayer } from '@/components/play/self-test-player'
 import { adaptiveStep, loadAdaptiveLesson } from '@/lib/self-test/adaptive'
 import { toSelfTestActivity, type SelfTestActivity } from '@/lib/self-test/safe-items'
+import { readRetake, retakePositions } from '@/lib/homework/attempts'
 import { matchToken } from '@/lib/self-test/match-token'
 import { isInvitedToSession } from '@/lib/session-invites/server'
 
@@ -343,8 +344,11 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
     )
   }
   // Homework (137): read on its own so /play works before 137.
-  const { data: hw } = await createAdminClient().from('sessions').select('homework_id').eq('id', session.id).maybeSingle()
+  const { data: hw } = await createAdminClient().from('sessions').select('homework_id, homework_attempt, config').eq('id', session.id).maybeSingle()
   const homeworkId = (hw?.homework_id as string | null | undefined) ?? null
+  // A retake (156) of only the activities with mistakes.
+  const retake = homeworkId ? readRetake(hw?.config) : null
+  const attempt = homeworkId ? ((hw?.homework_attempt as number | undefined) ?? 1) : 1
   if (session.status === 'finished' || !session.lesson_id) redirect(homeworkId ? `/student/homework/${homeworkId}` : '/student?test=done')
 
   // Service role, scoped to this session's lesson — the student owns the
@@ -379,21 +383,23 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
   const [{ data: lessonData }, { data: answered }] = await Promise.all([
     admin
       .from('lessons')
-      .select('id, title, lesson_activities(mechanic_id, position, content_sets(content_items(id, position, data)))')
+      .select('id, title, lesson_activities(mechanic_id, position, content_sets(title, content_items(id, position, data)))')
       .eq('id', session.lesson_id)
       .single(),
     admin.from('item_responses').select('item_id').eq('session_id', session.id),
   ])
   if (!lessonData) redirect('/student')
 
-  type Act = { mechanic_id: string; position: number; content_sets: { content_items: RawItem[] } | null }
-  const activities: SelfTestActivity[] = ((lessonData.lesson_activities ?? []) as unknown as Act[])
-    .sort((a, b) => a.position - b.position)
-    .map(act => toSelfTestActivity(
-      act.mechanic_id,
-      (act.content_sets?.content_items ?? []).sort((a, b) => a.position - b.position),
-      itemId => matchToken(session.id, itemId),
-    ))
+  type Act = { mechanic_id: string; position: number; content_sets: { title: string | null; content_items: RawItem[] } | null }
+  const acts = ((lessonData.lesson_activities ?? []) as unknown as Act[]).sort((a, b) => a.position - b.position)
+  const built: SelfTestActivity[] = acts.map(act => toSelfTestActivity(
+    act.mechanic_id,
+    (act.content_sets?.content_items ?? []).sort((a, b) => a.position - b.position),
+    itemId => matchToken(session.id, itemId),
+  ))
+  const keep = retake?.activities ? retakePositions(acts.map((a, i) => ({ position: a.position, kind: built[i].kind })), retake.activities) : null
+  const activities: SelfTestActivity[] = built.map((a, i) => keep && !keep.has(acts[i].position) ? { kind: 'skip', mechanic_id: a.mechanic_id } : a)
+  const activityTitles = acts.map((a, i) => a.content_sets?.title?.trim() || (built[i].kind === 'content' ? 'Текст' : `Вправа ${i + 1}`))
 
   return (
     <SelfTestPlayer
@@ -403,6 +409,8 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
       startIndex={session.current_activity_index ?? 0}
       answeredItemIds={(answered ?? []).map(r => r.item_id as string).filter(Boolean)}
       homeworkId={homeworkId ?? undefined}
+      activityTitles={homeworkId ? activityTitles : undefined}
+      attempt={attempt}
     />
   )
 }

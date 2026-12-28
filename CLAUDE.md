@@ -1050,6 +1050,24 @@ the trial card (`#trial`) while there is no request.
   tested). Staff see «Done N of M», each student's score and «Answers»
   (`/tutor/homework/<id>?student=…`). Group homework reaches the group's
   current members (students who left are hidden). Reminders (5в) not yet.
+- **Doing it (owner, 2026-12-28):** the player's «Вправи» menu opens any
+  activity in any order (`openHomeworkActivity`; answers stay as given
+  until the end), «Пауза» → «Продовжити» / «До кабінету», and «Завершити
+  домашнє…» works early («Залишилося N завдань», unanswered count as
+  wrong; activities never opened write no result). The map test stays
+  linear.
+- **Attempts (156):** after finishing, «Пройти все ще раз» / «Лише вправи
+  з помилками (N)» (`retakeHomework`) open a new session with
+  `sessions.homework_attempt` + `config.retake` `{ activities, after,
+  counted }` (`lib/homework/attempts.ts`, tested). **The first attempt is
+  the result** (lists, «Мої уроки», the score); every attempt shows next to
+  it (`AttemptSummary`, student page chips `?attempt=N`, staff «Attempt 2
+  · 90% · practice»). A retake writes `live_lesson_results` (so moves the
+  map) **only on another Kyiv day** than the previous attempt was finished
+  (`retakeCounts`); same day = practice. The review: a score per activity,
+  «Усі / Лише помилки», and «Перевірити тему новими завданнями» for coded
+  activities with mistakes (`topicChecksFor`: the student has a map, the
+  topic isn't firmly known, set D has items left → `startTopicCheck`).
 
 ## Listen & Type and recordings (plan stage 12a, 138)
 - `listen_type`: students hear a phrase and type it, or build it from tiles

@@ -5,6 +5,7 @@ import { loadMissedLessons } from '@/lib/live-results/attendance'
 import { studentNames } from '@/lib/student-groups/server'
 import { matchToken } from '@/lib/self-test/match-token'
 import type { ItemAnswer } from '@/lib/self-test/grading'
+import { attemptLabel, readRetake, type RetakeConfig } from './attempts'
 import { autoHomeworkToCreate, correctText, countsForScore, itemCountsForScore, givenText, homeworkState, promptText, scorePercent, type HomeworkState } from './core'
 
 // Homework (137). Service role; callers check who is asking.
@@ -52,34 +53,61 @@ export async function homeworkReaches(hw: { studentId: string | null; groupId: s
   return !!data
 }
 
-/** Scorable item count per lesson (the score's denominator). */
-async function lessonTotals(admin: Admin, lessonIds: string[]): Promise<Map<string, number>> {
-  const out = new Map<string, number>()
+/** Scorable item count per lesson and activity position (the score's denominator). */
+async function lessonTotals(admin: Admin, lessonIds: string[]): Promise<Map<string, Map<number, number>>> {
+  const out = new Map<string, Map<number, number>>()
   if (!lessonIds.length) return out
-  const { data } = await admin.from('lesson_activities').select('lesson_id, mechanic_id, content_sets(content_items(id, data))').in('lesson_id', lessonIds)
-  for (const a of (data ?? []) as unknown as { lesson_id: string; mechanic_id: string; content_sets: { content_items: { id: string; data: Record<string, unknown> }[] } | null }[]) {
+  const { data } = await admin.from('lesson_activities').select('lesson_id, position, mechanic_id, content_sets(content_items(id, data))').in('lesson_id', lessonIds)
+  for (const a of (data ?? []) as unknown as { lesson_id: string; position: number; mechanic_id: string; content_sets: { content_items: { id: string; data: Record<string, unknown> }[] } | null }[]) {
     const n = (a.content_sets?.content_items ?? []).filter(i => itemCountsForScore(a.mechanic_id, i.data)).length
-    if (n) out.set(a.lesson_id, (out.get(a.lesson_id) ?? 0) + n)
+    if (!n) continue
+    const m = out.get(a.lesson_id) ?? new Map<number, number>()
+    m.set(a.position, n)
+    out.set(a.lesson_id, m)
   }
   return out
+}
+
+function totalFor(perPosition: Map<number, number> | undefined, retake: RetakeConfig | null): number {
+  let n = 0
+  for (const [pos, c] of perPosition ?? []) if (!retake?.activities || retake.activities.includes(pos)) n += c
+  return n
+}
+
+/** One run of a homework (156: a student may do it again). */
+export interface AttemptSummary {
+  attempt: number
+  label: string
+  state: HomeworkState
+  correct: number
+  total: number
+  score: number | null
+  finishedAt: string | null
+  /** A retake: did it move the map? (null = the first attempt, or not finished) */
+  counted: boolean | null
 }
 
 export interface StudentProgress {
   studentId: string
   name: string
+  /** The first attempt: the result. */
   state: HomeworkState
   score: number | null
   correct: number
   total: number
   finishedAt: string | null
+  /** Every attempt, first first. */
+  attempts: AttemptSummary[]
 }
 
-/** Sessions of these homeworks → state and score per (homework, student). */
+type SessionRun = { id: string; homework_id: string; student_id: string; status: string; finished_at: string | null; homework_attempt: number; config: unknown }
+
+/** Sessions of these homeworks → state and score per (homework, student), with every attempt. */
 async function progressFor(admin: Admin, rows: HomeworkRow[]): Promise<Map<string, Omit<StudentProgress, 'name'>>> {
   const out = new Map<string, Omit<StudentProgress, 'name'>>()
   if (!rows.length) return out
-  const { data: sessions } = await admin.from('sessions').select('id, homework_id, student_id, status, finished_at').in('homework_id', rows.map(r => r.id))
-  const list = (sessions ?? []) as { id: string; homework_id: string; student_id: string; status: string; finished_at: string | null }[]
+  const { data: sessions } = await admin.from('sessions').select('id, homework_id, student_id, status, finished_at, homework_attempt, config').in('homework_id', rows.map(r => r.id))
+  const list = ((sessions ?? []) as SessionRun[]).sort((a, b) => a.homework_attempt - b.homework_attempt)
   const totals = await lessonTotals(admin, [...new Set(rows.map(r => r.lessonId))])
   const lessonOf = new Map(rows.map(r => [r.id, r.lessonId]))
   const correctBy = new Map<string, number>()
@@ -88,14 +116,19 @@ async function progressFor(admin: Admin, rows: HomeworkRow[]): Promise<Map<strin
     for (const r of resp ?? []) correctBy.set(r.session_id as string, (correctBy.get(r.session_id as string) ?? 0) + 1)
   }
   for (const s of list) {
-    const total = totals.get(lessonOf.get(s.homework_id) ?? '') ?? 0
+    const key = `${s.homework_id}:${s.student_id}`
+    const retake = readRetake(s.config)
+    const total = totalFor(totals.get(lessonOf.get(s.homework_id) ?? ''), retake)
     const correct = correctBy.get(s.id) ?? 0
     const state = homeworkState(s)
-    out.set(`${s.homework_id}:${s.student_id}`, {
-      studentId: s.student_id, state, correct, total,
-      score: state === 'done' ? scorePercent(correct, total) : null,
-      finishedAt: s.finished_at,
-    })
+    const run: AttemptSummary = {
+      attempt: s.homework_attempt, label: attemptLabel(s.homework_attempt, retake), state, correct, total,
+      score: state === 'done' ? scorePercent(correct, total) : null, finishedAt: s.finished_at,
+      counted: s.homework_attempt > 1 && state === 'done' ? retake?.counted ?? null : null,
+    }
+    const had = out.get(key)
+    if (had) { had.attempts.push(run); continue }
+    out.set(key, { studentId: s.student_id, state, correct, total, score: run.score, finishedAt: s.finished_at, attempts: [run] })
   }
   return out
 }
@@ -160,7 +193,7 @@ export async function loadStaffHomework(opts: { createdBy?: string; studentId?: 
       by: r.createdBy ? (people.get(r.createdBy)?.name ?? '—') : '—',
       students: shown.map(id => ({
         name: people.get(id)?.name ?? 'Student',
-        ...(progress.get(`${r.id}:${id}`) ?? { studentId: id, state: 'new' as const, score: null, correct: 0, total: 0, finishedAt: null }),
+        ...(progress.get(`${r.id}:${id}`) ?? { studentId: id, state: 'new' as const, score: null, correct: 0, total: 0, finishedAt: null, attempts: [] }),
       })).sort((a, b) => a.name.localeCompare(b.name)),
     }
   })
@@ -214,42 +247,87 @@ export async function loadMyHomework(studentId: string): Promise<MyHomework[] | 
 }
 
 export interface ReviewItem { prompt: string; given: string; correct: string; ok: boolean | null }
-export interface ReviewActivity { title: string; items: ReviewItem[] }
+export interface ReviewActivity {
+  title: string
+  position: number
+  items: ReviewItem[]
+  correct: number
+  /** The map topic this activity trains (its set's map code → topic), if any. */
+  cluster: string | null
+}
 
-/** The finished homework, item by item (student after finishing, staff). */
-export async function loadHomeworkReview(homeworkId: string, studentId: string): Promise<{ state: HomeworkState; correct: number; total: number; activities: ReviewActivity[] } | null> {
+export interface HomeworkReviewData {
+  /** The attempt shown. */
+  attempt: number
+  state: HomeworkState
+  correct: number
+  total: number
+  activities: ReviewActivity[]
+  /** Every attempt, first first. */
+  attempts: AttemptSummary[]
+}
+
+/**
+ * A homework item by item (student after finishing, staff): `attempt` picks
+ * the run (default: the latest finished one, else the latest).
+ */
+export async function loadHomeworkReview(homeworkId: string, studentId: string, attempt?: number): Promise<HomeworkReviewData | null> {
   const admin = createAdminClient()
-  const { data: session } = await admin.from('sessions').select('id, status, lesson_id').eq('homework_id', homeworkId).eq('student_id', studentId).maybeSingle()
-  if (!session) return { state: 'new', correct: 0, total: 0, activities: [] }
+  const hw = await loadHomework(homeworkId)
+  if (!hw) return null
+  const attempts = (await progressFor(admin, [hw])).get(`${homeworkId}:${studentId}`)?.attempts ?? []
+  const { data: runs } = await admin.from('sessions').select('id, status, lesson_id, homework_attempt, config')
+    .eq('homework_id', homeworkId).eq('student_id', studentId).order('homework_attempt', { ascending: false })
+  const list = (runs ?? []) as { id: string; status: string; lesson_id: string; homework_attempt: number; config: unknown }[]
+  const session = (attempt ? list.find(r => r.homework_attempt === attempt) : undefined)
+    ?? list.find(r => r.status === 'finished') ?? list[0]
+  if (!session) return { attempt: 1, state: 'new', correct: 0, total: 0, activities: [], attempts }
   const state = homeworkState(session)
+  const retake = readRetake(session.config)
   const [{ data: acts }, { data: resp }] = await Promise.all([
-    admin.from('lesson_activities').select('mechanic_id, position, content_sets(title, content_items(id, position, data))').eq('lesson_id', session.lesson_id).order('position'),
+    admin.from('lesson_activities').select('mechanic_id, position, content_set_id, content_sets(title, content_items(id, position, data))').eq('lesson_id', session.lesson_id).order('position'),
     admin.from('item_responses').select('item_id, answer_raw, auto_correct').eq('session_id', session.id),
   ])
+  type A = { mechanic_id: string; position: number; content_set_id: string | null; content_sets: { title: string | null; content_items: { id: string; position: number; data: Record<string, unknown> }[] } | null }
+  const shown = ((acts ?? []) as unknown as A[]).filter(a => countsForScore(a.mechanic_id) && (!retake?.activities || retake.activities.includes(a.position)))
+  const clusterOf = await activityClusters(admin, shown.map(a => a.content_set_id).filter((x): x is string => !!x))
   const byItem = new Map((resp ?? []).map(r => [r.item_id as string, r]))
   let correct = 0
   let total = 0
   const activities: ReviewActivity[] = []
-  type A = { mechanic_id: string; position: number; content_sets: { title: string | null; content_items: { id: string; position: number; data: Record<string, unknown> }[] } | null }
-  for (const a of (acts ?? []) as unknown as A[]) {
-    if (!countsForScore(a.mechanic_id)) continue
+  for (const a of shown) {
     const items = [...(a.content_sets?.content_items ?? [])].filter(i => itemCountsForScore(a.mechanic_id, i.data)).sort((x, y) => x.position - y.position)
+    if (!items.length) continue
     // Speed Match: the chosen meaning is an opaque token → map it back.
     const meaningOf = new Map(a.mechanic_id === 'speed_match' || a.mechanic_id === 'listen_match'
-      ? items.map(i => [matchToken(session.id as string, i.id), a.mechanic_id === 'listen_match' ? matchTarget(i.data) : String(i.data.back ?? '')])
+      ? items.map(i => [matchToken(session.id, i.id), a.mechanic_id === 'listen_match' ? matchTarget(i.data) : String(i.data.back ?? '')])
       : [])
+    let right = 0
     const out: ReviewItem[] = items.map(i => {
       const r = byItem.get(i.id)
       const answer = (r?.answer_raw ?? null) as ItemAnswer | null
       const ok = (r?.auto_correct ?? null) as boolean | null
       total++
-      if (ok === true) correct++
+      if (ok === true) { correct++; right++ }
       const chosen = (answer?.mechanic === 'speed_match' || answer?.mechanic === 'listen_match') && answer.choice ? meaningOf.get(answer.choice) ?? null : null
       return { prompt: promptText(a.mechanic_id, i.data), given: r ? givenText(answer, i.data, chosen) : '—', correct: correctText(a.mechanic_id, i.data), ok }
     })
-    activities.push({ title: a.content_sets?.title || `Вправа ${a.position + 1}`, items: out })
+    activities.push({ title: a.content_sets?.title || `Вправа ${a.position + 1}`, position: a.position, items: out, correct: right, cluster: a.content_set_id ? clusterOf.get(a.content_set_id) ?? null : null })
   }
-  return { state, correct, total, activities }
+  return { attempt: session.homework_attempt, state, correct, total, activities, attempts }
+}
+
+/** Set → the map topic of its activity code (127; a skill code → its topic). Quiet before 127. */
+async function activityClusters(admin: Admin, setIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (!setIds.length) return out
+  const { data, error } = await admin.from('set_map_codes').select('set_id, code').in('set_id', setIds)
+  if (error || !data?.length) return out
+  const codes = [...new Set(data.map(r => r.code as string))]
+  const { data: nodes } = await admin.from('map_nodes').select('code, cluster_code').in('code', codes)
+  const clusterOfNode = new Map((nodes ?? []).map(n => [n.code as string, n.cluster_code as string]))
+  for (const r of data) out.set(r.set_id as string, clusterOfNode.get(r.code as string) ?? (r.code as string))
+  return out
 }
 
 /** The homework lesson of each of these lessons (144), for «Мої уроки». */
