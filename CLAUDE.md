@@ -488,13 +488,13 @@ the trial card (`#trial`) while there is no request.
   cover or a simulation scene image as base64 WebP / JPEG ≤ 380 KB, stored in
   `lesson-images` under the owner's folder like the editor's upload. The
   owner's photos for lessons are in their Google Drive folder «фото до
-  уроків» (files named `Title (LEVEL).png`, scenes `S01 …`): Claude
+  уроків» (files named `Title LEVEL.png`, scenes `S01 …`): Claude
   downloads, compresses (covers 1280 px, scenes 1920 px, WebP q75) and sets them.
   **Lesson Board pictures (2026-12-28):** the same `PUT …/image` with the
   board activity as `target` puts a picture on the prepared board
   (`"board": "replace" | "add"`, `"locked"`; pure `lib/lesson-import/board.ts`,
-  tested; bucket `lesson-board-images`). Drive names: `B01 Title (LEVEL).png`
-  (`B02` = a second picture on that board).
+  tested; bucket `lesson-board-images`). Drive names: `B01 Title LEVEL.png`
+  (`B02` = a second picture on that board). **File names have no punctuation** (owner, 2026-12-28): the title with commas, colons, ?, !, quotes, dashes and brackets removed, then the level — `Hotel Check In This Isnt the Room I Booked A2.png`; match a file to a lesson by the title with punctuation stripped (older files may still carry `(LEVEL)`).
   **Programs (2026-12-26):** `GET` / `POST /api/programs`, `GET` / `PUT
   /api/programs/<id>` (modules in order with their lessons; PUT replaces
   the structure given, parts left out kept) — Claude adds every new school

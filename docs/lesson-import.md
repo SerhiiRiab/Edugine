@@ -263,9 +263,9 @@ The picture is stored in the `lesson-board-images` bucket (like the board
 editor's own uploads) and placed at most 1600 units wide; the board zooms
 to fit when it opens. Every lesson using that board set changes (`used_in`).
 `"dry_run": true` checks it (size, type, the board) and writes nothing.
-File names in the owner's Drive folder: `B01 Title (LEVEL).png` (a second
-picture for the same board: `B02 …`), next to covers `Title (LEVEL).png`
-and scenes `S01 Title (LEVEL).png`.
+File names in the owner's Drive folder: `B01 Title LEVEL.png` (a second
+picture for the same board: `B02 …`), next to covers `Title LEVEL.png`
+and scenes `S01 Title LEVEL.png`.
 
 ```bash
 curl -H "Authorization: Bearer egk_…" https://www.edugine.app/api/lessons/<id> > lesson.json
