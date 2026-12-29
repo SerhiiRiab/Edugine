@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { StaffShell } from '@/components/school/staff-shell'
+import { ENGLOBAL_ICONS } from '@/components/brand/englobal-mark'
 
 export const metadata: Metadata = {
+  icons: ENGLOBAL_ICONS,
   title: 'School — Edugine',
   robots: { index: false, follow: false },
 }

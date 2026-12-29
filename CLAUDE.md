@@ -161,7 +161,7 @@ import text, a self-test, items for the bank — not only to the platform code.
 
 ## Public pages (landing, public lessons, lesson pages, blog, Teaching Lab)
 - One header everywhere: `components/marketing/site-header.tsx` (`SiteHeader`:
-  logo `EdugineMark`, or `EnGlobalMark` for the school brand, «For teachers», Public Lessons, Blog, Teaching Lab);
+  logo `EdugineMark`, or the `EnGlobalWordmark` alone for the school brand, «For teachers», Public Lessons, Blog, Teaching Lab);
   one sign-up label: `SIGNUP_CTA` («Sign up free», `lib/copy/positioning.ts`).
 - Lesson pages (`/lessons/<slug>`, share links) hide answers from everyone
   but the owner (`hideAnswers` in `components/lessons/mechanic-preview`,
@@ -408,21 +408,26 @@ mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,
 the top-right one yellow; the old gradient «E» is no longer used there). Site-wide default title/description
 in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
 online tutors».
-Two marks (owner, 2026-12-29): **EnGlobal is the school, Edugine is the
-platform.** `EnGlobalMark` (`components/brand/englobal-mark.tsx`,
-`public/englobal-mark.png`, the school's own logo; `tile` puts it on a
-white tile for dark or coloured backgrounds) is next to the «EnGlobal»
-wordmark: `SiteHeader` when `brand` is `SCHOOL_NAME` (the student
-landing), `/start`, `/start/login`, `/start/invite`, `/test/<slug>`, the
-student cabinet header and the school cabinet. `EdugineMark`
-(`components/brand/edugine-mark.tsx`, `tone` light / dark) stays on
-platform pages: `/teachers` and other «Edugine» headers, the tutor cabinet,
-`/play`, `/invite`, auth pages, 404, the tutor welcome screen, favicon and
-`apple-touch-icon.png`. Next to `EnGlobalMark` the wordmark is
-`EnGlobalWordmark` (`tone` dark / light: grey or white letters, blue «G»;
-`public/englobal-wordmark*.png`, cut from the logo without the «Modern
-training technologies» line). The old graduation cap and gradient «E» are gone
-(`edugine-mark.svg` / `edugine-lockup-dark.svg` unused).
+Two brands (owner, 2026-12-29): **EnGlobal is the school, Edugine is the
+platform.** On the pages students see, the header is the EnGlobal wordmark
+alone: `EnGlobalWordmark` (`components/brand/englobal-mark.tsx`, `tone`
+dark / light: grey or white letters with a blue «G», from the logo without
+the «Modern training technologies» line) in `SiteHeader` when `brand` is
+`SCHOOL_NAME` (student landing), `/start`, `/start/login`, `/start/invite`,
+`/test/<slug>`, the student cabinet and the school cabinet. The school
+mark is `EnGlobalMark`: «EnG» on a rounded tile (`variant` 'ink' = main,
+dark grey tile, light blue «G», `public/englobal-mark.svg`; 'blue' = logo
+blue tile, dark grey «G», `englobal-mark-blue.svg`; PNGs
+`englobal-mark-512.png` / `englobal-mark-blue-512.png` for use elsewhere).
+It is the tab / home-screen icon of those pages (`ENGLOBAL_ICONS` in their
+`metadata.icons`), not a header logo; the old petal logo is not used.
+`EdugineMark` (`components/brand/edugine-mark.tsx`, `tone` light / dark)
+stays on platform pages: `/teachers` and other «Edugine» headers, the tutor
+cabinet, `/play`, `/invite`, auth pages, 404, the tutor welcome screen,
+and the site favicon (`public/favicon.ico`, `apple-touch-icon.png`; no
+`app/favicon.ico`, so a page's own icons win). The old graduation cap and
+gradient «E» are gone (`edugine-mark.svg` / `edugine-lockup-dark.svg`
+unused).
 
 **Student path (plan stage 1, 2026-12-19):** the landing page's student
 door (signed-out visitors only) → `/start` → goals

@@ -10,6 +10,7 @@ import { SiteHeader } from '@/components/marketing/site-header'
 import { LandingPhoto, hasLandingPhoto } from '@/components/marketing/landing-photo'
 import { Door, SimulationGrid } from '@/components/marketing/landing-parts'
 import { SCHOOL_NAME } from '@/lib/copy/positioning'
+import { ENGLOBAL_ICONS } from '@/components/brand/englobal-mark'
 
 // What a shared link shows (Telegram, Viber, Facebook…): Ukrainian, for students.
 const TITLE = `${SCHOOL_NAME} — англійська за картою знань`
@@ -17,6 +18,7 @@ const DESCRIPTION = 'Живі уроки англійської з виклад�
 const OG_IMAGE = { url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: TITLE }
 
 export const metadata: Metadata = {
+  icons: ENGLOBAL_ICONS,
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: 'https://www.edugine.app' },
