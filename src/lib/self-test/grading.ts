@@ -196,7 +196,7 @@ export function findTheMistakeWords(incorrect: string): string[] {
 export const RECORDED_MECHANICS = new Set([
   'fill_the_gap', 'word_choice', 'correct_the_mistake',
   'sentence_builder', 'find_the_mistake', 'speed_match', 'true_false',
-  'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
+  'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match',
 ])
 
 /**
@@ -212,6 +212,7 @@ export const EVIDENCE_KIND: Record<string, 'production' | 'recognition'> = {
   translate_it: 'production',
   label_it: 'recognition',
   complete_chat: 'recognition',
+  dialogue_path: 'recognition',
   odd_one_out: 'recognition',
   word_formation: 'production',
   rephrase: 'production',
@@ -237,6 +238,8 @@ export type ItemAnswer =
   | { mechanic: 'label_it'; text: string }
   /** Picked reply: its stored index; written reply: text (choice null). */
   | { mechanic: 'complete_chat'; choice: number | null; text?: string }
+  /** The index of the chosen reply in data.choices. */
+  | { mechanic: 'dialogue_path'; choice: number | null }
   /** Stored index of the word tapped. */
   | { mechanic: 'odd_one_out'; choice: number | null }
   | { mechanic: 'word_formation' | 'rephrase'; text: string }
@@ -263,6 +266,8 @@ export function isSkippedAnswer(answer: ItemAnswer): boolean {
       return isSkipText(answer.text)
     case 'complete_chat':
       return answer.choice === null && isSkipText(answer.text ?? '')
+    case 'dialogue_path':
+      return answer.choice === null
     case 'odd_one_out':
       return answer.choice === null
     case 'word_formation':
@@ -304,6 +309,10 @@ export function gradeItemAnswer(
     case 'translate_it':
     case 'label_it':
       return isListenTypeCorrect(answer.text, String(data.text ?? ''))
+    case 'dialogue_path': {
+      const c = Array.isArray(data.choices) ? (data.choices as Array<{ quality?: string }>) : []
+      return answer.choice !== null && c[answer.choice]?.quality === 'best'
+    }
     case 'complete_chat':
       return Array.isArray(data.options)
         ? answer.choice !== null && answer.choice === data.correctIndex

@@ -23,6 +23,7 @@ export const PRACTICE_KIND: Readonly<Record<string, PracticeKind>> = {
   translate_it: 'production',
   label_it: 'recognition',
   complete_chat: 'recognition',
+  dialogue_path: 'recognition',
   odd_one_out: 'recognition',
   word_formation: 'production',
   rephrase: 'production',

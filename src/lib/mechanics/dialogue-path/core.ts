@@ -15,13 +15,13 @@ export function validateDialoguePathItem(data: unknown): data is DialoguePathIte
   const d = data as Record<string, unknown>
   if (d.key !== undefined && !(typeof d.key === 'string' && KEY.test(d.key))) return false
   if (isEnding(d)) return TONES.includes(d.ending) && str(d.title, 80) && str(d.line, 400)
-  if (!str(d.speaker, 40) || !str(d.line, 400) || !opt(d.scene, 300) || !opt(d.tip, 300)) return false
+  if (!str(d.speaker, 40) || !str(d.line, 400) || !opt(d.scene, 300) || !opt(d.tip, 300) || !opt(d.audio_url, 500)) return false
   const c = d.choices
   if (!Array.isArray(c) || c.length < 2 || c.length > 4) return false
   const ok = c.every(x => {
     if (typeof x !== 'object' || x === null) return false
     const ch = x as Record<string, unknown>
-    return str(ch.text, 200) && QUALITIES.includes(ch.quality as ReplyQuality) && opt(ch.reaction, 300)
+    return str(ch.text, 200) && QUALITIES.includes(ch.quality as ReplyQuality) && opt(ch.reaction, 300) && opt(ch.audio_url, 500)
       && (ch.go === undefined || (typeof ch.go === 'string' && KEY.test(ch.go)))
   })
   return ok && c.some(x => (x as DialogueChoice).quality === 'best')
@@ -166,4 +166,22 @@ export function readDialoguePath(datas: unknown[]): DialoguePathItem[] {
 /** For the live pages' item mapping: the item if it is a Dialogue Path step / ending. */
 export function dialogueOf(data: unknown): DialoguePathItem | undefined {
   return validateDialoguePathItem(data) ? data : undefined
+}
+
+/** Keep recordings when an item is re-parsed from its line (the editor): the
+ *  step's audio if the line is unchanged, a reply's if its reaction is. */
+export function keepDialogueAudio(prev: DialoguePathItem | null | undefined, next: DialoguePathItem): DialoguePathItem {
+  if (!prev || isEnding(prev) || isEnding(next)) return next
+  const out: DialogueStep = { ...next, choices: next.choices.map(c => {
+    const old = prev.choices.find(o => o.audio_url && o.reaction === c.reaction && c.reaction)
+    return old ? { ...c, audio_url: old.audio_url } : c
+  }) }
+  if (prev.audio_url && prev.line === next.line && prev.speaker === next.speaker) out.audio_url = prev.audio_url
+  return out
+}
+
+/** The best reply's index (grading); -1 if none. */
+export function bestIndex(data: Record<string, unknown>): number {
+  const c = Array.isArray(data.choices) ? (data.choices as DialogueChoice[]) : []
+  return c.findIndex(x => x?.quality === 'best')
 }

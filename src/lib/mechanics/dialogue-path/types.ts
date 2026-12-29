@@ -13,6 +13,8 @@ export interface DialogueChoice {
   reaction?: string
   /** Jump to a later item by its key (a step or an ending); default: the next step. */
   go?: string
+  /** The reaction's recording (lesson-audio; PUT …/audio with item + choice). */
+  audio_url?: string
 }
 
 export interface DialogueStep {
@@ -24,6 +26,8 @@ export interface DialogueStep {
   choices: DialogueChoice[]
   /** Why the best reply works — shown after the student answers. */
   tip?: string
+  /** The speaker's line as a recording (lesson-audio; PUT …/audio with item). */
+  audio_url?: string
 }
 
 export interface DialogueEnding {

@@ -1,5 +1,9 @@
 import { matchTarget } from '@/lib/mechanics/listen-match/core'
 import { readChat } from '@/lib/mechanics/complete-chat/core'
+import { bestIndex, isEnding } from '@/lib/mechanics/dialogue-path/core'
+
+const choicesOf = (data: Record<string, unknown>) =>
+  Array.isArray(data.choices) ? (data.choices as Array<{ text?: string }>) : []
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 // Homework (stage 5, 137; user stories У7 / В8). Pure rules, tested.
 // A tutor assigns a lesson to a student or a group; each student does it
@@ -56,6 +60,7 @@ export function countsForScore(mechanicId: string): boolean {
  *  its recording (the self-paced player leaves the others out). */
 export function itemCountsForScore(mechanicId: string, data: Record<string, unknown> | null | undefined): boolean {
   if (!countsForScore(mechanicId)) return false
+  if (mechanicId === 'dialogue_path') return !isEnding(data)
   return !['listen_type', 'listen_quiz', 'listen_choose', 'listen_match'].includes(mechanicId) || isLessonAudioUrl(data?.audio_url)
 }
 
@@ -87,6 +92,8 @@ export function promptText(mechanicId: string, data: Record<string, unknown>): s
       return `${String(data.sentence ?? '').replace('___', '…')} (${String(data.base ?? '')})`
     case 'rephrase':
       return `${String(data.original ?? '')} → ${String(data.sentence ?? '').replace('___', '…')} (${String(data.keyword ?? '')})`
+    case 'dialogue_path':
+      return `${String(data.speaker ?? '')}: ${String(data.line ?? '')}`
     case 'complete_chat': {
       const chat = readChat(data.chat)
       const last = chat[chat.length - 1]
@@ -127,6 +134,8 @@ export function correctText(mechanicId: string, data: Record<string, unknown>): 
     case 'word_formation':
     case 'rephrase':
       return displayAnswer(String(data.answer ?? ''))
+    case 'dialogue_path':
+      return String(choicesOf(data)[bestIndex(data)]?.text ?? '')
     case 'complete_chat':
       return Array.isArray(data.options)
         ? String(data.options[Number(data.correctIndex)] ?? '')
@@ -169,6 +178,8 @@ export function givenText(answer: ItemAnswer | null, data: Record<string, unknow
     case 'word_formation':
     case 'rephrase':
       return answer.text.trim() || '—'
+    case 'dialogue_path':
+      return answer.choice === null ? '—' : String(choicesOf(data)[answer.choice]?.text ?? '—')
     case 'complete_chat':
       return answer.choice !== null
         ? String((Array.isArray(data.options) ? data.options : [])[answer.choice] ?? '—')
