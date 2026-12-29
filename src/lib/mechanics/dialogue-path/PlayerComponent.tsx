@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Flag, Lightbulb, MapPin } from 'lucide-react'
 import { playAnswer } from '@/lib/sound/feedback'
+import { AudioPlayButton } from '@/components/play/audio-play-button'
+import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { createClient } from '@/lib/supabase/client'
 import { shuffled, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
@@ -74,6 +76,16 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
   useEffect(() => { if (hostEnded) finishRef.current() }, [hostEnded])
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [history.length, showReaction, ending, at])
+
+  // The reaction's recording plays by itself when the reaction appears.
+  useEffect(() => {
+    if (!showReaction || picked === null || !step) return
+    const url = step.choices[picked]?.audio_url
+    if (!isLessonAudioUrl(url)) return
+    const a = new Audio(url)
+    a.play().catch(() => {})
+    return () => { a.pause() }
+  }, [showReaction, picked, step])
 
   function choose(ci: number) {
     if (!step || picked !== null || done.current) return
@@ -169,6 +181,7 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
         {step && picked === null && (
           <motion.div key={at} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <StepHead step={step} />
+            {isLessonAudioUrl(step.audio_url) && <AudioPlayButton key={at} url={step.audio_url!} autoPlay />}
             <div className="space-y-2 pt-1">
               {order.map(ci => (
                 <button key={ci} type="button" onClick={() => choose(ci)}
