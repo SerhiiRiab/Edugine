@@ -110,13 +110,15 @@ Map codes попередні, уточнюються під час написа�
 нові вузли (міграція 161, див. нижче).
 
 ### Module 1: Companies
+
+Програма на платформі: «BizConnect Pro: A2» (`19e14471-8fbb-41f0-bbd3-836929efa531`), 15 модулів; пілот — модуль 1 (2026-12-29).
 *Present Simple. Що робить компанія, де вона, скільки людей, у якій сфері.*
 
 | # | Урок (Академія) | Фокус | Map codes | Статус |
 |---|---|---|---|---|
-| 1 | Company profiles | компанія: headquarters, founder, products and services | G1.1 L10.7 | ⬜ |
-| 2 | Business Basics | сфери бізнесу; Present Simple, питання й заперечення | G1.1 G1.5 L10.7 | ⬜ |
-| 3 | Presenting your company | коротка презентація компанії | G1.1 F11.3 L10.7 | ⬜ |
+| 1 | Company profiles → «Company Profiles: Big Names, Simple Facts» | компанія: headquarters, founder, products and services; LEGO, Нова пошта, Spotify | L10.7 G1.1 | 🟡 |
+| 2 | Business Basics → «Business Basics: Which Sector Are You In?» | сфери бізнесу; Present Simple, питання й заперечення; радіовікторина (аудіо) | G1.5 L10.7 G1.1 | 🟡 |
+| 3 | Presenting your company → «Presenting Your Company: Your First 60 Seconds» | коротка презентація компанії; відвідувач біля стенду (Dialogue Path) | L10.7 G1.1 F11.3 | 🟡 |
 
 ### Module 2: Contacts
 *Present Continuous. Телефонні дзвінки, повідомлення, своя посада.*
