@@ -1,6 +1,6 @@
 // The EnGlobal school mark (owner's pick, 2026-12-29): «EnG» on a rounded
 // tile, the «G» in a second colour, the same letters as the wordmark.
-// `variant`: 'ink' (main: dark grey tile, white «En», light blue «G») or
+// `variant`: 'ink' (main: dark grey tile, white «En», logo blue «G» #00A8D0) or
 // 'blue' (logo blue tile, white «En», dark grey «G»). It is the app / tab
 // icon and the avatar; headers show the wordmark alone (EnGlobalWordmark).
 // Platform pages keep the Edugine mark: Edugine is the platform, EnGlobal

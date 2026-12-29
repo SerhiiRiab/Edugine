@@ -416,7 +416,7 @@ the «Modern training technologies» line) in `SiteHeader` when `brand` is
 `SCHOOL_NAME` (student landing), `/start`, `/start/login`, `/start/invite`,
 `/test/<slug>`, the student cabinet and the school cabinet. The school
 mark is `EnGlobalMark`: «EnG» on a rounded tile (`variant` 'ink' = main,
-dark grey tile, light blue «G», `public/englobal-mark.svg`; 'blue' = logo
+dark grey tile, logo blue «G» #00A8D0, `public/englobal-mark.svg`; 'blue' = logo
 blue tile, dark grey «G», `englobal-mark-blue.svg`; PNGs
 `englobal-mark-512.png` / `englobal-mark-blue-512.png` for use elsewhere).
 It is the tab / home-screen icon of those pages (`ENGLOBAL_ICONS` in their
