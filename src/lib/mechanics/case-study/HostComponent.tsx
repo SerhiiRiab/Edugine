@@ -115,7 +115,7 @@ export function CaseStudyHostPanel({
                       className={`shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                         lit ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300'}`}>
                       {lit ? <EyeOff className="w-3.5 h-3.5" /> : <Megaphone className="w-3.5 h-3.5" />}
-                      Show to class
+                      {lit ? 'Hide from class' : 'Show to class'}
                     </button>
                   )}
                 </div>
@@ -148,7 +148,7 @@ export function CaseStudyHostPanel({
         {!state.finished && !isLastStage && (
           <button type="button" onClick={onFinish}
             className="w-full py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 text-xs font-semibold">
-            Finish case
+            Finish case now (skip the other stages)
           </button>
         )}
         {state.finished && (
