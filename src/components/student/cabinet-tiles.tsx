@@ -42,14 +42,15 @@ export function HomeworkTile({ open, done }: { open: number; done: number }) {
   )
 }
 
-export function WordsTile({ total, known }: { total: number; known: number }) {
+export function WordsTile({ total, known, due = 0 }: { total: number; known: number; due?: number }) {
   const pct = total ? Math.round((known / total) * 100) : 0
   return (
-    <Tile href="/student/words" icon={<Languages className="w-5 h-5" />} tint="bg-sky-100 text-sky-700" title="My Vocabulary" cta="Відкрити словник">
+    <Tile href={due > 0 ? '/student/words/train' : '/student/words'} icon={<Languages className="w-5 h-5" />} tint="bg-sky-100 text-sky-700" title="My Vocabulary" cta={due > 0 ? 'Тренувати' : 'Відкрити словник'}>
       {total > 0 ? (
         <>
           <p className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">{total}</p>
           <p className="text-sm text-slate-500">слів · знаю {known}</p>
+          {due > 0 && <p className="mt-2 text-sm font-semibold text-violet-700">На сьогодні {due} {wordsUk(due)}</p>}
           <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${pct}%` }} />
           </div>
@@ -68,4 +69,10 @@ export function MapTileFrame({ children, nextSkill }: { children: React.ReactNod
       {children}
     </Tile>
   )
+}
+
+/** «1 слово», «3 слова», «7 слів». */
+export function wordsUk(n: number): string {
+  const m10 = n % 10, m100 = n % 100
+  return m10 === 1 && m100 !== 11 ? 'слово' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'слова' : 'слів'
 }

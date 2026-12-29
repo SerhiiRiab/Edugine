@@ -91,8 +91,13 @@ export async function addOwnWord(input: { word: string; translation: string; exa
 export async function setWordKnown(id: string, known: boolean): Promise<{ ok: boolean }> {
   const me = await student()
   if (!me || !UUID_RE.test(id)) return { ok: false }
-  const { error } = await (await createClient()).from('student_words')
-    .update({ known: !!known, updated_at: new Date().toISOString() }).eq('id', id).eq('student_id', me.user.id)
+  const supabase = await createClient()
+  const now = new Date().toISOString()
+  const patch = { known: !!known, updated_at: now }
+  // «Ще вчу» again: training starts over today (160). Before 160, just known.
+  let { error } = await supabase.from('student_words')
+    .update(known ? patch : { ...patch, review_step: 0, due_at: now }).eq('id', id).eq('student_id', me.user.id)
+  if (error && !known) ({ error } = await supabase.from('student_words').update(patch).eq('id', id).eq('student_id', me.user.id))
   revalidatePath('/student/words')
   return { ok: !error }
 }

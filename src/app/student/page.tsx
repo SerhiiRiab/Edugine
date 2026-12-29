@@ -12,7 +12,7 @@ import { LiveLessons } from '@/components/student/live-lessons'
 import { loadLiveInvites } from '@/lib/session-invites/server'
 import { loadStudentLessons } from '@/lib/live-results/student'
 import { MyLessonsList } from '@/components/student/my-lessons'
-import { countMyWords } from '@/lib/my-words'
+import { countDueWords, countMyWords } from '@/lib/my-words'
 import { latestResultRow } from '@/lib/trial/result-server'
 import { nextAction } from '@/lib/student/next-action'
 import { loadMyHomework } from '@/lib/homework/server'
@@ -33,7 +33,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
 
   const { email: emailNotice, test: testNotice } = await searchParams
   const emailLinked = !profile.user.is_anonymous
-  const [tests, map, trial, liveInvites, lessons, wordCount, result, homework, slots] = await Promise.all([
+  const [tests, map, trial, liveInvites, lessons, wordCount, result, homework, slots, dueWords] = await Promise.all([
     loadTests(profile.user.id),
     loadStudentMap(profile.user.id, profile.goals),
     loadOwnTrialRequest(profile.user.id),
@@ -43,6 +43,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
     latestResultRow(profile.user.id),
     loadMyHomework(profile.user.id),
     loadSlots({ studentId: profile.user.id }),
+    countDueWords(profile.user.id),
   ])
   const nextLesson = slots ? (await loadOccurrences(slots)).find(o => !o.cancelled) : undefined
 
@@ -144,7 +145,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
           </section>
         ))}
         <HomeworkTile open={openHomework.length} done={doneHomework} />
-        {wordCount && <WordsTile total={wordCount.total} known={wordCount.known} />}
+        {wordCount && <WordsTile total={wordCount.total} known={wordCount.known} due={dueWords ?? 0} />}
       </div>
 
       {trial && (

@@ -72,6 +72,52 @@ async function lessonWordInfo(lessonIds: string[]): Promise<{ audio: Map<string,
   return { audio, phrases }
 }
 
+/**
+ * Words due for training today (160): still being learned, due_at passed,
+ * oldest first, at most `limit`. With the lesson recordings. null before 160.
+ */
+export async function loadDueWords(studentId: string, limit: number): Promise<{ words: (MyWord & { step: number })[]; due: number } | null> {
+  const supabase = await createClient()
+  const nowIso = new Date().toISOString()
+  const { data, error, count } = await supabase
+    .from('student_words')
+    .select('id, word, meaning, example, translations, known, created_at, lesson_id, review_step', { count: 'exact' })
+    .eq('student_id', studentId)
+    .eq('known', false)
+    .lte('due_at', nowIso)
+    .order('due_at', { ascending: true })
+    .limit(limit)
+  if (error) return null
+  const rows = (data ?? []) as Record<string, unknown>[]
+  const { audio } = await lessonWordInfo([...new Set(rows.map(r => r.lesson_id as string | null).filter((x): x is string => !!x))])
+  const words = rows.map(r => {
+    const url = r.lesson_id ? audio.get(`${r.lesson_id}:${(r.word as string).toLowerCase()}`) : undefined
+    return {
+      id: r.id as string,
+      word: r.word as string,
+      meaning: (r.meaning as string) ?? '',
+      example: (r.example as string) ?? '',
+      translations: (r.translations ?? {}) as Record<string, string>,
+      known: false,
+      createdAt: r.created_at as string,
+      step: Number(r.review_step) || 0,
+      ...(url ? { audioUrl: url } : {}),
+    }
+  })
+  return { words, due: count ?? words.length }
+}
+
+/** How many words are due today; null before 160. */
+export async function countDueWords(studentId: string): Promise<number | null> {
+  const { count, error } = await (await createClient())
+    .from('student_words')
+    .select('id', { count: 'exact', head: true })
+    .eq('student_id', studentId)
+    .eq('known', false)
+    .lte('due_at', new Date().toISOString())
+  return error ? null : (count ?? 0)
+}
+
 /** For the /student card: how many words, how many known. null before 112. */
 export async function countMyWords(studentId: string): Promise<{ total: number; known: number } | null> {
   const supabase = await createClient()
