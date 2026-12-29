@@ -513,7 +513,40 @@ export async function updateSetFromJson(owner: Owner, setId: string, body: unkno
     ...(result.swipe_labels ? { swipe_labels: result.swipe_labels } : {}),
     used_in: lessons,
   }
+  // "keep_ids": true — the same number of items, each row updated where it
+  // is (by position), so item ids stay: homework answers (item_responses.item_id)
+  // and resumes keep pointing at them. For wording fixes in sets students used.
+  const keepIds = typeof body === 'object' && body !== null && (body as Record<string, unknown>).keep_ids === true
+  let keptRows: Array<{ id: string }> = []
+  if (keepIds) {
+    if (!result.items) return { status: 400 as const, body: { ok: false as const, errors: [{ message: '"keep_ids" needs "items" (or "lines").' }], warnings: result.warnings } }
+    const { data: rows } = await createAdminClient().from('content_items').select('id').eq('set_id', setId).order('position')
+    keptRows = (rows ?? []) as Array<{ id: string }>
+    if (keptRows.length !== result.items.length) {
+      return { status: 400 as const, body: { ok: false as const, errors: [{ message: `"keep_ids": send exactly ${keptRows.length} items, the same number the activity has (got ${result.items.length}).` }], warnings: result.warnings } }
+    }
+    Object.assign(summary, { items: `${keptRows.length} (ids kept)` })
+  }
   if (dryRun) return { status: 200 as const, body: { ok: true as const, dry_run: true as const, activity: summary, warnings: result.warnings } }
+
+  if (keepIds && result.items) {
+    const admin = createAdminClient()
+    const setFields: Record<string, unknown> = { title: result.title }
+    if (result.description !== undefined) setFields.description = result.description || null
+    const { error: setErr } = await admin.from('content_sets').update(setFields).eq('id', setId).eq('owner_id', owner.id)
+    let failed = !!setErr
+    for (let i = 0; i < keptRows.length && !failed; i++) {
+      const it = result.items[i]
+      const { error: itemErr } = await admin.from('content_items')
+        .update({ data: it.data, item_code: it.item_code ?? null, cluster_code: it.cluster_code ?? null })
+        .eq('id', keptRows[i].id).eq('set_id', setId)
+      if (itemErr) { failed = true; console.error('[lesson-import] keep_ids item failed:', itemErr.code, itemErr.message) }
+    }
+    if (failed) {
+      return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The activity was not fully saved (items are updated one by one). Send it again.' }], warnings: result.warnings } }
+    }
+    return { status: 200 as const, body: { ok: true as const, set_id: setId, activity: summary, warnings: result.warnings } }
+  }
 
   const { error } = await createAdminClient().rpc('update_set', {
     p_owner: owner.id, p_set: setId,
