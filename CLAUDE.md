@@ -793,8 +793,13 @@ the trial card (`#trial`) while there is no request.
   new activities at the end). Now every skill the test checks has an item
   (engine test «126»); only G3.2 has none (a short item can't tell it from
   Past Simple). C2 (G20, L9, R3) after the review. The latest full seed
-  migration is **130** (`130_map_vocab_nodes.sql`, 47 clusters, 229 nodes,
-  244 items; `ITEM_MIGRATIONS` empty): 10 vocabulary skills the lessons
+  migration is **161** (`161_map_bizconnect_nodes.sql`, 47 clusters, 232
+  nodes, 248 items; `ITEM_MIGRATIONS` empty): the BizConnect Pro nodes
+  (owner approved 2026-12-29) — L10.7 talking about a company (A2), F11.6
+  talking about your job (A2, tutor-judged), L10.8 figures and trends (B1);
+  L10 / F11 now A2–B2; set D wave 5, D172–D175 (bank.md «Хвиля 5»),
+  appended to the Topic Check lesson once 161 runs. Before that, **130**
+  (`130_map_vocab_nodes.sql`, 229 nodes, 244 items): 10 vocabulary skills the lessons
   already train (owner approved 2026-12-20) — L2.9 clothes, L2.10 films,
   L2.11 crime, L3.6 extreme adjectives (B1); L8.6 data and trends, L8.7
   problems and solutions, L8.8 conflict, L8.9 ethics / sustainability,

@@ -187,6 +187,8 @@ L10.3,L10,vocabulary,B1+,"Говорити про гроші компанії: b
 L10.4,L10,vocabulary,B1+,"Говорити про наради й проєкти: agenda, task, update, on schedule, behind schedule",D135;D145
 L10.5,L10,vocabulary,B2,"Говорити про кризу й репутацію: recall, public apology, damage control, statement",D136;D146
 L10.6,L10,vocabulary,B2,"Говорити про людей і зворотний зв'язок: feedback, strengths, improve, promote, team spirit",D141;D147
+L10.7,L10,vocabulary,A2,"Розповідати про компанію: what it does, headquarters, employees, departments, products and services",D172;D174
+L10.8,L10,vocabulary,B1,"Описувати показники: rise, fall, increase sharply, stay the same, reach a peak",D173;D175
 L11.1,L11,vocabulary,B2,"Розуміти мову переговорів: offer, counteroffer, terms, compromise, deal-breaker",D137;D148
 L11.2,L11,vocabulary,B2,"Ставити умови: provided that, as long as, If you can…, we'll…",D138;D149
 L11.3,L11,vocabulary,B2,"Погоджуватися й відмовляти ввічливо: That sounds reasonable, I'm afraid that won't work",D139;D150
@@ -220,6 +222,7 @@ F11.2,F11,function,B2,"Брати участь у нараді: висловит
 F11.3,F11,function,B2,Коротко презентувати ідею чи продукт за 1–2 хвилини,
 F11.4,F11,function,B2,"Домовлятися про прості умови: ціна, строки, знижка",
 F11.5,F11,function,B1+,Проходити співбесіду: розповісти про досвід і сильні сторони,
+F11.6,F11,function,A2,"Розповідати про свою роботу: I work in…, I'm responsible for…, I deal with…",
 W1.1,W1,skill,C1,"Писати чіткий діловий лист: мета, прохання, наступний крок",
 W1.2,W1,skill,C1,"Писати звіт чи підсумок: структура, висновки, рекомендації",
 W1.3,W1,skill,C1,"Обирати тон листа: дипломатично відмовити, нагадати, поскаржитися",

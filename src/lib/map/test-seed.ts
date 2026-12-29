@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { MapData, MapItem } from './engine'
 
 /** The latest migration carrying the whole generated seed (089, regenerated in 116, 118, 119, 128 and 130; since 128 it also carries sets C and D). */
-const SEED_MIGRATION = '130_map_vocab_nodes.sql'
+const SEED_MIGRATION = '161_map_bizconnect_nodes.sql'
 /** Later migrations that only add map_items rows (124 / 126 / 129 are inside 130). */
 const ITEM_MIGRATIONS: string[] = []
 
