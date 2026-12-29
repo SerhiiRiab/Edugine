@@ -508,6 +508,24 @@ The ___ of the study show that the new medicine works for 80% of patients. | fin
 In the lab, everyone must wear gloves, goggles and other ___. | protective equipment | protective equipment, quality control, compliance {D171 L8}
 ```
 
+### Хвиля 5 (D172–D175, погоджено 2026-12-29): вузли BizConnect Pro
+
+Два нові вузли L10.7 (A2) і L10.8 (B1) з міграції 161, по два завдання
+на кожен (одне учень пише, одне обирає). Додаються через `test-append`
+рядками в кінець вправ 1 і 5; нічого наявного не змінено.
+
+### 18. Fill the Gap (П), 2 — рядки в кінці вправи 1
+```
+Our company's **headquarters/head office** (головний офіс) is in London, but we have offices in ten countries. {D172 L10}
+Profits **fell/dropped/decreased/went down** (впали) by 10% last year, so we had to cut costs. {D173 L10}
+```
+
+### 19. Word Choice (В), 2 — рядки в кінці вправи 5
+```
+Google was ___ in 1998 by Larry Page and Sergey Brin. | founded | founded, invented, built {D174 L10}
+Sales didn't go up or down: they ___ the same all year. | stayed | stayed, stopped, kept {D175 L10}
+```
+
 ## Що змінилось проти вихідних наборів
 
 | Завдання | Було | Стало |
