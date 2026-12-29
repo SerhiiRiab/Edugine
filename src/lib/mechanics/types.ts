@@ -37,6 +37,7 @@ export type MechanicId =
   | 'translate_it'
   | 'label_it'
   | 'complete_chat'
+  | 'dialogue_path'
   | 'odd_one_out'
   | 'word_formation'
   | 'rephrase'

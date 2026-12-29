@@ -7,6 +7,7 @@ import { validatePitch, type Pitch } from '@/lib/lesson-pitch'
 import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/utils/bulk-import-parser'
 import { takeItemTag } from '@/lib/item-tags'
 import { findTheMistakeProblem } from '@/lib/self-test/grading'
+import { dialoguePathProblems } from '@/lib/mechanics/dialogue-path/core'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { SWIPE_LABEL_MAX } from '@/lib/swipe-labels'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
@@ -386,6 +387,10 @@ function validateActivity(
     items = checkItems(raw.items, mechanicId, def, err, warn, data => data)
   } else {
     err('"items" is required.')
+  }
+
+  if (mechanicId === 'dialogue_path' && errors.length === before) {
+    for (const problem of dialoguePathProblems(items.map(i => i.data))) err(problem)
   }
 
   if (errors.length > before) return null

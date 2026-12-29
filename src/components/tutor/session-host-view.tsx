@@ -57,6 +57,8 @@ import { ListenTypeHostPanel } from '@/lib/mechanics/listen-type/HostComponent'
 import { TranslateItHostPanel } from '@/lib/mechanics/translate-it/HostComponent'
 import { LabelItHostPanel } from '@/lib/mechanics/label-it/HostComponent'
 import { CompleteChatHostPanel } from '@/lib/mechanics/complete-chat/HostComponent'
+import { DialoguePathHostPanel } from '@/lib/mechanics/dialogue-path/HostComponent'
+import type { DialoguePathItem } from '@/lib/mechanics/dialogue-path/types'
 import { OddOneOutHostPanel } from '@/lib/mechanics/odd-one-out/HostComponent'
 import { WordFormationHostPanel, RephraseHostPanel } from '@/lib/mechanics/word-formation/HostComponent'
 import { ListenQuizHostPanel, sheetBlocks } from '@/lib/mechanics/listen-quiz/HostComponent'
@@ -249,6 +251,8 @@ interface CardItem {
   keyword?: string
   // Complete the Chat
   chat?: Array<{ name: string; text: string; me?: boolean }>
+  // Dialogue Path: the step / ending
+  dialogue?: DialoguePathItem
   answer?: string
   // Label It: the point (text = the word)
   label_point?: { x: number; y: number; new_picture?: boolean; type?: boolean }
@@ -428,6 +432,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   translate_it:       'Translate It',
   label_it:           'Label It',
   complete_chat:      'Complete the Chat',
+  dialogue_path:      'Dialogue Path',
   odd_one_out:        'Odd One Out',
   word_formation:     'Word Formation',
   rephrase:           'Rephrase',
@@ -5245,6 +5250,19 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               />
             )}
 
+            {currentMechanicId === 'dialogue_path' && (
+              <DialoguePathHostPanel
+                participants={participants}
+                items={currentActivityItems.filter(i => i.dialogue).map(i => ({ id: i.id, dialogue: i.dialogue! }))}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onEndGame={handleEndGame}
+              />
+            )}
+
             {currentMechanicId === 'complete_chat' && (
               <CompleteChatHostPanel
                 participants={participants}
@@ -5851,7 +5869,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

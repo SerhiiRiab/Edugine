@@ -23,6 +23,7 @@ import type { LabelItItem } from '@/lib/mechanics/label-it/types'
 import type { CompleteChatItem } from '@/lib/mechanics/complete-chat/types'
 import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { ChatView } from '@/lib/mechanics/complete-chat/chat-view'
+import { readDialoguePath, isEnding as isDialogueEnding } from '@/lib/mechanics/dialogue-path/core'
 import { labelItPictures } from '@/lib/mechanics/label-it/core'
 import { LabelPicture } from '@/lib/mechanics/label-it/picture'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
@@ -590,6 +591,38 @@ function CompleteChat({ items, hideAnswers }: RendererProps) {
   )
 }
 
+function DialoguePath({ items, hideAnswers }: RendererProps) {
+  const path = readDialoguePath(items.map(i => i.data))
+  if (!path.length) return <EmptyNote />
+  const mark = { best: '★', ok: '◐', poor: '✕' } as const
+  const colour = { best: 'text-emerald-700', ok: 'text-amber-700', poor: 'text-red-600' } as const
+  return (
+    <ol className="space-y-3">
+      {path.map((d, i) => isDialogueEnding(d) ? (
+        <li key={i} className={`rounded-xl border px-3 py-2 text-sm ${d.ending === 'good' ? 'border-emerald-200 bg-emerald-50' : d.ending === 'ok' ? 'border-amber-200 bg-amber-50' : 'border-red-200 bg-red-50'}`}>
+          <span className="text-xs font-semibold uppercase text-slate-500">Ending{d.key ? ` #${d.key}` : ''} · </span>
+          <span className="font-semibold text-slate-800">{d.title}</span> <span className="text-slate-600">{d.line}</span>
+        </li>
+      ) : (
+        <li key={i} className="space-y-1.5">
+          {d.scene && <p className="text-xs italic text-slate-500">{d.scene}</p>}
+          <p className="text-sm text-slate-800">{d.key ? <span className="text-xs text-violet-500">#{d.key} </span> : null}<span className="font-semibold">{d.speaker}:</span> {d.line}</p>
+          <ul className="space-y-0.5 pl-3 text-sm">
+            {d.choices.map((c, k) => (
+              <li key={k} className={hideAnswers ? 'text-slate-600' : colour[c.quality]}>
+                {hideAnswers ? '• ' : `${mark[c.quality]} `}{c.text}
+                {!hideAnswers && c.reaction ? <span className="text-slate-400"> — {c.reaction}</span> : null}
+                {!hideAnswers && c.go ? <span className="text-violet-500"> → #{c.go}</span> : null}
+              </li>
+            ))}
+          </ul>
+          {!hideAnswers && d.tip && <p className="text-xs text-slate-500 pl-3">💡 {d.tip}</p>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function LabelIt({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as LabelItItem)
   if (!rows.length) return <EmptyNote />
@@ -1023,6 +1056,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   translate_it: TranslateIt,
   label_it: LabelIt,
   complete_chat: CompleteChat,
+  dialogue_path: DialoguePath,
   odd_one_out: OddOneOut,
   word_formation: WordFormation,
   rephrase: Rephrase,

@@ -19,6 +19,13 @@ describe('validateLessonImport', () => {
     }
   })
 
+  it('refuses a Dialogue Path whose jump goes nowhere or back', () => {
+    const nowhere = validateLessonImport(base([{ mechanic: 'dialogue_path', title: 'D', lines: ['A: Hi | *Hello -> nope | Hey'] }]), opts)
+    expect(nowhere.ok).toBe(false)
+    const back = validateLessonImport(base([{ mechanic: 'dialogue_path', title: 'D', lines: ['#a A: Hi | *Hello | Hey', 'A: And? | *Fine -> a | Bad'] }]), opts)
+    expect(!back.ok && back.errors[0].message).toMatch(/goes back/)
+  })
+
   it('refuses a Find the Mistake item with no word to tap (a missing word)', () => {
     const lines = validateLessonImport(base([{ mechanic: 'find_the_mistake', title: 'F', lines: [
       'Usually I am taking the bus. | Usually I take the bus.',

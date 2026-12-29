@@ -118,6 +118,15 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
+  'dialogue_path:individual': {
+    title: 'Dialogue Path',
+    students: 'Each student walks through a conversation: the other person speaks, they pick a reply, see the reaction and a tip; good replies lift the mood, some replies jump to another branch or ending.',
+    you: 'On top, how many students chose each reply at every step (green = best, amber = OK, red = poor). Below, each student\'s route, mood and ending.',
+    next: 'When most are done, go over the step where many chose a poor reply: why does it sound rude or unclear? Ask a pair to act out the best route aloud. Then "Next activity →".',
+    buttons: [
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
   'complete_chat:individual': {
     title: 'Complete the Chat',
     students: 'Students read a short messenger chat and give the next reply — pick it from options or write it — at their own pace.',

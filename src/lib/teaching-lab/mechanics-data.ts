@@ -289,6 +289,22 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['first sentence | KEY WORD | second sentence with ___ | words for the gap (others after /)'],
   },
   {
+    slug: 'dialogue-path',
+    name: 'Dialogue Path',
+    description: 'A whole conversation the student steers: at each step the other person speaks and the student picks a reply. Good replies calm a customer or win a deal; poor ones make things worse — and the conversation can take another road.',
+    category: 'speaking',
+    emoji: '🧭',
+    howItWorks: [
+      'The other person speaks; the student picks one of 2–4 replies (best, OK or poor)',
+      'They see the reaction, a tip on why the best reply works, and a mood bar that goes up or down',
+      'Some replies jump to another branch; at the end the mood (or the branch) decides the ending',
+      'The teacher sees how many chose each reply at every step, and each student\'s route and ending',
+    ],
+    bestFor: ['Complaints and customer service', 'Negotiations and small talk', 'Polite vs too direct (register)', 'Rehearsing a roleplay before speaking'],
+    example: 'Receptionist: How can I help? → ★ Hi, I have a booking under Kim. · ◐ Room. Kim. · ✕ Give me my key. (→ the manager is called)',
+    bulkFormat: ['[scene: what happens |] Speaker: what they say | *best reply => reaction | ~ok reply => reaction | poor reply => reaction -> key | tip: why', '[#key] end good / ok / poor | Title | what happens'],
+  },
+  {
     slug: 'complete-the-chat',
     name: 'Complete the Chat',
     description: 'A short messenger chat stops mid-conversation: students give the next reply. They pick the most natural one from options — or write it themselves.',
