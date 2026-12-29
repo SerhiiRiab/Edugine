@@ -102,12 +102,12 @@ export function LessonForm({ studentId, topics, focus, hints, sessionId, onSaved
   }
 
   const row = (s: LessonFormSkill, topic?: string) => (
-    <li key={s.code} className={`flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 ${marks[s.code] ? 'bg-violet-50 -mx-2 px-2 rounded-lg' : ''}`}>
+    <li key={s.code} className={`flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 ${marks[s.code] ? 'bg-brand-50 -mx-2 px-2 rounded-lg' : ''}`}>
       <Dot s={s.state} />
       <span className="flex-1 min-w-[14rem] text-sm text-slate-700">
         {s.canDo} <span className="text-xs text-slate-400">· {s.level}{topic ? ` · ${topic}` : ''}</span>
         {hints?.[s.code] && (
-          <span className="block text-xs text-violet-600">
+          <span className="block text-xs text-brand-600">
             Exercises: {hints[s.code].correct}/{hints[s.code].total} right{hints[s.code].mark ? ` → ${STATE_LABEL[hints[s.code].mark!]}?` : ''}
           </span>
         )}
@@ -154,7 +154,7 @@ export function LessonForm({ studentId, topics, focus, hints, sessionId, onSaved
             : <p className="text-sm text-slate-500">No skill matches «{query}».</p>)}
         </div>
       ) : (
-        <button type="button" onClick={() => setMore(true)} className="text-sm font-medium text-violet-700 hover:underline">
+        <button type="button" onClick={() => setMore(true)} className="text-sm font-medium text-brand-700 hover:underline">
           + Another skill
         </button>
       )}
@@ -191,7 +191,7 @@ export function LessonForm({ studentId, topics, focus, hints, sessionId, onSaved
 
       <div className="flex items-center gap-3">
         <button type="button" onClick={save} disabled={pending || (marked.length === 0 && !sessionId)}
-          className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white text-sm font-semibold">
+          className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white text-sm font-semibold">
           {pending ? 'Saving…' : marked.length ? `Save ${marked.length} skill${marked.length === 1 ? '' : 's'}` : sessionId ? 'Nothing to change' : 'Save'}
         </button>
         {msg && <span className={`text-sm ${msg.ok ? 'text-emerald-600' : 'text-red-600'}`}>{msg.text}</span>}

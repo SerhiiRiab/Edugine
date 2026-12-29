@@ -28,7 +28,7 @@ export function PublicProgramActions({ programId, isOwner, shareToken }: {
     return (
       <Link
         href={`/tutor/programs/${programId}`}
-        className="inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
+        className="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
       >
         <Edit2 className="w-4 h-4" />
         Manage this program
@@ -41,7 +41,7 @@ export function PublicProgramActions({ programId, isOwner, shareToken }: {
       <button
         onClick={handleAdd}
         disabled={isPending}
-        className="inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Copy className="w-4 h-4" />}
         Add to my programs

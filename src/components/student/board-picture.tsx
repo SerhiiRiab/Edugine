@@ -36,7 +36,7 @@ export function BoardPicture({ snapshot }: { snapshot: LessonBoardSnapshot }) {
       </button>
       {full && (
         <div className="fixed inset-0 z-50 bg-white p-3 flex flex-col">
-          <button type="button" onClick={() => setFull(false)} className="self-end text-sm font-medium text-violet-700 px-3 py-1.5">Закрити ✕</button>
+          <button type="button" onClick={() => setFull(false)} className="self-end text-sm font-medium text-brand-700 px-3 py-1.5">Закрити ✕</button>
           <div className="flex-1 min-h-0" dangerouslySetInnerHTML={{ __html: svg }} />
         </div>
       )}

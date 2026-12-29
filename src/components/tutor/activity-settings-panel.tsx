@@ -129,8 +129,8 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
                 maxLength={200}
                 rows={2}
                 className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400
-                  focus-visible:border-violet-400 resize-none transition-colors placeholder:text-slate-300"
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400
+                  focus-visible:border-brand-400 resize-none transition-colors placeholder:text-slate-300"
               />
             </div>
 
@@ -147,8 +147,8 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
                   onChange={(e) => setVideoUrl(e.target.value)}
                   placeholder="https://youtu.be/…"
                   className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400
-                    focus-visible:border-violet-400 transition-colors placeholder:text-slate-300"
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400
+                    focus-visible:border-brand-400 transition-colors placeholder:text-slate-300"
                 />
                 <p className="text-xs text-slate-400">
                   A YouTube link. For an exercise made from a video: students get «Watch again» above it, in the live lesson and in homework.
@@ -172,8 +172,8 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
                     onChange={(e) => setTimerSeconds(e.target.value)}
                     placeholder="e.g. 120"
                     className="w-28 rounded-lg border border-input bg-transparent px-3 py-2 text-sm
-                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400
-                      focus-visible:border-violet-400 transition-colors"
+                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400
+                      focus-visible:border-brand-400 transition-colors"
                   />
                   <span className="text-sm text-slate-400">seconds</span>
                 </div>
@@ -184,7 +184,7 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50
+              className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50
                 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}

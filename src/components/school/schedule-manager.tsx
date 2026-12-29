@@ -55,7 +55,7 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
     })
   }
 
-  const input = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+  const input = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
 
   return (
     <div className="space-y-6">
@@ -63,8 +63,8 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold text-slate-800 mr-2">Add to the schedule</h2>
           <div className="inline-flex rounded-full bg-slate-100 p-1 text-sm">
-            <button type="button" onClick={() => setKind('weekly')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${kind === 'weekly' ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600'}`}><Repeat className="w-3.5 h-3.5" />Weekly</button>
-            <button type="button" onClick={() => setKind('once')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${kind === 'once' ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600'}`}><CalendarDays className="w-3.5 h-3.5" />One lesson</button>
+            <button type="button" onClick={() => setKind('weekly')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${kind === 'weekly' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}><Repeat className="w-3.5 h-3.5" />Weekly</button>
+            <button type="button" onClick={() => setKind('once')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${kind === 'once' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}><CalendarDays className="w-3.5 h-3.5" />One lesson</button>
           </div>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -92,7 +92,7 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
                 const on = days.includes(i + 1)
                 return (
                   <button key={d} type="button" onClick={() => setDays(on ? days.filter(x => x !== i + 1) : [...days, i + 1])}
-                    className={`w-12 rounded-xl py-2 text-sm font-semibold transition ${on ? 'bg-violet-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                    className={`w-12 rounded-xl py-2 text-sm font-semibold transition ${on ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
                     {d}
                   </button>
                 )
@@ -110,7 +110,7 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
             <label className="text-sm space-y-1"><span className="block text-slate-600">Starting (optional)</span><input type="date" value={startsOn} onChange={e => setStartsOn(e.target.value)} className={input} /></label>
           )}
           <span className="pb-2 text-sm text-slate-400">{endTime > startTime ? lengthLabel(startTime, endTime) : ''}</span>
-          <button type="button" disabled={pending} onClick={save} className="ml-auto rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">
+          <button type="button" disabled={pending} onClick={save} className="ml-auto rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
             {pending ? 'Saving…' : 'Add'}
           </button>
         </div>
@@ -145,8 +145,8 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
 function SlotCard({ s, date, onDelete }: { s: SlotView; date?: string | null; onDelete: () => void }) {
   const paused = pauseActive(s.pause, kyivDate(new Date()))
   return (
-    <div className={`group relative rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 ring-1 ring-violet-100 p-3 ${paused ? 'opacity-50' : ''}`}>
-      <p className="text-sm font-bold text-violet-800 tabular-nums">{date && `${fmtDate(date)} · `}{s.startTime}–{s.endTime}</p>
+    <div className={`group relative rounded-2xl bg-gradient-to-br from-brand-50 to-brand-50 ring-1 ring-brand-100 p-3 ${paused ? 'opacity-50' : ''}`}>
+      <p className="text-sm font-bold text-brand-800 tabular-nums">{date && `${fmtDate(date)} · `}{s.startTime}–{s.endTime}</p>
       <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-slate-800 leading-snug">
         {s.groupId ? <Users className="w-3.5 h-3.5 shrink-0 text-slate-400" /> : <User className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
         <span className="truncate">{s.target.replace(/^Group «(.*)»$/, '$1')}</span>

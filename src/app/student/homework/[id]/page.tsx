@@ -32,12 +32,12 @@ export default async function StudentHomeworkPage({ params, searchParams }: { pa
   if (firstState !== 'done') {
     return (
       <div className="space-y-5">
-        <Link href="/student/homework" className="text-violet-600 hover:underline text-sm">← Усе домашнє</Link>
-        <section className="bg-white rounded-3xl border border-violet-200 p-6 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-violet-500">Домашнє</p>
+        <Link href="/student/homework" className="text-brand-600 hover:underline text-sm">← Усе домашнє</Link>
+        <section className="bg-white rounded-3xl border border-brand-200 p-6 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-500">Домашнє</p>
           <h1 className="text-2xl font-bold text-slate-800">{hw.lessonTitle}</h1>
           {due && <p className={`text-sm ${due.startsWith('Термін') ? 'text-rose-600' : 'text-slate-500'}`}>{due}</p>}
-          {hw.note && <p className="text-slate-700 bg-violet-50 rounded-xl px-4 py-3 text-sm">Від викладача: {hw.note}</p>}
+          {hw.note && <p className="text-slate-700 bg-brand-50 rounded-xl px-4 py-3 text-sm">Від викладача: {hw.note}</p>}
           {hw.cancelled
             ? <p className="text-sm text-slate-500">Викладач скасував це домашнє.</p>
             : <>
@@ -63,19 +63,19 @@ export default async function StudentHomeworkPage({ params, searchParams }: { pa
 
   return (
     <div className="space-y-5">
-      <Link href="/student/homework" className="text-violet-600 hover:underline text-sm">← Усе домашнє</Link>
-      <section className="rounded-3xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white p-6 space-y-4">
+      <Link href="/student/homework" className="text-brand-600 hover:underline text-sm">← Усе домашнє</Link>
+      <section className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 text-white p-6 space-y-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-violet-200">Домашнє зроблено</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-200">Домашнє зроблено</p>
           <h1 className="text-2xl font-bold mt-1">{hw.lessonTitle}</h1>
           <p className="text-4xl font-bold mt-3 tabular-nums">{score}%</p>
-          <p className="text-violet-100 text-sm">Правильно {first.correct} з {first.total} з першої спроби. Викладач бачить ваш результат і всі спроби.</p>
+          <p className="text-brand-100 text-sm">Правильно {first.correct} з {first.total} з першої спроби. Викладач бачить ваш результат і всі спроби.</p>
         </div>
         {review.attempts.length > 1 && (
           <div className="flex flex-wrap gap-2">
             {review.attempts.map(a => (
               <Link key={a.attempt} href={`/student/homework/${id}?attempt=${a.attempt}`} scroll={false}
-                className={`rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors ${a.attempt === review.attempt ? 'bg-white text-violet-700' : 'bg-white/15 hover:bg-white/25'}`}>
+                className={`rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors ${a.attempt === review.attempt ? 'bg-white text-brand-700' : 'bg-white/15 hover:bg-white/25'}`}>
                 {a.label}{a.state === 'done' ? ` · ${a.score ?? 0}%` : ' · не завершено'}
               </Link>
             ))}
@@ -84,7 +84,7 @@ export default async function StudentHomeworkPage({ params, searchParams }: { pa
         {!hw.cancelled && (
           <div className="space-y-2 pt-1">
             <HomeworkRetake id={id} mistakes={mistakeCount} openAttempt={open?.attempt ?? null} />
-            <p className="text-xs text-violet-100">Повтор того самого дня — це тренування. Якщо пройдете ще раз завтра чи пізніше, результат оновить вашу карту.</p>
+            <p className="text-xs text-brand-100">Повтор того самого дня — це тренування. Якщо пройдете ще раз завтра чи пізніше, результат оновить вашу карту.</p>
           </div>
         )}
       </section>

@@ -31,7 +31,7 @@ function Row({ h, canCancel, showBy }: { h: StaffHomework; canCancel: boolean; s
           </p>
           {h.note && <p className="text-xs text-slate-500 mt-0.5">“{h.note}”</p>}
         </div>
-        <button type="button" onClick={() => setOpen(v => !v)} className="text-sm font-medium text-violet-700 hover:underline whitespace-nowrap">
+        <button type="button" onClick={() => setOpen(v => !v)} className="text-sm font-medium text-brand-700 hover:underline whitespace-nowrap">
           Done {done.length} of {h.students.length}{avg !== null && ` · avg ${avg}%`}
         </button>
         {canCancel && (
@@ -60,7 +60,7 @@ function Row({ h, canCancel, showBy }: { h: StaffHomework; canCancel: boolean; s
                     </span>
                   )}
                 </td>
-                <td className="py-1.5 text-right">{s.state === 'done' && <Link href={`/tutor/homework/${h.id}?student=${s.studentId}`} className="text-xs text-violet-700 hover:underline">Answers</Link>}</td>
+                <td className="py-1.5 text-right">{s.state === 'done' && <Link href={`/tutor/homework/${h.id}?student=${s.studentId}`} className="text-xs text-brand-700 hover:underline">Answers</Link>}</td>
               </tr>
             ))}
             {h.students.length === 0 && <tr><td className="py-1.5 text-slate-500">No students in this group now.</td></tr>}

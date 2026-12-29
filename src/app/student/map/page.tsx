@@ -45,7 +45,7 @@ export default async function StudentMapPage() {
         {/* Stage 1: the last step of the student's path — the trial lesson, below the map */}
         {!trial && (
           <a href="#trial"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-xl px-3.5 py-2 transition-colors">
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 bg-brand-50 border border-brand-200 hover:bg-brand-100 rounded-xl px-3.5 py-2 transition-colors">
             Записатися на безкоштовний пробний урок ↓
           </a>
         )}
@@ -64,7 +64,7 @@ export default async function StudentMapPage() {
       <TrialRequestCard request={trial} defaultEmail={profile.email} />
 
       <details className="group">
-        <summary className="cursor-pointer text-sm font-medium text-violet-700 hover:underline">Показати всі теми списком</summary>
+        <summary className="cursor-pointer text-sm font-medium text-brand-700 hover:underline">Показати всі теми списком</summary>
         <div className="mt-4 space-y-6">
           <MapLegend />
           <CompetencyMap map={map} />

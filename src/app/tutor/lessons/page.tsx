@@ -18,7 +18,7 @@ export default async function LessonsPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold text-slate-800">
-            <GraduationCap className="w-7 h-7 text-violet-600" />My Lessons
+            <GraduationCap className="w-7 h-7 text-brand-600" />My Lessons
           </h1>
           <p className="text-slate-400 mt-1">Compose multi-activity lessons for your students</p>
         </div>
@@ -27,7 +27,7 @@ export default async function LessonsPage() {
         <Link
           href="/tutor/lessons/new"
           data-tour="new-lesson-btn"
-          className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2.5 rounded-xl transition-colors text-sm"
+          className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2.5 rounded-xl transition-colors text-sm"
         >
           <Plus className="w-4 h-4" />New Lesson
         </Link>

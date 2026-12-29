@@ -10,7 +10,7 @@ export default async function MyWordsPage() {
   const [words, due] = await Promise.all([loadMyWords(profile.user.id), countDueWords(profile.user.id)])
   return (
     <div className="space-y-5">
-      <Link href="/student" className="text-sm text-violet-600 hover:underline">← До кабінету</Link>
+      <Link href="/student" className="text-sm text-brand-600 hover:underline">← До кабінету</Link>
       <MyWordsManager words={words} due={due} />
     </div>
   )

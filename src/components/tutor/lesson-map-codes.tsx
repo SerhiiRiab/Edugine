@@ -110,7 +110,7 @@ export function LessonMapCodes({
         onBlur={add}
         placeholder={codes.length === 0 ? 'Add a code, e.g. G11.3 (press Enter)' : 'Add another…'}
         className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 outline-none
-          focus:border-violet-300 placeholder:text-slate-300"
+          focus:border-brand-300 placeholder:text-slate-300"
       />
       <datalist id={listId}>
         {options.map((o) => (

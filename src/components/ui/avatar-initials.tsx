@@ -21,7 +21,7 @@ export function AvatarInitials({ name, size = 'md', className = '' }: Props) {
   const initials = getInitials(name)
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full bg-violet-600 text-white font-bold shrink-0 ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full bg-brand-600 text-white font-bold shrink-0 ${SIZE_CLASSES[size]} ${className}`}
     >
       {initials}
     </span>

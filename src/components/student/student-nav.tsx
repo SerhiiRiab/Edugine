@@ -27,7 +27,7 @@ export function StudentTopNav() {
         <Link
           key={href}
           href={href}
-          className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${isActive(path, href) ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+          className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${isActive(path, href) ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
         >
           {label}
         </Link>
@@ -44,8 +44,8 @@ export function StudentBottomNav() {
         {STUDENT_NAV.map(({ href, label, icon: Icon }) => {
           const on = isActive(path, href)
           return (
-            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? 'text-violet-700' : 'text-slate-500'}`}>
-              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? 'bg-violet-100' : ''}`}>
+            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? 'text-brand-700' : 'text-slate-500'}`}>
+              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? 'bg-brand-100' : ''}`}>
                 <Icon className="w-[18px] h-[18px]" />
               </span>
               {label}

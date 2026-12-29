@@ -119,7 +119,7 @@ export default async function SchoolStudentsPage({
           name="q"
           defaultValue={q}
           placeholder="Name or email"
-          className="w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-300"
+          className="w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-300"
         />
         <select name="tutor" defaultValue={tutor} aria-label="Tutor" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5">
           <option value="all">All tutors</option>
@@ -146,7 +146,7 @@ export default async function SchoolStudentsPage({
           <input type="checkbox" name="map" value="1" defaultChecked={withMapOnly} className="rounded border-slate-300" />
           With a map only
         </label>
-        <button type="submit" className="rounded-lg bg-violet-600 px-3 py-1.5 font-medium text-white hover:bg-violet-700">Show</button>
+        <button type="submit" className="rounded-lg bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700">Show</button>
         {filtered && <Link href="/school/students" className="text-slate-500 hover:text-slate-800">Reset</Link>}
       </form>
 
@@ -182,11 +182,11 @@ export default async function SchoolStudentsPage({
               {rows.map(r => (
                 <tr key={r.id} className="hover:bg-slate-50 align-top">
                   <td className="px-4 py-3">
-                    <Link href={`/school/students/${r.id}`} className="font-medium text-violet-700 hover:underline">
+                    <Link href={`/school/students/${r.id}`} className="font-medium text-brand-700 hover:underline">
                       {r.name || 'Student'}
                     </Link>
                     {r.email && <div className="text-xs text-slate-500">{r.email}</div>}
-                    {companiesOf(links, r.id).map(c => <Link key={c} href={`/school/companies/${c}`} className="mr-1 mt-0.5 inline-block rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700 hover:bg-violet-100">{companyName.get(c) ?? 'Company'}</Link>)}
+                    {companiesOf(links, r.id).map(c => <Link key={c} href={`/school/companies/${c}`} className="mr-1 mt-0.5 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 hover:bg-brand-100">{companyName.get(c) ?? 'Company'}</Link>)}
                   </td>
                   <td className="px-4 py-3"><MapBar row={r} /></td>
                   <td className="px-4 py-3 text-slate-600 whitespace-nowrap">

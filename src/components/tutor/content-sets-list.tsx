@@ -114,7 +114,7 @@ export function ContentSetsList({ initialItems, initialHasMore }: Props) {
             value={search}
             onChange={e => handleSearch(e.target.value)}
             placeholder="Search activities…"
-            className="pl-8 h-9 rounded-xl border-slate-200 focus-visible:border-violet-400 focus-visible:ring-violet-400/20"
+            className="pl-8 h-9 rounded-xl border-slate-200 focus-visible:border-brand-400 focus-visible:ring-brand-400/20"
           />
         </div>
         <Select value={mechanic || 'all'} onValueChange={handleMechanic}>
@@ -140,7 +140,7 @@ export function ContentSetsList({ initialItems, initialHasMore }: Props) {
               <p className="text-slate-400 mb-4 max-w-sm text-sm">Try a different search or filter</p>
               <button
                 onClick={() => { setSearch(''); setMechanic(''); load({ s: '', m: '', off: 0, append: false }) }}
-                className="text-sm text-violet-600 hover:underline font-medium"
+                className="text-sm text-brand-600 hover:underline font-medium"
               >
                 Clear filters
               </button>
@@ -153,7 +153,7 @@ export function ContentSetsList({ initialItems, initialHasMore }: Props) {
               </p>
               <Link
                 href="/tutor/content-sets/new"
-                className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-3 rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-3 rounded-xl transition-colors"
               >
                 Create your first activity
               </Link>

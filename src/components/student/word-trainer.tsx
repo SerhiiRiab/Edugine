@@ -126,7 +126,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
           <Sparkles className="w-10 h-10 text-emerald-500 mx-auto" />
           <h2 className="text-2xl font-extrabold text-slate-900">На сьогодні все</h2>
           <p className="text-slate-500">Слова, які пора повторити, з’являться тут. Нові слова з уроків можна тренувати одразу.</p>
-          <Link href="/student/words" className="inline-block mt-2 px-5 py-2.5 rounded-2xl bg-violet-600 text-white font-semibold hover:bg-violet-700">До словника</Link>
+          <Link href="/student/words" className="inline-block mt-2 px-5 py-2.5 rounded-2xl bg-brand-600 text-white font-semibold hover:bg-brand-700">До словника</Link>
         </div>
       </Shell>
     )
@@ -156,7 +156,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
         </ul>
         <div className="flex flex-wrap justify-center gap-2 pt-5">
           {more > 0 && (
-            <button type="button" onClick={() => router.refresh()} className="px-5 py-2.5 rounded-2xl bg-violet-600 text-white font-semibold hover:bg-violet-700 inline-flex items-center gap-2">
+            <button type="button" onClick={() => router.refresh()} className="px-5 py-2.5 rounded-2xl bg-brand-600 text-white font-semibold hover:bg-brand-700 inline-flex items-center gap-2">
               <RotateCcw className="w-4 h-4" /> Ще {more > 15 ? 15 : more} слів
             </button>
           )}
@@ -172,7 +172,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
   const head = (
     <div className="flex items-center gap-3 mb-5">
       <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-        <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all" style={{ width: `${progress * 100}%` }} />
+        <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-lilac-500 transition-all" style={{ width: `${progress * 100}%` }} />
       </div>
       <span className="text-xs font-semibold text-slate-500 tabular-nums">{Math.min(done.length, firstCount)} / {firstCount}</span>
     </div>
@@ -197,7 +197,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
     <Shell>
       {head}
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-violet-600 bg-violet-50 rounded-full px-2.5 py-1">{PROMPT[item.kind]}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wide text-brand-600 bg-brand-50 rounded-full px-2.5 py-1">{PROMPT[item.kind]}</span>
         {item.retry && !answer && <span className="text-[11px] font-semibold text-amber-600">ще раз це слово</span>}
       </div>
 
@@ -222,7 +222,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
           </div>
         )}
         {item.kind === 'listen' && (
-          <button type="button" onClick={() => speakWord(w.word, w.audioUrl)} className="w-20 h-20 rounded-full bg-violet-600 text-white flex items-center justify-center shadow-lg shadow-violet-600/30 hover:bg-violet-700" aria-label="Послухати ще раз">
+          <button type="button" onClick={() => speakWord(w.word, w.audioUrl)} className="w-20 h-20 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/30 hover:bg-brand-700" aria-label="Послухати ще раз">
             <Headphones className="w-9 h-9" />
           </button>
         )}
@@ -239,7 +239,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
                   disabled={!!answer}
                   onClick={() => settle(isRight ? 'right' : 'wrong', o)}
                   className={`text-left px-4 py-3 rounded-2xl ring-1 font-medium transition-colors ${
-                    state === 'idle' ? 'bg-white ring-slate-200 hover:ring-violet-400 hover:bg-violet-50 text-slate-800'
+                    state === 'idle' ? 'bg-white ring-slate-200 hover:ring-brand-400 hover:bg-brand-50 text-slate-800'
                     : state === 'right' ? 'bg-emerald-50 ring-emerald-400 text-emerald-800'
                     : state === 'wrong' ? 'bg-rose-50 ring-rose-400 text-rose-800'
                     : 'bg-white ring-slate-100 text-slate-400'
@@ -253,17 +253,17 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
         {item.kind === 'letters' && item.tiles && (
           <div className="space-y-4">
             <div className={`min-h-[3.25rem] flex flex-wrap items-center gap-1.5 rounded-2xl px-3 py-2 ring-2 ${
-              !answer ? 'ring-violet-200 bg-violet-50/40' : answer.outcome === 'wrong' ? 'ring-rose-300 bg-rose-50' : 'ring-emerald-300 bg-emerald-50'}`}>
+              !answer ? 'ring-brand-200 bg-brand-50/40' : answer.outcome === 'wrong' ? 'ring-rose-300 bg-rose-50' : 'ring-emerald-300 bg-emerald-50'}`}>
               {built.length === 0 && <span className="text-sm text-slate-400">Натискайте на {/\s/.test(bareWord(w.word)) ? 'слова' : 'літери'} по порядку</span>}
               {built.map((ti, k) => (
                 <button key={k} type="button" disabled={!!answer} onClick={() => setBuilt(b => b.filter((_, j) => j !== k))}
-                  className="px-2.5 py-1.5 rounded-xl bg-white ring-1 ring-violet-300 font-bold text-slate-900 text-lg">{item.tiles![ti]}</button>
+                  className="px-2.5 py-1.5 rounded-xl bg-white ring-1 ring-brand-300 font-bold text-slate-900 text-lg">{item.tiles![ti]}</button>
               ))}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {item.tiles.map((t, ti) => (
                 <button key={ti} type="button" disabled={!!answer || built.includes(ti)} onClick={() => setBuilt(b => [...b, ti])}
-                  className="min-w-[2.6rem] px-2.5 py-2 rounded-xl bg-white ring-1 ring-slate-200 shadow-sm font-bold text-lg text-slate-800 hover:ring-violet-400 disabled:opacity-25 disabled:shadow-none">{t}</button>
+                  className="min-w-[2.6rem] px-2.5 py-2 rounded-xl bg-white ring-1 ring-slate-200 shadow-sm font-bold text-lg text-slate-800 hover:ring-brand-400 disabled:opacity-25 disabled:shadow-none">{t}</button>
               ))}
             </div>
             {!answer && (
@@ -285,11 +285,11 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
               autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
               placeholder="Слово"
               aria-label="Ваша відповідь"
-              className="flex-1 min-w-[12rem] px-4 py-3 rounded-2xl ring-1 ring-slate-200 focus:ring-2 focus:ring-violet-500 outline-none text-lg disabled:bg-slate-50"
+              className="flex-1 min-w-[12rem] px-4 py-3 rounded-2xl ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 outline-none text-lg disabled:bg-slate-50"
             />
             {!answer && (
               <>
-                <button type="submit" disabled={!typed.trim()} className="px-5 py-3 rounded-2xl bg-violet-600 text-white font-semibold hover:bg-violet-700 disabled:opacity-40">Перевірити</button>
+                <button type="submit" disabled={!typed.trim()} className="px-5 py-3 rounded-2xl bg-brand-600 text-white font-semibold hover:bg-brand-700 disabled:opacity-40">Перевірити</button>
                 <button type="button" onClick={() => settle('wrong')} className="px-4 py-3 rounded-2xl text-slate-500 hover:text-slate-800">Не знаю</button>
               </>
             )}
@@ -345,12 +345,12 @@ function MatchRound({ words, onWord, onDone }: { words: TrainWord[]; onWord: (w:
   const cell = (state: 'idle' | 'picked' | 'done' | 'bad') => `w-full text-left px-3.5 py-3 rounded-2xl ring-1 font-semibold transition-colors ${
     state === 'done' ? 'bg-emerald-50 ring-emerald-300 text-emerald-700'
     : state === 'bad' ? 'bg-rose-50 ring-rose-400 text-rose-700'
-    : state === 'picked' ? 'bg-violet-600 ring-violet-600 text-white'
-    : 'bg-white ring-slate-200 text-slate-800 hover:ring-violet-400'}`
+    : state === 'picked' ? 'bg-brand-600 ring-brand-600 text-white'
+    : 'bg-white ring-slate-200 text-slate-800 hover:ring-brand-400'}`
 
   return (
     <div className="space-y-4">
-      <div><span className="text-[11px] font-bold uppercase tracking-wide text-violet-600 bg-violet-50 rounded-full px-2.5 py-1">{PROMPT.match}</span></div>
+      <div><span className="text-[11px] font-bold uppercase tracking-wide text-brand-600 bg-brand-50 rounded-full px-2.5 py-1">{PROMPT.match}</span></div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-2">
           {words.map(w => (
@@ -382,7 +382,7 @@ function MatchRound({ words, onWord, onDone }: { words: TrainWord[]; onWord: (w:
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <section className="max-w-2xl mx-auto rounded-[28px] bg-white ring-1 ring-slate-200 shadow-sm p-6 sm:p-8">
-      <div className="flex items-center gap-2 mb-5 text-violet-700">
+      <div className="flex items-center gap-2 mb-5 text-brand-700">
         <Dumbbell className="w-5 h-5" />
         <span className="font-bold">Тренування слів</span>
       </div>

@@ -156,7 +156,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   swipe_battle: {
     label: 'Swipe Battle',
     Icon: Target,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   speed_match: {
     label: 'Speed Match',
@@ -206,12 +206,12 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   word_bank: {
     label: 'Word Bank',
     Icon: Library,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   word_choice: {
     label: 'Word Choice',
     Icon: ToggleLeft,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   correct_the_mistake: {
     label: 'Correct the Mistake',
@@ -226,7 +226,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   translate_it: {
     label: 'Translate It',
     Icon: Languages,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   label_it: {
     label: 'Label It',
@@ -241,7 +241,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   dialogue_path: {
     label: 'Dialogue Path',
     Icon: Route,
-    classes: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200',
+    classes: 'bg-lilac-100 text-lilac-700 border-lilac-200',
   },
   odd_one_out: {
     label: 'Odd One Out',
@@ -256,12 +256,12 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   rephrase: {
     label: 'Rephrase',
     Icon: Repeat2,
-    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   listen_type: {
     label: 'Listen & Type',
     Icon: Headphones,
-    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   listen_quiz: {
     label: 'Listening Quiz',
@@ -291,7 +291,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   debate_roulette: {
     label: 'Debate Roulette',
     Icon: Gamepad2,
-    classes: 'bg-purple-100 text-purple-700 border-purple-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   hidden_role: {
     label: 'Hidden Role',
@@ -301,7 +301,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   mission_briefing: {
     label: 'Mission Briefing',
     Icon: Target,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   drama_event: {
     label: 'Drama Event',
@@ -336,12 +336,12 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   lesson_board: {
     label: 'Lesson Board',
     Icon: Presentation,
-    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   sorting: {
     label: 'Sorting',
     Icon: FolderKanban,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   sequence: {
     label: 'Sequence',
@@ -351,7 +351,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   word_cards: {
     label: 'Word Cards',
     Icon: Layers,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   content_block: {
     label: 'Reading / Video',
@@ -544,7 +544,7 @@ function AddActivityModal({ lessonId, initialSets, hasLessonBoard, onAdd, onClos
                         onClick={() => { if (!isBlocked) setSelectedSet(cs) }}
                         className={`w-full text-left flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${
                           isBlocked ? 'border-slate-100 opacity-50 cursor-not-allowed'
-                            : isSelected ? 'border-violet-400 bg-violet-50' : 'border-slate-100 hover:border-violet-200 hover:bg-slate-50'
+                            : isSelected ? 'border-brand-400 bg-brand-50' : 'border-slate-100 hover:border-brand-200 hover:bg-slate-50'
                         }`}
                       >
                         <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${meta ? meta.classes.split(' ')[0] : 'bg-slate-100'}`}>
@@ -557,7 +557,7 @@ function AddActivityModal({ lessonId, initialSets, hasLessonBoard, onAdd, onClos
                             {isBlocked && <span className="text-amber-600"> · already in this lesson</span>}
                           </p>
                         </div>
-                        {isSelected && <div className="w-5 h-5 rounded-full bg-violet-500 flex items-center justify-center shrink-0"><Check className="w-3 h-3 text-white" /></div>}
+                        {isSelected && <div className="w-5 h-5 rounded-full bg-brand-500 flex items-center justify-center shrink-0"><Check className="w-3 h-3 text-white" /></div>}
                       </button>
                     )
                   })}
@@ -581,7 +581,7 @@ function AddActivityModal({ lessonId, initialSets, hasLessonBoard, onAdd, onClos
             <Link
               href={`/tutor/content-sets/new?lessonId=${lessonId}`}
               onClick={onClose}
-              className="flex items-center gap-1.5 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors"
+              className="flex items-center gap-1.5 text-sm text-brand-600 font-semibold hover:text-brand-700 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Create new activity
@@ -637,10 +637,10 @@ function SortableActivityCard({ activity, index, onEdit, onDelete, mapCode }: Ac
       style={style}
       className={`flex items-center gap-3 rounded-2xl border-2 p-4 group transition-all duration-150 ${
         isDragging
-          ? 'bg-white border-violet-300 shadow-xl opacity-60 z-50'
+          ? 'bg-white border-brand-300 shadow-xl opacity-60 z-50'
           : isLessonBoard
-          ? 'bg-gradient-to-r from-indigo-50 to-white border-indigo-300 shadow-sm hover:border-indigo-400 hover:shadow-md'
-          : 'bg-white border-slate-100 hover:border-violet-100 hover:shadow-sm'
+          ? 'bg-gradient-to-r from-brand-50 to-white border-brand-300 shadow-sm hover:border-brand-400 hover:shadow-md'
+          : 'bg-white border-slate-100 hover:border-brand-100 hover:shadow-sm'
       }`}
     >
       {/* Drag handle */}
@@ -655,7 +655,7 @@ function SortableActivityCard({ activity, index, onEdit, onDelete, mapCode }: Ac
       {/* Number badge */}
       <div
         className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-          isLessonBoard ? 'bg-indigo-600 text-white' : 'bg-violet-100 text-violet-700'
+          isLessonBoard ? 'bg-brand-600 text-white' : 'bg-brand-100 text-brand-700'
         }`}
       >
         {isLessonBoard ? (
@@ -668,7 +668,7 @@ function SortableActivityCard({ activity, index, onEdit, onDelete, mapCode }: Ac
       {/* Activity info */}
       <div className="flex-1 min-w-0 flex items-center gap-2.5 flex-wrap">
         {isLessonBoard && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-indigo-600 text-white shrink-0">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-brand-600 text-white shrink-0">
             Workspace
           </span>
         )}
@@ -698,7 +698,7 @@ function SortableActivityCard({ activity, index, onEdit, onDelete, mapCode }: Ac
           </span>
         )}
         {hasInstructions && (
-          <span className="inline-flex items-center gap-1 text-xs text-violet-500 bg-violet-50 border border-violet-100 px-2 py-0.5 rounded-full font-medium">
+          <span className="inline-flex items-center gap-1 text-xs text-brand-500 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded-full font-medium">
             Task
           </span>
         )}
@@ -721,8 +721,8 @@ function SortableActivityCard({ activity, index, onEdit, onDelete, mapCode }: Ac
           type="button"
           onClick={() => onEdit(activity)}
           className="opacity-0 group-hover:opacity-100 flex items-center gap-1.5 px-3 py-1.5 rounded-lg
-            border border-slate-200 bg-white hover:border-violet-300 hover:bg-violet-50
-            text-slate-500 hover:text-violet-700 text-xs font-semibold transition-all"
+            border border-slate-200 bg-white hover:border-brand-300 hover:bg-brand-50
+            text-slate-500 hover:text-brand-700 text-xs font-semibold transition-all"
         >
           <Pencil className="w-3 h-3" />
           Edit
@@ -1126,14 +1126,14 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
                 onKeyDown={(e) => { if (e.key === 'Enter') setEditingTitle(false) }}
                 maxLength={100}
                 className="w-full text-lg font-extrabold text-slate-800 bg-transparent
-                  border-b-2 border-violet-400 outline-none leading-tight"
+                  border-b-2 border-brand-400 outline-none leading-tight"
               />
             ) : (
               <button
                 onClick={() => setEditingTitle(true)}
                 title="Click to edit title"
                 className="block w-full text-left text-lg font-extrabold text-slate-800
-                  hover:text-violet-700 transition-colors truncate leading-tight"
+                  hover:text-brand-700 transition-colors truncate leading-tight"
               >
                 {title}
               </button>
@@ -1206,7 +1206,7 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
           maxLength={LESSON_DESCRIPTION_MAX}
           rows={3}
           className="w-full field-sizing-content min-h-[4.5rem] text-slate-500 bg-transparent border-0 border-b border-slate-200
-            focus:border-violet-400 outline-none resize-none py-1 text-sm transition-colors
+            focus:border-brand-400 outline-none resize-none py-1 text-sm transition-colors
             placeholder:text-slate-300"
         />
         <p className={`mb-8 mt-1 text-right text-xs tabular-nums ${description.length >= LESSON_DESCRIPTION_MAX ? 'text-red-500' : 'text-slate-300'}`}>
@@ -1229,13 +1229,13 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
               <span
                 key={tag}
                 className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold
-                  bg-violet-50 text-violet-700 border border-violet-200"
+                  bg-brand-50 text-brand-700 border border-brand-200"
               >
                 {tag}
                 <button
                   type="button"
                   onClick={() => removeTag(tag)}
-                  className="rounded-full hover:bg-violet-100 p-0.5 transition-colors"
+                  className="rounded-full hover:bg-brand-100 p-0.5 transition-colors"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -1288,7 +1288,7 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
               onClick={() => handleVisibilityClick('unlisted')}
               className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all
                 ${visibility === 'unlisted'
-                  ? 'border-violet-400 bg-violet-50 text-violet-700'
+                  ? 'border-brand-400 bg-brand-50 text-brand-700'
                   : 'border-slate-100 text-slate-400 hover:border-slate-200 bg-white'}`}
             >
               <Link2 className="w-3.5 h-3.5 shrink-0" />
@@ -1518,8 +1518,8 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
             type="button"
             onClick={() => setShowAddModal(true)}
             className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl
-              border-2 border-dashed border-slate-200 hover:border-violet-300 hover:bg-violet-50/50
-              text-slate-400 hover:text-violet-500 font-medium text-sm transition-all"
+              border-2 border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50/50
+              text-slate-400 hover:text-brand-500 font-medium text-sm transition-all"
           >
             <Plus className="w-4 h-4" />
             Add activity
@@ -1530,9 +1530,9 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
             title={hasLessonBoard ? 'This lesson already has a Lesson Board' : 'Create a Lesson Board for this lesson'}
             onClick={handleCreateLessonBoard}
             className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl
-              border-2 border-indigo-200 bg-indigo-50 hover:border-indigo-400 hover:bg-indigo-100
-              text-indigo-600 hover:text-indigo-700 font-semibold text-sm transition-all
-              disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-indigo-200 disabled:hover:bg-indigo-50"
+              border-2 border-brand-200 bg-brand-50 hover:border-brand-400 hover:bg-brand-100
+              text-brand-600 hover:text-brand-700 font-semibold text-sm transition-all
+              disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-brand-200 disabled:hover:bg-brand-50"
           >
             {isCreatingBoard ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             {isCreatingBoard ? 'Creating...' : 'Lesson Board'}

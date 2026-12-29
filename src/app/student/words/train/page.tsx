@@ -15,7 +15,7 @@ export default async function TrainWordsPage() {
   const pool: TrainWord[] = all.slice(0, 80).map(w => ({ id: w.id, word: w.word, meaning: w.meaning, translations: w.translations, step: 0 }))
   return (
     <div className="space-y-5">
-      <Link href="/student/words" className="text-sm text-violet-600 hover:underline">← До словника</Link>
+      <Link href="/student/words" className="text-sm text-brand-600 hover:underline">← До словника</Link>
       <WordTrainer words={words} pool={[...words, ...pool.filter(p => !words.some(w => w.id === p.id))]} dueTotal={due?.due ?? 0} />
     </div>
   )

@@ -28,7 +28,7 @@ export function HostTipsSettings({ initial }: { initial: HostTipPrefs }) {
       <label className="flex items-start gap-3 cursor-pointer">
         <input type="checkbox" checked={!prefs.off} disabled={pending}
           onChange={e => toggle(e.target.checked)}
-          className="mt-0.5 w-4 h-4 accent-violet-600" />
+          className="mt-0.5 w-4 h-4 accent-brand-600" />
         <span>
           <span className="block text-sm font-semibold text-slate-800">Show what to do in live lessons</span>
           <span className="block text-xs text-slate-400 mt-0.5">

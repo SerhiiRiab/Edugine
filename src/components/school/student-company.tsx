@@ -24,7 +24,7 @@ export function StudentCompany({ studentId, companyId, companies }: { studentId:
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
-      {companies.length === 0 && <Link href="/school/companies" className="text-xs text-violet-700 hover:underline">Add a company first</Link>}
+      {companies.length === 0 && <Link href="/school/companies" className="text-xs text-brand-700 hover:underline">Add a company first</Link>}
       {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>
   )

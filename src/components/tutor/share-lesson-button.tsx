@@ -27,7 +27,7 @@ export function ShareLessonButton({ lessonId }: { lessonId: string }) {
       onClick={handleShare}
       disabled={isPending}
       title="Copy private share link"
-      className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0 disabled:opacity-50"
+      className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0 disabled:opacity-50"
     >
       {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
     </button>

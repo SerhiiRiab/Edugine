@@ -114,13 +114,13 @@ export function ActivityLessonsPanel({ contentSetId, initialLinked, allLessons }
                       <GraduationCap className="w-4 h-4 text-amber-500 shrink-0" />
                       <Link
                         href={`/tutor/lessons/${item.lessonId}/edit`}
-                        className="flex-1 text-sm font-medium text-slate-700 hover:text-violet-700 transition-colors truncate"
+                        className="flex-1 text-sm font-medium text-slate-700 hover:text-brand-700 transition-colors truncate"
                       >
                         {item.lessonTitle}
                       </Link>
                       <Link
                         href={`/tutor/lessons/${item.lessonId}/edit`}
-                        className="text-xs text-slate-400 hover:text-violet-600 flex items-center gap-0.5 shrink-0"
+                        className="text-xs text-slate-400 hover:text-brand-600 flex items-center gap-0.5 shrink-0"
                       >
                         Open <ChevronRight className="w-3 h-3" />
                       </Link>
@@ -157,7 +157,7 @@ export function ActivityLessonsPanel({ contentSetId, initialLinked, allLessons }
                       onBlur={() => setTimeout(() => setShowDropdown(false), 150)}
                       placeholder={available.length === 0 ? 'Already in all lessons' : 'Search lessons…'}
                       disabled={available.length === 0}
-                      className="w-full rounded-xl border-2 border-slate-200 focus:border-violet-400
+                      className="w-full rounded-xl border-2 border-slate-200 focus:border-brand-400
                         outline-none pl-8 pr-3 py-2 text-sm text-slate-700 bg-white transition-colors
                         disabled:opacity-50 disabled:cursor-not-allowed"
                     />
@@ -166,7 +166,7 @@ export function ActivityLessonsPanel({ contentSetId, initialLinked, allLessons }
                     type="button"
                     onClick={handleAdd}
                     disabled={!selectedId || isAdding}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700
                       text-white text-sm font-semibold disabled:opacity-40 transition-colors shrink-0"
                   >
                     <Plus className="w-4 h-4" />
@@ -187,7 +187,7 @@ export function ActivityLessonsPanel({ contentSetId, initialLinked, allLessons }
                           searchRef.current?.blur()
                         }}
                         className="w-full text-left px-3 py-2 text-sm text-slate-700
-                          hover:bg-violet-50 hover:text-violet-700 border-b border-slate-100
+                          hover:bg-brand-50 hover:text-brand-700 border-b border-slate-100
                           last:border-b-0 transition-colors"
                       >
                         {l.title}
@@ -212,7 +212,7 @@ export function ActivityLessonsPanel({ contentSetId, initialLinked, allLessons }
             Lessons
             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
               linked.length > 0
-                ? 'bg-violet-100 text-violet-700'
+                ? 'bg-brand-100 text-brand-700'
                 : 'bg-slate-200 text-slate-500'
             }`}>
               {linked.length}

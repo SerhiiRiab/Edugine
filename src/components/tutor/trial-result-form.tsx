@@ -10,7 +10,7 @@ import { MAX_GAPS, RESULT_LEVELS } from '@/lib/trial/result-core'
 // result — level, up to 3 gaps, a school program and a package. The student
 // opens it in their cabinet (and by email) and presses «Записатися» / «Хочу дзвінок».
 
-const select = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+const select = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
 
 export function TrialResultForm(p: {
   studentId: string
@@ -47,7 +47,7 @@ export function TrialResultForm(p: {
             Sent {fmt(p.last.sentAt)} · <b>{p.last.stage}</b>
             {p.last.views > 0 && <> · opened {p.last.views}×</>}
             {!open && (
-              <button type="button" onClick={() => setOpen(true)} className="block ml-auto mt-1 font-medium text-violet-700 hover:underline">
+              <button type="button" onClick={() => setOpen(true)} className="block ml-auto mt-1 font-medium text-brand-700 hover:underline">
                 Send a new result
               </button>
             )}
@@ -109,7 +109,7 @@ export function TrialResultForm(p: {
             </label>
           </div>
           <div className="flex items-center gap-3">
-            <button type="submit" disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50">
+            <button type="submit" disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
               <Send className="w-4 h-4" /> {pending ? 'Sending…' : 'Send result to student'}
             </button>
             {p.last && <button type="button" onClick={() => setOpen(false)} className="text-sm text-slate-500 hover:underline">Cancel</button>}

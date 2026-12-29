@@ -49,7 +49,7 @@ export default async function SettingsPage() {
         <div className="mt-6 pt-5 border-t border-slate-100">
           <Link
             href="/reset-password"
-            className="text-sm font-semibold text-violet-600 hover:text-violet-800 transition-colors"
+            className="text-sm font-semibold text-brand-600 hover:text-brand-800 transition-colors"
           >
             Change password →
           </Link>
@@ -75,7 +75,7 @@ export default async function SettingsPage() {
           <div>
             <p className="text-xs font-medium text-slate-400 mb-1.5">Current plan</p>
             {plan === 'pro' ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-gradient-to-r from-violet-500 to-purple-500 text-white">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-gradient-to-r from-brand-500 to-brand-500 text-white">
                 <Crown className="w-3.5 h-3.5" /> Pro
               </span>
             ) : (
@@ -98,11 +98,11 @@ export default async function SettingsPage() {
             <div className="pt-1">
               <button
                 disabled
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-100 text-violet-400 cursor-not-allowed select-none"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-brand-100 text-brand-400 cursor-not-allowed select-none"
               >
                 <Crown className="w-4 h-4" />
                 Upgrade to Pro
-                <span className="text-xs font-normal text-violet-300 ml-1">— Coming soon</span>
+                <span className="text-xs font-normal text-brand-300 ml-1">— Coming soon</span>
               </button>
             </div>
           )}

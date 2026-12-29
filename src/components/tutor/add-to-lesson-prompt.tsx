@@ -65,8 +65,8 @@ export function AddToLessonPrompt({
       <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-5 h-5 text-violet-600" />
+            <div className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-5 h-5 text-brand-600" />
             </div>
             <div>
               <p className="font-bold text-slate-800 text-sm">Add to a lesson?</p>
@@ -95,7 +95,7 @@ export function AddToLessonPrompt({
               onFocus={() => setShowDropdown(true)}
               onBlur={() => setTimeout(() => setShowDropdown(false), 150)}
               placeholder="Search lessons…"
-              className="w-full rounded-xl border-2 border-slate-200 focus:border-violet-400
+              className="w-full rounded-xl border-2 border-slate-200 focus:border-brand-400
                 outline-none pl-8 pr-3 py-2.5 text-sm font-medium text-slate-700 bg-white transition-colors"
             />
             {showDropdown && lessons.filter(l => l.title.toLowerCase().includes(lessonSearch.toLowerCase())).length > 0 && (
@@ -118,7 +118,7 @@ export function AddToLessonPrompt({
                           searchRef.current?.blur()
                         }}
                         className="w-full text-left px-3 py-2.5 text-sm text-slate-700
-                          hover:bg-violet-50 hover:text-violet-700
+                          hover:bg-brand-50 hover:text-brand-700
                           first:rounded-t-xl last:rounded-b-xl transition-colors"
                       >
                         {l.title}
@@ -148,7 +148,7 @@ export function AddToLessonPrompt({
           <button
             onClick={handleAdd}
             disabled={!selectedId || isPending || lessons.length === 0 || selectedHasLessonBoard}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700
+            className="flex-1 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700
               text-white text-sm font-semibold disabled:opacity-40 transition-colors"
           >
             {isPending ? 'Adding…' : 'Add to lesson'}

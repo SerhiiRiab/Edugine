@@ -23,8 +23,8 @@ const LEVEL_COLORS: Record<string, string> = {
   A2: 'bg-teal-50 text-teal-700 border-teal-200',
   B1: 'bg-sky-50 text-sky-700 border-sky-200',
   B2: 'bg-blue-50 text-blue-700 border-blue-200',
-  C1: 'bg-violet-50 text-violet-700 border-violet-200',
-  C2: 'bg-purple-50 text-purple-700 border-purple-200',
+  C1: 'bg-brand-50 text-brand-700 border-brand-200',
+  C2: 'bg-brand-50 text-brand-700 border-brand-200',
 }
 
 interface LessonCardProps {
@@ -46,7 +46,7 @@ interface LessonCardProps {
 
 const VISIBILITY_META = {
   private:  { Icon: Lock,  label: 'Private',  classes: 'bg-slate-50 text-slate-500 border-slate-200' },
-  unlisted: { Icon: Link2, label: 'Unlisted', classes: 'bg-violet-50 text-violet-600 border-violet-200' },
+  unlisted: { Icon: Link2, label: 'Unlisted', classes: 'bg-brand-50 text-brand-600 border-brand-200' },
   public:   { Icon: Globe, label: 'Public',   classes: 'bg-sky-50 text-sky-600 border-sky-200' },
 } as const
 
@@ -112,7 +112,7 @@ export function LessonCard({ lesson, onTagClick }: LessonCardProps) {
       href={`/lessons/${lesson.slug ?? lesson.id}`}
       aria-disabled={busy}
       className={`group relative flex flex-col bg-white rounded-2xl border-2 border-slate-100 p-5 shadow-sm
-        hover:border-violet-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200
+        hover:border-brand-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200
         ${busy ? 'opacity-50 pointer-events-none' : ''}`}
     >
       <LessonCover
@@ -181,7 +181,7 @@ export function LessonCard({ lesson, onTagClick }: LessonCardProps) {
       </div>
 
       {/* Title */}
-      <h3 className="font-bold text-slate-800 text-base leading-snug mb-1.5 group-hover:text-violet-700 transition-colors truncate">
+      <h3 className="font-bold text-slate-800 text-base leading-snug mb-1.5 group-hover:text-brand-700 transition-colors truncate">
         {lesson.title}
       </h3>
 
@@ -198,7 +198,7 @@ export function LessonCard({ lesson, onTagClick }: LessonCardProps) {
               key={tag}
               type="button"
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); onTagClick?.(tag) }}
-              className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 hover:bg-violet-100 hover:text-violet-700 transition-colors"
+              className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 hover:bg-brand-100 hover:text-brand-700 transition-colors"
             >
               #{tag}
             </button>

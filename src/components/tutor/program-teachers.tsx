@@ -38,17 +38,17 @@ export function ProgramTeachers({ programId, initial, tutors }: { programId: str
   return (
     <section className="rounded-2xl bg-white border border-slate-200 px-4 py-3 space-y-2">
       <div className="flex items-center gap-2">
-        <Users className="w-4 h-4 text-violet-600" />
+        <Users className="w-4 h-4 text-brand-600" />
         <h2 className="text-sm font-semibold text-slate-800">Teachers</h2>
         <span className="text-xs text-slate-400">see it in My Programs and can run its lessons, but can&apos;t edit it</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {shared.length === 0 && <span className="text-sm text-slate-400">Not shared with anyone yet</span>}
         {shared.map(t => (
-          <span key={t.id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-violet-50 text-violet-700 text-sm">
+          <span key={t.id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-brand-50 text-brand-700 text-sm">
             {t.name}
             <button type="button" onClick={() => remove(t)} disabled={pending} title="Stop sharing" aria-label={`Stop sharing with ${t.name}`}
-              className="p-0.5 rounded-full hover:bg-violet-100 disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
+              className="p-0.5 rounded-full hover:bg-brand-100 disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
           </span>
         ))}
         {available.length > 0 ? (
@@ -59,7 +59,7 @@ export function ProgramTeachers({ programId, initial, tutors }: { programId: str
               {available.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
             <button type="button" onClick={add} disabled={!pick || pending}
-              className="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold disabled:opacity-50">Add</button>
+              className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50">Add</button>
           </span>
         ) : tutors.length === 0 && (
           <span className="text-xs text-amber-700">No Englobal teachers yet: an admin marks them in Users.</span>

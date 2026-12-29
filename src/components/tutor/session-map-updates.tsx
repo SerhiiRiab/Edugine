@@ -35,7 +35,7 @@ export function SessionMapUpdates({ sessionId, focus, students, ready }: {
                   ? <span className="text-xs font-semibold text-emerald-600">✓ Updated</span>
                   : <span className="text-xs text-slate-400">Map not updated</span>)}
                 <button type="button" onClick={() => setOpen(open === s.id ? null : s.id)}
-                  className="px-3 py-1.5 rounded-lg border border-violet-200 text-violet-700 text-sm font-semibold hover:bg-violet-50">
+                  className="px-3 py-1.5 rounded-lg border border-brand-200 text-brand-700 text-sm font-semibold hover:bg-brand-50">
                   {open === s.id ? 'Close' : updated ? 'Update again' : 'Update map'}
                 </button>
               </div>

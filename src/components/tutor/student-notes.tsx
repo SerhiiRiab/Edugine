@@ -16,7 +16,7 @@ export interface NoteView {
   mine: boolean
 }
 
-const area = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+const area = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function Note({ n }: { n: NoteView }) {
@@ -38,7 +38,7 @@ function Note({ n }: { n: NoteView }) {
         {n.author} · {fmt(n.createdAt)}{n.updatedAt && ' · edited'}
         {n.mine && !editing && (
           <>
-            {' · '}<button type="button" onClick={() => setEditing(true)} className="text-violet-700 hover:underline">Edit</button>
+            {' · '}<button type="button" onClick={() => setEditing(true)} className="text-brand-700 hover:underline">Edit</button>
             {' · '}<button type="button" disabled={pending} onClick={() => { if (window.confirm('Delete this note?')) run(() => deleteStudentNote(n.id)) }} className="text-rose-600 hover:underline">Delete</button>
           </>
         )}
@@ -47,7 +47,7 @@ function Note({ n }: { n: NoteView }) {
         <form className="space-y-2" onSubmit={e => { e.preventDefault(); run(() => updateStudentNote(n.id, text), () => setEditing(false)) }}>
           <textarea value={text} onChange={e => setText(e.target.value)} rows={3} maxLength={2000} className={area} />
           <div className="flex gap-3">
-            <button type="submit" disabled={pending} className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:opacity-50">Save</button>
+            <button type="submit" disabled={pending} className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700 disabled:opacity-50">Save</button>
             <button type="button" onClick={() => { setEditing(false); setText(n.body) }} className="text-xs text-slate-500 hover:underline">Cancel</button>
           </div>
         </form>
@@ -87,7 +87,7 @@ export function StudentNotes({ studentId, notes }: { studentId: string; notes: N
       >
         <textarea value={text} onChange={e => setText(e.target.value)} rows={2} maxLength={2000} placeholder="What you covered, what to watch, how they like to learn…" className={area} />
         <div className="flex items-center gap-3">
-          <button type="submit" disabled={pending || !text.trim()} className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-40">
+          <button type="submit" disabled={pending || !text.trim()} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-40">
             {pending ? 'Saving…' : 'Add note'}
           </button>
           {error && <span className="text-sm text-rose-600">{error}</span>}

@@ -55,13 +55,13 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
           onChange={e => setName(e.target.value)}
           placeholder="New group, e.g. B1 Tuesday evening"
           maxLength={80}
-          className="flex-1 min-w-56 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-violet-400"
+          className="flex-1 min-w-56 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-brand-400"
         />
         <TutorSelect tutors={tutors} value={tutorId} onChange={setTutorId} />
         <button
           type="submit"
           disabled={pending || !name.trim()}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold disabled:opacity-50"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50"
         >
           {pending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           Create
@@ -76,7 +76,7 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative flex-1 min-w-56">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a group or a student in it" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-violet-400" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a group or a student in it" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-brand-400" />
             </label>
             <select value={tutorFilter} onChange={e => setTutorFilter(e.target.value)} aria-label="Teacher" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
               <option value="all">All teachers</option>
@@ -98,9 +98,9 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
               ? <GroupCard key={g.id} group={g} tutors={tutors} companies={companies} onClose={() => setOpen(null)} />
               : (
                 <button key={g.id} type="button" onClick={() => setOpen(g.id)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50">
-                  <Users className="w-4 h-4 shrink-0 text-violet-500" />
+                  <Users className="w-4 h-4 shrink-0 text-brand-500" />
                   <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{g.name}</span>
-                  {g.companyId && <span className="hidden items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 md:inline-flex"><Building2 className="w-3 h-3" />{companies.find(c => c.id === g.companyId)?.name ?? 'Company'}</span>}
+                  {g.companyId && <span className="hidden items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 md:inline-flex"><Building2 className="w-3 h-3" />{companies.find(c => c.id === g.companyId)?.name ?? 'Company'}</span>}
                   <span className="hidden text-sm text-slate-500 sm:block">{tutors.find(t => t.id === g.tutorId)?.name ?? 'No teacher'}</span>
                   <span className="w-24 text-right text-xs text-slate-400">{g.members.length} {g.members.length === 1 ? 'student' : 'students'}</span>
                   <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -147,9 +147,9 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
   }
 
   return (
-    <div className="bg-violet-50/40 p-5 space-y-3">
+    <div className="bg-brand-50/40 p-5 space-y-3">
       <div className="flex items-center gap-2">
-        <Users className="w-4 h-4 text-violet-500 shrink-0" />
+        <Users className="w-4 h-4 text-brand-500 shrink-0" />
         {editing ? (
           <form
             className="flex-1 flex gap-2"
@@ -160,9 +160,9 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
               onChange={e => setName(e.target.value)}
               maxLength={80}
               autoFocus
-              className="flex-1 px-2 py-1 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-violet-400"
+              className="flex-1 px-2 py-1 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-brand-400"
             />
-            <button type="submit" className="text-sm font-semibold text-violet-600 hover:underline">Save</button>
+            <button type="submit" className="text-sm font-semibold text-brand-600 hover:underline">Save</button>
             <button type="button" onClick={() => { setEditing(false); setName(group.name) }} className="text-sm text-slate-400">Cancel</button>
           </form>
         ) : (
@@ -178,7 +178,7 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
               value={group.tutorId ?? ''}
               onChange={v => run('tutor', () => setGroupTutor(group.id, v || null))}
             />
-            <button onClick={() => setEditing(true)} className="p-1.5 text-slate-400 hover:text-violet-600" title="Rename">
+            <button onClick={() => setEditing(true)} className="p-1.5 text-slate-400 hover:text-brand-600" title="Rename">
               <Pencil className="w-4 h-4" />
             </button>
             <button
@@ -226,7 +226,7 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Add a student: type a name or email"
-          className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-violet-400"
+          className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-400"
         />
       </div>
       {results.length > 0 && (
@@ -242,7 +242,7 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
               ) : (
                 <button
                   onClick={() => run(s.id, () => setGroupMember(group.id, s.id, true))}
-                  className="text-xs font-semibold px-3 py-1 rounded-lg bg-violet-600 text-white hover:bg-violet-700"
+                  className="text-xs font-semibold px-3 py-1 rounded-lg bg-brand-600 text-white hover:bg-brand-700"
                 >
                   {busy === s.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Add'}
                 </button>
@@ -262,7 +262,7 @@ function TutorSelect({ tutors, value, onChange }: { tutors: Tutor[]; value: stri
     <select
       value={value}
       onChange={e => onChange(e.target.value)}
-      className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-violet-400 max-w-56"
+      className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-brand-400 max-w-56"
       aria-label="Tutor"
     >
       <option value="">No tutor yet</option>

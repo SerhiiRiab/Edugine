@@ -36,18 +36,18 @@ export function LessonReturnBanner({
   }
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[100] bg-violet-700 text-white px-3 py-2.5
+    <div className="fixed top-0 left-0 right-0 z-[100] bg-brand-700 text-white px-3 py-2.5
       flex flex-wrap items-center justify-between gap-2 shadow-lg text-sm">
       <div className="flex items-center gap-1.5 min-w-0">
         <ArrowLeft className="w-4 h-4 shrink-0" />
-        <span className="text-violet-200 hidden sm:inline">Adding to lesson:</span>
+        <span className="text-brand-200 hidden sm:inline">Adding to lesson:</span>
         <span className="font-semibold truncate">{lessonTitle}</span>
       </div>
       <button
         onClick={handleAdd}
         disabled={isPending}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-violet-700
-          font-semibold text-xs hover:bg-violet-50 disabled:opacity-60 transition-colors shrink-0"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brand-700
+          font-semibold text-xs hover:bg-brand-50 disabled:opacity-60 transition-colors shrink-0"
       >
         {isPending
           ? <Loader2 className="w-3.5 h-3.5 animate-spin" />

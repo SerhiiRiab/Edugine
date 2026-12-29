@@ -80,8 +80,8 @@ function SortableLessonRow({
       style={style}
       className={`flex items-center gap-3 bg-white rounded-2xl border-2 px-4 py-3 group transition-all ${
         isDragging
-          ? 'border-violet-300 shadow-xl opacity-60 z-50'
-          : 'border-slate-100 hover:border-violet-100 hover:shadow-sm'
+          ? 'border-brand-300 shadow-xl opacity-60 z-50'
+          : 'border-slate-100 hover:border-brand-100 hover:shadow-sm'
       }`}
     >
       <div
@@ -97,7 +97,7 @@ function SortableLessonRow({
       <div className="flex-1 min-w-0">
         <Link
           href={`/tutor/lessons/${pl.lesson_id}/edit`}
-          className="font-semibold text-slate-800 text-sm truncate block hover:text-violet-700 transition-colors"
+          className="font-semibold text-slate-800 text-sm truncate block hover:text-brand-700 transition-colors"
         >
           {pl.title}
         </Link>
@@ -113,7 +113,7 @@ function SortableLessonRow({
           onChange={e => onMove(pl.lesson_id, e.target.value || null)}
           title="Move to module"
           className="text-xs border border-slate-200 rounded-lg px-2 py-1.5 text-slate-500 bg-white
-            shrink-0 max-w-[130px] focus:outline-none focus:border-violet-400 transition-colors"
+            shrink-0 max-w-[130px] focus:outline-none focus:border-brand-400 transition-colors"
         >
           <option value="">Unassigned</option>
           {allModules.map(m => (
@@ -169,7 +169,7 @@ function SortableModuleSection({
       ref={setNodeRef}
       style={style}
       className={`bg-white rounded-2xl border-2 overflow-hidden transition-all ${
-        isDragging ? 'border-violet-300 shadow-xl opacity-60 z-50' : 'border-slate-100'
+        isDragging ? 'border-brand-300 shadow-xl opacity-60 z-50' : 'border-slate-100'
       }`}
     >
       <div className="flex items-center gap-2 px-3 py-2.5 bg-slate-50/70 border-b border-slate-100">
@@ -198,14 +198,14 @@ function SortableModuleSection({
               onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
               maxLength={100}
               className="w-full text-sm font-bold text-slate-800 bg-transparent
-                border-b-2 border-violet-400 outline-none"
+                border-b-2 border-brand-400 outline-none"
             />
           ) : (
             <button
               type="button"
               onClick={onStartEdit}
               title="Click to rename"
-              className="text-sm font-bold text-slate-800 hover:text-violet-700 transition-colors truncate block text-left w-full"
+              className="text-sm font-bold text-slate-800 hover:text-brand-700 transition-colors truncate block text-left w-full"
             >
               {module.title}
             </button>
@@ -220,7 +220,7 @@ function SortableModuleSection({
           type="button"
           onClick={onAddLesson}
           title="Add lesson to this module"
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-violet-500 hover:bg-violet-50 transition-colors shrink-0"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-brand-500 hover:bg-brand-50 transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -350,15 +350,15 @@ function AddLessonModal({
                     alreadyAdded
                       ? 'border-slate-100 bg-slate-50 opacity-50 cursor-not-allowed'
                       : isSelected
-                        ? 'border-violet-400 bg-violet-50'
-                        : 'border-slate-100 hover:border-violet-200 hover:bg-slate-50'
+                        ? 'border-brand-400 bg-brand-50'
+                        : 'border-slate-100 hover:border-brand-200 hover:bg-slate-50'
                   }`}
                 >
                   <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all ${
                     alreadyAdded
                       ? 'border-emerald-400 bg-emerald-400'
                       : isSelected
-                        ? 'border-violet-500 bg-violet-500'
+                        ? 'border-brand-500 bg-brand-500'
                         : 'border-slate-200'
                   }`}>
                     {(alreadyAdded || isSelected) && <Check className="w-3 h-3 text-white" />}
@@ -388,7 +388,7 @@ function AddLessonModal({
             <button
               onClick={handleAdd}
               disabled={selected.size === 0 || isPending}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700
                 text-white text-sm font-semibold disabled:opacity-40 transition-colors"
             >
               {isPending ? 'Adding…' : `Add ${selected.size > 0 ? selected.size : ''}`}
@@ -592,7 +592,7 @@ export function ProgramDetail({ program, modules: initialModules, programLessons
           maxLength={100}
           placeholder="Program title"
           className="w-full text-3xl font-extrabold text-slate-800 bg-transparent border-0
-            border-b-2 border-transparent hover:border-slate-200 focus:border-violet-400
+            border-b-2 border-transparent hover:border-slate-200 focus:border-brand-400
             outline-none pb-1 transition-colors"
         />
         <textarea
@@ -602,7 +602,7 @@ export function ProgramDetail({ program, modules: initialModules, programLessons
           maxLength={500}
           rows={2}
           className="w-full mt-2 text-sm text-slate-500 bg-transparent border-0
-            border-b border-transparent hover:border-slate-200 focus:border-violet-300
+            border-b border-transparent hover:border-slate-200 focus:border-brand-300
             outline-none resize-none transition-colors placeholder:text-slate-300"
         />
       </div>
@@ -629,7 +629,7 @@ export function ProgramDetail({ program, modules: initialModules, programLessons
             onClick={() => handleVisibilityChange('unlisted')}
             className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all
               ${visibility === 'unlisted'
-                ? 'border-violet-400 bg-violet-50 text-violet-700'
+                ? 'border-brand-400 bg-brand-50 text-brand-700'
                 : 'border-slate-100 text-slate-400 hover:border-slate-200 bg-white'}`}
           >
             <Link2 className="w-3.5 h-3.5 shrink-0" />
@@ -664,14 +664,14 @@ export function ProgramDetail({ program, modules: initialModules, programLessons
         <div className="flex items-center gap-2">
           <button
             onClick={handleCreateModule}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-slate-200 hover:border-violet-300
-              text-slate-600 hover:text-violet-700 text-sm font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-slate-200 hover:border-brand-300
+              text-slate-600 hover:text-brand-700 text-sm font-semibold transition-colors"
           >
             <FolderPlus className="w-4 h-4" />Add Module
           </button>
           <button
             onClick={() => openAddModal(null)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700
               text-white text-sm font-semibold transition-colors"
           >
             <Plus className="w-4 h-4" />Add Lesson
@@ -689,7 +689,7 @@ export function ProgramDetail({ program, modules: initialModules, programLessons
           </div>
           <button
             onClick={() => openAddModal(null)}
-            className="inline-flex items-center gap-1.5 text-sm text-violet-600 font-semibold hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm text-brand-600 font-semibold hover:underline"
           >
             <Plus className="w-3.5 h-3.5" />Add first lesson
           </button>

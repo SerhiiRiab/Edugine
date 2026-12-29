@@ -12,13 +12,13 @@ export function HostStepGuide({ step }: { step: HostStepView }) {
   const label = step.total > 1 ? `Step ${step.index} of ${step.total}` : 'Now'
   return (
     <div role="status" aria-label={`${label}: ${step.title}`}
-      className="rounded-2xl border border-violet-200 bg-violet-50/70 px-4 py-3">
-      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-violet-700">
+      className="rounded-2xl border border-brand-200 bg-brand-50/70 px-4 py-3">
+      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand-700">
         <Footprints className="w-3.5 h-3.5" />
         {label} · {step.title}
       </p>
       <p className="mt-1 text-sm text-slate-700">{step.now}</p>
-      <p className="mt-1.5 text-sm font-semibold text-violet-800">Next: {step.next}</p>
+      <p className="mt-1.5 text-sm font-semibold text-brand-800">Next: {step.next}</p>
       {step.optional && (
         <p className="mt-1 text-xs text-slate-500"><span className="font-semibold">Optional:</span> {step.optional}</p>
       )}
@@ -29,7 +29,7 @@ export function HostStepGuide({ step }: { step: HostStepView }) {
 /** Over the button that moves the activity on. */
 export function NextStepLabel({ text = 'Next step' }: { text?: string }) {
   return (
-    <p className="flex items-center justify-center gap-1 text-xs font-bold text-violet-700 pt-1">
+    <p className="flex items-center justify-center gap-1 text-xs font-bold text-brand-700 pt-1">
       <ArrowDown className="w-3.5 h-3.5 animate-bounce [animation-iteration-count:4]" />{text}
     </p>
   )

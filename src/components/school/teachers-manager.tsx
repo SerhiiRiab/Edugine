@@ -16,8 +16,8 @@ import type { InviteOutcome } from '@/lib/actions/school-students'
 // /school/teachers (admins only; every action checks again). Staff UI, English.
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
-const linkBtn = 'text-xs font-medium text-violet-700 hover:underline disabled:opacity-40'
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
+const linkBtn = 'text-xs font-medium text-brand-700 hover:underline disabled:opacity-40'
 
 function TeacherInviteNotice({ invite, email }: { invite: InviteOutcome; email?: string }) {
   const [copied, setCopied] = useState(false)
@@ -70,7 +70,7 @@ export function AddTeacher() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-sm font-medium text-white hover:bg-violet-700"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
         <UserPlus className="h-4 w-4" /> Add teacher
       </button>
@@ -79,7 +79,7 @@ export function AddTeacher() {
 
   const r = res?.r
   return (
-    <div className="w-full max-w-xl rounded-2xl border border-violet-200 bg-white p-5 space-y-4">
+    <div className="w-full max-w-xl rounded-2xl border border-brand-200 bg-white p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-slate-800">Add teacher</h2>
@@ -105,7 +105,7 @@ export function AddTeacher() {
               <b>{r.name || res?.email}</b> already had a tutor account. They are now an Englobal teacher; no letter was sent.
             </p>
           )}
-          <button type="button" onClick={reset} className="text-sm font-medium text-violet-700 hover:underline">Add another teacher</button>
+          <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">Add another teacher</button>
         </div>
       ) : (
         <form
@@ -139,7 +139,7 @@ export function AddTeacher() {
           <button
             type="submit"
             disabled={pending || name.trim().length < 2 || !email.trim()}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-40"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-40"
           >
             {pending ? 'Adding…' : 'Add and send invitation'}
           </button>

@@ -73,11 +73,11 @@ const CATEGORY_TILE: Record<string, { badge: string; dot: string }> = {
   'discussion-speaking': { badge: 'border-emerald-300 bg-emerald-50', dot: 'border-emerald-500 bg-emerald-500' },
   'knowledge-check':     { badge: 'border-sky-300 bg-sky-50',         dot: 'border-sky-500 bg-sky-500' },
   listening:             { badge: 'border-cyan-300 bg-cyan-50',       dot: 'border-cyan-500 bg-cyan-500' },
-  'interactive-blocks':  { badge: 'border-violet-300 bg-violet-50',   dot: 'border-violet-500 bg-violet-500' },
+  'interactive-blocks':  { badge: 'border-brand-300 bg-brand-50',   dot: 'border-brand-500 bg-brand-500' },
   'text-reading':        { badge: 'border-teal-300 bg-teal-50',       dot: 'border-teal-500 bg-teal-500' },
-  workspace:            { badge: 'border-indigo-300 bg-indigo-50',   dot: 'border-indigo-500 bg-indigo-500' },
+  workspace:            { badge: 'border-brand-300 bg-brand-50',   dot: 'border-brand-500 bg-brand-500' },
 }
-const DEFAULT_TILE = { badge: 'border-violet-300 bg-violet-50', dot: 'border-violet-500 bg-violet-500' }
+const DEFAULT_TILE = { badge: 'border-brand-300 bg-brand-50', dot: 'border-brand-500 bg-brand-500' }
 
 const TITLE_MAX = 100
 
@@ -247,7 +247,7 @@ export function NewContentSetForm({
               onChange={e => setMechanicSearch(e.target.value)}
               placeholder="Search mechanics…"
               className="w-full pl-9 pr-3 py-2 rounded-xl border-2 border-slate-200
-                focus:border-violet-400 outline-none text-sm transition-colors placeholder:text-slate-300"
+                focus:border-brand-400 outline-none text-sm transition-colors placeholder:text-slate-300"
             />
             {mechanicSearch && (
               <button type="button" onClick={() => setMechanicSearch('')}
@@ -275,7 +275,7 @@ export function NewContentSetForm({
                       categoryId={primaryCat}
                       isSelected={selectedMechanic === mid}
                       onSelect={handleSelectMechanic}
-                      categoryColors={cat?.colors ?? { text: 'text-violet-600' }}
+                      categoryColors={cat?.colors ?? { text: 'text-brand-600' }}
                       disabledReason={mid === 'lesson_board' && hasLessonBoard ? 'You already have a Lesson Board in this lesson.' : undefined}
                     />
                   )
@@ -357,7 +357,7 @@ export function NewContentSetForm({
         <button
           type="submit"
           disabled={isPending || !selectedMechanic}
-          className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60
+          className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60
             text-white font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
         >
           {isPending

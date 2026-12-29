@@ -35,7 +35,7 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
                 <p className="text-sm"><span className="font-semibold text-slate-800">{w.word}</span> <span className="text-slate-600">— {d.main}</span></p>
                 {w.example && <p className="text-xs text-slate-500 mt-0.5 italic">{w.example}</p>}
               </div>
-              <button type="button" disabled={pending || isSaved} onClick={() => save([w])} className={`shrink-0 text-xs font-medium rounded-lg px-2 py-1 ${isSaved ? 'text-emerald-700' : 'text-violet-700 hover:bg-violet-50'}`}>
+              <button type="button" disabled={pending || isSaved} onClick={() => save([w])} className={`shrink-0 text-xs font-medium rounded-lg px-2 py-1 ${isSaved ? 'text-emerald-700' : 'text-brand-700 hover:bg-brand-50'}`}>
                 {isSaved ? '✓ In My Vocabulary' : '＋ Add to My Vocabulary'}
               </button>
             </li>
@@ -52,7 +52,7 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
         </div>
       ))}
       {unsaved.length > 1 && (
-        <button type="button" disabled={pending} onClick={() => save(unsaved)} className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-60">
+        <button type="button" disabled={pending} onClick={() => save(unsaved)} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">
           Add all to My Vocabulary
         </button>
       )}

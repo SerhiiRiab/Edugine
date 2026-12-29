@@ -43,13 +43,13 @@ export function CallLinkField({
       <div className={`flex flex-wrap items-center gap-2 ${compact ? 'text-xs' : 'text-sm'}`}>
         <Video className="w-4 h-4 text-slate-400 shrink-0" />
         {saved ? (
-          <a href={saved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-violet-700 hover:underline">
+          <a href={saved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-700 hover:underline">
             {callLinkLabel(saved)} <ExternalLink className="w-3 h-3" />
           </a>
         ) : (
           <span className="text-slate-400">No call link</span>
         )}
-        <button type="button" onClick={() => setEditing(true)} className="text-xs font-medium text-violet-700 hover:underline">
+        <button type="button" onClick={() => setEditing(true)} className="text-xs font-medium text-brand-700 hover:underline">
           {saved ? 'Change' : 'Add call link'}
         </button>
       </div>
@@ -71,9 +71,9 @@ export function CallLinkField({
           onChange={e => setValue(e.target.value)}
           placeholder="https://zoom.us/j/… or meet.google.com/…"
           maxLength={500}
-          className="min-w-64 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300"
+          className="min-w-64 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300"
         />
-        <button type="submit" disabled={pending} className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:opacity-50">
+        <button type="submit" disabled={pending} className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700 disabled:opacity-50">
           {pending ? 'Saving…' : 'Save'}
         </button>
         {saved && (

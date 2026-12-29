@@ -32,7 +32,7 @@ export function MyLessonsList({ lessons }: { lessons: StudentLessonView[] }) {
             <p className="font-medium text-slate-800 truncate">{l.title}</p>
             <p className="text-xs text-slate-500 mt-0.5">
               {formatWhenUk(l.at)}
-              {' · '}<Link href={`/student/lessons/${l.sessionId}`} className="text-violet-700 hover:underline">Матеріали уроку</Link>
+              {' · '}<Link href={`/student/lessons/${l.sessionId}`} className="text-brand-700 hover:underline">Матеріали уроку</Link>
               <HomeworkLink l={l} />
             </p>
           </div>
@@ -47,12 +47,12 @@ export function MyLessonsList({ lessons }: { lessons: StudentLessonView[] }) {
                 <p className="text-xs text-slate-500 mt-0.5">
                   {formatWhenUk(l.at)}
                   {(l.times ?? 1) > 1 && ` · проходили ${l.times} ${(l.times ?? 0) % 10 >= 2 && (l.times ?? 0) % 10 <= 4 && ((l.times ?? 0) % 100 < 12 || (l.times ?? 0) % 100 > 14) ? "рази" : "разів"}`}
-                  {l.lessonId && <>{' · '}<Link href={`/student/lessons/${l.sessionId}`} className="text-violet-700 hover:underline">Матеріали уроку</Link></>}
+                  {l.lessonId && <>{' · '}<Link href={`/student/lessons/${l.sessionId}`} className="text-brand-700 hover:underline">Матеріали уроку</Link></>}
                   <HomeworkLink l={l} />
                 </p>
               </div>
               {l.total > 0 && (
-                <span className="shrink-0 text-sm font-semibold text-violet-700 bg-violet-50 rounded-lg px-2.5 py-1">
+                <span className="shrink-0 text-sm font-semibold text-brand-700 bg-brand-50 rounded-lg px-2.5 py-1">
                   {ratio(l.correct, l.total)}
                 </span>
               )}

@@ -67,14 +67,14 @@ export function GoalsForm({ initialGoals, initialNote, next, firstTime }: Props)
               aria-pressed={on}
               className={`relative flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left text-sm font-medium transition-all ${
                 on
-                  ? 'border-violet-500 bg-violet-50 text-violet-800 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300 hover:bg-violet-50/40'
+                  ? 'border-brand-500 bg-brand-50 text-brand-800 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50/40'
               }`}
             >
-              <Icon className={`w-5 h-5 ${on ? 'text-violet-600' : 'text-slate-400'}`} />
+              <Icon className={`w-5 h-5 ${on ? 'text-brand-600' : 'text-slate-400'}`} />
               <span className="leading-snug">{GOAL_LABELS[g]}</span>
               {on && (
-                <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center">
+                <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center">
                   <Check className="w-3 h-3" />
                 </span>
               )}
@@ -92,7 +92,7 @@ export function GoalsForm({ initialGoals, initialNote, next, firstTime }: Props)
           onChange={e => setNote(e.target.value)}
           placeholder="Ваш варіант"
           aria-label="Ваш варіант"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
         />
       )}
 
@@ -103,7 +103,7 @@ export function GoalsForm({ initialGoals, initialNote, next, firstTime }: Props)
           type="button"
           onClick={save}
           disabled={saving}
-          className="w-full py-3.5 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
+          className="w-full py-3.5 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
         >
           {saving ? 'Зберігаємо…' : firstTime ? 'Далі →' : 'Зберегти'}
         </button>

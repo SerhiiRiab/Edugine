@@ -36,7 +36,7 @@ export default async function ProgramsPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold text-slate-800">
-            <BookOpen className="w-7 h-7 text-violet-600" />My Programs
+            <BookOpen className="w-7 h-7 text-brand-600" />My Programs
           </h1>
           <p className="text-slate-400 mt-1">Organize lessons into structured programs</p>
         </div>
@@ -57,12 +57,12 @@ export default async function ProgramsPage() {
             <Link
               href={`/tutor/programs/${program.id}`}
               className="group flex flex-col bg-white rounded-2xl border-2 border-slate-100 p-5 shadow-sm
-                hover:border-violet-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200 flex-1"
+                hover:border-brand-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200 flex-1"
             >
-              <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center mb-3">
-                <BookOpen className="w-5 h-5 text-violet-600" />
+              <div className="w-10 h-10 rounded-xl bg-brand-100 flex items-center justify-center mb-3">
+                <BookOpen className="w-5 h-5 text-brand-600" />
               </div>
-              <h3 className="font-bold text-slate-800 text-base leading-snug mb-1 group-hover:text-violet-700 transition-colors">
+              <h3 className="font-bold text-slate-800 text-base leading-snug mb-1 group-hover:text-brand-700 transition-colors">
                 {program.title}
               </h3>
               {program.description && (
@@ -74,7 +74,7 @@ export default async function ProgramsPage() {
                 {program.lesson_count} {program.lesson_count === 1 ? 'lesson' : 'lessons'}
                 {shares && (() => {
                   const n = shares.get(program.id)?.length ?? 0
-                  return <span className={`ml-auto inline-flex items-center gap-1 ${n ? 'text-violet-600' : ''}`}><Users className="w-3.5 h-3.5" />{n ? `${n} teacher${n === 1 ? '' : 's'}` : 'Not shared'}</span>
+                  return <span className={`ml-auto inline-flex items-center gap-1 ${n ? 'text-brand-600' : ''}`}><Users className="w-3.5 h-3.5" />{n ? `${n} teacher${n === 1 ? '' : 's'}` : 'Not shared'}</span>
                 })()}
               </div>
             </Link>

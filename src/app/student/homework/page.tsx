@@ -21,19 +21,19 @@ export default async function StudentHomeworkListPage() {
       </div>
       {list.length === 0 && <p className="text-slate-600 bg-white rounded-3xl border border-slate-200 p-6">Домашнього поки немає. Воно з’явиться тут після уроку з викладачем.</p>}
       {[...open, ...done].map(h => (
-        <Link key={h.id} href={`/student/homework/${h.id}`} className="block bg-white rounded-3xl border border-slate-200 p-5 hover:border-violet-300">
+        <Link key={h.id} href={`/student/homework/${h.id}`} className="block bg-white rounded-3xl border border-slate-200 p-5 hover:border-brand-300">
           <div className="flex items-start gap-3">
             <div className="flex-1">
               <p className="font-semibold text-slate-800">{h.lessonTitle}</p>
               <p className="text-sm text-slate-500 mt-0.5">{[dueLabel(h.dueAt, h.state), h.note].filter(Boolean).join(' · ')}</p>
             </div>
-            <span className={`text-sm font-medium ${h.state === 'done' ? 'text-emerald-700' : 'text-violet-700'}`}>
+            <span className={`text-sm font-medium ${h.state === 'done' ? 'text-emerald-700' : 'text-brand-700'}`}>
               {h.state === 'done' && h.score !== null ? `${h.score}%` : STUDENT_STATE[h.state]}
             </span>
           </div>
         </Link>
       ))}
-      <Link href="/student" className="text-violet-600 hover:underline text-sm">← До кабінету</Link>
+      <Link href="/student" className="text-brand-600 hover:underline text-sm">← До кабінету</Link>
     </div>
   )
 }

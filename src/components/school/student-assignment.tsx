@@ -14,7 +14,7 @@ export interface TutorOption {
 }
 
 const selectClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:opacity-50'
+  'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 disabled:opacity-50'
 
 export function StudentAssignment({
   studentId,

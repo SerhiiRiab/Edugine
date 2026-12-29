@@ -61,7 +61,7 @@ export function ActivityMapCode({
           }}
           onBlur={save}
           placeholder="G11.3"
-          className="w-24 rounded-md border border-violet-300 px-1.5 py-0.5 font-mono text-xs text-slate-700 outline-none"
+          className="w-24 rounded-md border border-brand-300 px-1.5 py-0.5 font-mono text-xs text-slate-700 outline-none"
         />
         <datalist id={listId}>
           {options.filter((o) => !isTutorJudgedCode(o.code)).map((o) => (
@@ -81,7 +81,7 @@ export function ActivityMapCode({
       className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold border transition-colors ${
         code
           ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:border-emerald-400'
-          : 'bg-white border-dashed border-slate-200 text-slate-400 hover:border-violet-300 hover:text-violet-600'
+          : 'bg-white border-dashed border-slate-200 text-slate-400 hover:border-brand-300 hover:text-brand-600'
       }`}
     >
       {saving ? '…' : code ?? '+ map'}

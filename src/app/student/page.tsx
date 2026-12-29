@@ -79,7 +79,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
               {' · '}
             </>
           ) : null}
-          <Link href="/student/goals" className="text-violet-600 hover:underline">
+          <Link href="/student/goals" className="text-brand-600 hover:underline">
             {profile.goals.length > 0 ? 'змінити' : 'Вказати, навіщо вам англійська'}
           </Link>
         </p>
@@ -92,7 +92,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
       <NextActionCard action={action} />
 
       {result?.response && (
-        <Link href="/student/result" className="block text-sm rounded-2xl bg-violet-50 ring-1 ring-violet-200 px-4 py-3 text-violet-800 hover:bg-violet-100">
+        <Link href="/student/result" className="block text-sm rounded-2xl bg-brand-50 ring-1 ring-brand-200 px-4 py-3 text-brand-800 hover:bg-brand-100">
           Результат пробного уроку: ми отримали вашу відповідь. Переглянути →
         </Link>
       )}
@@ -138,7 +138,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
             </div>
             <Link
               href={`/test/${encodeURIComponent(t.slug)}/start`}
-              className="shrink-0 text-center py-3 px-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-2xl transition-colors"
+              className="shrink-0 text-center py-3 px-6 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-2xl transition-colors"
             >
               {t.state === 'in_progress' ? 'Продовжити тест' : 'Пройти тест'}
             </Link>
@@ -156,7 +156,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-semibold text-slate-800">Мої уроки</h2>
           {lessons.length > 5 && (
-            <Link href="/student/lessons" className="text-sm font-medium text-violet-600 hover:underline">Усі уроки</Link>
+            <Link href="/student/lessons" className="text-sm font-medium text-brand-600 hover:underline">Усі уроки</Link>
           )}
         </div>
         {lessons.length > 0

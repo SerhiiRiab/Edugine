@@ -33,8 +33,8 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Kyiv' })
 
 const SOURCE_UI: Record<Source, { icon: typeof BookMarked; tone: string }> = {
-  planned: { icon: CalendarCheck, tone: 'bg-violet-100 text-violet-700' },
-  program: { icon: BookMarked, tone: 'bg-indigo-100 text-indigo-700' },
+  planned: { icon: CalendarCheck, tone: 'bg-brand-100 text-brand-700' },
+  program: { icon: BookMarked, tone: 'bg-brand-100 text-brand-700' },
   wish: { icon: Heart, tone: 'bg-rose-100 text-rose-600' },
   map: { icon: MapIcon, tone: 'bg-emerald-100 text-emerald-700' },
   any: { icon: Search, tone: 'bg-slate-100 text-slate-600' },
@@ -72,10 +72,10 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
   const go = () => { if (!chosen) return; setError(null); start(async () => { const r = card.trialId ? await startTrialLesson(card.trialId, chosen.id) : await startScheduledLesson(card.slotId, card.date, chosen.id); if (r && !r.ok) setError(r.error) }) }
 
   return (
-    <div className={`rounded-3xl p-5 ring-1 shadow-sm ${card.cancelled ? 'bg-slate-50/70 opacity-80' : 'bg-white'} ${open ? 'ring-violet-300 shadow-violet-100' : 'ring-slate-200/80'}`}>
+    <div className={`rounded-3xl p-5 ring-1 shadow-sm ${card.cancelled ? 'bg-slate-50/70 opacity-80' : 'bg-white'} ${open ? 'ring-brand-300 shadow-brand-100' : 'ring-slate-200/80'}`}>
       {/* When and who */}
       <div className="flex flex-wrap items-start gap-4">
-        <div className={`rounded-2xl px-3 py-2 text-center ${open ? 'bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+        <div className={`rounded-2xl px-3 py-2 text-center ${open ? 'bg-gradient-to-br from-brand-600 to-lilac-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
           <p className="text-lg font-black tabular-nums leading-none">{time(card.start)}</p>
           <p className="text-[11px] opacity-80 mt-1 tabular-nums">– {time(card.end)}</p>
         </div>
@@ -94,7 +94,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
               <History className="w-3.5 h-3.5 text-slate-400" />
               Previous lesson: <span className="font-medium text-slate-700">{card.plan.previous.title}</span>
               {card.plan.previous.at && <span>· {day(card.plan.previous.at)}</span>}
-              {card.plan.previous.sessionId && <Link href={`/tutor/history/${card.plan.previous.sessionId}`} className="font-semibold text-violet-700 hover:underline">Results →</Link>}
+              {card.plan.previous.sessionId && <Link href={`/tutor/history/${card.plan.previous.sessionId}`} className="font-semibold text-brand-700 hover:underline">Results →</Link>}
             </p>
           )}
         </div>
@@ -106,11 +106,11 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
         </p>
       ) : <>
       {/* The lesson to teach */}
-      <div className={`mt-4 rounded-2xl p-4 ring-1 ${chosen ? 'bg-gradient-to-br from-violet-50 via-white to-indigo-50 ring-violet-200' : 'bg-slate-50 ring-slate-200'}`}>
+      <div className={`mt-4 rounded-2xl p-4 ring-1 ${chosen ? 'bg-gradient-to-br from-brand-50 via-white to-brand-50 ring-brand-200' : 'bg-slate-50 ring-slate-200'}`}>
         {chosen ? (
           <>
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-violet-700">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand-700">
                 {isMain ? 'Main lesson' : 'Your choice'}
                 <span className="font-medium normal-case tracking-normal text-slate-500">· {chosen.label}</span>
               </p>
@@ -137,7 +137,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
                   </div>
                 )}
                 {!isMain && main && (
-                  <button type="button" onClick={() => setChosen(main)} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-violet-700 hover:underline">
+                  <button type="button" onClick={() => setChosen(main)} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
                     <ArrowLeft className="w-3.5 h-3.5" />Back to the main lesson: {main.title}
                   </button>
                 )}
@@ -152,7 +152,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {open ? (
             <button type="button" disabled={!chosen || pending} onClick={go}
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-200 hover:bg-violet-700 disabled:opacity-50">
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-200 hover:bg-brand-700 disabled:opacity-50">
               <Play className="w-4 h-4" />{pending ? 'Starting…' : 'Start'}
             </button>
           ) : (
@@ -174,13 +174,13 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
             const active = chosen?.id === c.id
             return (
               <button key={`${c.source}-${c.id}`} type="button" onClick={() => setChosen(c)}
-                className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left ring-1 transition ${active ? 'bg-violet-50 ring-violet-300' : 'bg-slate-50 ring-transparent hover:ring-slate-200'}`}>
+                className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left ring-1 transition ${active ? 'bg-brand-50 ring-brand-300' : 'bg-slate-50 ring-transparent hover:ring-slate-200'}`}>
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${ui.tone}`}><Icon className="w-4 h-4" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[11px] font-medium uppercase tracking-wide text-slate-400">{c.label}</span>
                   <span className="block truncate text-sm font-semibold text-slate-800">{c.title}</span>
                 </span>
-                <span className={`text-xs font-semibold ${active ? 'text-violet-700' : 'text-slate-400'}`}>{active ? '✓ Chosen' : 'Use'}</span>
+                <span className={`text-xs font-semibold ${active ? 'text-brand-700' : 'text-slate-400'}`}>{active ? '✓ Chosen' : 'Use'}</span>
               </button>
             )
           })}
@@ -189,7 +189,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
             <select value={chosen?.source === 'any' ? chosen.id : ''} onChange={e => {
               const o = options.find(x => x.id === e.target.value)
               if (o) setChosen({ id: o.id, title: o.title, source: 'any', label: o.group })
-            }} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300">
+            }} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300">
               <option value="">Any other lesson…</option>
               {groups.map(g => <optgroup key={g} label={g}>{options.filter(o => o.group === g).map(o => <option key={o.id} value={o.id}>{o.title}</option>)}</optgroup>)}
             </select>

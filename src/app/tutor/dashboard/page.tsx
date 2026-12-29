@@ -26,8 +26,8 @@ const LEVEL_COLORS: Record<string, string> = {
   A2: 'bg-teal-50 text-teal-700 border-teal-200',
   B1: 'bg-sky-50 text-sky-700 border-sky-200',
   B2: 'bg-blue-50 text-blue-700 border-blue-200',
-  C1: 'bg-violet-50 text-violet-700 border-violet-200',
-  C2: 'bg-purple-50 text-purple-700 border-purple-200',
+  C1: 'bg-brand-50 text-brand-700 border-brand-200',
+  C2: 'bg-brand-50 text-brand-700 border-brand-200',
 }
 
 function timeAgo(iso: string) {
@@ -160,7 +160,7 @@ export default async function DashboardPage() {
             <h2 className="text-xl font-bold text-slate-800">My Programs</h2>
             <Link
               href="/tutor/programs"
-              className="flex items-center gap-1 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors"
+              className="flex items-center gap-1 text-sm text-brand-600 font-semibold hover:text-brand-700 transition-colors"
             >
               View all <ChevronRight className="w-4 h-4" />
             </Link>
@@ -172,7 +172,7 @@ export default async function DashboardPage() {
               <p className="text-slate-600 font-semibold text-sm">No programs yet</p>
               <Link
                 href="/tutor/programs"
-                className="inline-flex items-center gap-1 text-sm text-violet-600 font-semibold hover:underline"
+                className="inline-flex items-center gap-1 text-sm text-brand-600 font-semibold hover:underline"
               >
                 <Plus className="w-3.5 h-3.5" />Create first program
               </Link>
@@ -185,11 +185,11 @@ export default async function DashboardPage() {
                   href={`/tutor/programs/${program.id}`}
                   className="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors group"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-violet-100 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-4 h-4 text-violet-600" />
+                  <div className="w-8 h-8 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4 text-brand-600" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-800 text-sm truncate group-hover:text-violet-700 transition-colors">
+                    <p className="font-semibold text-slate-800 text-sm truncate group-hover:text-brand-700 transition-colors">
                       {program.title}
                     </p>
                     <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
@@ -197,14 +197,14 @@ export default async function DashboardPage() {
                       {program.lesson_count} {program.lesson_count === 1 ? 'lesson' : 'lessons'}
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-violet-600 bg-violet-50 px-2.5 py-1 rounded-lg shrink-0
-                    group-hover:bg-violet-100 transition-colors">
+                  <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg shrink-0
+                    group-hover:bg-brand-100 transition-colors">
                     Open →
                   </span>
                 </Link>
               ))}
               <div className="px-5 py-3 text-center">
-                <Link href="/tutor/programs" className="text-xs text-slate-400 hover:text-violet-600 font-medium transition-colors">
+                <Link href="/tutor/programs" className="text-xs text-slate-400 hover:text-brand-600 font-medium transition-colors">
                   View all programs →
                 </Link>
               </div>
@@ -218,7 +218,7 @@ export default async function DashboardPage() {
             <h2 className="text-xl font-bold text-slate-800">Recent Lessons</h2>
             <Link
               href="/tutor/lessons"
-              className="flex items-center gap-1 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors"
+              className="flex items-center gap-1 text-sm text-brand-600 font-semibold hover:text-brand-700 transition-colors"
             >
               View all <ChevronRight className="w-4 h-4" />
             </Link>
@@ -230,7 +230,7 @@ export default async function DashboardPage() {
               <p className="text-slate-600 font-semibold text-sm">No lessons yet</p>
               <Link
                 href="/tutor/lessons/new"
-                className="inline-flex items-center gap-1 text-sm text-violet-600 font-semibold hover:underline"
+                className="inline-flex items-center gap-1 text-sm text-brand-600 font-semibold hover:underline"
               >
                 <Plus className="w-3.5 h-3.5" />Create first lesson
               </Link>
@@ -243,7 +243,7 @@ export default async function DashboardPage() {
                   <div className="flex-1 min-w-0">
                     <Link
                       href={`/tutor/lessons/${lesson.id}/edit`}
-                      className="font-semibold text-slate-800 text-sm truncate block group-hover:text-violet-700 transition-colors"
+                      className="font-semibold text-slate-800 text-sm truncate block group-hover:text-brand-700 transition-colors"
                     >
                       {lesson.title}
                     </Link>
@@ -260,7 +260,7 @@ export default async function DashboardPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Preview"
-                    className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0"
+                    className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0"
                   >
                     <Eye className="w-4 h-4" />
                   </a>
@@ -269,7 +269,7 @@ export default async function DashboardPage() {
                 </div>
               ))}
               <div className="px-5 py-3 text-center">
-                <Link href="/tutor/lessons" className="text-xs text-slate-400 hover:text-violet-600 font-medium transition-colors">
+                <Link href="/tutor/lessons" className="text-xs text-slate-400 hover:text-brand-600 font-medium transition-colors">
                   View all lessons →
                 </Link>
               </div>
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
             </div>
             <Link
               href="/public-lessons"
-              className="flex items-center gap-1 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors shrink-0"
+              className="flex items-center gap-1 text-sm text-brand-600 font-semibold hover:text-brand-700 transition-colors shrink-0"
             >
               See all <ChevronRight className="w-4 h-4" />
             </Link>
@@ -306,7 +306,7 @@ export default async function DashboardPage() {
                 key={lesson.id}
                 href={`/lessons/${lesson.slug}`}
                 className="group flex flex-col gap-2 bg-white border-2 border-slate-100 rounded-2xl p-4
-                  hover:border-violet-200 hover:shadow-md transition-all duration-150"
+                  hover:border-brand-200 hover:shadow-md transition-all duration-150"
               >
                 <LessonCover
                   src={lesson.cover_image_url}
@@ -325,7 +325,7 @@ export default async function DashboardPage() {
                     {lesson.activity_count} {lesson.activity_count === 1 ? 'activity' : 'activities'}
                   </span>
                 </div>
-                <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-violet-700 transition-colors">
+                <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-brand-700 transition-colors">
                   {lesson.title}
                 </p>
                 {lesson.tags.length > 0 && (
@@ -338,7 +338,7 @@ export default async function DashboardPage() {
                   </div>
                 )}
                 <div className="flex justify-end mt-1">
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </Link>
               )

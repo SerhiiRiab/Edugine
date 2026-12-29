@@ -607,13 +607,13 @@ function DialoguePath({ items, hideAnswers }: RendererProps) {
       ) : (
         <li key={i} className="space-y-1.5">
           {d.scene && <p className="text-xs italic text-slate-500">{d.scene}</p>}
-          <p className="text-sm text-slate-800">{d.key ? <span className="text-xs text-violet-500">#{d.key} </span> : null}<span className="font-semibold">{d.speaker}:</span> {d.line}</p>
+          <p className="text-sm text-slate-800">{d.key ? <span className="text-xs text-brand-500">#{d.key} </span> : null}<span className="font-semibold">{d.speaker}:</span> {d.line}</p>
           <ul className="space-y-0.5 pl-3 text-sm">
             {d.choices.map((c, k) => (
               <li key={k} className={hideAnswers ? 'text-slate-600' : colour[c.quality]}>
                 {hideAnswers ? '• ' : `${mark[c.quality]} `}{c.text}
                 {!hideAnswers && c.reaction ? <span className="text-slate-400"> — {c.reaction}</span> : null}
-                {!hideAnswers && c.go ? <span className="text-violet-500"> → #{c.go}</span> : null}
+                {!hideAnswers && c.go ? <span className="text-brand-500"> → #{c.go}</span> : null}
               </li>
             ))}
           </ul>
@@ -798,7 +798,7 @@ function ContentBlock({ items, hideAnswers }: RendererProps) {
           href={c.videoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm text-violet-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm text-brand-600 hover:underline"
         >
           <Video className="w-4 h-4" /> Watch video
         </a>
@@ -981,7 +981,7 @@ function WordBank({ items, hideAnswers }: RendererProps) {
           <p className="text-sm text-slate-700 whitespace-pre-line mb-1.5">{r.text}</p>
           <div className="flex flex-wrap gap-1.5">
             {(hideAnswers ? previewShuffle(r.wordBank, i + 3) : r.wordBank).map((w, wi) => (
-              <span key={wi} className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-medium">{w}</span>
+              <span key={wi} className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-medium">{w}</span>
             ))}
           </div>
         </li>
@@ -1035,7 +1035,7 @@ function Sorting({ items, hideAnswers }: RendererProps) {
         </div>
         <div className="flex flex-wrap gap-1.5">
           {blocks.map((b, i) => (
-            <span key={i} className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-medium">{b}</span>
+            <span key={i} className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-medium">{b}</span>
           ))}
         </div>
       </div>
@@ -1048,7 +1048,7 @@ function Sorting({ items, hideAnswers }: RendererProps) {
           <p className="font-semibold text-slate-800 text-sm mb-1.5">{c.name}</p>
           <div className="flex flex-wrap gap-1.5">
             {c.blocks.map((b, bi) => (
-              <span key={bi} className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-medium">{b}</span>
+              <span key={bi} className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-medium">{b}</span>
             ))}
           </div>
         </div>

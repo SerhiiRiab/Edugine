@@ -70,18 +70,18 @@ export function EmailCodeStep({
           placeholder="123456"
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 text-center text-2xl tracking-[0.4em] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 text-center text-2xl tracking-[0.4em] font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
         />
       </div>
       {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
       <button
         type="submit"
         disabled={!canSubmit}
-        className="w-full py-3.5 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
+        className="w-full py-3.5 px-6 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
       >
         {loading ? 'Перевіряємо…' : 'Увійти'}
       </button>
-      <button type="button" onClick={onBack} className="text-sm text-violet-600 font-semibold hover:underline">
+      <button type="button" onClick={onBack} className="text-sm text-brand-600 font-semibold hover:underline">
         Інший email або новий код
       </button>
     </form>

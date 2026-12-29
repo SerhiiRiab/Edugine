@@ -51,7 +51,7 @@ export function PublicLessonActions({ lessonId, isOwner, shareToken }: {
           <button
             onClick={handleLaunch}
             disabled={launchPending}
-            className="inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {launchPending
               ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -70,7 +70,7 @@ export function PublicLessonActions({ lessonId, isOwner, shareToken }: {
         <button
           onClick={handleDuplicate}
           disabled={dupPending}
-          className="inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {dupPending
             ? <Loader2 className="w-4 h-4 animate-spin" />

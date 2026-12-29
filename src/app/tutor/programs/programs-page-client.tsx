@@ -24,8 +24,8 @@ export function ProgramsPageClient({ primary }: { primary?: boolean }) {
         onClick={() => setShowModal(true)}
         className={`flex items-center gap-2 font-semibold px-4 py-2.5 rounded-xl transition-colors text-sm ${
           primary
-            ? 'bg-violet-600 hover:bg-violet-700 text-white'
-            : 'bg-violet-600 hover:bg-violet-700 text-white'
+            ? 'bg-brand-600 hover:bg-brand-700 text-white'
+            : 'bg-brand-600 hover:bg-brand-700 text-white'
         }`}
       >
         <Plus className="w-4 h-4" />
@@ -59,8 +59,8 @@ export function ProgramsPageClient({ primary }: { primary?: boolean }) {
                   onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }}
                   placeholder='e.g. "B2 Speaking Course"'
                   maxLength={100}
-                  className="w-full rounded-xl border-2 border-slate-200 focus:border-violet-400 focus:ring-2
-                    focus:ring-violet-400/20 outline-none px-3 py-2.5 text-sm transition-colors
+                  className="w-full rounded-xl border-2 border-slate-200 focus:border-brand-400 focus:ring-2
+                    focus:ring-brand-400/20 outline-none px-3 py-2.5 text-sm transition-colors
                     placeholder:text-slate-300"
                 />
               </div>
@@ -72,8 +72,8 @@ export function ProgramsPageClient({ primary }: { primary?: boolean }) {
                   placeholder="Optional description…"
                   maxLength={500}
                   rows={3}
-                  className="w-full rounded-xl border-2 border-slate-200 focus:border-violet-400 focus:ring-2
-                    focus:ring-violet-400/20 outline-none px-3 py-2.5 text-sm resize-none transition-colors
+                  className="w-full rounded-xl border-2 border-slate-200 focus:border-brand-400 focus:ring-2
+                    focus:ring-brand-400/20 outline-none px-3 py-2.5 text-sm resize-none transition-colors
                     placeholder:text-slate-300"
                 />
               </div>
@@ -90,7 +90,7 @@ export function ProgramsPageClient({ primary }: { primary?: boolean }) {
               <button
                 onClick={handleSubmit}
                 disabled={!title.trim() || isPending}
-                className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700
+                className="flex-1 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700
                   text-white text-sm font-semibold disabled:opacity-40 transition-colors"
               >
                 {isPending ? 'Creating…' : 'Create'}

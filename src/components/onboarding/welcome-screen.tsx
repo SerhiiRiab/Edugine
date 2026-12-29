@@ -45,7 +45,7 @@ export function WelcomeScreen({ onDone }: Props) {
         <div className="mt-8 space-y-3">
           <button
             onClick={() => goTo('/public-lessons')}
-            className="w-full flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700
+            className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700
               text-white font-semibold px-5 py-3.5 rounded-xl text-sm transition-colors"
           >
             <Library className="w-4 h-4" />
@@ -53,8 +53,8 @@ export function WelcomeScreen({ onDone }: Props) {
           </button>
           <button
             onClick={() => goTo('/tutor/lessons/new')}
-            className="w-full flex items-center justify-center gap-2 border-2 border-slate-200 hover:border-violet-300
-              hover:bg-violet-50 text-slate-700 font-semibold px-5 py-3.5 rounded-xl text-sm transition-colors"
+            className="w-full flex items-center justify-center gap-2 border-2 border-slate-200 hover:border-brand-300
+              hover:bg-brand-50 text-slate-700 font-semibold px-5 py-3.5 rounded-xl text-sm transition-colors"
           >
             <GraduationCap className="w-4 h-4" />
             Create my first lesson →

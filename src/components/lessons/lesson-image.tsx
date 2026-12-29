@@ -22,14 +22,14 @@ function Placeholder({ icon, compact }: { icon?: ReactNode; compact?: boolean })
       aria-hidden
       data-lesson-placeholder
       className="absolute inset-0 flex items-center justify-center overflow-hidden
-        bg-gradient-to-br from-violet-100 via-indigo-100 to-sky-100 text-violet-600"
+        bg-gradient-to-br from-brand-100 via-brand-100 to-sky-100 text-brand-600"
     >
       {compact ? (
         <span className="[&>svg]:w-4 [&>svg]:h-4">{icon ?? <GraduationCap />}</span>
       ) : (
         <>
           <span className="absolute -top-10 -right-8 w-32 h-32 rounded-full bg-white/40" />
-          <span className="absolute -bottom-14 -left-8 w-36 h-36 rounded-full bg-violet-200/40" />
+          <span className="absolute -bottom-14 -left-8 w-36 h-36 rounded-full bg-brand-200/40" />
           <span className="relative flex items-center justify-center w-14 h-14 rounded-2xl bg-white/80 shadow-sm
             [&>svg]:w-7 [&>svg]:h-7">
             {icon ?? <GraduationCap />}
@@ -55,7 +55,7 @@ export function LessonCover({
 }) {
   const image = useImageSrc(src)
   return (
-    <div className={`relative aspect-video overflow-hidden bg-violet-50 ${className}`}>
+    <div className={`relative aspect-video overflow-hidden bg-brand-50 ${className}`}>
       {image.src
         // Decorative: the lesson title is always right next to it.
         ? <Image src={image.src} alt="" fill sizes={sizes} className="object-cover" onError={image.onError} />
@@ -78,7 +78,7 @@ export function LessonCoverBanner({
 }) {
   const image = useImageSrc(src)
   return (
-    <div className={`relative aspect-video overflow-hidden bg-gradient-to-br from-violet-700 via-indigo-700 to-blue-700 ${className}`}>
+    <div className={`relative aspect-video overflow-hidden bg-gradient-to-br from-brand-700 via-brand-700 to-blue-700 ${className}`}>
       {image.src && (
         <Image src={image.src} alt="" fill sizes={sizes} loading="eager" className="object-cover" onError={image.onError} />
       )}
@@ -101,7 +101,7 @@ export function SceneImage({ src, className = '' }: { src: string | null | undef
       <div
         data-scene-image
         className="relative mx-auto aspect-video w-[min(100%,calc(25vh*16/9))] md:w-[min(100%,calc(30vh*16/9))]
-          overflow-hidden rounded-2xl bg-violet-500/10"
+          overflow-hidden rounded-2xl bg-brand-500/10"
       >
         <Image
           src={image.src}

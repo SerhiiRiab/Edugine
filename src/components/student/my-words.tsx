@@ -53,9 +53,9 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
   return (
     <div className="space-y-5">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white p-6 sm:p-8 shadow-lg shadow-violet-900/20">
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-700 via-brand-600 to-lilac-600 text-white p-6 sm:p-8 shadow-lg shadow-brand-900/20">
         <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-white/10 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-44 rounded-full bg-fuchsia-300/25 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-44 rounded-full bg-lilac-300/25 blur-3xl" />
         <div className="relative flex flex-wrap items-center gap-4">
           <span className="w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center shrink-0">
             <BookOpen className="w-6 h-6" />
@@ -65,11 +65,11 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
           </div>
           {due !== null && learning > 0 && (
             due > 0 ? (
-              <Link href="/student/words/train" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-violet-700 font-bold shadow-sm hover:bg-violet-50">
+              <Link href="/student/words/train" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-brand-700 font-bold shadow-sm hover:bg-brand-50">
                 <Dumbbell className="w-4 h-4" /> Тренувати · {due} {wordsUk(due)}
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-2 text-sm text-violet-50 bg-white/12 ring-1 ring-white/20 rounded-2xl px-3.5 py-2">
+              <span className="inline-flex items-center gap-2 text-sm text-brand-50 bg-white/12 ring-1 ring-white/20 rounded-2xl px-3.5 py-2">
                 <CalendarClock className="w-4 h-4 shrink-0" />
                 <span>
                   На сьогодні все ✓
@@ -86,7 +86,7 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
         </div>
         {words.length > 0 && (
           <div className="relative mt-5">
-            <div className="flex items-center justify-between text-xs text-violet-100/90 mb-1.5">
+            <div className="flex items-center justify-between text-xs text-brand-100/90 mb-1.5">
               <span title="Кожне правильне повторення просуває слово на етап; вивчене слово — увесь шлях">Прогрес вивчення</span>
               <span className="font-semibold tabular-nums">{pct}%</span>
             </div>
@@ -106,10 +106,10 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
               type="button"
               onClick={() => setFilter(t.key)}
               className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                filter === t.key ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                filter === t.key ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              {t.label} <span className={`tabular-nums ${filter === t.key ? 'text-violet-200' : 'text-slate-400'}`}>{t.count}</span>
+              {t.label} <span className={`tabular-nums ${filter === t.key ? 'text-brand-200' : 'text-slate-400'}`}>{t.count}</span>
             </button>
           ))}
         </div>
@@ -138,7 +138,7 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
               onChange={e => setQuery(e.target.value)}
               placeholder="Пошук слова"
               aria-label="Пошук слова"
-              className="w-full pl-9 pr-3 py-2 rounded-2xl bg-white ring-1 ring-slate-200 focus:ring-2 focus:ring-violet-400 outline-none text-sm"
+              className="w-full pl-9 pr-3 py-2 rounded-2xl bg-white ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-400 outline-none text-sm"
             />
           </label>
         )}
@@ -146,7 +146,7 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
           type="button"
           onClick={() => setAdding(a => !a)}
           className={`ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-            adding ? 'bg-white ring-1 ring-slate-200 text-slate-600 hover:text-slate-800' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'
+            adding ? 'bg-white ring-1 ring-slate-200 text-slate-600 hover:text-slate-800' : 'bg-brand-600 hover:bg-brand-700 text-white shadow-sm'
           }`}
         >
           {adding ? <><X className="w-4 h-4" /> Закрити</> : <><Plus className="w-4 h-4" /> Додати слово</>}
@@ -157,8 +157,8 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
 
       {/* Words */}
       {words.length === 0 ? (
-        <div className="text-center rounded-[28px] border-2 border-dashed border-violet-200 bg-white/60 px-6 py-12">
-          <Sparkles className="w-8 h-8 text-violet-400 mx-auto" />
+        <div className="text-center rounded-[28px] border-2 border-dashed border-brand-200 bg-white/60 px-6 py-12">
+          <Sparkles className="w-8 h-8 text-brand-400 mx-auto" />
           <p className="mt-3 font-semibold text-slate-700">Тут поки порожньо</p>
           <p className="mt-1 text-sm text-slate-500 max-w-sm mx-auto">
             Додайте слово самі або натисніть «Add to My Vocabulary» біля слова, коли викладач показує слова уроку.
@@ -181,7 +181,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="rounded-2xl bg-white/12 ring-1 ring-white/20 px-3 py-3 backdrop-blur-sm">
       <p className="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none">{value}</p>
-      <p className="text-xs text-violet-100/90 mt-1">{label}</p>
+      <p className="text-xs text-brand-100/90 mt-1">{label}</p>
     </div>
   )
 }
@@ -202,7 +202,7 @@ function AddWordForm({ onDone }: { onDone: () => void }) {
     })
   }
 
-  const input = 'w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 focus:ring-2 focus:ring-violet-400 focus:bg-white outline-none px-3.5 py-2.5 text-sm transition'
+  const input = 'w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-400 focus:bg-white outline-none px-3.5 py-2.5 text-sm transition'
 
   return (
     <form onSubmit={add} className="bg-white rounded-[24px] ring-1 ring-slate-200 p-5 sm:p-6 space-y-3 shadow-sm">
@@ -214,7 +214,7 @@ function AddWordForm({ onDone }: { onDone: () => void }) {
       <input value={example} onChange={e => setExample(e.target.value)} maxLength={300} placeholder="Приклад речення (необов’язково)" aria-label="Приклад" className={input} />
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <button type="submit" disabled={pending || !word.trim() || !translation.trim()}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-sm disabled:opacity-50">
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm disabled:opacity-50">
           <Plus className="w-4 h-4" /> Додати
         </button>
         <button type="button" onClick={onDone} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800">
@@ -262,7 +262,7 @@ function WordCard({ w, now }: { w: MyWord; now: Date }) {
             <SpeakButton word={w.word} audioUrl={w.audioUrl} size="sm" className="shrink-0" />
             {w.phrase && <span className="shrink-0 text-[10px] font-semibold px-1.5 py-px rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">фраза</span>}
           </div>
-          <p className="text-sm font-semibold text-violet-700 leading-snug mt-0.5">{d.main}</p>
+          <p className="text-sm font-semibold text-brand-700 leading-snug mt-0.5">{d.main}</p>
         </div>
         <div className="flex items-center gap-0.5 shrink-0 -mr-1">
           <button
@@ -297,13 +297,13 @@ function WordCard({ w, now }: { w: MyWord; now: Date }) {
       <div className="flex items-center gap-2 px-3.5 pb-2.5 pt-2">
         <span className="flex gap-0.5" aria-hidden>
           {Array.from({ length: MAX_STEP }, (_, i) => (
-            <span key={i} className={`h-1.5 w-4 rounded-full ${i < stage ? (w.known ? 'bg-emerald-400' : 'bg-violet-500') : 'bg-slate-200'}`} />
+            <span key={i} className={`h-1.5 w-4 rounded-full ${i < stage ? (w.known ? 'bg-emerald-400' : 'bg-brand-500') : 'bg-slate-200'}`} />
           ))}
         </span>
         <span className={`text-[11px] font-medium truncate ${w.known ? 'text-emerald-700' : 'text-slate-500'}`}>{stageLabel(w, now)}</span>
         {hasMore && (
           <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-            className="ml-auto shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 hover:text-violet-700">
+            className="ml-auto shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 hover:text-brand-700">
             {open ? 'Менше' : 'Приклад'} <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
         )}

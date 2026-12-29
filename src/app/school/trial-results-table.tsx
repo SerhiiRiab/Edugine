@@ -25,7 +25,7 @@ function HandledButton({ id, handled }: { id: string; handled: boolean }) {
       type="button"
       disabled={pending}
       onClick={() => start(async () => { await setResultHandled(id, !handled); router.refresh() })}
-      className="text-xs font-medium text-violet-700 hover:underline disabled:opacity-40"
+      className="text-xs font-medium text-brand-700 hover:underline disabled:opacity-40"
     >
       {handled ? 'Undo' : 'Mark handled'}
     </button>
@@ -55,7 +55,7 @@ export function TrialResultsTable({ rows }: { rows: SchoolResultRow[] }) {
             {shown.map(r => (
               <tr key={r.id} className="align-top">
                 <td className="px-4 py-3">
-                  <Link href={`/school/students/${r.studentId}`} className="font-medium text-violet-700 hover:underline">{r.studentName}</Link>
+                  <Link href={`/school/students/${r.studentId}`} className="font-medium text-brand-700 hover:underline">{r.studentName}</Link>
                   {r.email && <div className="text-xs text-slate-500">{r.email}</div>}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">

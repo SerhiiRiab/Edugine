@@ -60,31 +60,31 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
   const name = (me.fullName ?? '').trim().split(/\s+/)[0] || 'there'
 
   const stats = [
-    { href: '/school/schedule', label: 'Lessons today', value: todayLessons.filter(l => !l.moved).length, icon: CalendarDays, tone: 'bg-violet-100 text-violet-700' },
+    { href: '/school/schedule', label: 'Lessons today', value: todayLessons.filter(l => !l.moved).length, icon: CalendarDays, tone: 'bg-brand-100 text-brand-700' },
     { href: '/school/schedule', label: 'Didn’t take place', value: notHeld.length, icon: AlertTriangle, tone: notHeld.length ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500' },
-    { href: '/school/trials', label: 'New trial requests', value: newTrials, icon: Sparkles, tone: newTrials ? 'bg-fuchsia-100 text-fuchsia-700' : 'bg-slate-100 text-slate-500' },
+    { href: '/school/trials', label: 'New trial requests', value: newTrials, icon: Sparkles, tone: newTrials ? 'bg-lilac-100 text-lilac-700' : 'bg-slate-100 text-slate-500' },
     { href: '/school/trials', label: 'Waiting for a call', value: waiting, icon: PhoneCall, tone: waiting ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500' },
   ]
 
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-sm font-medium text-violet-600">{greeting}</p>
+        <p className="text-sm font-medium text-brand-600">{greeting}</p>
         <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">{name}</h1>
         <p className="text-sm text-slate-500 mt-1">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })} · EnGlobal</p>
       </div>
 
       {!!newTutors && (
-        <Link href="/school/admin" className="flex items-center gap-3 rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm ring-1 ring-fuchsia-200 hover:bg-fuchsia-100">
-          <UserPlus className="w-4 h-4 text-fuchsia-600" />
-          <span className="flex-1 text-fuchsia-900"><b>{newTutors}</b> new tutor{newTutors === 1 ? '' : 's'} this week. Check them in the Control room.</span>
-          <ArrowRight className="w-4 h-4 text-fuchsia-600" />
+        <Link href="/school/admin" className="flex items-center gap-3 rounded-2xl bg-lilac-50 px-4 py-3 text-sm ring-1 ring-lilac-200 hover:bg-lilac-100">
+          <UserPlus className="w-4 h-4 text-lilac-600" />
+          <span className="flex-1 text-lilac-900"><b>{newTutors}</b> new tutor{newTutors === 1 ? '' : 's'} this week. Check them in the Control room.</span>
+          <ArrowRight className="w-4 h-4 text-lilac-600" />
         </Link>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(s => (
-          <Link key={s.label} href={s.href} className="group rounded-3xl bg-white p-4 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-violet-200 transition-all">
+          <Link key={s.label} href={s.href} className="group rounded-3xl bg-white p-4 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-brand-200 transition-all">
             <span className={`flex h-9 w-9 items-center justify-center rounded-2xl ${s.tone}`}><s.icon className="w-4.5 h-4.5" /></span>
             <p className="mt-3 text-3xl font-black tabular-nums tracking-tight text-slate-900">{s.value}</p>
             <p className="text-sm text-slate-500">{s.label}</p>
@@ -96,7 +96,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         <section className="lg:col-span-3 rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-800">Today</h2>
-            <Link href="/school/schedule" className="inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:underline">Schedule <ArrowRight className="w-4 h-4" /></Link>
+            <Link href="/school/schedule" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">Schedule <ArrowRight className="w-4 h-4" /></Link>
           </div>
           {slots === null ? (
             <p className="mt-3 text-sm text-slate-500">The schedule is available once migration 146 has been run.</p>
@@ -106,7 +106,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
             <ul className="mt-3 divide-y divide-slate-100">
               {todayLessons.slice(0, 8).map(l => (
                 <li key={l.key} className={`flex items-center gap-3 py-2.5 ${l.moved ? 'opacity-50' : ''}`}>
-                  <span className={`w-24 shrink-0 text-sm font-semibold tabular-nums ${l.moved ? 'line-through text-slate-400' : 'text-violet-800'}`}>{time(l.start)}–{time(l.end)}</span>
+                  <span className={`w-24 shrink-0 text-sm font-semibold tabular-nums ${l.moved ? 'line-through text-slate-400' : 'text-brand-800'}`}>{time(l.start)}–{time(l.end)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 truncate text-sm font-medium text-slate-800">
                       {l.group ? <Users className="w-3.5 h-3.5 text-slate-400" /> : <User className="w-3.5 h-3.5 text-slate-400" />}{l.name}
@@ -120,20 +120,20 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
             </ul>
           )}
           {todayLessons.length > 8 && (
-            <Link href="/school/schedule" className="mt-2 block rounded-xl bg-slate-50 py-2 text-center text-sm font-medium text-violet-700 hover:bg-violet-50">All {todayLessons.length} lessons today →</Link>
+            <Link href="/school/schedule" className="mt-2 block rounded-xl bg-slate-50 py-2 text-center text-sm font-medium text-brand-700 hover:bg-brand-50">All {todayLessons.length} lessons today →</Link>
           )}
         </section>
 
         <section className="lg:col-span-2 space-y-3">
-          <Link href="/school/trials" className="group block rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-600 p-5 text-white shadow-xl shadow-violet-200/60">
+          <Link href="/school/trials" className="group block rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-lilac-600 p-5 text-white shadow-xl shadow-brand-200/60">
             <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Trial lessons</p>
             <p className="mt-1 text-lg font-bold">{newTrials ? `${newTrials} new request${newTrials === 1 ? '' : 's'}` : 'No new requests'}</p>
             <p className="text-sm text-white/75">{waiting ? `${waiting} student${waiting === 1 ? '' : 's'} want a call or to enroll` : 'Nobody is waiting for a call'}</p>
             <p className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Open <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></p>
           </Link>
           {(trials ?? []).filter(t => t.status === 'new').slice(0, 3).map(t => (
-            <Link key={t.id} href={`/school/students/${t.studentId}`} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200/80 hover:ring-violet-200">
-              <Sparkles className="w-4 h-4 text-fuchsia-500" />
+            <Link key={t.id} href={`/school/students/${t.studentId}`} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200/80 hover:ring-brand-200">
+              <Sparkles className="w-4 h-4 text-lilac-500" />
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{t.studentName || t.studentEmail || 'Student'}</span>
               <span className="text-xs text-slate-400">{when(t.createdAt)}</span>
             </Link>
@@ -151,7 +151,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
           <h2 className="font-semibold text-slate-800">Student funnel</h2>
           <div className="flex gap-1 rounded-full bg-slate-100 p-1 text-sm">
             {PERIODS.map(p => (
-              <a key={p} href={`/school?days=${p}`} className={`rounded-full px-3 py-1 font-medium ${p === days ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+              <a key={p} href={`/school?days=${p}`} className={`rounded-full px-3 py-1 font-medium ${p === days ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
                 {p ? `${p} days` : 'All time'}
               </a>
             ))}

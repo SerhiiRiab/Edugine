@@ -31,13 +31,13 @@ export function LessonHomeworkCard({ lessonId, link }: { lessonId: string; link:
     <div className="max-w-4xl mx-auto px-4 mt-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
         <div className="flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-violet-600" />
+          <ClipboardList className="w-4 h-4 text-brand-600" />
           <h2 className="font-semibold text-slate-800">Homework</h2>
         </div>
         {link.homework ? (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="text-slate-700">{link.homework.title} · {link.homework.activities} {link.homework.activities === 1 ? 'activity' : 'activities'}</span>
-            <Link href={`/tutor/lessons/${link.homework.id}/edit`} className="font-medium text-violet-700 hover:underline">Edit homework →</Link>
+            <Link href={`/tutor/lessons/${link.homework.id}/edit`} className="font-medium text-brand-700 hover:underline">Edit homework →</Link>
           </div>
         ) : (
           <>
@@ -51,7 +51,7 @@ export function LessonHomeworkCard({ lessonId, link }: { lessonId: string; link:
                 if (r.ok) router.push(`/tutor/lessons/${r.id}/edit`)
                 else setError(r.error)
               })}
-              className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-60"
+              className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
             >
               {pending ? 'Creating…' : 'Create homework'}
             </button>

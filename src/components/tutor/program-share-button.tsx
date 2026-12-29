@@ -34,8 +34,8 @@ export function ProgramShareButton({ programId }: Props) {
       disabled={isSharing}
       title="Copy a link anyone can use to view this program"
       className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200
-        text-sm font-medium text-slate-600 hover:border-violet-300 hover:text-violet-700
-        hover:bg-violet-50 disabled:opacity-60 transition-colors"
+        text-sm font-medium text-slate-600 hover:border-brand-300 hover:text-brand-700
+        hover:bg-brand-50 disabled:opacity-60 transition-colors"
     >
       {isSharing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Share2 className="w-3.5 h-3.5" />}
       Share

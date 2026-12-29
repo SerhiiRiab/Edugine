@@ -21,7 +21,7 @@ export default async function StudentResultPage() {
         <p className="text-slate-600 bg-white rounded-3xl border border-slate-200 p-6">
           Результату ще немає. Після пробного уроку викладач надішле його сюди, а ми повідомимо вас листом.
         </p>
-        <Link href="/student" className="text-violet-600 hover:underline">← До кабінету</Link>
+        <Link href="/student" className="text-brand-600 hover:underline">← До кабінету</Link>
       </div>
     )
   }
@@ -37,8 +37,8 @@ export default async function StudentResultPage() {
       </div>
 
       {result.level && (
-        <section className="rounded-3xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white p-6">
-          <p className="text-sm text-violet-100">Ваш рівень зараз</p>
+        <section className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 text-white p-6">
+          <p className="text-sm text-brand-100">Ваш рівень зараз</p>
           <p className="text-5xl font-extrabold mt-1">{result.level}</p>
           <Link href="/student/map" className="inline-block mt-4 text-sm font-medium underline underline-offset-4 text-white/90 hover:text-white">
             Відкрити мою карту
@@ -60,7 +60,7 @@ export default async function StudentResultPage() {
               </li>
             ))}
           </ol>
-          {!result.level && <Link href="/student/map" className="inline-block text-sm text-violet-600 hover:underline">Відкрити мою карту</Link>}
+          {!result.level && <Link href="/student/map" className="inline-block text-sm text-brand-600 hover:underline">Відкрити мою карту</Link>}
         </section>
       )}
 
@@ -68,7 +68,7 @@ export default async function StudentResultPage() {
         <section className="grid gap-4 sm:grid-cols-2">
           {result.program && (
             <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Рекомендована програма</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Рекомендована програма</p>
               <h3 className="text-lg font-semibold text-slate-800">{result.program.title}</h3>
               {result.program.lessonCount > 0 && <p className="text-sm text-slate-500">{result.program.lessonCount} уроків</p>}
               {result.program.description && <p className="text-sm text-slate-600 whitespace-pre-line">{result.program.description}</p>}
@@ -76,7 +76,7 @@ export default async function StudentResultPage() {
           )}
           {result.pkg && (
             <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Пакет</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Пакет</p>
               <h3 className="text-lg font-semibold text-slate-800">{result.pkg.name}</h3>
               <p className="text-sm text-slate-600">
                 {result.pkg.lessons ? `${result.pkg.lessons} уроків` : null}
