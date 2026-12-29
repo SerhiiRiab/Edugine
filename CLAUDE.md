@@ -161,7 +161,7 @@ import text, a self-test, items for the bank — not only to the platform code.
 
 ## Public pages (landing, public lessons, lesson pages, blog, Teaching Lab)
 - One header everywhere: `components/marketing/site-header.tsx` (`SiteHeader`:
-  logo `EdugineMark`, «For teachers», Public Lessons, Blog, Teaching Lab);
+  logo `EdugineMark`, or the `EnGlobalWordmark` alone for the school brand, «For teachers», Public Lessons, Blog, Teaching Lab);
   one sign-up label: `SIGNUP_CTA` («Sign up free», `lib/copy/positioning.ts`).
 - Lesson pages (`/lessons/<slug>`, share links) hide answers from everyone
   but the owner (`hideAnswers` in `components/lessons/mechanic-preview`,
@@ -408,12 +408,26 @@ mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,
 the top-right one yellow; the old gradient «E» is no longer used there). Site-wide default title/description
 in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
 online tutors».
-The same mark is the logo everywhere (owner, 2026-12-19): `EdugineMark`
-(`components/brand/edugine-mark.tsx`, `tone` light / dark) in `SiteHeader`,
-the student / school / tutor headers, `/start`, `/start/login`, `/play`,
-`/test/<slug>`, auth pages, 404, the tutor welcome screen; favicon and
-`apple-touch-icon.png` too. The old graduation cap and gradient «E» are
-gone as logos (`edugine-mark.svg` / `edugine-lockup-dark.svg` unused).
+Two brands (owner, 2026-12-29): **EnGlobal is the school, Edugine is the
+platform.** On the pages students see, the header is the EnGlobal wordmark
+alone: `EnGlobalWordmark` (`components/brand/englobal-mark.tsx`, `tone`
+dark / light: grey or white letters with a blue «G», from the logo without
+the «Modern training technologies» line) in `SiteHeader` when `brand` is
+`SCHOOL_NAME` (student landing), `/start`, `/start/login`, `/start/invite`,
+`/test/<slug>`, the student cabinet and the school cabinet. The school
+mark is `EnGlobalMark`: «EnG» on a rounded tile (`variant` 'ink' = main,
+dark grey tile, logo blue «G» #00A8D0, `public/englobal-mark.svg`; 'blue' = logo
+blue tile, dark grey «G», `englobal-mark-blue.svg`; PNGs
+`englobal-mark-512.png` / `englobal-mark-blue-512.png` for use elsewhere).
+It is the tab / home-screen icon of those pages (`ENGLOBAL_ICONS` in their
+`metadata.icons`), not a header logo; the old petal logo is not used.
+`EdugineMark` (`components/brand/edugine-mark.tsx`, `tone` light / dark)
+stays on platform pages: `/teachers` and other «Edugine» headers, the tutor
+cabinet, `/play`, `/invite`, auth pages, 404, the tutor welcome screen,
+and the site favicon (`public/favicon.ico`, `apple-touch-icon.png`; no
+`app/favicon.ico`, so a page's own icons win). The old graduation cap and
+gradient «E» are gone (`edugine-mark.svg` / `edugine-lockup-dark.svg`
+unused).
 
 **Student path (plan stage 1, 2026-12-19):** the landing page's student
 door (signed-out visitors only) → `/start` → goals
@@ -1530,6 +1544,24 @@ the trial card (`#trial`) while there is no request.
   students are left out of group lessons (members, invites). The weekly grid
   dims paused slots («Paused» / «Paused till …»).
 - Next: reminders.
+
+## EnGlobal design: light and in the logo's colours (owner, 2026-12-29)
+The platform moves from bright violet to the EnGlobal logo's colours on a
+light grey page, like EnGlobal Academy: calm, corporate, also fine for
+private students. Stages, one PR each: 1 marks and colour tokens → 2 public
+pages → 3 cabinets → 4 live lesson and homework (`/play`).
+- Tokens in `app/globals.css`: `brand-50…950` (logo blue #00A8D0; buttons
+  `bg-brand-600` #0089AD so white text reads), `lilac-*` (soft surfaces and
+  tags), `sun-*` (the warm accent: «new», progress, the next step), `ink`
+  #3E454A / `ink-soft` (text), `surface` #F3F5F7 (page; cards stay white).
+  New or redesigned screens use these, not violet / purple / indigo.
+- Keep right / wrong / hint colours readable on light: dark text shades
+  (emerald-700, rose-700, amber-700) on pale fills, never 300/400 text.
+- The star map stays dark on purpose.
+- **Live lesson theme switch** (stage 4): light by default, a light / dark
+  toggle next to the sound button, always visible; the student's choice is
+  remembered and used for the next lessons. Panels move to light a few per
+  PR; a panel not yet checked on light keeps the dark look.
 
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor

@@ -6,7 +6,7 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
 import { TestPageBeacon } from '@/components/student/test-page-beacon'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalWordmark, ENGLOBAL_ICONS } from '@/components/brand/englobal-mark'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -15,6 +15,7 @@ interface Props {
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
+  icons: ENGLOBAL_ICONS,
   title: 'My English Map — EnGlobal',
   robots: { index: false, follow: false },
 }
@@ -45,8 +46,7 @@ export default async function PublicTestPage({ params, searchParams }: Props) {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <span className="inline-flex items-center gap-2">
-            <EdugineMark className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
+            <EnGlobalWordmark tone="light" className="h-8" />
           </span>
         </div>
 

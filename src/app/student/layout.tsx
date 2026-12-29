@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requireRole } from '@/lib/auth/current-profile'
 import { SignOutButton } from '@/components/student/sign-out-button'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalWordmark, ENGLOBAL_ICONS } from '@/components/brand/englobal-mark'
 import { StudentBottomNav, StudentTopNav } from '@/components/student/student-nav'
 
 export const metadata: Metadata = {
+  icons: ENGLOBAL_ICONS,
   title: 'Мій кабінет — EnGlobal',
   robots: { index: false, follow: false },
 }
@@ -27,8 +28,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link href="/student" className="inline-flex items-center gap-2 text-violet-700 shrink-0">
-            <EdugineMark tone="dark" className="w-8 h-8" />
-            <span className="font-extrabold tracking-tight text-lg">EnGlobal</span>
+            <EnGlobalWordmark className="h-6" />
           </Link>
           <StudentTopNav />
           <div className="flex items-center gap-3 shrink-0">

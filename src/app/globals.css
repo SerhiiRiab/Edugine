@@ -48,6 +48,41 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* EnGlobal brand palette (from the school logo, 2026-12-29). The platform is
+   moving from violet to these, stage by stage: use `brand-*` (bg-brand-600,
+   text-brand-700…) in new or redesigned screens instead of violet/purple.
+   brand  — the logo blue (#00A8D0); buttons use 600 so white text reads well.
+   lilac  — the logo's soft purple, for calm surfaces and tags.
+   sun    — the warm accent: «new», progress, the next step on the map.
+   ink    — the logo's dark grey, for headings and body text.
+   surface — the light grey page background, cards stay white. */
+@theme {
+  --color-brand-50: #eaf8fb;
+  --color-brand-100: #d2f0f6;
+  --color-brand-200: #a6e1ee;
+  --color-brand-300: #6fcde2;
+  --color-brand-400: #33b8d6;
+  --color-brand-500: #00a8d0;
+  --color-brand-600: #0089ad;
+  --color-brand-700: #006f8c;
+  --color-brand-800: #005a72;
+  --color-brand-900: #0b4a5e;
+  --color-brand-950: #07303d;
+  --color-lilac-50: #f4f4f9;
+  --color-lilac-100: #e9e9f3;
+  --color-lilac-200: #d3d2e6;
+  --color-lilac-300: #a9a8c8;
+  --color-lilac-500: #7d7ca6;
+  --color-lilac-700: #55547a;
+  --color-sun-100: #fdf1d0;
+  --color-sun-300: #f7cf5c;
+  --color-sun-500: #f2a900;
+  --color-sun-700: #a87500;
+  --color-ink: #3e454a;
+  --color-ink-soft: #55606a;
+  --color-surface: #f3f5f7;
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
