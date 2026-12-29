@@ -135,6 +135,14 @@ import text, a self-test, items for the bank — not only to the platform code.
   node added to `nodes.csv` later — write them with the node. Speaking /
   writing nodes (F, W) don't need them. Order of the remaining waves: plan
   К6.
+- **The right option must not be the longest** (owner, 2026-12-29): in
+  every exercise with options (Multiple Choice, Word Choice, Complete the
+  Chat, Dialogue Path, Listening Quiz, Listen & Choose) make wrong options
+  as long or longer about as often as not — a long, polite wrong reply, a
+  short right one. The import / `PUT` warns when the right one is the only
+  longest in ≥ 60 % of an activity's questions (≥ 3 questions;
+  `lengthBiasWarning`, `lib/mechanics/answer-length.ts`, tested): fix it
+  before saving.
 - **Existing lessons:** when you touch or review one, propose its map codes
   too (B1 first, then A2, B2).
 - No fitting code (A1, C1–C2, Business English, a skill not on the map):

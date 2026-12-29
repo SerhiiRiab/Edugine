@@ -183,6 +183,13 @@ The first mode listed is the default.
 An item object can also carry `"item_code"` / `"cluster_code"`. They are
 stored in their own columns, like the `{A7 G3}` tag.
 
+**Answer length.** In an activity with options (Multiple Choice, Word
+Choice, Complete the Chat, Dialogue Path, Listening Quiz, Listen &
+Choose), a warning «The right answer is the longest option in N of M
+questions…» comes when the right option is the only longest one in 60 % or
+more of its questions (3 questions or more): students would pick the
+longest. Make some wrong options as long or longer, then send it again.
+
 ## Answers
 
 **Created** (`201`):
@@ -369,7 +376,7 @@ only. The activity `"id"` is the one `GET /api/lessons/<id>` returns.
 | Request | Does |
 |---|---|
 | `GET /api/sets/<id>` | the activity (`mechanic`, `title`, `description`, `items`; simulations also `scene_image_url`) and `used_in`: every lesson that uses it |
-| `PUT /api/sets/<id>` | replaces its title, items and/or description **in place**; `dry_run` works as for import |
+| `PUT /api/sets/<id>` | replaces its title, items and/or description **in place**; `dry_run` works as for import — with `"keep_ids": true` and exactly as many items as it has, each item is rewritten where it is, so item ids stay (homework answers and resumes point at them; use it for wording fixes in sets students already used) |
 | `DELETE /api/sets/<id>` | deletes an activity **no lesson uses any more** (e.g. one left in *My Activities* after a lesson PUT replaced it); used in a lesson → 409 with `used_in`; `?dry_run=true` checks only |
 
 ```bash
