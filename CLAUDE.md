@@ -1243,6 +1243,32 @@ the trial card (`#trial`) while there is no request.
   too direct / unclear, not a grammar mistake), reactions in character, one
   or two jumps at most, three endings.
 
+## Case Study (159, owner 2026-12-29)
+- `case_study` (Discussion & Speaking, shared; live lessons only, not
+  scored, not in homework / tests): a work situation the class solves in
+  stages. Items: one case first `{ kind: 'case', title, situation, facts?,
+  role? }` and 2–6 stages `{ kind: 'stage', title, task, phrases?, tip? }`
+  (`tip` = for the teacher; the play page drops it — `casePartOf(data,
+  true)`). Line `case: Title | situation | fact: … | role: You are …`, then
+  `Title | task | phrases: a; b | tip: …` (`parseCaseStudyLine`;
+  `caseStudyProblems` — one case first, 2–6 stages — refuses in the import,
+  warns in the editor). All in `lib/mechanics/case-study/core.ts` (tested).
+- Live: state `{ kind: 'case_study', open, notes[participant][stage],
+  names, spotlight, finished }` in `shared_activity_state`
+  (`initCaseStudyState`, restored on reconnect on both sides). Students
+  (`CaseStudyPlayerPanel`, English) see the case (folds away when a stage
+  opens), the open stages with task, phrase chips and a notes box (sent as
+  `case_study_note` 0.7 s after typing stops / on blur), later stages
+  locked; the host merges notes (`withNote`: open stages only, ≤ 600 chars)
+  and rebroadcasts `case_study_state_update`. Host (`CaseStudyHostPanel`):
+  the case, stage tabs, the tip, every student's note for the stage with
+  «Show to class» (the note on every screen), «Open next stage →»,
+  «Finish case», then «Next activity →». Host steps «Read the case» /
+  «Next stage», tip `case_study:shared`, Teaching Lab entry, preview.
+- Writing one: B2–C1 / business lessons; a situation with numbers and a
+  real decision, 3–4 stages (understand the problem → weigh options →
+  decide → present), 3–5 phrases per stage from the lesson's language.
+
 ## Complete the Chat (plan stage 12г, 153, owner 2026-12-26)
 - `complete_chat` (Knowledge Check, individual): a short messenger chat
   (`ChatView`, `complete-chat/chat-view.tsx`: others left with the name,

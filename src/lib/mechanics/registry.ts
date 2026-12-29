@@ -21,6 +21,7 @@ import { tabooDefinition } from './taboo'
 import { elevatorPitchDefinition } from './elevator-pitch'
 import { jigsawReadingDefinition } from './jigsaw-reading'
 import { predictVerifyDefinition } from './predict-verify'
+import { caseStudyDefinition } from './case-study'
 import { lessonBoardDefinition } from './lesson-board'
 import { sortingDefinition } from './sorting'
 import { sequenceDefinition } from './sequence'
@@ -64,6 +65,7 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   elevator_pitch:     elevatorPitchDefinition     as MechanicDefinition,
   jigsaw_reading:     jigsawReadingDefinition     as MechanicDefinition,
   predict_verify:     predictVerifyDefinition     as MechanicDefinition,
+  case_study:         caseStudyDefinition         as MechanicDefinition,
   lesson_board:       lessonBoardDefinition       as MechanicDefinition,
   sorting:            sortingDefinition           as MechanicDefinition,
   sequence:           sequenceDefinition          as MechanicDefinition,

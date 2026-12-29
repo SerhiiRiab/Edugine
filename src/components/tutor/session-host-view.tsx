@@ -24,7 +24,7 @@ import {
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { trackShareLinkCopied, trackSessionStartFailed } from '@/lib/actions/analytics'
-import { startSession, endSession, advanceActivity, initStoryState, initTalkTimeState, initContentBlockState, initVoteState, initSpeedDebateState, initRoleplayQuestState, initSpeakingChallengeState, initDebateRouletteState, initHiddenRoleState, initMissionBriefingState, initDramaEventState, initTabooState, initElevatorPitchState, initJigsawReadingState, initPredictVerifyState, initLessonBoardState, addLateJoinerToTurnOrder } from '@/lib/actions/sessions'
+import { startSession, endSession, advanceActivity, initStoryState, initTalkTimeState, initContentBlockState, initVoteState, initSpeedDebateState, initRoleplayQuestState, initSpeakingChallengeState, initDebateRouletteState, initHiddenRoleState, initMissionBriefingState, initDramaEventState, initTabooState, initElevatorPitchState, initJigsawReadingState, initPredictVerifyState, initCaseStudyState, initLessonBoardState, addLateJoinerToTurnOrder } from '@/lib/actions/sessions'
 import { getAllStudentsProgress, getTeamActivityResults } from '@/lib/queries/session-results'
 import type { TeamActivityResult } from '@/lib/queries/session-results'
 import { PARTICIPATION_POINTS, GROUP_SCORED_SHARED_MECHANICS } from '@/lib/mechanics/types'
@@ -58,7 +58,11 @@ import { TranslateItHostPanel } from '@/lib/mechanics/translate-it/HostComponent
 import { LabelItHostPanel } from '@/lib/mechanics/label-it/HostComponent'
 import { CompleteChatHostPanel } from '@/lib/mechanics/complete-chat/HostComponent'
 import { DialoguePathHostPanel } from '@/lib/mechanics/dialogue-path/HostComponent'
+import { CaseStudyHostPanel } from '@/lib/mechanics/case-study/HostComponent'
+import { CaseStudyPlayerPanel } from '@/lib/mechanics/case-study/PlayerComponent'
+import { finishCase, isCaseState, openNextStage, readCaseStudy, setSpotlight, withNote } from '@/lib/mechanics/case-study/core'
 import type { DialoguePathItem } from '@/lib/mechanics/dialogue-path/types'
+import type { CaseStudyItem, CaseStudyState } from '@/lib/mechanics/case-study/types'
 import { OddOneOutHostPanel } from '@/lib/mechanics/odd-one-out/HostComponent'
 import { WordFormationHostPanel, RephraseHostPanel } from '@/lib/mechanics/word-formation/HostComponent'
 import { ListenQuizHostPanel, sheetBlocks } from '@/lib/mechanics/listen-quiz/HostComponent'
@@ -253,6 +257,8 @@ interface CardItem {
   chat?: Array<{ name: string; text: string; me?: boolean }>
   // Dialogue Path: the step / ending
   dialogue?: DialoguePathItem
+  // Case Study: the case or a stage (no teacher tip on the student's page)
+  case_part?: CaseStudyItem
   answer?: string
   // Label It: the point (text = the word)
   label_point?: { x: number; y: number; new_picture?: boolean; type?: boolean }
@@ -433,6 +439,7 @@ const MECHANIC_NAMES: Record<string, string> = {
   label_it:           'Label It',
   complete_chat:      'Complete the Chat',
   dialogue_path:      'Dialogue Path',
+  case_study:         'Case Study',
   odd_one_out:        'Odd One Out',
   word_formation:     'Word Formation',
   rephrase:           'Rephrase',
@@ -578,6 +585,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   const [jigsawReadingState, setJigsawReadingState] = useState<JigsawReadingState | null>(null)
   // ── Predict & Verify ──────────────────────────────────────────────────────────
   const [predictVerifyState, setPredictVerifyState] = useState<PredictVerifyState | null>(null)
+  const [caseStudyState, setCaseStudyState] = useState<CaseStudyState | null>(null)
   // ── Lesson Board ──────────────────────────────────────────────────────────────
   const [lessonBoardState, setLessonBoardState] = useState<LessonBoardState | null>(null)
 
@@ -635,6 +643,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   const elevatorPitchStateRef = useRef<ElevatorPitchState | null>(null)
   const jigsawReadingStateRef = useRef<JigsawReadingState | null>(null)
   const predictVerifyStateRef = useRef<PredictVerifyState | null>(null)
+  const caseStudyStateRef = useRef<CaseStudyState | null>(null)
   const speedDebateStateRef = useRef<SpeedDebateState | null>(null)
   const roleplayQuestStateRef = useRef<RoleplayQuestState | null>(null)
   const speakingChallengeStateRef = useRef<SpeakingChallengeState | null>(null)
@@ -660,6 +669,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   useEffect(() => { elevatorPitchStateRef.current = elevatorPitchState }, [elevatorPitchState])
   useEffect(() => { jigsawReadingStateRef.current = jigsawReadingState }, [jigsawReadingState])
   useEffect(() => { predictVerifyStateRef.current = predictVerifyState }, [predictVerifyState])
+  useEffect(() => { caseStudyStateRef.current = caseStudyState }, [caseStudyState])
   useEffect(() => { speedDebateStateRef.current = speedDebateState }, [speedDebateState])
   useEffect(() => { roleplayQuestStateRef.current = roleplayQuestState }, [roleplayQuestState])
   useEffect(() => { speakingChallengeStateRef.current = speakingChallengeState }, [speakingChallengeState])
@@ -688,6 +698,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     ? hostGuideFor(currentMechanicId, currentActivityMode, ({
         jigsaw_reading: jigsawReadingState,
         predict_verify: predictVerifyState,
+        case_study: caseStudyState,
         hidden_role: hiddenRoleState,
         mission_briefing: missionBriefingState,
         content_block: contentBlockState,
@@ -1024,6 +1035,20 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             const restored = stateRow.state as unknown as PredictVerifyState
             setPredictVerifyState(restored)
             predictVerifyStateRef.current = restored
+          }
+        }
+
+        // Restore case_study state (stage, notes) on tab restore / reconnect
+        if (currentMechanic === 'case_study' && session.status === 'active') {
+          const { data: stateRow } = await supabase
+            .from('shared_activity_state')
+            .select('state')
+            .eq('session_id', session.id)
+            .eq('activity_index', actIdx)
+            .maybeSingle()
+          if (isCaseState(stateRow?.state)) {
+            setCaseStudyState(stateRow.state)
+            caseStudyStateRef.current = stateRow.state
           }
         }
 
@@ -1661,6 +1686,15 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           return newState
         })
       })
+      .on('broadcast', { event: 'case_study_note' }, ({ payload }) => {
+        const p = payload as { participantId?: string; nickname?: string; stage?: number; text?: string; activityIndex?: number }
+        if (!p.participantId || typeof p.stage !== 'number' || typeof p.text !== 'string') return
+        if (p.activityIndex !== undefined && p.activityIndex !== currentActivityIndexRef.current) return
+        const cur = caseStudyStateRef.current
+        if (!cur) return
+        const next = withNote(cur, p.participantId, p.nickname ?? '', p.stage, p.text)
+        if (next !== cur) void caseStudyStateUpdate(next)
+      })
       .on('broadcast', { event: 'predict_verify_state_update' }, ({ payload }) => {
         const p = payload as { state: PredictVerifyState }
         if (p.state) { setPredictVerifyState(p.state); predictVerifyStateRef.current = p.state }
@@ -1924,6 +1958,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         let newElevatorPitchState: ElevatorPitchState | undefined
         let newJigsawReadingState: JigsawReadingState | undefined
         let newPredictVerifyState: PredictVerifyState | undefined
+        let newCaseStudyState: CaseStudyState | undefined
         let newLessonBoardState: LessonBoardState | undefined
         let newSpeedDebateState: SpeedDebateState | undefined
         let newRoleplayQuestState: RoleplayQuestState | undefined
@@ -2098,6 +2133,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           setPredictVerifyState(null)
           setLessonBoardState(null)
         }
+        if (firstActivity?.mechanic_id === 'case_study') {
+          newCaseStudyState = await initCaseStudyState(session.id, currentActivityIndex)
+        }
+        setCaseStudyState(newCaseStudyState ?? null)
+        caseStudyStateRef.current = newCaseStudyState ?? null
 
         const startInstructions = lesson?.activities[currentActivityIndex]?.instructions
         const startRightLabel = lesson?.activities[currentActivityIndex]?.rightLabel
@@ -2130,6 +2170,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             roleplayQuestState: newRoleplayQuestState,
             speakingChallengeState: newSpeakingChallengeState,
             predictVerifyState: newPredictVerifyState,
+            caseStudyState: newCaseStudyState,
             instructions: startInstructions ?? null,
             rightLabel: startRightLabel ?? null,
             leftLabel: startLeftLabel ?? null,
@@ -2290,6 +2331,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       let newRoleplayQuestState: RoleplayQuestState | undefined
       let newSpeakingChallengeState: SpeakingChallengeState | undefined
       let newPredictVerifyState: PredictVerifyState | undefined
+      let newCaseStudyState: CaseStudyState | undefined
       let newLessonBoardState: LessonBoardState | undefined
       const nextActivityItems = lesson.activities[nextIndex]?.items ?? []
       if (nextActivity?.mechanic_id === 'story_builder') {
@@ -2464,6 +2506,11 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         setPredictVerifyState(null)
         setLessonBoardState(null)
       }
+      if (nextActivity?.mechanic_id === 'case_study') {
+        newCaseStudyState = await initCaseStudyState(session.id, nextIndex)
+      }
+      setCaseStudyState(newCaseStudyState ?? null)
+      caseStudyStateRef.current = newCaseStudyState ?? null
 
       await channelRef.current?.send({
         type: 'broadcast',
@@ -2492,6 +2539,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           roleplayQuestState: newRoleplayQuestState,
           speakingChallengeState: newSpeakingChallengeState,
           predictVerifyState: newPredictVerifyState,
+          caseStudyState: newCaseStudyState,
           instructions: lesson.activities[nextIndex]?.instructions ?? null,
           rightLabel: lesson.activities[nextIndex]?.rightLabel ?? null,
           leftLabel: lesson.activities[nextIndex]?.leftLabel ?? null,
@@ -3765,6 +3813,34 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
       .catch(() => {})
   }
 
+  // ── Case Study handlers ───────────────────────────────────────────────────────
+  async function caseStudyStateUpdate(newState: CaseStudyState) {
+    setCaseStudyState(newState)
+    caseStudyStateRef.current = newState
+    channelRef.current?.send({ type: 'broadcast', event: 'case_study_state_update', payload: { state: newState } })
+    const supabase = createClient()
+    await supabase.from('shared_activity_state')
+      .update({ state: newState as unknown as Record<string, unknown>, updated_at: new Date().toISOString() })
+      .eq('session_id', session.id)
+      .eq('activity_index', currentActivityIndexRef.current)
+      .then(undefined, () => {})
+  }
+  function caseStageCount(): number {
+    return readCaseStudy(currentActivityItems.map(i => i.case_part)).stages.length
+  }
+  function handleCaseOpenNext() {
+    const cur = caseStudyStateRef.current
+    if (cur) void caseStudyStateUpdate(openNextStage(cur, caseStageCount()))
+  }
+  function handleCaseFinish() {
+    const cur = caseStudyStateRef.current
+    if (cur) void caseStudyStateUpdate(finishCase(cur))
+  }
+  function handleCaseSpotlight(participantId: string | null, stage: number) {
+    const cur = caseStudyStateRef.current
+    if (cur) void caseStudyStateUpdate(setSpotlight(cur, participantId, stage))
+  }
+
   // ── Predict & Verify handlers ─────────────────────────────────────────────────
   async function predictVerifyStateUpdate(newState: PredictVerifyState) {
     const supabase = createClient()
@@ -4745,6 +4821,13 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                     participantId="" state={jigsawReadingState}
                     items={currentActivityItems as unknown as JigsawReadingItem[]}
                     participants={participants} channelRef={channelRef} activityIndex={currentActivityIndex}
+                  />
+                )}
+                {currentMechanicId === 'case_study' && caseStudyState && (
+                  <CaseStudyPlayerPanel
+                    participantId="" nickname="Preview" state={caseStudyState}
+                    items={currentActivityItems.flatMap(i => i.case_part ? [i.case_part] : [])}
+                    channelRef={channelRef} activityIndex={currentActivityIndex}
                   />
                 )}
                 {currentMechanicId === 'predict_verify' && predictVerifyState && (
@@ -5746,6 +5829,21 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── PREDICT & VERIFY ─────────────────────────────────────── */}
+            {currentMechanicId === 'case_study' && caseStudyState && (
+              <CaseStudyHostPanel
+                state={caseStudyState}
+                items={currentActivityItems.flatMap(i => i.case_part ? [i.case_part] : [])}
+                participants={participants}
+                isLastActivity={isLastActivity}
+                isAdvancing={isAdvancing}
+                isLesson={isLesson}
+                onNextActivity={isLesson ? (isLastActivity ? handleEndLesson : handleNextActivity) : handleEndGame}
+                onEndLesson={isLesson ? handleEndLesson : handleEndGame}
+                onOpenNext={handleCaseOpenNext}
+                onFinish={handleCaseFinish}
+                onSpotlight={handleCaseSpotlight}
+              />
+            )}
             {currentMechanicId === 'predict_verify' && predictVerifyState && (
               <PredictVerifyHostPanel
                 state={predictVerifyState}
@@ -5869,7 +5967,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             )}
 
             {/* ── SWIPE BATTLE HOST PANEL ──────────────────────────────── */}
-            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
+            {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'case_study', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId ?? '') && currentActivityMode !== 'vote' && (
               <SwipeBattleHostPanel
                 participants={participants}
                 currentActivityItems={currentActivityItems}

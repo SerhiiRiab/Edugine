@@ -45,6 +45,7 @@ export type MechanicId =
   | 'listen_choose'
   | 'listen_match'
   | 'use_the_word'
+  | 'case_study'
 
 // ── Participation points ─────────────────────────────────────────────────────
 // Flat points awarded to every participant when the host advances past an
@@ -67,6 +68,7 @@ export const PARTICIPATION_POINTS: Partial<Record<MechanicId, number>> = {
   taboo: 15,
   jigsaw_reading: 15,
   predict_verify: 15,
+  case_study: 20,
   roleplay_quest: 20,
   mission_briefing: 20,
   hidden_role: 20,

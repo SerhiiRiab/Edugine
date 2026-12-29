@@ -4,6 +4,7 @@ import { WordFormationContentEditor } from '@/lib/mechanics/word-formation/Conte
 import { OddOneOutContentEditor } from '@/lib/mechanics/odd-one-out/ContentEditor'
 import { CompleteChatContentEditor } from '@/lib/mechanics/complete-chat/ContentEditor'
 import { DialoguePathContentEditor } from '@/lib/mechanics/dialogue-path/ContentEditor'
+import { CaseStudyContentEditor } from '@/lib/mechanics/case-study/ContentEditor'
 import { LabelItContentEditor } from '@/lib/mechanics/label-it/ContentEditor'
 import { redirect } from 'next/navigation'
 import { ContentSetEditor } from '@/components/tutor/content-set-editor'
@@ -153,6 +154,7 @@ export default async function EditContentSetPage({
     if (set.mechanic_id === 'label_it')             return <LabelItContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'complete_chat')        return <CompleteChatContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'dialogue_path')        return <DialoguePathContentEditor set={set} initialItems={items ?? []} />
+    if (set.mechanic_id === 'case_study')           return <CaseStudyContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'odd_one_out') return <OddOneOutContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'word_formation') return <WordFormationContentEditor set={set} initialItems={items ?? []} />
     if (set.mechanic_id === 'rephrase') return <RephraseContentEditor set={set} initialItems={items ?? []} />

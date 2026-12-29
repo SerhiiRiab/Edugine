@@ -58,7 +58,7 @@ import {
   ListOrdered,
   Layers,
   Clapperboard,
-  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2, Briefcase
 } from 'lucide-react'
 import {
   DndContext,
@@ -327,6 +327,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Predict & Verify',
     Icon: Search,
     classes: 'bg-teal-100 text-teal-700 border-teal-200',
+  },
+  case_study: {
+    label: 'Case Study',
+    Icon: Briefcase,
+    classes: 'bg-amber-100 text-amber-800 border-amber-200',
   },
   lesson_board: {
     label: 'Lesson Board',

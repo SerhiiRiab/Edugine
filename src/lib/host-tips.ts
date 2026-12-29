@@ -527,6 +527,18 @@ export const HOST_TIPS: Record<string, HostTip> = {
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
     ],
   },
+  'case_study:shared': {
+    title: 'Case Study',
+    students: 'Everyone reads the case (situation, facts, their role), then works on the open stage: its task, useful phrases and a box for their notes. Earlier stages stay open above; later ones are locked.',
+    you: 'The case, the open stage with your tip, and every student\'s note for it as they type.',
+    next: 'Give a few minutes per stage, then discuss it aloud — "Show to class" puts a good note on every screen. "Open next stage →" moves on; after the last stage, "Finish case" and "Next activity →".',
+    buttons: [
+      ['Show to class', 'puts that student\'s note on every screen (press again to hide)'],
+      ['Open next stage →', 'unlocks the next stage for everyone'],
+      ['Finish case', 'closes the notes and shows everyone the full case'],
+      ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],
+    ],
+  },
   'predict_verify:shared': {
     title: 'Predict & Verify',
     students: 'A headline first; they predict, then read the full text and compare.',

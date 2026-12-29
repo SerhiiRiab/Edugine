@@ -7,7 +7,7 @@ export const INDIVIDUAL_ONLY = new Set(['swipe_battle', 'speed_match', 'fill_the
 // Mechanics that only support shared mode
 export const SHARED_ONLY = new Set([
   'story_builder', 'talk_time', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'debate_roulette', 'hidden_role',
-  'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'predict_verify', 'lesson_board',
+  'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'predict_verify', 'lesson_board', 'case_study',
 ])
 // Mechanics that support individual OR vote mode
 export const VOTE_CAPABLE = new Set(['true_false', 'multiple_choice'])

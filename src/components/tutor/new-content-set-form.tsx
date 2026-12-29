@@ -9,7 +9,7 @@ import {
   PencilRuler, Library, ToggleLeft, Gamepad2,
   Sparkles, Ban, ArrowUpRight, Puzzle,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2, Briefcase
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { createContentSet } from '@/lib/actions/content-sets'
@@ -60,6 +60,7 @@ const MECHANIC_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   elevator_pitch:  ArrowUpRight,
   jigsaw_reading:  Puzzle,
   predict_verify:  Search,
+  case_study:      Briefcase,
   sorting:         FolderKanban,
   sequence:        ListOrdered,
   word_cards:      Layers,

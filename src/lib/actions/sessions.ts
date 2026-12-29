@@ -25,6 +25,8 @@ import { EVENT_TYPES as DRAMA_EVENT_TYPES } from '@/lib/mechanics/drama-event/ty
 import type { TabooState } from '@/lib/mechanics/taboo/types'
 import type { ElevatorPitchState } from '@/lib/mechanics/elevator-pitch/types'
 import type { JigsawReadingState } from '@/lib/mechanics/jigsaw-reading/types'
+import type { CaseStudyState } from '@/lib/mechanics/case-study/types'
+import { initCaseState } from '@/lib/mechanics/case-study/core'
 import type { PredictVerifyState } from '@/lib/mechanics/predict-verify/types'
 import { parsePredictVerifyDescription } from '@/lib/mechanics/predict-verify/types'
 import type { LessonBoardState } from '@/lib/mechanics/lesson-board/types'
@@ -1672,6 +1674,31 @@ export async function initPredictVerifyState(
       .insert({ session_id: sessionId, activity_index: activityIndex, state: state as unknown as Record<string, unknown> })
   }
 
+  return state
+}
+
+/** Case Study: stage 1 open, no notes yet. Needs no content (the panels
+ *  read the case and stages from the activity's items). */
+export async function initCaseStudyState(
+  sessionId: string,
+  activityIndex: number,
+): Promise<CaseStudyState> {
+  const supabase = await createClient()
+  const state = initCaseState()
+  const { data: existing } = await supabase
+    .from('shared_activity_state')
+    .select('id')
+    .eq('session_id', sessionId)
+    .eq('activity_index', activityIndex)
+    .maybeSingle()
+  if (existing) {
+    await supabase.from('shared_activity_state')
+      .update({ state: state as unknown as Record<string, unknown>, updated_at: new Date().toISOString() })
+      .eq('session_id', sessionId).eq('activity_index', activityIndex)
+  } else {
+    await supabase.from('shared_activity_state')
+      .insert({ session_id: sessionId, activity_index: activityIndex, state: state as unknown as Record<string, unknown> })
+  }
   return state
 }
 

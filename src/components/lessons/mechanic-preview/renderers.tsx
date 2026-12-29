@@ -1,3 +1,4 @@
+import { readCaseStudy } from '@/lib/mechanics/case-study/core'
 import { Check, X, Video, PenTool } from 'lucide-react'
 import type { OddOneOutItem } from '@/lib/mechanics/odd-one-out/types'
 import type { MechanicId } from '@/lib/mechanics/types'
@@ -623,6 +624,34 @@ function DialoguePath({ items, hideAnswers }: RendererProps) {
   )
 }
 
+function CaseStudy({ items, hideAnswers }: RendererProps) {
+  const { caseItem, stages } = readCaseStudy(items.map(i => i.data))
+  if (!caseItem && !stages.length) return <EmptyNote />
+  return (
+    <div className="space-y-3">
+      {caseItem && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 space-y-1.5 text-sm">
+          <p className="text-xs font-semibold uppercase text-amber-700">The case</p>
+          <p className="font-semibold text-slate-900">{caseItem.title}</p>
+          <p className="text-slate-700 whitespace-pre-wrap">{caseItem.situation}</p>
+          {caseItem.facts && <ul className="list-disc pl-5 text-slate-700">{caseItem.facts.map((f, k) => <li key={k}>{f}</li>)}</ul>}
+          {caseItem.role && <p className="font-medium text-amber-800">{caseItem.role}</p>}
+        </div>
+      )}
+      <ol className="space-y-2">
+        {stages.map((st, i) => (
+          <li key={i} className="rounded-xl border border-slate-200 px-4 py-3 space-y-1 text-sm">
+            <p className="font-semibold text-slate-800">Stage {i + 1} · {st.title}</p>
+            <p className="text-slate-700">{st.task}</p>
+            {st.phrases && <p className="text-slate-500">{st.phrases.join(' · ')}</p>}
+            {!hideAnswers && st.tip && <p className="text-xs text-slate-500">💡 {st.tip}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function LabelIt({ items, hideAnswers }: RendererProps) {
   const rows = items.map(i => i.data as unknown as LabelItItem)
   if (!rows.length) return <EmptyNote />
@@ -1057,6 +1086,7 @@ export const RENDERERS: Partial<Record<MechanicId, RendererFn>> = {
   label_it: LabelIt,
   complete_chat: CompleteChat,
   dialogue_path: DialoguePath,
+  case_study: CaseStudy,
   odd_one_out: OddOneOut,
   word_formation: WordFormation,
   rephrase: Rephrase,

@@ -42,7 +42,10 @@ import { TranslateItPlayerPanel } from '@/lib/mechanics/translate-it/PlayerCompo
 import { LabelItPlayerPanel } from '@/lib/mechanics/label-it/PlayerComponent'
 import { CompleteChatPlayerPanel } from '@/lib/mechanics/complete-chat/PlayerComponent'
 import { DialoguePathPlayerPanel } from '@/lib/mechanics/dialogue-path/PlayerComponent'
+import { CaseStudyPlayerPanel } from '@/lib/mechanics/case-study/PlayerComponent'
+import { isCaseState } from '@/lib/mechanics/case-study/core'
 import type { DialoguePathItem } from '@/lib/mechanics/dialogue-path/types'
+import type { CaseStudyItem, CaseStudyState } from '@/lib/mechanics/case-study/types'
 import { OddOneOutPlayerPanel } from '@/lib/mechanics/odd-one-out/PlayerComponent'
 import { WordFormationPlayerPanel, RephrasePlayerPanel } from '@/lib/mechanics/word-formation/PlayerComponent'
 import { ListenQuizPlayerPanel } from '@/lib/mechanics/listen-quiz/PlayerComponent'
@@ -186,6 +189,8 @@ interface CardItem {
   chat?: Array<{ name: string; text: string; me?: boolean }>
   // Dialogue Path: the step / ending
   dialogue?: DialoguePathItem
+  // Case Study: the case or a stage (no teacher tip on the student's page)
+  case_part?: CaseStudyItem
   answer?: string
   // Label It: the point (text = the word; image_url / extras on a picture's first point)
   label_point?: { x: number; y: number; new_picture?: boolean; type?: boolean }
@@ -334,6 +339,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   const [jigsawReadingState, setJigsawReadingState] = useState<JigsawReadingState | null>(null)
   // ── Predict & Verify ─────────────────────────────────────────────────────────
   const [predictVerifyState, setPredictVerifyState] = useState<PredictVerifyState | null>(null)
+  const [caseStudyState, setCaseStudyState] = useState<CaseStudyState | null>(null)
   // ── Speed Debate ──────────────────────────────────────────────────────────────
   const [speedDebateState, setSpeedDebateState] = useState<SpeedDebateState | null>(null)
 
@@ -682,6 +688,19 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, currentActivityIndex, currentMechanicId, jigsawReadingState])
 
+  // ── Case Study: fetch from DB on reconnect ───────────────────────────────────
+  useEffect(() => {
+    if (phase !== 'playing' || currentMechanicId !== 'case_study' || caseStudyState) return
+    createClient()
+      .from('shared_activity_state')
+      .select('state')
+      .eq('session_id', session.id)
+      .eq('activity_index', currentActivityIndex)
+      .maybeSingle()
+      .then(({ data }) => { if (isCaseState(data?.state)) setCaseStudyState(data.state) })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, currentActivityIndex, currentMechanicId, caseStudyState])
+
   // ── Predict & Verify: fetch from DB on reconnect ─────────────────────────────
   useEffect(() => {
     if (phase !== 'playing' || currentMechanicId !== 'predict_verify' || predictVerifyState) return
@@ -905,7 +924,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
         setOnlineParticipantIds(prev => new Set([...prev].filter(id => !leftIds.has(id))))
       })
       .on('broadcast', { event: 'game_started' }, ({ payload }) => {
-        const p = payload as { activityIndex?: number; storyState?: StoryBuilderState; talkTimeState?: TalkTimeState; contentBlockState?: ContentBlockState; voteState?: VoteState; wordBankSharedState?: WordBankSharedState; sortingSharedState?: SortingSharedState; sequenceSharedState?: SequenceSharedState; wordChoiceSharedState?: WordChoiceSharedState; ctmSharedState?: CorrectTheMistakeSharedState; ctmIndividualState?: CorrectTheMistakeIndividualState; debateRouletteState?: DebateRouletteState; hiddenRoleState?: HiddenRoleState; missionBriefingState?: MissionBriefingState; dramaEventState?: DramaEventState; speedDebateState?: SpeedDebateState; roleplayQuestState?: RoleplayQuestState; speakingChallengeState?: SpeakingChallengeState; tabooState?: TabooState; elevatorPitchState?: ElevatorPitchState; jigsawReadingState?: JigsawReadingState; predictVerifyState?: PredictVerifyState; instructions?: string | null; rightLabel?: string | null; leftLabel?: string | null }
+        const p = payload as { activityIndex?: number; storyState?: StoryBuilderState; talkTimeState?: TalkTimeState; contentBlockState?: ContentBlockState; voteState?: VoteState; wordBankSharedState?: WordBankSharedState; sortingSharedState?: SortingSharedState; sequenceSharedState?: SequenceSharedState; wordChoiceSharedState?: WordChoiceSharedState; ctmSharedState?: CorrectTheMistakeSharedState; ctmIndividualState?: CorrectTheMistakeIndividualState; debateRouletteState?: DebateRouletteState; hiddenRoleState?: HiddenRoleState; missionBriefingState?: MissionBriefingState; dramaEventState?: DramaEventState; speedDebateState?: SpeedDebateState; roleplayQuestState?: RoleplayQuestState; speakingChallengeState?: SpeakingChallengeState; tabooState?: TabooState; elevatorPitchState?: ElevatorPitchState; jigsawReadingState?: JigsawReadingState; predictVerifyState?: PredictVerifyState; caseStudyState?: CaseStudyState; instructions?: string | null; rightLabel?: string | null; leftLabel?: string | null }
         if (p.activityIndex !== undefined) {
           if (p.activityIndex !== currentActivityIndexRef.current) playCue()
           setCurrentActivityIndex(p.activityIndex)
@@ -932,6 +951,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
         setElevatorPitchState(p.elevatorPitchState ?? null)
         setJigsawReadingState(p.jigsawReadingState ?? null)
         setPredictVerifyState(p.predictVerifyState ?? null)
+        setCaseStudyState(p.caseStudyState ?? null)
         setCurrentInstructions(p.instructions ?? null)
         setCurrentRightLabel(p.rightLabel ?? null)
         setCurrentLeftLabel(p.leftLabel ?? null)
@@ -957,7 +977,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
         setTypingUser(p.isTyping ? { participantId: p.participantId, name: p.name } : null)
       })
       .on('broadcast', { event: 'activity_advance' }, ({ payload }) => {
-        const p = payload as { nextIndex: number; storyState?: StoryBuilderState; talkTimeState?: TalkTimeState; contentBlockState?: ContentBlockState; voteState?: VoteState; wordBankSharedState?: WordBankSharedState; sortingSharedState?: SortingSharedState; sequenceSharedState?: SequenceSharedState; wordChoiceSharedState?: WordChoiceSharedState; ctmSharedState?: CorrectTheMistakeSharedState; ctmIndividualState?: CorrectTheMistakeIndividualState; debateRouletteState?: DebateRouletteState; hiddenRoleState?: HiddenRoleState; missionBriefingState?: MissionBriefingState; dramaEventState?: DramaEventState; speedDebateState?: SpeedDebateState; roleplayQuestState?: RoleplayQuestState; speakingChallengeState?: SpeakingChallengeState; tabooState?: TabooState; elevatorPitchState?: ElevatorPitchState; jigsawReadingState?: JigsawReadingState; predictVerifyState?: PredictVerifyState; instructions?: string | null; rightLabel?: string | null; leftLabel?: string | null }
+        const p = payload as { nextIndex: number; storyState?: StoryBuilderState; talkTimeState?: TalkTimeState; contentBlockState?: ContentBlockState; voteState?: VoteState; wordBankSharedState?: WordBankSharedState; sortingSharedState?: SortingSharedState; sequenceSharedState?: SequenceSharedState; wordChoiceSharedState?: WordChoiceSharedState; ctmSharedState?: CorrectTheMistakeSharedState; ctmIndividualState?: CorrectTheMistakeIndividualState; debateRouletteState?: DebateRouletteState; hiddenRoleState?: HiddenRoleState; missionBriefingState?: MissionBriefingState; dramaEventState?: DramaEventState; speedDebateState?: SpeedDebateState; roleplayQuestState?: RoleplayQuestState; speakingChallengeState?: SpeakingChallengeState; tabooState?: TabooState; elevatorPitchState?: ElevatorPitchState; jigsawReadingState?: JigsawReadingState; predictVerifyState?: PredictVerifyState; caseStudyState?: CaseStudyState; instructions?: string | null; rightLabel?: string | null; leftLabel?: string | null }
         if (p.nextIndex !== currentActivityIndexRef.current) playCue()
         setCurrentActivityIndex(p.nextIndex)
         currentActivityIndexRef.current = p.nextIndex
@@ -982,6 +1002,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
         setElevatorPitchState(p.elevatorPitchState ?? null)
         setJigsawReadingState(p.jigsawReadingState ?? null)
         setPredictVerifyState(p.predictVerifyState ?? null)
+        setCaseStudyState(p.caseStudyState ?? null)
         setCurrentInstructions(p.instructions ?? null)
         setCurrentRightLabel(p.rightLabel ?? null)
         setCurrentLeftLabel(p.leftLabel ?? null)
@@ -1054,6 +1075,10 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
       .on('broadcast', { event: 'jigsaw_reading_state_update' }, ({ payload }) => {
         const p = payload as { state: JigsawReadingState }
         if (p.state) setJigsawReadingState(p.state)
+      })
+      .on('broadcast', { event: 'case_study_state_update' }, ({ payload }) => {
+        const p = payload as { state?: unknown }
+        if (isCaseState(p.state)) setCaseStudyState(p.state)
       })
       .on('broadcast', { event: 'predict_verify_state_update' }, ({ payload }) => {
         const p = payload as { state: PredictVerifyState }
@@ -2288,6 +2313,26 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
               )
           )}
 
+          {/* Case Study */}
+          {currentMechanicId === 'case_study' && participantId && (
+            caseStudyState
+              ? (
+                <CaseStudyPlayerPanel
+                  participantId={participantId}
+                  nickname={nickname}
+                  state={caseStudyState}
+                  items={currentItems.flatMap(i => i.case_part ? [i.case_part] : [])}
+                  channelRef={channelRef}
+                  activityIndex={currentActivityIndex}
+                />
+              )
+              : (
+                <div className="flex-1 flex items-center justify-center p-6">
+                  <p className="text-slate-400 animate-pulse">Loading…</p>
+                </div>
+              )
+          )}
+
           {/* Predict & Verify */}
           {currentMechanicId === 'predict_verify' && participantId && (
             predictVerifyState
@@ -2314,7 +2359,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'case_study', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

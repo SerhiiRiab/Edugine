@@ -8,6 +8,7 @@ import { parseBulkText, SEPARATOR_OPTIONS, type BulkSeparator } from '@/lib/util
 import { takeItemTag } from '@/lib/item-tags'
 import { findTheMistakeProblem } from '@/lib/self-test/grading'
 import { dialoguePathProblems } from '@/lib/mechanics/dialogue-path/core'
+import { caseStudyProblems } from '@/lib/mechanics/case-study/core'
 import { LESSON_TITLE_MAX, LESSON_DESCRIPTION_MAX } from '@/lib/lesson-limits'
 import { SWIPE_LABEL_MAX } from '@/lib/swipe-labels'
 import { normalizeMapCodes, MAX_MAP_CODES } from '@/lib/map/lesson-codes'
@@ -391,6 +392,9 @@ function validateActivity(
 
   if (mechanicId === 'dialogue_path' && errors.length === before) {
     for (const problem of dialoguePathProblems(items.map(i => i.data))) err(problem)
+  }
+  if (mechanicId === 'case_study' && errors.length === before) {
+    for (const problem of caseStudyProblems(items.map(i => i.data))) err(problem)
   }
 
   if (errors.length > before) return null
