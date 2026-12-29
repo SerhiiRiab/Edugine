@@ -183,6 +183,13 @@ The first mode listed is the default.
 An item object can also carry `"item_code"` / `"cluster_code"`. They are
 stored in their own columns, like the `{A7 G3}` tag.
 
+**Answer length.** In an activity with options (Multiple Choice, Word
+Choice, Complete the Chat, Dialogue Path, Listening Quiz, Listen &
+Choose), a warning «The right answer is the longest option in N of M
+questions…» comes when the right option is the only longest one in 60 % or
+more of its questions (3 questions or more): students would pick the
+longest. Make some wrong options as long or longer, then send it again.
+
 ## Answers
 
 **Created** (`201`):
