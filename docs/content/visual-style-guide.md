@@ -30,14 +30,26 @@ Cinematic realistic lifestyle photograph, like an authentic candid shot from a h
 Cinematic realistic lifestyle photograph, like an authentic candid shot from a high-end travel, lifestyle or editorial magazine, taken on 35mm by a professional photographer. Ultra-photorealistic, natural human appearance: realistic faces, skin texture, anatomy and body proportions. Natural daylight or soft golden-hour light (through windows if indoors), slightly cool neutral colour grading, balanced white balance, realistic skin tones, muted sophisticated colours, soft highlights and realistic shadows, subtle cinematic depth of field. Stylish, contemporary people with distinctive faces, hairstyles and outfits, in a lively, spontaneous moment with natural body language — not posing, not theatrical. One clean, believable location with realistic details and natural depth, no unnecessary clutter. No cartoon, illustration, 3D or CGI look, no plastic skin or beauty filters, no oversaturation or warm orange cast, no HDR or artificial sharpness, no distorted hands or faces, no AI artefacts, no readable text, no logos, no watermarks.
 ```
 
-## STYLE BLOCK — BOARD (інфографіка для Lesson Board, v2 2026-12-29)
+## STYLE BLOCK — BOARD (інфографіка для Lesson Board, v3 2026-12-29)
 
 Інфографіка — це не фото: тут потрібен текст, тому стиль v7 до неї не застосовується.
 
 **v2 (власник, 2026-12-29: «занадто дитячі… стильними та дорослими»):** перша версія (різнокольорові пастельні картки, «line icons») давала веселку з мультяшними іконками й іскорками. Тепер один акцентний колір на всю картинку, серифний заголовок, іконок мінімум, і явно сказано, чого не має бути.
 
+**v3 (власник, 2026-12-29): кольори бренду.** Основа на всіх дошках — корпоративний **електрик індиго #6F00FF**: заголовок, заголовки карток, тонкі лінії. Текст — темний індиго #1C1440 на теплому білому #FAF9F6. **Акцент змінюється по модулях** (у межах модуля однаковий), лише для ключових слів у прикладах і рядка «Watch out». Кольори йдуть по колу:
+
+| № модуля по колу | Акцент |
+|---|---|
+| 1, 6, 11… | teal #0FA3A3 |
+| 2, 7… | golden yellow #F2A900 |
+| 3, 8… | coral #F26B5B |
+| 4, 9… | emerald green #12A66A |
+| 5, 10… | fuchsia pink #D6338A |
+
+Бонусні уроки йдуть як наступний модуль. У блоці нижче підставляємо `{accent}` і `{hex}`.
+
 ```
-Sophisticated editorial infographic for professionals learning English, in the style of a Monocle or Financial Times explainer slide, or an Apple keynote slide. Strict grid layout, generous margins, strong typographic hierarchy: a large confident title in an elegant modern serif, card headings and body text in a clean geometric sans-serif. Restrained palette: deep charcoal or ink-navy, warm off-white, and ONE accent colour for the whole image (muted teal or burnt orange), used only for key words and thin rule lines. Cards are flat panels with sharp or barely rounded corners, separated by thin hairlines, no drop shadows. At most one small minimalist monoline icon per card, or none. Example sentences set like pull quotes, the key words in bold accent colour. Calm, premium, grown-up — no cartoon, clip-art, mascots, emoji, bubbles, stickers, sparkle or motion lines, childish or playful shapes, no rainbow of colours, no pastel colour blocks, no gradients. Use ONLY the text given below, spelled exactly as written, in English; no other words, no placeholder text, no gibberish letters. No photos, no people, no logos, no watermarks, no 3D, no clutter.
+Sophisticated editorial infographic for professionals learning English, in the style of a Monocle or Financial Times explainer slide, or an Apple keynote slide. Strict grid layout, generous margins, strong typographic hierarchy: a large confident title in an elegant modern serif, card headings and body text in a clean geometric sans-serif. Brand palette: electric indigo (#6F00FF) is the main colour — the title, card headings, thin rule lines and card outlines; body text in deep indigo-ink (#1C1440) on a warm off-white background (#FAF9F6); ONE accent colour, {accent} ({hex}), used only for the key words in the examples and the "Watch out" line. Cards are flat panels with sharp or barely rounded corners, separated by thin hairlines, no drop shadows. At most one small minimalist monoline icon per card, or none. Example sentences set like pull quotes, the key words in bold {accent}. Calm, premium, grown-up — no cartoon, clip-art, mascots, emoji, bubbles, stickers, sparkle or motion lines, childish or playful shapes, no other colours, no pastel colour blocks, no gradients. Use ONLY the text given below, spelled exactly as written, in English; no other words, no placeholder text, no gibberish letters. No photos, no people, no logos, no watermarks, no 3D, no clutter.
 ```
 
 Далі: «Text on the image (exactly):» — заголовок, 2–5 карток (заголовок + 1–3 рядки), смуга з 3 прикладами з персонажів уроку, рядок «Watch out:» з типовою помилкою; до ~80 слів. Формат:
@@ -46,7 +58,7 @@ Sophisticated editorial infographic for professionals learning English, in the s
 Format: wide 16:9 (1920×1080), readable on a shared screen in a video call; the title on top, the cards in a row or a 2×2 grid, the examples strip and the "Watch out" line at the bottom.
 ```
 
-Перевірка: кожне слово збігається з промптом. Файли: `B01 Title LEVEL.png` (друга картинка на ту саму дошку — `B02 …`), поруч з обкладинками `Title LEVEL.png` і сценами `S01 Title LEVEL.png`. Claude ставить їх через `PUT /api/lessons/<id>/image` з активністю дошки як `target`. Промпти B1: Word-документ «Lesson Board — промпти інфографіки, B1» (2026-12-28).
+Перевірка: кожне слово збігається з промптом. Файли: `B01 Title LEVEL.png` (друга картинка на ту саму дошку — `B02 …`), поруч з обкладинками `Title LEVEL.png` і сценами `S01 Title LEVEL.png`. Claude ставить їх через `PUT /api/lessons/<id>/image` з активністю дошки як `target`. Промпти B1: Word-документ «Lesson Board — промпти інфографіки, B1 (v3, кольори бренду)» (2026-12-29).
 
 ## Промпт-шаблон
 
