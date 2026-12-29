@@ -91,7 +91,7 @@ export function DialoguePathHostPanel({ participants, items, isLastActivity, isA
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-slate-800 truncate text-sm">{p.nickname}</p>
                   <p className="text-xs text-slate-400">
-                    {p.gameResult ? <span className="text-emerald-600 font-semibold inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Done</span> : `${w.steps.length} replies`}
+                    {p.gameResult ? <span className="text-emerald-600 font-semibold inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Done</span> : `${w.steps.length} ${w.steps.length === 1 ? 'reply' : 'replies'}`}
                   </p>
                 </div>
                 <span className="text-xl" title={`Mood ${w.mood}`}>{MOOD_FACE(w.mood)}</span>

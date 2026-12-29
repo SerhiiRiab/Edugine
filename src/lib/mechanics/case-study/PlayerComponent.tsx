@@ -135,6 +135,7 @@ export function CaseStudyPlayerPanel({ participantId, nickname, state, items, ch
                   ))}
                 </div>
               )}
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{state.finished ? 'Your notes' : 'Your notes · your teacher sees them'}</p>
               <textarea
                 value={value}
                 onChange={e => onType(i, e.target.value)}

@@ -533,7 +533,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
     you: 'The case, the open stage with your tip, and every student\'s note for it as they type.',
     next: 'Give a few minutes per stage, then discuss it aloud — "Show to class" puts a good note on every screen. "Open next stage →" moves on; after the last stage, "Finish case" and "Next activity →".',
     buttons: [
-      ['Show to class', 'puts that student\'s note on every screen (press again to hide)'],
+      ['Show to class', 'puts that student\'s note on every screen («Hide from class» takes it off)'],
       ['Open next stage →', 'unlocks the next stage for everyone'],
       ['Finish case', 'closes the notes and shows everyone the full case'],
       ['Next activity →', 'moves everyone to the next activity (on the last one: «Finish lesson!»)'],

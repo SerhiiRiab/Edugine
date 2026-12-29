@@ -4862,7 +4862,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 {![
                   'story_builder', 'talk_time', 'content_block', 'debate_roulette', 'hidden_role',
                   'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading',
-                  'predict_verify', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'lesson_board',
+                  'predict_verify', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'lesson_board', 'case_study',
                 ].includes(currentMechanicId ?? '')
                   && !(['true_false', 'multiple_choice'].includes(currentMechanicId ?? '') && currentActivityMode === 'vote')
                   && !(['word_bank', 'word_choice', 'correct_the_mistake'].includes(currentMechanicId ?? '') && currentActivityMode === 'shared')
