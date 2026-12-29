@@ -35,7 +35,7 @@ export default async function LessonHistoryPage() {
             <li key={s.sessionId}>
               <Link
                 href={`/tutor/history/${s.sessionId}`}
-                className="block bg-white rounded-2xl border border-slate-200 p-5 hover:border-violet-300 transition-colors"
+                className="block bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-300 transition-colors"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
@@ -53,7 +53,7 @@ export default async function LessonHistoryPage() {
                   {s.participants.map(p => (
                     <li
                       key={p.id}
-                      className={`text-xs px-2.5 py-1 rounded-full ${p.studentId ? 'bg-violet-50 text-violet-800' : 'bg-slate-100 text-slate-600'}`}
+                      className={`text-xs px-2.5 py-1 rounded-full ${p.studentId ? 'bg-brand-50 text-brand-800' : 'bg-slate-100 text-slate-600'}`}
                     >
                       <span className="font-medium">{p.name}</span>
                       {correctLabel(p.correct, p.total) && <span className="ml-1.5 opacity-70">{correctLabel(p.correct, p.total)}</span>}

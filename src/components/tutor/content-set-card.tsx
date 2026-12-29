@@ -34,7 +34,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   swipe_battle: {
     label: 'Swipe Battle',
     Icon: Target,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   speed_match: {
     label: 'Speed Match',
@@ -74,7 +74,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   mission_briefing: {
     label: 'Mission Briefing',
     Icon: Target,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   content_block: {
     label: 'Reading / Video',
@@ -99,12 +99,12 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   word_bank: {
     label: 'Word Bank',
     Icon: Library,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   word_choice: {
     label: 'Word Choice',
     Icon: ToggleLeft,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   correct_the_mistake: {
     label: 'Correct the Mistake',
@@ -119,7 +119,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   translate_it: {
     label: 'Translate It',
     Icon: Languages,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   label_it: {
     label: 'Label It',
@@ -134,7 +134,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   dialogue_path: {
     label: 'Dialogue Path',
     Icon: Route,
-    classes: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200',
+    classes: 'bg-lilac-100 text-lilac-700 border-lilac-200',
   },
   odd_one_out: {
     label: 'Odd One Out',
@@ -149,12 +149,12 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   rephrase: {
     label: 'Rephrase',
     Icon: Repeat2,
-    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   listen_type: {
     label: 'Listen & Type',
     Icon: Headphones,
-    classes: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   listen_quiz: {
     label: 'Listening Quiz',
@@ -184,7 +184,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   debate_roulette: {
     label: 'Debate Roulette',
     Icon: Gamepad2,
-    classes: 'bg-purple-100 text-purple-700 border-purple-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   drama_event: {
     label: 'Drama Event',
@@ -224,7 +224,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   sorting: {
     label: 'Sorting',
     Icon: FolderKanban,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
   sequence: {
     label: 'Sequence',
@@ -234,7 +234,7 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
   word_cards: {
     label: 'Word Cards',
     Icon: Layers,
-    classes: 'bg-violet-100 text-violet-700 border-violet-200',
+    classes: 'bg-brand-100 text-brand-700 border-brand-200',
   },
 }
 
@@ -296,7 +296,7 @@ export function ContentSetCard({ set }: ContentSetProps) {
       href={`/tutor/content-sets/${set.id}/edit`}
       aria-disabled={busy}
       className={`group relative flex flex-col bg-white rounded-2xl border-2 border-slate-100 p-5 shadow-sm
-        hover:border-violet-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200
+        hover:border-brand-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200
         ${busy ? 'opacity-50 pointer-events-none' : ''}`}
     >
       {/* Dropdown */}
@@ -346,7 +346,7 @@ export function ContentSetCard({ set }: ContentSetProps) {
       </div>
 
       {/* Title */}
-      <h3 className="font-bold text-slate-800 text-base leading-snug mb-1.5 pr-6 group-hover:text-violet-700 transition-colors truncate">
+      <h3 className="font-bold text-slate-800 text-base leading-snug mb-1.5 pr-6 group-hover:text-brand-700 transition-colors truncate">
         {set.title}
       </h3>
 

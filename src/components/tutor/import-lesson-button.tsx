@@ -65,7 +65,7 @@ export function ImportLessonButton() {
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="flex items-center gap-2 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold px-4 py-2.5 rounded-xl transition-colors text-sm"
+        className="flex items-center gap-2 border border-brand-200 text-brand-700 hover:bg-brand-50 font-semibold px-4 py-2.5 rounded-xl transition-colors text-sm"
       >
         <FileUp className="w-4 h-4" />Import lesson (JSON)
       </button>
@@ -118,7 +118,7 @@ export function ImportLessonButton() {
                   type="button"
                   onClick={save}
                   disabled={pending}
-                  className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-semibold text-sm"
+                  className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold text-sm"
                 >
                   {pending ? 'Importing…' : 'Import'}
                 </button>

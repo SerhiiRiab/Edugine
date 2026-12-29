@@ -4496,8 +4496,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg
                 border transition-colors shrink-0 ${
                   showStudentView
-                    ? 'border-violet-300 bg-violet-50 text-violet-700'
-                    : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
+                    ? 'border-brand-300 bg-brand-50 text-brand-700'
+                    : 'border-slate-200 text-slate-500 hover:border-brand-300 hover:text-brand-600'
                 }`}
             >
               {showStudentView ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -4528,8 +4528,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg
                 border transition-colors shrink-0 ${
                   vocabShown
-                    ? 'border-violet-300 bg-violet-50 text-violet-700'
-                    : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
+                    ? 'border-brand-300 bg-brand-50 text-brand-700'
+                    : 'border-slate-200 text-slate-500 hover:border-brand-300 hover:text-brand-600'
                 }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -4541,7 +4541,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             <button
               onClick={handleOpenBoard}
               className="flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg
-                border border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600
+                border border-slate-200 text-slate-500 hover:border-brand-300 hover:text-brand-600
                 transition-colors shrink-0"
             >
               📋 Board
@@ -4555,8 +4555,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg
                   border transition-colors ${
                     showActivityList
-                      ? 'border-violet-300 bg-violet-50 text-violet-700'
-                      : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
+                      ? 'border-brand-300 bg-brand-50 text-brand-700'
+                      : 'border-slate-200 text-slate-500 hover:border-brand-300 hover:text-brand-600'
                   }`}
               >
                 <ListOrdered className="w-3.5 h-3.5" />
@@ -4586,18 +4586,18 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                           <button
                             onClick={() => handleActivityListSelect(i)}
                             className={`w-full text-left flex items-center gap-3 px-4 py-3 transition-colors ${
-                              isCurrent ? 'bg-violet-50' : 'hover:bg-slate-50'
+                              isCurrent ? 'bg-brand-50' : 'hover:bg-slate-50'
                             }`}
                           >
                             <span className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center
                               text-xs font-bold ${
-                                isCurrent ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-400'
+                                isCurrent ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-400'
                               }`}>
                               {i + 1}
                             </span>
                             <span className="flex-1 min-w-0">
                               <span className={`block text-sm font-semibold truncate ${
-                                isCurrent ? 'text-violet-700' : 'text-slate-700'
+                                isCurrent ? 'text-brand-700' : 'text-slate-700'
                               }`}>
                                 {activity.content_set_title}
                               </span>
@@ -4606,7 +4606,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                               </span>
                             </span>
                             {isCurrent && (
-                              <span className="shrink-0 text-[10px] font-bold text-violet-600 bg-violet-100 px-2 py-0.5 rounded-full">
+                              <span className="shrink-0 text-[10px] font-bold text-brand-600 bg-brand-100 px-2 py-0.5 rounded-full">
                                 Current
                               </span>
                             )}
@@ -4617,10 +4617,10 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                               className="w-full text-left flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors"
                               title="Show the lesson's words to everyone again"
                             >
-                              <span className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center bg-violet-50 text-violet-500">
+                              <span className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center bg-brand-50 text-brand-500">
                                 <BookOpen className="w-3.5 h-3.5" />
                               </span>
-                              <span className="flex-1 text-sm font-semibold text-violet-700">Lesson words ({vocabulary.length})</span>
+                              <span className="flex-1 text-sm font-semibold text-brand-700">Lesson words ({vocabulary.length})</span>
                             </button>
                           )}
                           </Fragment>
@@ -4688,7 +4688,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 <div className="ml-auto flex rounded-lg border border-slate-300 bg-white overflow-hidden text-xs font-semibold">
                   {(['speaker', 'listener'] as const).map(v => (
                     <button key={v} type="button" onClick={() => setMirrorAs(v)}
-                      className={`px-3 py-1.5 transition-colors ${mirrorAs === v ? 'bg-violet-100 text-violet-700' : 'text-slate-500 hover:bg-slate-50'}`}>
+                      className={`px-3 py-1.5 transition-colors ${mirrorAs === v ? 'bg-brand-100 text-brand-700' : 'text-slate-500 hover:bg-slate-50'}`}>
                       {v === 'speaker' ? 'The speaker' : 'Everyone else'}
                     </button>
                   ))}
@@ -4909,7 +4909,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 Cancel
               </button>
               <button onClick={handleConfirmJump} disabled={isAdvancing}
-                className="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700
+                className="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700
                   text-white font-bold text-sm transition-colors disabled:opacity-50">
                 {isAdvancing ? 'Jumping...' : 'Jump'}
               </button>
@@ -4941,14 +4941,14 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 Share with your students
               </p>
               <div className="text-center">
-                <div className="text-6xl font-black tracking-[0.15em] text-violet-600
+                <div className="text-6xl font-black tracking-[0.15em] text-brand-600
                   font-mono select-all">
                   {session.code}
                 </div>
                 <button
                   onClick={copyCode}
                   className="mt-2 flex items-center gap-1.5 mx-auto text-sm
-                    text-slate-400 hover:text-violet-600 transition-colors"
+                    text-slate-400 hover:text-brand-600 transition-colors"
                 >
                   {codeCopied
                     ? <><Check className="w-3.5 h-3.5 text-emerald-500" />Copied!</>
@@ -4973,7 +4973,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                   </span>
                   <button
                     onClick={copyUrl}
-                    className="shrink-0 text-slate-400 hover:text-violet-600 transition-colors"
+                    className="shrink-0 text-slate-400 hover:text-brand-600 transition-colors"
                   >
                     {urlCopied
                       ? <Check className="w-4 h-4 text-emerald-500" />
@@ -4993,7 +4993,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                     <span className="font-semibold text-slate-700">
                       Students joined
                     </span>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
                       {participants.length}
                     </span>
                   </div>
@@ -5010,7 +5010,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                       {[0, 1, 2].map(i => (
                         <span
                           key={i}
-                          className="w-2 h-2 rounded-full bg-violet-300 animate-bounce"
+                          className="w-2 h-2 rounded-full bg-brand-300 animate-bounce"
                           style={{ animationDelay: `${i * 0.15}s` }}
                         />
                       ))}
@@ -5090,7 +5090,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                     if (unique.length === 1) return unique[0]
                     return 'Multiple'
                   })()} />
-                  <InfoRow label="Code" value={<span className="font-mono text-violet-600">{session.code}</span>} />
+                  <InfoRow label="Code" value={<span className="font-mono text-brand-600">{session.code}</span>} />
                 </div>
               </div>
             </div>
@@ -5122,7 +5122,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                       key={i}
                       className={`flex-1 h-1.5 rounded-full transition-colors ${
                         i < currentActivityIndex ? 'bg-emerald-400'
-                          : i === currentActivityIndex ? 'bg-violet-500'
+                          : i === currentActivityIndex ? 'bg-brand-500'
                           : 'bg-slate-200'
                       }`}
                     />
@@ -6015,7 +6015,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               {!isLastActivity && (
                 <p className="text-slate-400 mt-1 text-sm">
                   Up next: {!wordsStepDoneRef.current && vocabulary.length > 0 && currentActivityIndex === vocabularyAfter - 1 && (
-                    <><span className="font-semibold text-violet-700">Lesson words</span>, then </>
+                    <><span className="font-semibold text-brand-700">Lesson words</span>, then </>
                   )}<span className="font-semibold text-slate-700">
                     {lesson.activities[currentActivityIndex + 1]?.content_set_title}
                   </span>
@@ -6070,7 +6070,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             </div>
                           </div>
                           {r ? (
-                            <span className="text-violet-600 font-black tabular-nums text-lg">
+                            <span className="text-brand-600 font-black tabular-nums text-lg">
                               {acc !== null ? `${acc}%` : '—'}
                             </span>
                           ) : (
@@ -6080,7 +6080,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             <button
                               type="button"
                               onClick={() => toggleCardBreakdown(key)}
-                              className="flex items-center justify-center w-6 h-6 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0"
+                              className="flex items-center justify-center w-6 h-6 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0"
                               title="Show per-card breakdown"
                             >
                               <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -6107,7 +6107,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                     <div
                       key={act.id}
                       className={`flex items-center gap-3 text-sm px-2 py-1.5 rounded-lg ${
-                        isCurrent ? 'bg-violet-50' : ''
+                        isCurrent ? 'bg-brand-50' : ''
                       }`}
                     >
                       <div className={`w-6 h-6 rounded-full flex items-center justify-center
@@ -6150,8 +6150,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 <button
                   onClick={() => handleNextActivity()}
                   disabled={isAdvancing}
-                  className="flex-1 flex items-center justify-center gap-2 bg-violet-600
-                    hover:bg-violet-700 disabled:opacity-50 text-white font-bold
+                  className="flex-1 flex items-center justify-center gap-2 bg-brand-600
+                    hover:bg-brand-700 disabled:opacity-50 text-white font-bold
                     px-6 py-3 rounded-xl text-sm transition-colors shadow-sm"
                 >
                   {isAdvancing ? 'Loading...' : 'Next activity →'}
@@ -6176,7 +6176,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
         {phase === 'finished' && (
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="text-center py-4">
-              <div className="mb-3 text-violet-500"><PartyPopper className="w-12 h-12 inline" /></div>
+              <div className="mb-3 text-brand-500"><PartyPopper className="w-12 h-12 inline" /></div>
               <h2 className="text-3xl font-black text-slate-800">
                 {isLesson ? 'Lesson complete!' : 'Game over!'}
               </h2>
@@ -6228,7 +6228,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-bold text-slate-800 truncate">{student.nickname}</div>
-                            <div className="text-sm text-violet-600 font-semibold">{asked > 0 ? `${right}/${asked} right · ${total}%` : 'No scored answers'}</div>
+                            <div className="text-sm text-brand-600 font-semibold">{asked > 0 ? `${right}/${asked} right · ${total}%` : 'No scored answers'}</div>
                           </div>
                         </div>
                         {results.length > 0 ? (
@@ -6242,19 +6242,19 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                               return (
                                 <div key={r.activityIndex}>
                                   <div className="flex items-center gap-3 text-sm py-1">
-                                    <div className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs font-bold shrink-0">
+                                    <div className="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold shrink-0">
                                       {r.activityIndex + 1}
                                     </div>
                                     <span className="flex-1 text-slate-600 truncate">
                                       {act?.content_set_title ?? `Activity ${r.activityIndex + 1}`}
                                     </span>
                                     <span className="text-emerald-600 text-xs tabular-nums">{r.correct}/{r.totalCards}</span>
-                                    <span className="text-violet-600 font-bold tabular-nums w-11 text-right">{acc}%</span>
+                                    <span className="text-brand-600 font-bold tabular-nums w-11 text-right">{acc}%</span>
                                     {hasSwipes && (
                                       <button
                                         type="button"
                                         onClick={() => toggleCardBreakdown(key)}
-                                        className="flex items-center justify-center w-6 h-6 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0"
+                                        className="flex items-center justify-center w-6 h-6 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0"
                                         title="Show per-card breakdown"
                                       >
                                         <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -6267,7 +6267,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             })}
                             <div className="border-t border-slate-100 pt-2 flex justify-between text-sm font-bold">
                               <span className="text-slate-600">Total</span>
-                              <span className="text-violet-600">{right}/{asked} · {total}%</span>
+                              <span className="text-brand-600">{right}/{asked} · {total}%</span>
                             </div>
                           </div>
                         ) : (
@@ -6340,12 +6340,12 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             <span className="text-emerald-600 text-xs tabular-nums">
                               {r.correct}/{r.totalCards}
                             </span>
-                            <span className="text-violet-600 font-bold tabular-nums w-11 text-right">{acc}%</span>
+                            <span className="text-brand-600 font-bold tabular-nums w-11 text-right">{acc}%</span>
                             {hasSwipes && (
                               <button
                                 type="button"
                                 onClick={() => toggleCardBreakdown(key)}
-                                className="flex items-center justify-center w-6 h-6 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0"
+                                className="flex items-center justify-center w-6 h-6 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0"
                                 title="Show per-card breakdown"
                               >
                                 <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -6375,8 +6375,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               {isLesson ? (
                 <Link
                   href={`/tutor/lessons/${lesson.id}/edit`}
-                  className="flex-1 flex items-center justify-center gap-2 bg-violet-500
-                    hover:bg-violet-600 text-white font-semibold px-4 py-3
+                  className="flex-1 flex items-center justify-center gap-2 bg-brand-500
+                    hover:bg-brand-600 text-white font-semibold px-4 py-3
                     rounded-xl text-sm transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -6385,8 +6385,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
               ) : (
                 <Link
                   href={`/tutor/content-sets/${session.setId}/edit`}
-                  className="flex-1 flex items-center justify-center gap-2 bg-violet-500
-                    hover:bg-violet-600 text-white font-semibold px-4 py-3
+                  className="flex-1 flex items-center justify-center gap-2 bg-brand-500
+                    hover:bg-brand-600 text-white font-semibold px-4 py-3
                     rounded-xl text-sm transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />

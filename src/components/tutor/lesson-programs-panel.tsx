@@ -92,16 +92,16 @@ export function LessonProgramsPanel({ lessonId, initialLinked, allPrograms }: Pr
                       key={item.programId}
                       className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 group"
                     >
-                      <BookOpen className="w-4 h-4 text-violet-500 shrink-0" />
+                      <BookOpen className="w-4 h-4 text-brand-500 shrink-0" />
                       <Link
                         href={`/tutor/programs/${item.programId}`}
-                        className="flex-1 text-sm font-medium text-slate-700 hover:text-violet-700 transition-colors truncate"
+                        className="flex-1 text-sm font-medium text-slate-700 hover:text-brand-700 transition-colors truncate"
                       >
                         {item.programTitle}
                       </Link>
                       <Link
                         href={`/tutor/programs/${item.programId}`}
-                        className="text-xs text-slate-400 hover:text-violet-600 flex items-center gap-0.5 shrink-0"
+                        className="text-xs text-slate-400 hover:text-brand-600 flex items-center gap-0.5 shrink-0"
                       >
                         Open <ChevronRight className="w-3 h-3" />
                       </Link>
@@ -127,7 +127,7 @@ export function LessonProgramsPanel({ lessonId, initialLinked, allPrograms }: Pr
                     value={selectedId}
                     onChange={e => setSelectedId(e.target.value)}
                     disabled={available.length === 0}
-                    className="w-full appearance-none rounded-xl border-2 border-slate-200 focus:border-violet-400
+                    className="w-full appearance-none rounded-xl border-2 border-slate-200 focus:border-brand-400
                       outline-none px-3 py-2 pr-8 text-sm text-slate-700 bg-white transition-colors
                       disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -144,7 +144,7 @@ export function LessonProgramsPanel({ lessonId, initialLinked, allPrograms }: Pr
                   type="button"
                   onClick={handleAdd}
                   disabled={!selectedId || isAdding}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700
                     text-white text-sm font-semibold disabled:opacity-40 transition-colors shrink-0"
                 >
                   <Plus className="w-4 h-4" />
@@ -163,10 +163,10 @@ export function LessonProgramsPanel({ lessonId, initialLinked, allPrograms }: Pr
             hover:bg-slate-200 border-t border-slate-200 transition-colors"
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-            <BookOpen className="w-4 h-4 text-violet-500" />
+            <BookOpen className="w-4 h-4 text-brand-500" />
             Programs
             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              linked.length > 0 ? 'bg-violet-100 text-violet-700' : 'bg-slate-200 text-slate-500'
+              linked.length > 0 ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-500'
             }`}>
               {linked.length}
             </span>

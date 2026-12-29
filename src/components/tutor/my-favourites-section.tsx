@@ -55,7 +55,7 @@ export function MyFavouritesSection({ mechanics, initialFavoriteIds }: Props) {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
+            className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
           >
             <Compass className="w-4 h-4" />
             Discover Activities
@@ -71,7 +71,7 @@ export function MyFavouritesSection({ mechanics, initialFavoriteIds }: Props) {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
+            className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
           >
             Discover Activities
           </button>
@@ -101,7 +101,7 @@ export function MyFavouritesSection({ mechanics, initialFavoriteIds }: Props) {
                     <Icon className="w-[18px] h-[18px]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-violet-700 transition-colors">
+                    <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-brand-700 transition-colors">
                       {m.name}
                     </p>
                     {m.description && (
@@ -112,7 +112,7 @@ export function MyFavouritesSection({ mechanics, initialFavoriteIds }: Props) {
                   </div>
                 </div>
                 <div className="flex justify-end">
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </Link>
             )

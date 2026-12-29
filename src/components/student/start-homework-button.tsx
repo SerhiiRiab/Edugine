@@ -20,7 +20,7 @@ export function StartHomeworkButton({ id, started }: { id: string; started: bool
           else if (r.status === 'done') router.refresh()
           else setError(r.message)
         })}
-        className="w-full sm:w-auto py-3 px-8 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60"
+        className="w-full sm:w-auto py-3 px-8 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60"
       >
         {pending ? 'Відкриваємо…' : started ? 'Продовжити' : 'Почати'}
       </button>

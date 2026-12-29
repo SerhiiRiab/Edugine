@@ -30,7 +30,7 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-      <Link href="/tutor/history" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-violet-600">
+      <Link href="/tutor/history" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-600">
         <ArrowLeft className="w-4 h-4" /> Lesson history
       </Link>
       <div>
@@ -67,7 +67,7 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
       )}
 
       <details className="group">
-        <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 text-sm font-medium text-violet-700 hover:underline">
+        <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
           <span className="text-xs group-open:rotate-90 transition-transform">▶</span> Show details
         </summary>
         <p className="text-xs text-slate-500 mt-2 mb-2">
@@ -95,9 +95,9 @@ export default async function LessonResultsPage({ params }: { params: Promise<{ 
                 <tr key={p.id} className="border-b border-slate-50 last:border-0">
                   <td className="px-4 py-3 sticky left-0 bg-white">
                     {href
-                      ? <Link href={href} className="font-medium text-violet-700 hover:underline">{p.name}</Link>
+                      ? <Link href={href} className="font-medium text-brand-700 hover:underline">{p.name}</Link>
                       : <span className="font-medium text-slate-800">{p.name}</span>}
-                    <span className={`ml-2 text-xs ${p.studentId ? 'text-violet-500' : 'text-slate-400'}`}>
+                    <span className={`ml-2 text-xs ${p.studentId ? 'text-brand-500' : 'text-slate-400'}`}>
                       {p.studentId ? 'student' : 'guest'}
                     </span>
                   </td>

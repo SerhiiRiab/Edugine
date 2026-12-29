@@ -15,7 +15,7 @@ import {
 // the role again). Staff UI, English; the invitation itself is Ukrainian.
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
 
 /** What happened to the invitation. Not sent: why (Resend's words), the
  *  messenger text with Copy, and — with a studentId — «Try sending again». */
@@ -74,7 +74,7 @@ function MessengerText({ message }: { message: string }) {
   if (!message) return null
   return (
     <details className="text-xs">
-      <summary className="cursor-pointer text-violet-700">Invitation text for a messenger</summary>
+      <summary className="cursor-pointer text-brand-700">Invitation text for a messenger</summary>
       <div className="mt-2 space-y-2">
         <textarea readOnly value={message} rows={6} className={`${inputClass} font-mono text-xs text-slate-700`} />
         <CopyButton text={message} copied={copied} setCopied={setCopied} />
@@ -108,8 +108,8 @@ export function ResendInviteButton({ studentId, compact = false, label = 'Send i
         }
         className={
           compact
-            ? 'text-xs font-medium text-violet-700 hover:underline disabled:opacity-50'
-            : 'rounded-lg border border-violet-300 bg-white px-3 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50'
+            ? 'text-xs font-medium text-brand-700 hover:underline disabled:opacity-50'
+            : 'rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50'
         }
       >
         {pending ? 'Sending…' : label}
@@ -141,7 +141,7 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-sm font-medium text-white hover:bg-violet-700"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
         <UserPlus className="h-4 w-4" /> Add student
       </button>
@@ -151,7 +151,7 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
   const res = result?.res
 
   return (
-    <div className="w-full max-w-xl rounded-2xl border border-violet-200 bg-white p-5 space-y-4">
+    <div className="w-full max-w-xl rounded-2xl border border-brand-200 bg-white p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-slate-800">Add student</h2>
@@ -175,11 +175,11 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
       {res?.ok ? (
         <div className="space-y-3">
           <p className="text-sm text-slate-700">
-            <Link href={`/school/students/${res.studentId}`} className="font-medium text-violet-700 hover:underline">{name.trim()}</Link>{' '}
+            <Link href={`/school/students/${res.studentId}`} className="font-medium text-brand-700 hover:underline">{name.trim()}</Link>{' '}
             is added as a student.
           </p>
           <InviteNotice invite={res.invite} email={result?.email} studentId={res.studentId} />
-          <button type="button" onClick={reset} className="text-sm font-medium text-violet-700 hover:underline">
+          <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">
             Add another student
           </button>
         </div>
@@ -223,7 +223,7 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
             <div className="space-y-2 rounded-lg bg-slate-50 p-3">
               <p className="text-sm text-slate-700">
                 Already a student:{' '}
-                <Link href={`/school/students/${res.studentId}`} className="font-medium text-violet-700 hover:underline">
+                <Link href={`/school/students/${res.studentId}`} className="font-medium text-brand-700 hover:underline">
                   {res.name || result?.email}
                 </Link>
                 . Nothing was created.
@@ -235,7 +235,7 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
           <button
             type="submit"
             disabled={pending || name.trim().length < 2 || !email.trim()}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-40"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-40"
           >
             {pending ? 'Adding…' : 'Add and send invitation'}
           </button>

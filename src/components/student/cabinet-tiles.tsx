@@ -12,13 +12,13 @@ export function Tile({ href, icon, tint, title, children, cta }: {
   cta: string
 }) {
   return (
-    <Link href={href} className="group flex flex-col rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-violet-200 transition-all">
+    <Link href={href} className="group flex flex-col rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-brand-200 transition-all">
       <div className="flex items-center gap-3">
         <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${tint}`}>{icon}</span>
         <h2 className="font-semibold text-slate-800">{title}</h2>
       </div>
       <div className="flex-1 mt-4">{children}</div>
-      <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-violet-700">
+      <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
         {cta} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
       </p>
     </Link>
@@ -50,7 +50,7 @@ export function WordsTile({ total, known, due = 0 }: { total: number; known: num
         <>
           <p className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">{total}</p>
           <p className="text-sm text-slate-500">слів · знаю {known}</p>
-          {due > 0 && <p className="mt-2 text-sm font-semibold text-violet-700">На сьогодні {due} {wordsUk(due)}</p>}
+          {due > 0 && <p className="mt-2 text-sm font-semibold text-brand-700">На сьогодні {due} {wordsUk(due)}</p>}
           <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${pct}%` }} />
           </div>
@@ -64,7 +64,7 @@ export function WordsTile({ total, known, due = 0 }: { total: number; known: num
 
 export function MapTileFrame({ children, nextSkill }: { children: React.ReactNode; nextSkill: string | null }) {
   return (
-    <Tile href="/student/map" icon={<Map className="w-5 h-5" />} tint="bg-violet-100 text-violet-700" title="My English Map" cta="Відкрити карту">
+    <Tile href="/student/map" icon={<Map className="w-5 h-5" />} tint="bg-brand-100 text-brand-700" title="My English Map" cta="Відкрити карту">
       {nextSkill && <p className="text-sm text-slate-500 mb-3">Наступний крок: <span className="font-medium text-slate-800">{nextSkill}</span></p>}
       {children}
     </Tile>

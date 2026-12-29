@@ -19,8 +19,8 @@ const LEVEL_PILL: Record<string, string> = {
   A2: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100',
   B1: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100',
   B2: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100',
-  C1: 'bg-violet-50 text-violet-700 border-violet-200 hover:bg-violet-100',
-  C2: 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100',
+  C1: 'bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100',
+  C2: 'bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100',
 }
 
 interface Props {
@@ -104,7 +104,7 @@ export function LessonsList({ initialItems, initialHasMore }: Props) {
             value={search}
             onChange={e => handleSearch(e.target.value)}
             placeholder="Search lessons…"
-            className="pl-8 h-9 rounded-xl border-slate-200 focus-visible:border-violet-400 focus-visible:ring-violet-400/20"
+            className="pl-8 h-9 rounded-xl border-slate-200 focus-visible:border-brand-400 focus-visible:ring-brand-400/20"
           />
         </div>
         <Select value={visibility || 'all'} onValueChange={handleVisibility}>
@@ -158,7 +158,7 @@ export function LessonsList({ initialItems, initialHasMore }: Props) {
               <p className="text-slate-400 mb-4 max-w-sm text-sm">Try a different search or filter</p>
               <button
                 onClick={clearAll}
-                className="text-sm text-violet-600 hover:underline font-medium"
+                className="text-sm text-brand-600 hover:underline font-medium"
               >
                 Clear filters
               </button>
@@ -171,7 +171,7 @@ export function LessonsList({ initialItems, initialHasMore }: Props) {
               </p>
               <Link
                 href="/tutor/lessons/new"
-                className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-3 rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-3 rounded-xl transition-colors"
               >
                 Build your first lesson
               </Link>

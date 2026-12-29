@@ -7,9 +7,9 @@ import type { NextAction } from '@/lib/student/next-action'
 
 function Card({ label, title, text, href, button }: { label: string; title: string; text?: string; href: string; button: string }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-600 text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5 shadow-xl shadow-violet-300/40">
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-lilac-600 text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5 shadow-xl shadow-brand-300/40">
       <span aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-      <span aria-hidden className="pointer-events-none absolute -left-8 -bottom-20 h-40 w-40 rounded-full bg-fuchsia-400/30 blur-2xl" />
+      <span aria-hidden className="pointer-events-none absolute -left-8 -bottom-20 h-40 w-40 rounded-full bg-lilac-400/30 blur-2xl" />
       <div className="relative flex-1">
         <p className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white/90">{label}</p>
         <h2 className="text-2xl font-black tracking-tight mt-2">{title}</h2>
@@ -17,7 +17,7 @@ function Card({ label, title, text, href, button }: { label: string; title: stri
       </div>
       <Link
         href={href}
-        className="relative shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-semibold text-violet-700 shadow-lg shadow-violet-900/20 hover:bg-violet-50 transition-colors"
+        className="relative shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-semibold text-brand-700 shadow-lg shadow-brand-900/20 hover:bg-brand-50 transition-colors"
       >
         {button} <ArrowRight className="w-4 h-4" />
       </Link>

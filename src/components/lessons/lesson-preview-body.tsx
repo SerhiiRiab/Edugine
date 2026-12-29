@@ -30,8 +30,8 @@ const LEVEL_COLORS: Record<string, string> = {
   A2: 'bg-teal-100 text-teal-700 border-teal-200',
   B1: 'bg-sky-100 text-sky-700 border-sky-200',
   B2: 'bg-blue-100 text-blue-700 border-blue-200',
-  C1: 'bg-violet-100 text-violet-700 border-violet-200',
-  C2: 'bg-purple-100 text-purple-700 border-purple-200',
+  C1: 'bg-brand-100 text-brand-700 border-brand-200',
+  C2: 'bg-brand-100 text-brand-700 border-brand-200',
 }
 
 export type RawContentSet = {
@@ -76,7 +76,7 @@ function LessonHero() {
       <p className="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight leading-tight">
         {POSITIONING.heroTitle}
       </p>
-      <p className="text-violet-700 font-semibold text-sm sm:text-base mt-1">
+      <p className="text-brand-700 font-semibold text-sm sm:text-base mt-1">
         {POSITIONING.heroSubtitle}
       </p>
       <p className="text-slate-500 text-sm leading-relaxed mt-2 max-w-2xl">
@@ -119,8 +119,8 @@ function HowThisLessonWorks() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
         {HOW_IT_WORKS_ITEMS.map(({ Icon, title, body }) => (
           <div key={title} className="flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-violet-50 flex items-center justify-center shrink-0 mt-0.5">
-              <Icon className="w-3.5 h-3.5 text-violet-600" />
+            <div className="w-7 h-7 rounded-lg bg-brand-50 flex items-center justify-center shrink-0 mt-0.5">
+              <Icon className="w-3.5 h-3.5 text-brand-600" />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-700 leading-snug">{title}</p>
@@ -138,16 +138,16 @@ function HowThisLessonWorks() {
 function WhyEdugine() {
   return (
     <div className="mt-10 pt-8 border-t border-slate-200/70 text-center">
-      <p className="text-xs font-semibold text-violet-600 uppercase tracking-wide mb-1.5">Why Edugine?</p>
+      <p className="text-xs font-semibold text-brand-600 uppercase tracking-wide mb-1.5">Why Edugine?</p>
       <h2 className="text-lg font-extrabold text-slate-800">{POSITIONING.heroTitle}</h2>
       <p className="text-slate-500 text-sm leading-relaxed mt-2 max-w-xl mx-auto">
         {POSITIONING.productExplanation}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-4 text-sm">
-        <Link href="/public-lessons" className="inline-flex items-center gap-1 text-violet-600 hover:text-violet-700 font-semibold transition-colors">
+        <Link href="/public-lessons" className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-semibold transition-colors">
           Explore all lessons <ArrowRight className="w-3.5 h-3.5" />
         </Link>
-        <Link href="/signup" className="inline-flex items-center gap-1 text-violet-600 hover:text-violet-700 font-semibold transition-colors">
+        <Link href="/signup" className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-semibold transition-colors">
           Start free <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -290,7 +290,7 @@ export function LessonPreviewBody({
                 return (
                   <div key={activity.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 bg-slate-50/40">
-                      <span className="w-6 h-6 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs font-bold shrink-0">
                         {index + 1}
                       </span>
                       <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
@@ -338,7 +338,7 @@ export function LessonPreviewBody({
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link
                   href={`/signup?redirect=${redirectPath}`}
-                  className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
+                  className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
                 >
                   Use this lesson with your students → {SIGNUP_CTA}
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -366,7 +366,7 @@ function VocabRows({ list }: { list: VocabEntry[] }) {
     <ul className="mt-3 divide-y divide-slate-100">
       {list.map((e, i) => (
         <li key={i} className="py-2 grid sm:grid-cols-[minmax(7rem,11rem)_1fr] gap-x-4 text-sm">
-          <span className="font-semibold text-violet-700 break-words">{e.word}</span>
+          <span className="font-semibold text-brand-700 break-words">{e.word}</span>
           <span className="text-slate-600">
             {e.meaning}
             {e.translations?.[VOCAB_UI_LANG] && <span className="text-slate-400"> · {e.translations[VOCAB_UI_LANG]}</span>}
@@ -384,7 +384,7 @@ function LessonVocabularyList({ entries }: { entries: VocabEntry[] }) {
   return (
     <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-4">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-        <BookOpen className="w-4 h-4 text-violet-500" />
+        <BookOpen className="w-4 h-4 text-brand-500" />
         Vocabulary <span className="text-slate-400 font-normal">({entries.length})</span>
       </h2>
       <VocabRows list={entries.filter(e => !isPhrase(e))} />

@@ -13,7 +13,7 @@ export interface PlanTargetRow { key: string; target: 'group' | 'student'; targe
 export interface PlanDateRow { slotId: string; date: string; at: string; end: string; moved?: boolean; trial?: boolean; when: string; name: string; group: boolean; tutor: string | null; plannedId: string | null; programNext: string | null }
 type Opt = { id: string; title: string; group?: string }
 
-const select = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+const select = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
 
 export function SchedulePlans({ part, targets, dates, programs, lessons }: { part: 'days' | 'groups'; targets: PlanTargetRow[]; dates: PlanDateRow[]; programs: Opt[]; lessons: Opt[] }) {
   const router = useRouter()
@@ -41,7 +41,7 @@ export function SchedulePlans({ part, targets, dates, programs, lessons }: { par
                   <option value="">No program</option>
                   {programs.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
                 </select>
-                {t.progress && <p className="w-full text-xs text-slate-500 sm:w-auto"><BookMarked className="mr-1 inline w-3.5 h-3.5 text-indigo-500" />{t.progress}</p>}
+                {t.progress && <p className="w-full text-xs text-slate-500 sm:w-auto"><BookMarked className="mr-1 inline w-3.5 h-3.5 text-brand-500" />{t.progress}</p>}
               </div>
             ))}
           </div>
@@ -64,7 +64,7 @@ export function SchedulePlans({ part, targets, dates, programs, lessons }: { par
                   {rows.map(d => (
                   <div key={`${d.slotId}-${d.date}`} className="flex flex-wrap items-center gap-3 py-3">
                     <div className="w-28">
-                      <p className={`text-sm font-semibold tabular-nums ${d.moved ? 'text-slate-400 line-through' : 'text-violet-800'}`}>{new Date(d.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })}–{new Date(d.end).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })}</p>
+                      <p className={`text-sm font-semibold tabular-nums ${d.moved ? 'text-slate-400 line-through' : 'text-brand-800'}`}>{new Date(d.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })}–{new Date(d.end).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })}</p>
                       {d.moved && <p className="text-[11px] font-medium text-slate-500">Moved — won’t take place</p>}
                     </div>
                     <div className="min-w-40 flex-1">

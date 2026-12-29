@@ -94,14 +94,14 @@ export function SessionInvitePanel({
 
   return (
     <div className={`bg-white rounded-2xl border shadow-sm p-6 transition-shadow ${nobodyYet
-      ? 'border-violet-400 ring-4 ring-violet-200 shadow-violet-200'
+      ? 'border-brand-400 ring-4 ring-brand-200 shadow-brand-200'
       : 'border-slate-200'}`}
     >
       <div className="flex flex-wrap items-center gap-2 mb-1">
-        <UserPlus className={`w-4 h-4 ${nobodyYet ? 'text-violet-600' : 'text-slate-400'}`} />
+        <UserPlus className={`w-4 h-4 ${nobodyYet ? 'text-brand-600' : 'text-slate-400'}`} />
         <span className="font-semibold text-slate-700">Invite students</span>
         {nobodyYet && (
-          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-600 text-white animate-pulse">Invite first</span>
+          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white animate-pulse">Invite first</span>
         )}
         {invited.size > 0 && (
           <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
@@ -120,7 +120,7 @@ export function SessionInvitePanel({
       {groups.length === 0 && students.length === 0 ? (
         <p className="text-sm text-slate-500">
           No students yet. Groups and students are assigned to you by the school
-          (see your <Link href="/tutor/students" className="text-violet-600 hover:underline">Students</Link> page).
+          (see your <Link href="/tutor/students" className="text-brand-600 hover:underline">Students</Link> page).
         </p>
       ) : (
         <div className="space-y-4">
@@ -129,8 +129,8 @@ export function SessionInvitePanel({
               {groups.map(g => {
                 const all = g.memberIds.length > 0 && g.memberIds.every(id => invited.has(id))
                 return (
-                  <li key={g.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-violet-50 border border-violet-100">
-                    <Users className="w-4 h-4 text-violet-500 shrink-0" />
+                  <li key={g.id} className="flex items-center gap-3 px-3 py-2 rounded-xl bg-brand-50 border border-brand-100">
+                    <Users className="w-4 h-4 text-brand-500 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-slate-700 truncate">{g.name}</p>
                       <p className="text-xs text-slate-400">
@@ -143,7 +143,7 @@ export function SessionInvitePanel({
                       className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
                         disabled:cursor-default ${all
                           ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50'}`}
+                          : 'bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50'}`}
                     >
                       {busy === `g:${g.id}`
                         ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -164,7 +164,7 @@ export function SessionInvitePanel({
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder="Filter your students"
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-violet-400"
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-400"
                   />
                 </div>
               )}
@@ -199,7 +199,7 @@ function StudentRow({ student, on, joined, busy, onToggle }: { student: InviteOp
         className={`shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors
           disabled:opacity-50 ${on
             ? 'bg-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600'
-            : 'bg-violet-600 text-white hover:bg-violet-700'}`}
+            : 'bg-brand-600 text-white hover:bg-brand-700'}`}
         title={on ? 'Cancel the invite' : undefined}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : on ? <><Check className="w-3.5 h-3.5" />Invited</> : 'Invite'}
@@ -235,14 +235,14 @@ function SessionCallLink({ sessionId, initial }: { sessionId: string; initial: s
           {saved ? (
             <span>
               Call for this lesson:{' '}
-              <a href={saved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline">
+              <a href={saved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
                 {callLinkLabel(saved)} <ExternalLink className="w-3 h-3" />
               </a>
             </span>
           ) : (
             <span>Call: each student&apos;s or group&apos;s own link</span>
           )}
-          <button type="button" onClick={() => setEditing(true)} className="font-medium text-violet-700 hover:underline">
+          <button type="button" onClick={() => setEditing(true)} className="font-medium text-brand-700 hover:underline">
             Change for this lesson
           </button>
           {saved && (
@@ -259,9 +259,9 @@ function SessionCallLink({ sessionId, initial }: { sessionId: string; initial: s
             onChange={e => setValue(e.target.value)}
             placeholder="https://zoom.us/j/… for this lesson only"
             maxLength={500}
-            className="min-w-56 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-violet-400"
+            className="min-w-56 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:border-brand-400"
           />
-          <button type="submit" disabled={pending} className="rounded-lg bg-violet-600 px-3 py-1.5 font-semibold text-white hover:bg-violet-700 disabled:opacity-50">
+          <button type="submit" disabled={pending} className="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
             {pending ? 'Saving…' : 'Save'}
           </button>
           <button type="button" onClick={() => { setEditing(false); setValue(saved ?? ''); setError('') }} className="text-slate-500 hover:underline">Cancel</button>

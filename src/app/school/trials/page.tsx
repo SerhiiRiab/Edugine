@@ -34,7 +34,7 @@ export default async function SchoolTrialsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-800">
           Trial lesson requests
-          {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-600 text-white">{newTrials} new</span>}
+          {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-600 text-white">{newTrials} new</span>}
         </h2>
         {trials === null ? (
           <p className="text-sm text-slate-500">Not available yet: apply migrations 091_trial_requests.sql and 093_trial_tutor.sql in Supabase.</p>

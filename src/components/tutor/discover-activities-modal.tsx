@@ -71,11 +71,11 @@ export const CATEGORY_COLORS: Record<string, { tile: string; icon: string }> = {
   'discussion-speaking': { tile: 'hover:border-emerald-200', icon: 'bg-emerald-100 text-emerald-600' },
   'knowledge-check':     { tile: 'hover:border-sky-200',     icon: 'bg-sky-100 text-sky-600' },
   listening:             { tile: 'hover:border-cyan-200',    icon: 'bg-cyan-100 text-cyan-600' },
-  'interactive-blocks':  { tile: 'hover:border-violet-200',  icon: 'bg-violet-100 text-violet-600' },
+  'interactive-blocks':  { tile: 'hover:border-brand-200',  icon: 'bg-brand-100 text-brand-600' },
   'text-reading':        { tile: 'hover:border-teal-200',    icon: 'bg-teal-100 text-teal-600' },
-  workspace:             { tile: 'hover:border-indigo-200',  icon: 'bg-indigo-100 text-indigo-600' },
+  workspace:             { tile: 'hover:border-brand-200',  icon: 'bg-brand-100 text-brand-600' },
 }
-export const DEFAULT_COLORS = { tile: 'hover:border-violet-200', icon: 'bg-violet-100 text-violet-600' }
+export const DEFAULT_COLORS = { tile: 'hover:border-brand-200', icon: 'bg-brand-100 text-brand-600' }
 
 const CATEGORIES = SKILL_CATEGORIES.map(c => ({ value: c.id, label: c.label }))
 
@@ -149,7 +149,7 @@ export function DiscoverActivitiesModal({ open, onClose, mechanics, favoriteIds,
             <Link
               href="/tutor/content-sets/new"
               onClick={onClose}
-              className="flex items-center gap-1.5 text-sm text-violet-600 font-semibold hover:text-violet-700 transition-colors"
+              className="flex items-center gap-1.5 text-sm text-brand-600 font-semibold hover:text-brand-700 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Custom
@@ -188,7 +188,7 @@ export function DiscoverActivitiesModal({ open, onClose, mechanics, favoriteIds,
                         <Icon className="w-[18px] h-[18px]" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-violet-700 transition-colors">
+                        <p className="font-semibold text-slate-800 text-sm leading-snug group-hover:text-brand-700 transition-colors">
                           {m.name}
                         </p>
                         {m.description && (
@@ -199,7 +199,7 @@ export function DiscoverActivitiesModal({ open, onClose, mechanics, favoriteIds,
                       </div>
                     </div>
                     <div className="flex justify-end">
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
                   </Link>
                 )

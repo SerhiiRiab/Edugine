@@ -22,14 +22,14 @@ export function StudentSchedule({ weekly, items }: { weekly: (Slot & { group: st
   return (
     <section id="schedule" className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-4">
       <div className="flex items-center gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><CalendarDays className="w-5 h-5" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-100 text-brand-700"><CalendarDays className="w-5 h-5" /></span>
         <h2 className="text-lg font-bold text-slate-900">Розклад</h2>
       </div>
       {regular.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-sm">
           <span className="inline-flex items-center gap-1 text-slate-500"><Repeat className="w-3.5 h-3.5" />Щотижня:</span>
           {regular.map(s => (
-            <span key={s.id} className="rounded-full bg-violet-50 px-2.5 py-1 font-medium text-violet-800 ring-1 ring-violet-100">
+            <span key={s.id} className="rounded-full bg-brand-50 px-2.5 py-1 font-medium text-brand-800 ring-1 ring-brand-100">
               {WEEKDAYS_UK[s.weekday - 1]} {s.startTime}–{s.endTime}{s.group ? ` · ${s.group}` : ''}
             </span>
           ))}

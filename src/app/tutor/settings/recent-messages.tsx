@@ -21,7 +21,7 @@ export function RecentMessages({ messages }: { messages: ContactMessage[] }) {
         {messages.map((m) => (
           <div key={m.id} className="pb-4 border-b border-slate-100 last:border-0 last:pb-0">
             <div className="flex items-center justify-between gap-3 mb-1">
-              <span className="text-xs font-semibold text-violet-600">
+              <span className="text-xs font-semibold text-brand-600">
                 {SUBJECT_LABELS[m.subject] ?? m.subject}
               </span>
               <span className="text-xs text-slate-400 shrink-0">{formatDate(m.created_at)}</span>

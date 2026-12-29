@@ -44,12 +44,12 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
       <div className="space-y-3">
         <Link href="/school/companies" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" />Companies</Link>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md"><Building2 className="w-6 h-6" /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-lilac-500 text-white shadow-md"><Building2 className="w-6 h-6" /></span>
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-black tracking-tight text-slate-900">{company.name}</h1>
             <p className="flex flex-wrap gap-x-4 text-sm text-slate-500">
               {company.contactName && <span className="inline-flex items-center gap-1"><UserIcon className="w-3.5 h-3.5" />{company.contactName}</span>}
-              {company.contactEmail && <a href={`mailto:${company.contactEmail}`} className="inline-flex items-center gap-1 hover:text-violet-700"><Mail className="w-3.5 h-3.5" />{company.contactEmail}</a>}
+              {company.contactEmail && <a href={`mailto:${company.contactEmail}`} className="inline-flex items-center gap-1 hover:text-brand-700"><Mail className="w-3.5 h-3.5" />{company.contactEmail}</a>}
               {company.note && <span>{company.note}</span>}
             </p>
           </div>

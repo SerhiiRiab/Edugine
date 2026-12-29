@@ -23,12 +23,12 @@ export function SharedProgramsSection({ programs, school = false }: { programs: 
           <Link
             key={p.id}
             href={`/tutor/programs/${p.id}`}
-            className="group flex flex-col bg-white rounded-2xl border-2 border-slate-100 p-5 shadow-sm hover:border-violet-200 hover:shadow-md transition-all"
+            className="group flex flex-col bg-white rounded-2xl border-2 border-slate-100 p-5 shadow-sm hover:border-brand-200 hover:shadow-md transition-all"
           >
             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center mb-3">
               <BookOpen className="w-5 h-5 text-slate-500" />
             </div>
-            <h3 className="font-bold text-slate-800 text-base leading-snug mb-1 group-hover:text-violet-700">{p.title}</h3>
+            <h3 className="font-bold text-slate-800 text-base leading-snug mb-1 group-hover:text-brand-700">{p.title}</h3>
             {p.description && <p className="text-slate-400 text-sm line-clamp-2 mb-3">{p.description}</p>}
             <div className="flex-1" />
             <div className="flex items-center gap-1.5 text-xs text-slate-400 pt-3 border-t border-slate-100 mt-3">
@@ -59,7 +59,7 @@ export function SharedLessonsSection({ lessons }: { lessons: SharedLesson[] }) {
                 {l.programTitle} · {l.activityCount} {l.activityCount === 1 ? 'activity' : 'activities'}
               </p>
             </div>
-            <Link href={`/lessons/${l.id}`} className="text-xs font-semibold text-slate-500 hover:text-violet-700">Preview</Link>
+            <Link href={`/lessons/${l.id}`} className="text-xs font-semibold text-slate-500 hover:text-brand-700">Preview</Link>
             {l.activityCount > 0 && <LaunchLessonButton lessonId={l.id} />}
           </div>
         ))}
@@ -103,7 +103,7 @@ export function SharedProgramView({ program, modules, lessons, school = false }:
                   <p className="font-medium text-slate-800 truncate">{l.title}</p>
                   <p className="text-xs text-slate-400">{l.activityCount} {l.activityCount === 1 ? 'activity' : 'activities'}</p>
                 </div>
-                <Link href={`/lessons/${l.lessonId}`} className="text-xs font-semibold text-slate-500 hover:text-violet-700">Preview</Link>
+                <Link href={`/lessons/${l.lessonId}`} className="text-xs font-semibold text-slate-500 hover:text-brand-700">Preview</Link>
                 {l.activityCount > 0 && <LaunchLessonButton lessonId={l.lessonId} />}
               </div>
             ))}

@@ -115,8 +115,8 @@ export function BulkImportModal({
                     onClick={() => setSeparator(opt.value)}
                     className={`px-3 py-1.5 rounded-lg border text-sm font-medium transition-all ${
                       separator === opt.value
-                        ? 'bg-violet-600 border-violet-600 text-white shadow-sm'
-                        : 'bg-white border-slate-200 text-slate-600 hover:border-violet-300'
+                        ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-brand-300'
                     }`}
                   >
                     {opt.label}
@@ -158,7 +158,7 @@ export function BulkImportModal({
               placeholder={typeof config.placeholder === 'function' ? config.placeholder(separator) : config.placeholder}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3
                 text-sm font-mono text-slate-800 placeholder:text-slate-300 resize-none
-                outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100
+                outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100
                 transition-colors leading-relaxed"
             />
           </div>
@@ -171,7 +171,7 @@ export function BulkImportModal({
                   Preview
                 </p>
                 <span className={`text-xs font-bold tabular-nums ${
-                  result.items.length > 0 ? 'text-violet-600' : 'text-slate-400'
+                  result.items.length > 0 ? 'text-brand-600' : 'text-slate-400'
                 }`}>
                   Will create {result.items.length} item{result.items.length !== 1 ? 's' : ''}
                 </span>
@@ -271,8 +271,8 @@ export function BulkImportModal({
           <button
             onClick={handleImport}
             disabled={result.items.length === 0 || isImporting}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600
-              hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600
+              hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed
               text-white text-sm font-bold transition-colors shadow-sm"
           >
             {isImporting ? (

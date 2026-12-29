@@ -78,7 +78,7 @@ export default async function SchoolUsersPage() {
               return (
                 <div key={t.id} className="px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                   <span className="font-medium text-slate-800">{t.title}</span>
-                  <a href={url} target="_blank" rel="noreferrer" className="text-violet-600 hover:underline break-all">{url}</a>
+                  <a href={url} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline break-all">{url}</a>
                   <span className="text-slate-500 ml-auto">{mine.length} started · {done} finished</span>
                 </div>
               )

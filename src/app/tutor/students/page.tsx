@@ -29,7 +29,7 @@ export default async function TutorStudentsPage() {
         <h1 className="text-2xl font-bold text-slate-800">Students</h1>
         <p className="text-sm text-slate-500 mt-1">
           Your students (you are their main tutor) and students whose trial lesson you teach. Open one to see their competency map and record the lesson.
-          {canUseSchoolCabinet(me.role) && <> All students are in the <Link href="/school/students" className="text-violet-600 hover:underline">school cabinet</Link>.</>}
+          {canUseSchoolCabinet(me.role) && <> All students are in the <Link href="/school/students" className="text-brand-600 hover:underline">school cabinet</Link>.</>}
         </p>
       </div>
       {students.length === 0 ? (
@@ -45,7 +45,7 @@ export default async function TutorStudentsPage() {
                 {s.studentStatus === 'paused' && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Paused</span>
                 )}
-                {s.main && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">Your student</span>}
+                {s.main && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">Your student</span>}
                 {s.status && (
                   <span className="text-xs text-slate-500">Trial: {isTrialStatus(s.status) ? STATUS_LABELS_EN[s.status] : s.status}</span>
                 )}
@@ -70,7 +70,7 @@ export default async function TutorStudentsPage() {
           <p className="text-sm text-slate-500 mt-1">
             Groups the school assigned to you. Invite a whole group from a live lesson&apos;s waiting room.
             {canManageStudentGroups(me.role)
-              ? <> Groups are set up in <Link href="/school/groups" className="text-violet-600 hover:underline">School → Groups</Link>.</>
+              ? <> Groups are set up in <Link href="/school/groups" className="text-brand-600 hover:underline">School → Groups</Link>.</>
               : <> A coordinator sets up groups and their students.</>}
           </p>
         </div>
@@ -81,7 +81,7 @@ export default async function TutorStudentsPage() {
             {groups.map(g => (
               <li key={g.id} className="bg-white rounded-2xl border border-slate-200 p-5">
                 <p className="flex items-center gap-2 font-semibold text-slate-800">
-                  <Users className="w-4 h-4 text-violet-500" />
+                  <Users className="w-4 h-4 text-brand-500" />
                   {g.name}
                   <span className="text-xs font-normal text-slate-400">
                     {g.members.length} {g.members.length === 1 ? 'student' : 'students'}
@@ -94,7 +94,7 @@ export default async function TutorStudentsPage() {
                   <ul className="flex flex-wrap gap-2 mt-3">
                     {g.members.map(m => (
                       <li key={m.id}>
-                        <Link href={`/tutor/students/${m.id}`} className="inline-block px-3 py-1 rounded-full bg-slate-100 hover:bg-violet-50 text-sm text-slate-700">
+                        <Link href={`/tutor/students/${m.id}`} className="inline-block px-3 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-sm text-slate-700">
                           {m.name}
                         </Link>
                       </li>

@@ -98,7 +98,7 @@ function rawToEditor(item: RawItem): EditorItem {
 }
 
 const MECHANIC_BADGE: Record<string, string> = {
-  swipe_battle: 'bg-violet-100 text-violet-700 border-violet-200',
+  swipe_battle: 'bg-brand-100 text-brand-700 border-brand-200',
 }
 
 const MECHANIC_LABEL: Record<string, string> = {
@@ -133,8 +133,8 @@ function SortableCardRow({ item, index, onUpdate, onDelete, rightLabel, leftLabe
       style={style}
       className={`flex flex-col gap-2 bg-white rounded-xl border-2 p-3 group transition-all duration-150
         ${isDragging
-          ? 'border-violet-300 shadow-lg opacity-60 scale-[0.99] z-50'
-          : 'border-slate-100 hover:border-violet-100 hover:shadow-sm'
+          ? 'border-brand-300 shadow-lg opacity-60 scale-[0.99] z-50'
+          : 'border-slate-100 hover:border-brand-100 hover:shadow-sm'
         }`}
     >
       <div className="flex items-center gap-3">
@@ -160,7 +160,7 @@ function SortableCardRow({ item, index, onUpdate, onDelete, rightLabel, leftLabe
           onChange={(e) => onUpdate(item.id, { word: e.target.value })}
           placeholder="English word, or a standalone statement"
           className="flex-[3] min-w-0 text-sm text-slate-800 bg-slate-50 rounded-lg
-            border border-slate-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100
+            border border-slate-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100
             outline-none px-3 py-2 transition-colors placeholder:text-slate-300"
         />
 
@@ -174,7 +174,7 @@ function SortableCardRow({ item, index, onUpdate, onDelete, rightLabel, leftLabe
           onChange={(e) => onUpdate(item.id, { translation: e.target.value })}
           placeholder="Translation (blank = standalone statement)"
           className="flex-[3] min-w-0 text-sm text-slate-800 bg-slate-50 rounded-lg
-            border border-slate-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100
+            border border-slate-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100
             outline-none px-3 py-2 transition-colors placeholder:text-slate-300"
         />
 
@@ -229,7 +229,7 @@ function SortableCardRow({ item, index, onUpdate, onDelete, rightLabel, leftLabe
             onChange={(e) => onUpdate(item.id, { explanation: e.target.value })}
             placeholder="Explanation shown after swipe (optional)"
             className="flex-1 text-xs text-slate-600 bg-slate-50 rounded-lg
-              border border-slate-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100
+              border border-slate-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100
               outline-none px-3 py-1.5 transition-colors placeholder:text-slate-300"
           />
         </div>
@@ -535,14 +535,14 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
                 onKeyDown={(e) => { if (e.key === 'Enter') setEditingTitle(false) }}
                 maxLength={100}
                 className="w-full text-lg font-extrabold text-slate-800 bg-transparent
-                  border-b-2 border-violet-400 outline-none leading-tight"
+                  border-b-2 border-brand-400 outline-none leading-tight"
               />
             ) : (
               <button
                 onClick={() => setEditingTitle(true)}
                 title="Click to edit title"
                 className="block w-full text-left text-lg font-extrabold text-slate-800
-                  hover:text-violet-700 transition-colors truncate leading-tight"
+                  hover:text-brand-700 transition-colors truncate leading-tight"
               >
                 {title}
               </button>
@@ -610,24 +610,24 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
           maxLength={500}
           rows={2}
           className="w-full mb-8 text-slate-500 bg-transparent border-0 border-b border-slate-200
-            focus:border-violet-400 outline-none resize-none py-1 text-sm transition-colors
+            focus:border-brand-400 outline-none resize-none py-1 text-sm transition-colors
             placeholder:text-slate-300"
         />
 
         {/* How it works — swipe_battle only */}
         {set.mechanic_id === 'swipe_battle' && (
-          <div className="mb-6 rounded-xl border border-violet-100 bg-violet-50/60">
+          <div className="mb-6 rounded-xl border border-brand-100 bg-brand-50/60">
             <button
               type="button"
               onClick={() => setShowHowItWorks(v => !v)}
               className="w-full flex items-center gap-2 px-4 py-3 text-left"
             >
-              <Info className="w-4 h-4 text-violet-500 shrink-0" />
-              <span className="flex-1 text-sm font-semibold text-violet-700">How Swipe Battle works</span>
-              <ChevronDown className={`w-4 h-4 text-violet-400 transition-transform ${showHowItWorks ? 'rotate-180' : ''}`} />
+              <Info className="w-4 h-4 text-brand-500 shrink-0" />
+              <span className="flex-1 text-sm font-semibold text-brand-700">How Swipe Battle works</span>
+              <ChevronDown className={`w-4 h-4 text-brand-400 transition-transform ${showHowItWorks ? 'rotate-180' : ''}`} />
             </button>
             {showHowItWorks && (
-              <div className="px-4 pb-4 space-y-2 text-xs text-violet-800/80 leading-relaxed">
+              <div className="px-4 pb-4 space-y-2 text-xs text-brand-800/80 leading-relaxed">
                 <p>
                   You can mix two kinds of cards in the same activity — students see them shuffled together.
                 </p>
@@ -670,7 +670,7 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
                   placeholder={DEFAULT_LEFT_LABEL}
                   maxLength={40}
                   className="w-full mt-1 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200
-                    focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
+                    focus:border-brand-400 focus:ring-1 focus:ring-brand-100 outline-none
                     px-3 py-2 transition-colors placeholder:text-slate-300"
                 />
               </label>
@@ -683,7 +683,7 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
                   placeholder={DEFAULT_RIGHT_LABEL}
                   maxLength={40}
                   className="w-full mt-1 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200
-                    focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
+                    focus:border-brand-400 focus:ring-1 focus:ring-brand-100 outline-none
                     px-3 py-2 transition-colors placeholder:text-slate-300"
                 />
               </label>
@@ -737,8 +737,8 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
             onClick={handleAddItem}
             disabled={addingCard}
             className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl
-              border-2 border-dashed border-slate-200 hover:border-violet-300 hover:bg-violet-50/50
-              text-slate-400 hover:text-violet-500 font-medium text-sm transition-all
+              border-2 border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50/50
+              text-slate-400 hover:text-brand-500 font-medium text-sm transition-all
               disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {addingCard ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
@@ -750,8 +750,8 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
               type="button"
               onClick={() => setShowBulkImport(true)}
               className="flex items-center gap-2 px-4 py-3.5 rounded-xl
-                border-2 border-dashed border-slate-200 hover:border-violet-300 hover:bg-violet-50/50
-                text-slate-400 hover:text-violet-500 font-medium text-sm transition-all whitespace-nowrap"
+                border-2 border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50/50
+                text-slate-400 hover:text-brand-500 font-medium text-sm transition-all whitespace-nowrap"
             >
               <ClipboardList className="w-4 h-4" />
               Bulk add
@@ -843,7 +843,7 @@ export function ContentSetEditor({ set, initialItems, aiFill, activity }: Props)
             maxLength={200}
             rows={2}
             className="w-full text-xs text-slate-700 bg-slate-50 rounded-lg border border-slate-200
-              focus:border-violet-400 focus:ring-1 focus:ring-violet-100 outline-none
+              focus:border-brand-400 focus:ring-1 focus:ring-brand-100 outline-none
               px-2.5 py-2 resize-none transition-colors placeholder:text-slate-300"
           />
           <p className="text-[10px] text-slate-300">Shown to students during the activity</p>

@@ -24,15 +24,15 @@ export default async function StudentLayout({ children }: { children: React.Reac
   const name = profile.fullName ?? profile.email ?? ''
 
   return (
-    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,rgba(139,92,246,0.12),transparent)]">
+    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,rgba(0,168,208,0.10),transparent)]">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link href="/student" className="inline-flex items-center gap-2 text-violet-700 shrink-0">
+          <Link href="/student" className="inline-flex items-center gap-2 text-brand-700 shrink-0">
             <EnGlobalWordmark className="h-6" />
           </Link>
           <StudentTopNav />
           <div className="flex items-center gap-3 shrink-0">
-            <span title={name} className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-sm font-bold text-white shadow-sm">
+            <span title={name} className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-lilac-500 text-sm font-bold text-white shadow-sm">
               {initials(name)}
             </span>
             <SignOutButton className="text-sm text-slate-500 hover:text-slate-800" />

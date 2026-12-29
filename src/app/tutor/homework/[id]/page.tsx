@@ -25,11 +25,11 @@ export default async function HomeworkAnswersPage({ params, searchParams }: { pa
   const score = first ? scorePercent(first.correct, first.total) : null
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
-      <Link href={`/tutor/students/${student}`} className="text-sm text-violet-700 hover:underline">← Student</Link>
+      <Link href={`/tutor/students/${student}`} className="text-sm text-brand-700 hover:underline">← Student</Link>
       <div>
         <h1 className="text-2xl font-bold text-slate-800">{hw.lessonTitle}</h1>
         <p className="text-sm text-slate-500 mt-1">
-          <Link href={`/tutor/students/${student}`} className="text-violet-700 hover:underline">{names.get(student)?.name ?? 'Student'}</Link>
+          <Link href={`/tutor/students/${student}`} className="text-brand-700 hover:underline">{names.get(student)?.name ?? 'Student'}</Link>
           {first?.state === 'done' ? ` · ${score ?? 0}% (${first.correct} of ${first.total}), first attempt` : first?.state === 'started' ? ' · in progress' : ' · not started'}
         </p>
       </div>
@@ -38,7 +38,7 @@ export default async function HomeworkAnswersPage({ params, searchParams }: { pa
           <div className="flex flex-wrap gap-2">
             {review.attempts.map(a => (
               <Link key={a.attempt} href={`/tutor/homework/${id}?student=${student}&attempt=${a.attempt}`} scroll={false}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${a.attempt === review.attempt ? 'border-violet-500 bg-violet-50 text-violet-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${a.attempt === review.attempt ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                 Attempt {a.attempt}{a.attempt > 1 && a.label.includes('помилками') ? ' (mistakes only)' : ''}
                 {a.state === 'done' ? ` · ${a.score ?? 0}%` : ' · in progress'}
                 {a.counted === false ? ' · practice' : ''}

@@ -82,7 +82,7 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
             type="button"
             onClick={() => setFilter(c.key)}
             className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
-              filter === c.key ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-violet-300'
+              filter === c.key ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-brand-300'
             }`}
           >
             {c.label}
@@ -92,7 +92,7 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name or email"
-          className="ml-auto px-3 py-1.5 rounded-lg border border-slate-200 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="ml-auto px-3 py-1.5 rounded-lg border border-slate-200 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -120,7 +120,7 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
                 <tr key={r.id} className="border-b border-slate-50 last:border-0">
                   <td className="px-4 py-3 text-slate-800">
                     {role === 'student'
-                      ? <a href={`/school/students/${r.id}`} className="text-violet-700 hover:underline">{r.fullName || 'Student'}</a>
+                      ? <a href={`/school/students/${r.id}`} className="text-brand-700 hover:underline">{r.fullName || 'Student'}</a>
                       : (r.fullName || <span className="text-slate-300">—</span>)}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{r.email || <span className="text-slate-300">—</span>}</td>
@@ -175,7 +175,7 @@ function SchoolCell({ role, marked, canEdit, disabled, onChange }: {
   if (role !== 'tutor') return <span className="text-xs text-slate-400">by role</span>
   if (!canEdit) {
     return marked
-      ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Englobal</span>
+      ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">Englobal</span>
       : <span className="text-slate-300">—</span>
   }
   return (
@@ -185,7 +185,7 @@ function SchoolCell({ role, marked, canEdit, disabled, onChange }: {
         checked={marked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-violet-600"
+        className="h-4 w-4 accent-brand-600"
       />
       <span className="text-xs">{marked ? 'Englobal' : 'Other'}</span>
     </label>

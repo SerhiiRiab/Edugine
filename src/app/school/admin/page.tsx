@@ -69,7 +69,7 @@ export default async function SchoolAdminPage() {
           note="School lessons with no Map codes don't reach students' maps or recommendations."
           action={{ href: '/school/map-coverage', label: 'Map coverage' }}>
           {uncoded.slice(0, 6).map(l => (
-            <Row key={l.id} main={l.title} sub={l.level ?? 'No level'} side={<Link href={`/tutor/lessons/${l.id}/edit`} className="font-medium text-violet-700 hover:underline">Edit →</Link>} />
+            <Row key={l.id} main={l.title} sub={l.level ?? 'No level'} side={<Link href={`/tutor/lessons/${l.id}/edit`} className="font-medium text-brand-700 hover:underline">Edit →</Link>} />
           ))}
           {uncoded.length > 6 && <p className="pt-2 text-xs text-slate-400">and {uncoded.length - 6} more on Map coverage</p>}
         </Block>
@@ -95,12 +95,12 @@ function Block({ icon: Icon, title, count, note, action, children }: {
   return (
     <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
       <div className="flex flex-wrap items-start gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><Icon className="w-4.5 h-4.5" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-100 text-brand-700"><Icon className="w-4.5 h-4.5" /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold text-slate-800">{title} <span className="ml-1 rounded-full bg-violet-600 px-2 py-0.5 text-xs font-semibold text-white">{count}</span></h2>
+          <h2 className="font-semibold text-slate-800">{title} <span className="ml-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{count}</span></h2>
           <p className="text-xs text-slate-500">{note}</p>
         </div>
-        <Link href={action.href} className="inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:underline">{action.label}<ArrowRight className="w-4 h-4" /></Link>
+        <Link href={action.href} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">{action.label}<ArrowRight className="w-4 h-4" /></Link>
       </div>
       <div className="mt-3 divide-y divide-slate-100">{children}</div>
     </section>

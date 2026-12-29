@@ -100,7 +100,7 @@ export function ImageUploadField({ label, initialUrl, onSave }: Props) {
           <LessonCover src={url} sizes="288px" className="w-full max-w-72 rounded-xl border border-slate-100" />
           <div className="flex items-center gap-2">
             <button type="button" disabled={busy} onClick={() => inputRef.current?.click()}
-              className={`${buttonClass} hover:border-violet-300 hover:text-violet-700 hover:bg-violet-50`}>
+              className={`${buttonClass} hover:border-brand-300 hover:text-brand-700 hover:bg-brand-50`}>
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Replace
             </button>
@@ -114,8 +114,8 @@ export function ImageUploadField({ label, initialUrl, onSave }: Props) {
       ) : (
         <button type="button" disabled={busy} onClick={() => inputRef.current?.click()}
           className="w-full max-w-72 aspect-video flex flex-col items-center justify-center gap-2 rounded-xl border-2
-            border-dashed border-slate-200 text-slate-400 hover:border-violet-300 hover:text-violet-600
-            hover:bg-violet-50/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+            border-dashed border-slate-200 text-slate-400 hover:border-brand-300 hover:text-brand-600
+            hover:bg-brand-50/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
           {busy
             ? <><Loader2 className="w-6 h-6 animate-spin" /><span className="text-xs font-semibold">Uploading…</span></>
             : <><ImagePlus className="w-6 h-6" /><span className="text-xs font-semibold">Upload image</span></>}

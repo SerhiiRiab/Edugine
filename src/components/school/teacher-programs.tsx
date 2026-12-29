@@ -19,7 +19,7 @@ export function TeacherPrograms({ teachers, programs }: { teachers: Teacher[]; p
   const title = useMemo(() => new Map(programs.map(p => [p.id, p.title])), [programs])
 
   if (programs.length === 0) {
-    return <p className="text-sm text-slate-500">You have no programs yet. Create one in <Link href="/tutor/programs" className="text-violet-700 hover:underline">Programs</Link>.</p>
+    return <p className="text-sm text-slate-500">You have no programs yet. Create one in <Link href="/tutor/programs" className="text-brand-700 hover:underline">Programs</Link>.</p>
   }
   if (teachers.length === 0) {
     return <p className="text-sm text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">No Englobal teachers yet: an admin adds them on Teachers or marks them in Users.</p>
@@ -92,10 +92,10 @@ function TeacherRow({ teacher, programs, title, ids, onChange }: {
       <div className="flex flex-[2] flex-wrap items-center gap-1.5">
         {ids.length === 0 && <span className="text-sm text-slate-400">No programs</span>}
         {ids.map(id => (
-          <span key={id} className="inline-flex items-center gap-1 rounded-full bg-violet-50 py-0.5 pl-2.5 pr-1 text-sm text-violet-700">
+          <span key={id} className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-0.5 pl-2.5 pr-1 text-sm text-brand-700">
             {title.get(id) ?? 'Program'}
             <button type="button" onClick={() => remove(id)} disabled={pending} title="Take away" aria-label={`Take ${title.get(id)} away from ${teacher.name}`}
-              className="rounded-full p-0.5 hover:bg-violet-100 disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
+              className="rounded-full p-0.5 hover:bg-brand-100 disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
           </span>
         ))}
       </div>
@@ -107,7 +107,7 @@ function TeacherRow({ teacher, programs, title, ids, onChange }: {
             {available.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
           <button type="button" onClick={add} disabled={!pick || pending}
-            className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50">Give</button>
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">Give</button>
         </div>
       )}
       {error && <p className="w-full text-sm text-red-600">{error}</p>}

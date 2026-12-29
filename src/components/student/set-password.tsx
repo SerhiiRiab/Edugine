@@ -50,7 +50,7 @@ export function SetPasswordCard({ hasPassword }: { hasPassword: boolean }) {
   }
 
   const input =
-    'w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition'
+    'w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition'
 
   return (
     <section className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3">
@@ -67,7 +67,7 @@ export function SetPasswordCard({ hasPassword }: { hasPassword: boolean }) {
           <button
             type="button"
             onClick={() => { setOpen(true); setSaved(false) }}
-            className="shrink-0 py-2.5 px-5 border border-violet-200 text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors"
+            className="shrink-0 py-2.5 px-5 border border-brand-200 text-brand-700 hover:bg-brand-50 font-semibold rounded-xl transition-colors"
           >
             {done ? 'Змінити пароль' : 'Встановити пароль'}
           </button>
@@ -83,7 +83,7 @@ export function SetPasswordCard({ hasPassword }: { hasPassword: boolean }) {
           {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
           <div className="flex gap-3">
             <button type="submit" disabled={loading || !password || !repeat}
-              className="py-2.5 px-5 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors">
+              className="py-2.5 px-5 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors">
               {loading ? 'Зберігаємо…' : 'Зберегти'}
             </button>
             <button type="button" onClick={() => { setOpen(false); setError('') }}

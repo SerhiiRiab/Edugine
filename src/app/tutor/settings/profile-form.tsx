@@ -83,7 +83,7 @@ export function ProfileForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Jane Smith"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 bg-slate-50"
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-slate-50"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function ProfileForm({
             type="text"
             defaultValue={initialCountry}
             placeholder="e.g. United Kingdom"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 bg-slate-50"
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-slate-50"
           />
         </div>
 
@@ -113,13 +113,13 @@ export function ProfileForm({
               {languages.map((lang) => (
                 <span
                   key={lang}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold"
                 >
                   {lang}
                   <button
                     type="button"
                     onClick={() => removeLanguage(lang)}
-                    className="hover:text-violet-900 transition-colors"
+                    className="hover:text-brand-900 transition-colors"
                     aria-label={`Remove ${lang}`}
                   >
                     <X className="w-3 h-3" />
@@ -136,7 +136,7 @@ export function ProfileForm({
               onKeyDown={handleLangKeyDown}
               onBlur={addLanguage}
               placeholder="e.g. English, Spanish…"
-              className="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 bg-slate-50"
+              className="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-slate-50"
             />
             <button
               type="button"
@@ -162,7 +162,7 @@ export function ProfileForm({
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="A short intro about you and your teaching style…"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 bg-slate-50 resize-none"
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-slate-50 resize-none"
           />
         </div>
 
@@ -177,7 +177,7 @@ export function ProfileForm({
             type="url"
             defaultValue={initialWebsite}
             placeholder="https://yoursite.com"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 bg-slate-50"
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-slate-50"
           />
         </div>
       </div>
@@ -190,7 +190,7 @@ export function ProfileForm({
         <button
           type="submit"
           disabled={pending}
-          className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {pending ? 'Saving…' : 'Save profile'}
         </button>

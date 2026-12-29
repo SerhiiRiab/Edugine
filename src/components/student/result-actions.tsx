@@ -35,7 +35,7 @@ export function ResultActions({ resultId, initial }: { resultId: string; initial
           disabled={pending}
           onClick={() => send('enroll')}
           className={`flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-semibold transition-colors disabled:opacity-50 ${
-            answer === 'enroll' ? 'bg-emerald-600 text-white' : 'bg-violet-600 text-white hover:bg-violet-700'}`}
+            answer === 'enroll' ? 'bg-emerald-600 text-white' : 'bg-brand-600 text-white hover:bg-brand-700'}`}
         >
           <CalendarCheck className="w-5 h-5" /> {answer === 'enroll' ? 'Ви записалися' : 'Записатися'}
         </button>

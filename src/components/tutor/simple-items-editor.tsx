@@ -78,7 +78,7 @@ export function SimpleItemsEditor({ set, initialItems, blurb, noun, fields, from
             </button>
           )}
           <button type="button" onClick={add}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white">
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-sm font-semibold text-white">
             <Plus className="w-4 h-4" /> Add
           </button>
           <button type="button" disabled={rows.length === 0 || starting}
@@ -116,4 +116,4 @@ export function SimpleItemsEditor({ set, initialItems, blurb, noun, fields, from
   )
 }
 
-const INPUT = 'w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400'
+const INPUT = 'w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400'

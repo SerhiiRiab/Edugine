@@ -22,14 +22,14 @@ export function HomeworkRetake({ id, mistakes, openAttempt }: { id: string; mist
       <div className="flex flex-wrap gap-2">
         {openAttempt ? (
           <button type="button" disabled={pending} onClick={() => go(false)}
-            className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-white text-violet-700 font-semibold hover:bg-violet-50 disabled:opacity-60">
+            className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-white text-brand-700 font-semibold hover:bg-brand-50 disabled:opacity-60">
             <RotateCcw className="w-4 h-4" />{pending ? 'Відкриваємо…' : `Продовжити спробу ${openAttempt}`}
           </button>
         ) : (
           <>
             {mistakes > 0 && (
               <button type="button" disabled={pending} onClick={() => go(true)}
-                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-white text-violet-700 font-semibold hover:bg-violet-50 disabled:opacity-60">
+                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-white text-brand-700 font-semibold hover:bg-brand-50 disabled:opacity-60">
                 <Target className="w-4 h-4" />Лише вправи з помилками ({mistakes})
               </button>
             )}

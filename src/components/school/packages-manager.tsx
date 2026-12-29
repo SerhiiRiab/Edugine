@@ -8,7 +8,7 @@ import type { SchoolPackage } from '@/lib/trial/result-server'
 // /school/packages (admins): what the trial result offers. The student sees
 // the name, lessons, price and description in Ukrainian as typed here.
 
-const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
 
 function PackageForm({ pkg, onDone }: { pkg?: SchoolPackage; onDone?: () => void }) {
   const router = useRouter()
@@ -54,7 +54,7 @@ function PackageForm({ pkg, onDone }: { pkg?: SchoolPackage; onDone?: () => void
         <label className="inline-flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={f.active} onChange={set('active')} className="rounded border-slate-300" /> Offered now
         </label>
-        <button type="submit" disabled={pending} className="rounded-lg bg-violet-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50">
+        <button type="submit" disabled={pending} className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
           {pending ? 'Saving…' : pkg ? 'Save' : 'Add package'}
         </button>
         {onDone && <button type="button" onClick={onDone} className="text-sm text-slate-500 hover:underline">Cancel</button>}
@@ -79,7 +79,7 @@ function PackageRow({ pkg }: { pkg: SchoolPackage }) {
         <p className="text-sm text-slate-600">{[pkg.lessons ? `${pkg.lessons} lessons` : null, pkg.price].filter(Boolean).join(' · ') || '—'}</p>
         {pkg.description && <p className="text-sm text-slate-500 mt-1">{pkg.description}</p>}
       </div>
-      <button type="button" onClick={() => setEditing(true)} className="text-xs font-medium text-violet-700 hover:underline">Edit</button>
+      <button type="button" onClick={() => setEditing(true)} className="text-xs font-medium text-brand-700 hover:underline">Edit</button>
       <button
         type="button"
         disabled={pending}

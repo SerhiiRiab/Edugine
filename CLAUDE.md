@@ -1553,7 +1553,9 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 - Done: 1 (marks, tokens), 2 (public pages: `/`, `/teachers`, `SiteHeader`
   light by default, `/start*`, `/test/<slug>`, `/play` join, `/invite`,
   auth pages, 404 — light grey page, white cards, `bg-brand-600` buttons,
-  `text-ink` headings; closing blocks `bg-ink`). The landing screenshots in
+  `text-ink` headings; closing blocks `bg-ink`)., 3 (cabinets: student, school,
+  tutor, lesson library / editor — violet / indigo / purple → `brand-*`,
+  fuchsia → `lilac-*`; dark sidebars are `bg-ink` with `white/10` lines). The landing screenshots in
   `public/landing/` still show the old violet UI: re-render them after
   stages 3–4.
 - Tokens in `app/globals.css`: `brand-50…950` (logo blue #00A8D0; buttons

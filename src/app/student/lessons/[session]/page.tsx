@@ -48,9 +48,9 @@ export default async function LessonMaterialsPage({ params }: { params: Promise<
 
   return (
     <div className="space-y-5">
-      <Link href="/student/lessons" className="text-sm text-violet-600 hover:underline">← Мої уроки</Link>
+      <Link href="/student/lessons" className="text-sm text-brand-600 hover:underline">← Мої уроки</Link>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-violet-500">Матеріали уроку</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-500">Матеріали уроку</p>
         <h1 className="text-2xl font-bold text-slate-800">{lesson.title as string}</h1>
         {wasMissed && <p className="text-sm text-slate-600 mt-1">Ви пропустили цей урок. Перегляньте слова й дошку, а потім зробіть домашнє.</p>}
       </div>

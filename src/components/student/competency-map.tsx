@@ -66,7 +66,7 @@ export function NextSteps({ steps }: { steps: StudentMap['steps'] }) {
             <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{s.name}</span>
               {s.forGoal && (
-                <span className="inline-flex items-center gap-1 text-violet-700 font-medium">
+                <span className="inline-flex items-center gap-1 text-brand-700 font-medium">
                   <Target className="w-3 h-3" /> для вашої мети
                 </span>
               )}

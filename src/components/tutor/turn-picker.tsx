@@ -48,18 +48,18 @@ export function TurnPicker({ turnOrder, currentIndex, participants, onPick, disa
             return (
               <span key={pid} className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white">
                 {avatar}<span className="text-sm font-semibold text-slate-600">{name}</span>
-                {pid === nextId && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-500">next</span>}{score}
+                {pid === nextId && <span className="text-[10px] font-bold uppercase tracking-wide text-brand-500">next</span>}{score}
               </span>
             )
           }
           return (
             <button key={pid} type="button" disabled={disabled} onClick={() => onPick(pid)}
               title={`Give the turn to ${name}`}
-              className="group flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-xl border border-slate-300 bg-white shadow-sm hover:border-violet-400 hover:bg-violet-50 hover:shadow active:scale-95 disabled:opacity-50 transition-all">
-              {avatar}<span className="text-sm font-semibold text-slate-700 group-hover:text-violet-700">{name}</span>
-              {pid === nextId && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-500">next</span>}
+              className="group flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-xl border border-slate-300 bg-white shadow-sm hover:border-brand-400 hover:bg-brand-50 hover:shadow active:scale-95 disabled:opacity-50 transition-all">
+              {avatar}<span className="text-sm font-semibold text-slate-700 group-hover:text-brand-700">{name}</span>
+              {pid === nextId && <span className="text-[10px] font-bold uppercase tracking-wide text-brand-500">next</span>}
               {score}
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-violet-600" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-600" />
             </button>
           )
         })}

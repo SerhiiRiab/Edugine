@@ -120,7 +120,7 @@ export function NewLessonForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60
+          className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60
             text-white font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
         >
           {isPending ? (

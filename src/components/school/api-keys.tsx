@@ -75,12 +75,12 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
           placeholder='Key name, e.g. "Claude"'
-          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         <button
           type="submit"
           disabled={pending || !name.trim()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white text-sm font-semibold"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white text-sm font-semibold"
         >
           <KeyRound className="w-4 h-4" />Create key
         </button>

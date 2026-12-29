@@ -69,7 +69,7 @@ export function StudentTestPanel({ lessonId, initialEnabled, initialSlug, isPubl
           aria-checked={enabled}
           onClick={() => save(!enabled)}
           disabled={pending}
-          className={`relative shrink-0 w-11 h-6 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-violet-600' : 'bg-slate-200'}`}
+          className={`relative shrink-0 w-11 h-6 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-brand-600' : 'bg-slate-200'}`}
         >
           <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-5' : ''}`} />
         </button>
@@ -86,14 +86,14 @@ export function StudentTestPanel({ lessonId, initialEnabled, initialSlug, isPubl
             disabled={isPublic && !!publicSlug}
             placeholder="karta-diagnostyka"
             className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono
-              focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 disabled:text-slate-400"
+              focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 disabled:text-slate-400"
           />
           {enabled && effectiveSlug !== savedSlug && (
             <button
               type="button"
               onClick={() => save(true)}
               disabled={pending}
-              className="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold disabled:opacity-50 inline-flex items-center gap-1.5"
+              className="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold disabled:opacity-50 inline-flex items-center gap-1.5"
             >
               {pending && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save
             </button>
@@ -104,7 +104,7 @@ export function StudentTestPanel({ lessonId, initialEnabled, initialSlug, isPubl
 
       {enabled && url && (
         <div className="flex items-center gap-2">
-          <div className="flex-1 min-w-0 bg-violet-50 border border-violet-200 rounded-lg px-3 py-2 text-xs text-violet-700 truncate font-mono">{url}</div>
+          <div className="flex-1 min-w-0 bg-brand-50 border border-brand-200 rounded-lg px-3 py-2 text-xs text-brand-700 truncate font-mono">{url}</div>
           <button
             type="button"
             onClick={copy}

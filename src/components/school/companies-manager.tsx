@@ -33,9 +33,9 @@ export function CompaniesManager({ companies }: { companies: CompanyView[] }) {
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative flex-1 min-w-56">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search companies" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search companies" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300" />
         </label>
-        <button type="button" onClick={() => { setAdding(a => !a); setEditing(null) }} className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-violet-700">
+        <button type="button" onClick={() => { setAdding(a => !a); setEditing(null) }} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-700">
           <Plus className="w-4 h-4" />Add company
         </button>
       </div>
@@ -56,12 +56,12 @@ export function CompaniesManager({ companies }: { companies: CompanyView[] }) {
             </div>
           ) : (
             <div key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-violet-100 text-sm font-bold text-violet-700">{c.name.slice(0, 1).toUpperCase()}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-100 text-sm font-bold text-brand-700">{c.name.slice(0, 1).toUpperCase()}</span>
               <Link href={`/school/companies/${c.id}`} className="group min-w-0 flex-1">
-                <span className="block truncate font-semibold text-slate-800 group-hover:text-violet-700">{c.name}</span>
+                <span className="block truncate font-semibold text-slate-800 group-hover:text-brand-700">{c.name}</span>
                 <span className="block truncate text-xs text-slate-500">{[c.contactName, c.contactEmail].filter(Boolean).join(' · ') || 'No contact'}{c.note ? ` · ${c.note}` : ''}</span>
               </Link>
-              <Link href={`/school/companies/${c.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-violet-100 hover:text-violet-800">
+              <Link href={`/school/companies/${c.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-brand-100 hover:text-brand-800">
                 <Users className="w-3.5 h-3.5" />{c.groups} group{c.groups === 1 ? '' : 's'} · {c.individual} individual · {c.students} student{c.students === 1 ? '' : 's'}
               </Link>
               <button type="button" aria-label="Edit" onClick={() => { setEditing(c.id); setAdding(false) }} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><Pencil className="w-4 h-4" /></button>
@@ -76,7 +76,7 @@ export function CompaniesManager({ companies }: { companies: CompanyView[] }) {
 
 function CompanyForm({ initial, pending, onSave, onCancel }: { initial?: CompanyView; pending: boolean; onSave: (v: CompanyInput) => void; onCancel: () => void }) {
   const [v, setV] = useState<CompanyInput>({ name: initial?.name ?? '', contactName: initial?.contactName ?? '', contactEmail: initial?.contactEmail ?? '', note: initial?.note ?? '' })
-  const field = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300'
+  const field = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300'
   return (
     <form onSubmit={e => { e.preventDefault(); onSave(v) }} className="grid gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200 sm:grid-cols-2">
       <input autoFocus required value={v.name} onChange={e => setV({ ...v, name: e.target.value })} placeholder="Company name" className={field} />
@@ -84,7 +84,7 @@ function CompanyForm({ initial, pending, onSave, onCancel }: { initial?: Company
       <input type="email" value={v.contactEmail ?? ''} onChange={e => setV({ ...v, contactEmail: e.target.value })} placeholder="Contact email (optional)" className={field} />
       <input value={v.note ?? ''} onChange={e => setV({ ...v, note: e.target.value })} placeholder="Note (optional)" className={field} />
       <div className="flex gap-2 sm:col-span-2">
-        <button type="submit" disabled={pending} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50">{initial ? 'Save' : 'Add'}</button>
+        <button type="submit" disabled={pending} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">{initial ? 'Save' : 'Add'}</button>
         <button type="button" onClick={onCancel} className="rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">Cancel</button>
       </div>
     </form>

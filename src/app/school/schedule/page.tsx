@@ -109,7 +109,7 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
           <div className="sticky top-14 z-20 -mx-1 space-y-3 rounded-2xl bg-slate-50/90 px-1 py-2 backdrop-blur md:top-0">
             <nav className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-slate-200/80 text-sm w-fit max-w-full">
               {VIEWS.map(v => (
-                <a key={v.id} href={href(v.id)} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium ${view === v.id ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>{v.label}</a>
+                <a key={v.id} href={href(v.id)} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium ${view === v.id ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>{v.label}</a>
               ))}
             </nav>
             {view !== 'add' && (

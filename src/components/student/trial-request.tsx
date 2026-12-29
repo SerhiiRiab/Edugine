@@ -96,12 +96,12 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
   }
 
   return (
-    <section id="trial" className="bg-gradient-to-br from-violet-600 to-indigo-600 rounded-3xl p-6 text-white space-y-4">
+    <section id="trial" className="bg-gradient-to-br from-brand-600 to-brand-600 rounded-3xl p-6 text-white space-y-4">
       <div className="flex gap-3 items-start">
-        <CalendarCheck className="w-7 h-7 shrink-0 text-violet-200" />
+        <CalendarCheck className="w-7 h-7 shrink-0 text-brand-200" />
         <div>
           <h2 className="text-lg font-semibold">Безкоштовний пробний урок</h2>
-          <p className="text-violet-100 text-sm mt-1">
+          <p className="text-brand-100 text-sm mt-1">
             Розберемо ваші наступні кроки з викладачем і перевіримо мовлення — те, чого не бачить тест.
           </p>
         </div>
@@ -111,7 +111,7 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="w-full sm:w-auto py-3 px-6 bg-white text-violet-700 hover:bg-violet-50 font-semibold rounded-xl transition-colors"
+          className="w-full sm:w-auto py-3 px-6 bg-white text-brand-700 hover:bg-brand-50 font-semibold rounded-xl transition-colors"
         >
           Записатися
         </button>
@@ -126,7 +126,7 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
                   type="button"
                   onClick={() => pickMethod(m)}
                   className={`px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${
-                    method === m ? 'bg-violet-600 border-violet-600 text-white' : 'border-slate-200 text-slate-600 hover:border-violet-300'
+                    method === m ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-200 text-slate-600 hover:border-brand-300'
                   }`}
                 >
                   {CONTACT_LABELS[m]}
@@ -139,7 +139,7 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
               onChange={e => setContact(e.target.value)}
               placeholder={PLACEHOLDERS[method]}
               maxLength={200}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             />
           </div>
 
@@ -154,7 +154,7 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
                     type="button"
                     onClick={() => setTimes(xs => (on ? xs.filter(x => x !== t) : [...xs, t]))}
                     className={`px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${
-                      on ? 'bg-violet-100 border-violet-300 text-violet-800' : 'border-slate-200 text-slate-600 hover:border-violet-300'
+                      on ? 'bg-brand-100 border-brand-300 text-brand-800' : 'border-slate-200 text-slate-600 hover:border-brand-300'
                     }`}
                   >
                     {TIME_LABELS[t]}
@@ -170,7 +170,7 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
             placeholder="Коментар (необов’язково): що для вас важливо, коли точно не можете…"
             maxLength={1000}
             rows={2}
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
           />
 
           {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
@@ -178,7 +178,7 @@ export function TrialRequestCard({ request, defaultEmail }: { request: OwnTrialR
           <button
             type="submit"
             disabled={busy || contact.trim().length < 3}
-            className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors"
+            className="w-full py-3 px-6 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors"
           >
             {busy ? 'Надсилаємо…' : 'Надіслати заявку'}
           </button>

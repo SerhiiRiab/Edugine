@@ -94,12 +94,12 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
   const SidebarContent = ({ tourEnabled }: { tourEnabled: boolean }) => (
     <>
       {/* Logo */}
-      <div className="px-6 py-5 border-b border-violet-800/60 flex items-center justify-between">
+      <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
         <span className="inline-flex items-center gap-2.5 text-white"><EdugineMark className="w-8 h-8" /><span className="text-xl font-extrabold tracking-tight">Edugine</span></span>
         {/* Close button — mobile only */}
         <button
           onClick={closeMobile}
-          className="md:hidden w-8 h-8 flex items-center justify-center text-violet-300 hover:text-white rounded-lg hover:bg-violet-800/60"
+          className="md:hidden w-8 h-8 flex items-center justify-center text-brand-300 hover:text-white rounded-lg hover:bg-white/10"
         >
           <X className="w-5 h-5" />
         </button>
@@ -109,7 +109,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
       <nav className="flex-1 px-3 py-4 space-y-5">
         {groups.map(group => (
           <div key={group.title}>
-            <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-400/70">{group.title}</p>
+            <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{group.title}</p>
             <div className="space-y-0.5">
               {group.items.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href || pathname.startsWith(href + '/')
@@ -122,11 +122,11 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
                     className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                       active
                         ? 'bg-white/10 text-white'
-                        : 'text-violet-200/80 hover:bg-white/5 hover:text-white'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
                     }`}
                   >
-                    {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-gradient-to-b from-fuchsia-400 to-violet-400" />}
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-900/40' : 'bg-white/5 text-violet-300 group-hover:text-white'}`}>
+                    {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-gradient-to-b from-lilac-400 to-brand-400" />}
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-gradient-to-br from-brand-500 to-lilac-500 text-white shadow-md shadow-brand-900/40' : 'bg-white/5 text-brand-300 group-hover:text-white'}`}>
                       <Icon className="w-4 h-4 shrink-0" />
                     </span>
                     {label}
@@ -139,20 +139,20 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
       </nav>
 
       {/* User footer */}
-      <div className="px-3 py-4 border-t border-violet-800/60 space-y-1">
+      <div className="px-3 py-4 border-t border-white/10 space-y-1">
         <div className="px-3 py-2 flex items-center gap-3">
           <AvatarInitials name={fullName} size="sm" />
           <div className="min-w-0">
             {fullName && (
               <p className="text-sm font-semibold text-white truncate leading-tight">{fullName}</p>
             )}
-            <p className="text-xs text-violet-400 truncate">{email}</p>
+            <p className="text-xs text-brand-400 truncate">{email}</p>
             {plan === 'pro' ? (
-              <span className="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white tracking-wide">
+              <span className="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-brand-500 to-brand-500 text-white tracking-wide">
                 Pro
               </span>
             ) : (
-              <span className="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-900 border border-violet-700 text-violet-400 tracking-wide">
+              <span className="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-brand-300 tracking-wide">
                 Free
               </span>
             )}
@@ -161,14 +161,14 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
         <Link
           href="/tutor/settings"
           onClick={closeMobile}
-          className={`flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors ${pathname.startsWith('/tutor/settings') ? 'bg-white/10 text-white' : 'text-violet-200/80 hover:bg-white/5 hover:text-white'}`}
+          className={`flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors ${pathname.startsWith('/tutor/settings') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}
         >
           <Settings className="w-4 h-4 shrink-0" />
           Settings
         </Link>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-violet-300 hover:bg-violet-800/60 hover:text-white transition-colors"
+          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-brand-300 hover:bg-white/10 hover:text-white transition-colors"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           Logout
@@ -186,7 +186,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
           shorter than the viewport (e.g. Settings) no longer forces the
           whole layout to stretch to fill it. Pages taller than the viewport
           scroll the document normally; this sidebar just stays pinned. */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white flex-col overflow-y-auto">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 bg-ink text-white flex-col overflow-y-auto">
         <SidebarContent tourEnabled />
       </aside>
 
@@ -200,7 +200,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
 
       {/* ── Mobile sidebar drawer ─────────────────────────────────────────────── */}
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-72 bg-violet-950 text-white flex flex-col
+        fixed inset-y-0 left-0 z-50 w-72 bg-ink text-white flex flex-col
         transform transition-transform duration-300 ease-in-out
         md:hidden
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -216,10 +216,10 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
             scrolls now that scrolling happens on the document itself. Fixed
             h-14 so in-page sticky headers (top-14 md:top-0) can stick right
             below it instead of overlapping. */}
-        <div className="md:hidden sticky top-0 z-20 h-14 flex items-center gap-3 px-4 bg-violet-950 text-white">
+        <div className="md:hidden sticky top-0 z-20 h-14 flex items-center gap-3 px-4 bg-ink text-white">
           <button
             onClick={() => setMobileOpen(true)}
-            className="w-8 h-8 flex items-center justify-center text-violet-300 hover:text-white rounded-lg"
+            className="w-8 h-8 flex items-center justify-center text-brand-300 hover:text-white rounded-lg"
           >
             <Menu className="w-5 h-5" />
           </button>

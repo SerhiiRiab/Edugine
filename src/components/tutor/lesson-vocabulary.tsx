@@ -127,7 +127,7 @@ export function LessonVocabulary({
     setPasteOpen(false)
   }
 
-  const input = 'w-full bg-transparent border-b border-slate-200 focus:border-violet-400 outline-none text-sm py-1 placeholder:text-slate-300'
+  const input = 'w-full bg-transparent border-b border-slate-200 focus:border-brand-400 outline-none text-sm py-1 placeholder:text-slate-300'
 
   const count = rows.filter(complete).length
   const phraseCount = rows.filter(r => complete(r) && r.phrase).length
@@ -138,10 +138,10 @@ export function LessonVocabulary({
     : 'Not in the lesson flow — Vocabulary button only'
 
   return (
-    <div className={`rounded-2xl border-2 bg-white transition-colors ${open ? 'border-violet-200 shadow-sm' : 'border-dashed border-violet-200 hover:border-violet-300'}`}>
+    <div className={`rounded-2xl border-2 bg-white transition-colors ${open ? 'border-brand-200 shadow-sm' : 'border-dashed border-brand-200 hover:border-brand-300'}`}>
       <div className="flex items-center gap-3 p-4">
         {dragHandle}
-        <span className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white flex items-center justify-center shrink-0">
+        <span className="w-7 h-7 rounded-full bg-gradient-to-br from-brand-600 to-lilac-500 text-white flex items-center justify-center shrink-0">
           <BookOpen className="w-3.5 h-3.5" />
         </span>
         <button
@@ -150,7 +150,7 @@ export function LessonVocabulary({
           aria-expanded={open}
           className="flex-1 min-w-0 flex items-center gap-2.5 flex-wrap text-left"
         >
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-violet-50 text-violet-700 border-violet-200 shrink-0">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-brand-50 text-brand-700 border-brand-200 shrink-0">
             Lesson words
           </span>
           <span className={`text-sm font-semibold ${count ? 'text-slate-700' : 'text-amber-600'}`}>
@@ -163,7 +163,7 @@ export function LessonVocabulary({
         <button
           type="button"
           onClick={() => onOpenChange(!open)}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-violet-300 hover:bg-violet-50 text-slate-500 hover:text-violet-700 text-xs font-semibold shrink-0"
+          className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-brand-300 hover:bg-brand-50 text-slate-500 hover:text-brand-700 text-xs font-semibold shrink-0"
         >
           {open ? 'Hide' : 'Edit words'}
           <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -247,7 +247,7 @@ export function LessonVocabulary({
                   type="button"
                   onClick={() => toggleKind(r.key)}
                   title={r.phrase ? 'A useful phrase — click to make it a word' : 'A word — click to make it a phrase'}
-                  className={`mr-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${r.phrase ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-violet-300'}`}
+                  className={`mr-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${r.phrase ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-brand-300'}`}
                 >
                   {r.phrase ? 'Phrase' : 'Word'}
                 </button>
@@ -267,13 +267,13 @@ export function LessonVocabulary({
       )}
 
       <div className="flex flex-wrap gap-3 text-sm">
-        <button type="button" onClick={() => add(false)} className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline">
+        <button type="button" onClick={() => add(false)} className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
           <Plus className="w-4 h-4" /> Add word
         </button>
         <button type="button" onClick={() => add(true)} className="inline-flex items-center gap-1 font-medium text-amber-700 hover:underline">
           <Plus className="w-4 h-4" /> Add phrase
         </button>
-        <button type="button" onClick={() => setPasteOpen(o => !o)} className="font-medium text-slate-500 hover:text-violet-700 hover:underline">
+        <button type="button" onClick={() => setPasteOpen(o => !o)} className="font-medium text-slate-500 hover:text-brand-700 hover:underline">
           Paste lines
         </button>
       </div>
@@ -285,10 +285,10 @@ export function LessonVocabulary({
             onChange={e => setPaste(e.target.value)}
             rows={4}
             placeholder={'commute | the trip to work every day | My commute takes an hour. | поїздка на роботу\nphrase: I\'m running late | I will be late | Sorry, I\'m running late! | я запізнююся'}
-            className="w-full rounded-xl border border-slate-200 focus:border-violet-400 outline-none p-3 text-sm font-mono placeholder:text-slate-300"
+            className="w-full rounded-xl border border-slate-200 focus:border-brand-400 outline-none p-3 text-sm font-mono placeholder:text-slate-300"
           />
           <p className="text-xs text-slate-400">One per line: word | meaning | example | translation (example and translation are optional); start a line with «phrase:» for a useful phrase. Added after the rows above.</p>
-          <button type="button" onClick={addPasted} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold">
+          <button type="button" onClick={addPasted} className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
             Add
           </button>
         </div>

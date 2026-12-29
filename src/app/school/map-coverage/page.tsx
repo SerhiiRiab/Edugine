@@ -73,7 +73,7 @@ export default async function MapCoveragePage() {
                 <span className="text-slate-700">
                   {l.title} {l.level && <span className="text-slate-400">· {l.level}</span>}
                 </span>
-                <Link href={`/tutor/lessons/${l.id}/edit`} className="text-violet-700 hover:underline shrink-0">
+                <Link href={`/tutor/lessons/${l.id}/edit`} className="text-brand-700 hover:underline shrink-0">
                   Add codes →
                 </Link>
               </li>

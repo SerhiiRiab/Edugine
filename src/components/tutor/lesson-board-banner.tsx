@@ -51,7 +51,7 @@ export function LessonBoardBanner({ lessons }: { lessons: LessonOption[] }) {
       <button
         type="button"
         onClick={openBoardModal}
-        className="group flex items-center gap-4 sm:gap-6 bg-gradient-to-r from-indigo-600 to-indigo-500
+        className="group flex items-center gap-4 sm:gap-6 bg-gradient-to-r from-brand-600 to-brand-500
           rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-150 w-full text-left"
       >
         <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
@@ -64,12 +64,12 @@ export function LessonBoardBanner({ lessons }: { lessons: LessonOption[] }) {
               Workspace
             </span>
           </div>
-          <p className="text-indigo-100 text-sm mt-0.5">
+          <p className="text-brand-100 text-sm mt-0.5">
             Your persistent lesson workspace — always available during sessions
           </p>
         </div>
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-indigo-700 bg-white px-4 py-2
-          rounded-xl shrink-0 group-hover:bg-indigo-50 transition-colors">
+        <div className="flex items-center gap-1.5 text-sm font-semibold text-brand-700 bg-white px-4 py-2
+          rounded-xl shrink-0 group-hover:bg-brand-50 transition-colors">
           Open Board
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
         </div>
@@ -87,8 +87,8 @@ export function LessonBoardBanner({ lessons }: { lessons: LessonOption[] }) {
           >
             <div className="flex items-start justify-between mb-1">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
-                  <Presentation className="w-[18px] h-[18px] text-indigo-600" />
+                <div className="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center shrink-0">
+                  <Presentation className="w-[18px] h-[18px] text-brand-600" />
                 </div>
                 <h3 className="font-bold text-slate-800 text-base">New Lesson Board</h3>
               </div>
@@ -111,7 +111,7 @@ export function LessonBoardBanner({ lessons }: { lessons: LessonOption[] }) {
               onChange={(e) => setBoardTitle(e.target.value)}
               maxLength={100}
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mb-4
-                focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400"
+                focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-400"
             />
 
             <label className="block text-xs font-semibold text-slate-500 mb-1">
@@ -120,7 +120,7 @@ export function LessonBoardBanner({ lessons }: { lessons: LessonOption[] }) {
             {lessons.length === 0 ? (
               <p className="text-sm text-slate-400 mb-4">
                 You don&apos;t have any lessons yet — the board will be created unattached, and you can{' '}
-                <Link href="/tutor/lessons/new" className="text-indigo-600 font-semibold hover:underline">
+                <Link href="/tutor/lessons/new" className="text-brand-600 font-semibold hover:underline">
                   create a lesson
                 </Link>{' '}
                 to attach it to later.
@@ -152,7 +152,7 @@ export function LessonBoardBanner({ lessons }: { lessons: LessonOption[] }) {
                 disabled={isCreatingBoard || !boardTitle.trim()}
                 onClick={handleCreateBoard}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white
-                  bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {isCreatingBoard ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
                 {isCreatingBoard ? 'Creating...' : 'Create & Open'}
