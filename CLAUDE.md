@@ -1204,6 +1204,33 @@ the trial card (`#trial`) while there is no request.
   `odd-one-out/word-exercises.test.ts`). Live pages map `base`,
   `original`, `keyword`.
 
+## Dialogue Path (158, owner 2026-12-29)
+- `dialogue_path` (Knowledge Check, individual, **live lessons only** for
+  now — homework / tests are the next stage): a conversation the student
+  steers. Items in order: steps `{ key?, scene?, speaker, line, choices: [{
+  text, quality: best|ok|poor, reaction?, go? }], tip? }` (2–4 replies, ≥ 1
+  best) and endings `{ key?, ending: good|ok|poor, title, line }`. A reply
+  goes to the next step (endings skipped) or `go` = a later item's key
+  (forward only; `dialoguePathProblems` refuses a broken jump in the import
+  and warns in the editor). Mood from 50: best +20, ok +5, poor −20; when the
+  steps run out the mood picks the ending (≥ 70 good, ≥ 40 ok;
+  `endingForMood`, nearest tone if missing). All in
+  `lib/mechanics/dialogue-path/core.ts` (tested). Line `[#key] [scene: … |]
+  Speaker: line | *best => reaction | ~ok | poor -> key | tip: …`, ending
+  `[#key] end good | Title | text`.
+- Student (English): chat bubbles, replies shuffled per student, the
+  reaction after 0.7 s, «Great / OK / Not the best reply», «Better: …» and
+  the tip, «Continue →»; a mood bar with a face; the ending card with
+  «Great replies X of Y». Score = best replies. Broadcasts `question_answer`
+  with `questionIndex` = the step's item index and `quizAnswer { choice,
+  quality, mood }`; the host rebuilds each route from those
+  (`DialoguePathHostPanel`: «What the class chose» per step + per student
+  route, mood face, ending). Live pages map `dialogue` (`dialogueOf`).
+  Editor = one textarea per line (`dialogue-path/ContentEditor.tsx`).
+  Writing one: 4–7 steps, every reply natural English (the poor one rude /
+  too direct / unclear, not a grammar mistake), reactions in character, one
+  or two jumps at most, three endings.
+
 ## Complete the Chat (plan stage 12г, 153, owner 2026-12-26)
 - `complete_chat` (Knowledge Check, individual): a short messenger chat
   (`ChatView`, `complete-chat/chat-view.tsx`: others left with the name,

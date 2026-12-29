@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { readChat } from '@/lib/mechanics/complete-chat/core'
+import { dialogueOf } from '@/lib/mechanics/dialogue-path/core'
 import { labelPoint } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { redirect } from 'next/navigation'
@@ -133,6 +134,7 @@ export default async function HostPage({
             source: sourceText(i.data.source) || undefined,
             label_point: labelPoint(i.data),
             chat: Array.isArray(i.data.chat) ? readChat(i.data.chat) : undefined,
+            dialogue: dialogueOf(i.data),
             answer: typeof i.data.answer === 'string' ? i.data.answer : undefined,
             base: typeof i.data.base === 'string' ? i.data.base : undefined,
             original: typeof i.data.original === 'string' ? i.data.original : undefined,
@@ -224,6 +226,7 @@ export default async function HostPage({
     source: sourceText((i.data as { source?: unknown }).source) || undefined,
     label_point: labelPoint(i.data as Record<string, unknown>),
     chat: Array.isArray((i.data as { chat?: unknown }).chat) ? readChat((i.data as { chat?: unknown }).chat) : undefined,
+    dialogue: dialogueOf(i.data),
     answer: typeof (i.data as { answer?: unknown }).answer === 'string' ? (i.data as { answer: string }).answer : undefined,
     base: (i.data as { base?: string }).base,
     original: (i.data as { original?: string }).original,

@@ -7,7 +7,7 @@ import {
   MoreHorizontal, Edit2, Copy, Trash2, BookOpen, Clock, Target, Zap, PenLine, Mic, Mic2, MessageCircle, Theater,
   Clapperboard, CheckSquare, ListChecks, PencilRuler, Library, ToggleLeft, Gamepad2, Sparkles, Ban, ArrowUpRight, Puzzle, Search, Presentation,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, CircleSlash, Shapes, Repeat2,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -130,6 +130,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Complete the Chat',
     Icon: MessagesSquare,
     classes: 'bg-sky-100 text-sky-700 border-sky-200',
+  },
+  dialogue_path: {
+    label: 'Dialogue Path',
+    Icon: Route,
+    classes: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200',
   },
   odd_one_out: {
     label: 'Odd One Out',

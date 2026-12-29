@@ -30,6 +30,7 @@ import { listenTypeDefinition } from './listen-type'
 import { translateItDefinition } from './translate-it'
 import { labelItDefinition } from './label-it'
 import { completeChatDefinition } from './complete-chat'
+import { dialoguePathDefinition } from './dialogue-path'
 import { oddOneOutDefinition } from './odd-one-out'
 import { wordFormationDefinition } from './word-formation'
 import { rephraseDefinition } from './rephrase'
@@ -72,6 +73,7 @@ export const MECHANICS: Record<MechanicId, MechanicDefinition> = {
   translate_it:       translateItDefinition       as MechanicDefinition,
   label_it:           labelItDefinition           as MechanicDefinition,
   complete_chat:      completeChatDefinition      as MechanicDefinition,
+  dialogue_path:      dialoguePathDefinition      as MechanicDefinition,
   odd_one_out: oddOneOutDefinition as MechanicDefinition,
   word_formation: wordFormationDefinition as MechanicDefinition,
   rephrase: rephraseDefinition as MechanicDefinition,

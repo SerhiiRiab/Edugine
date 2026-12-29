@@ -107,6 +107,25 @@ It isn't necessary to bring food. | HAVE | You ___ food. | don't have to bring/d
 боки (`don't` = `do not`). Додавайте всі розумні варіанти: інакше правильна
 відповідь учня може не зарахуватися.
 
+## Dialogue Path
+
+```
+scene: You arrive at the hotel late at night. | Receptionist: Good evening! How can I help? | *Hi, I have a booking under Kim. => Of course, one moment. | ~Room. Kim. => Er… do you have a booking? | Give me my key. => Excuse me? -> angry | tip: Greet them and give your name.
+Receptionist: Here's your key. Room 12. | *Thank you! Is breakfast included? => Yes, from 7 to 10. | ~OK. => Good night.
+end good | Welcome! | You get your room and breakfast info.
+end ok | Checked in | You get the key, nothing more.
+#angry end poor | A bad start | The receptionist calls the manager.
+```
+
+Один рядок — один крок розмови: (необов'язково) `scene:` — що відбувається |
+`Хто: що каже` | 2–4 відповіді учня: `*` — найкраща, `~` — нормальна, без
+позначки — погана; після відповіді `=> реакція` співрозмовника і `-> key` —
+перейти до пізнішого рядка з `#key` (необов'язково) | `tip:` — чому найкраща
+відповідь найкраща (показується після вибору). Фінали: `end good` / `end ok` /
+`end poor` | назва | що сталося. Без переходу йде наступний крок; коли кроки
+закінчились, фінал вибирає настрій (найкраща +20, нормальна +5, погана −20,
+старт 50: ≥ 70 — good, ≥ 40 — ok). Переходи — лише вперед. Роздільник — Pipe.
+
 ## Complete the Chat
 
 ```

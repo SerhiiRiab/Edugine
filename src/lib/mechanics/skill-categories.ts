@@ -81,6 +81,7 @@ export const MECHANIC_TO_CATEGORIES: Record<string, SkillCategoryId[]> = {
   translate_it:          ['knowledge-check'],
   label_it:              ['knowledge-check'],
   complete_chat:         ['knowledge-check'],
+  dialogue_path:         ['knowledge-check'],
   odd_one_out: ['knowledge-check'],
   word_formation: ['knowledge-check'],
   rephrase: ['knowledge-check'],

@@ -31,6 +31,7 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'translate_it',       label: 'Translate It' },
   { id: 'label_it',           label: 'Label It' },
   { id: 'complete_chat',      label: 'Complete the Chat' },
+  { id: 'dialogue_path',      label: 'Dialogue Path' },
   { id: 'odd_one_out', label: 'Odd One Out' },
   { id: 'word_formation', label: 'Word Formation' },
   { id: 'rephrase', label: 'Rephrase' },

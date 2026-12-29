@@ -41,6 +41,8 @@ import { ListenTypePlayerPanel } from '@/lib/mechanics/listen-type/PlayerCompone
 import { TranslateItPlayerPanel } from '@/lib/mechanics/translate-it/PlayerComponent'
 import { LabelItPlayerPanel } from '@/lib/mechanics/label-it/PlayerComponent'
 import { CompleteChatPlayerPanel } from '@/lib/mechanics/complete-chat/PlayerComponent'
+import { DialoguePathPlayerPanel } from '@/lib/mechanics/dialogue-path/PlayerComponent'
+import type { DialoguePathItem } from '@/lib/mechanics/dialogue-path/types'
 import { OddOneOutPlayerPanel } from '@/lib/mechanics/odd-one-out/PlayerComponent'
 import { WordFormationPlayerPanel, RephrasePlayerPanel } from '@/lib/mechanics/word-formation/PlayerComponent'
 import { ListenQuizPlayerPanel } from '@/lib/mechanics/listen-quiz/PlayerComponent'
@@ -182,6 +184,8 @@ interface CardItem {
   keyword?: string
   // Complete the Chat: the chat; options + correctIndex, or answer (the reply students write)
   chat?: Array<{ name: string; text: string; me?: boolean }>
+  // Dialogue Path: the step / ending
+  dialogue?: DialoguePathItem
   answer?: string
   // Label It: the point (text = the word; image_url / extras on a picture's first point)
   label_point?: { x: number; y: number; new_picture?: boolean; type?: boolean }
@@ -1691,6 +1695,22 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Complete the Chat */}
+          {currentMechanicId === 'dialogue_path' && participantId && (
+            <DialoguePathPlayerPanel
+              sessionId={session.id}
+              activityIndex={currentActivityIndex}
+              participantId={participantId}
+              nickname={nickname}
+              channelRef={channelRef}
+              isLesson={isLesson}
+              hostEnded={hostEnded}
+              accumulatedScore={totalScore}
+              totalActivities={isLesson ? lesson.activities.length : 1}
+              onComplete={handlePanelComplete}
+              items={currentItems.filter(i => i.dialogue).map(i => ({ id: i.id, dialogue: i.dialogue! }))}
+            />
+          )}
+
           {currentMechanicId === 'complete_chat' && participantId && (
             <CompleteChatPlayerPanel
               sessionId={session.id}
@@ -2294,7 +2314,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           )}
 
           {/* Swipe Battle — default for swipe_battle and any unrecognised mechanic */}
-          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
+          {!['story_builder', 'speed_match', 'talk_time', 'content_block', 'true_false', 'multiple_choice', 'fill_the_gap', 'sentence_builder', 'translate_it', 'label_it', 'complete_chat', 'dialogue_path', 'odd_one_out', 'word_formation', 'rephrase', 'find_the_mistake', 'listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'use_the_word', 'word_bank', 'word_choice', 'correct_the_mistake', 'debate_roulette', 'hidden_role', 'mission_briefing', 'drama_event', 'taboo', 'elevator_pitch', 'jigsaw_reading', 'speed_debate', 'roleplay_quest', 'speaking_challenge', 'predict_verify', 'lesson_board', 'sorting', 'sequence', 'word_cards'].includes(currentMechanicId) && currentActivity?.mode !== 'vote' && participantId && (
             <SwipeBattlePlayerPanel
               sessionId={session.id}
               activityIndex={currentActivityIndex}

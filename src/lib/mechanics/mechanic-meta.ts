@@ -1,7 +1,7 @@
 import {
   Target, Zap, BookText, Mic, Mic2, MessageCircle, Theater, Gamepad2, CheckSquare, ListChecks,
   PenLine, Library, Clapperboard, ToggleLeft, PencilRuler, Blocks, MousePointerClick, Sparkles,
-  Ban, ArrowUpRight, Puzzle, Search, Presentation, FolderKanban, ListOrdered, Layers, Headphones, Languages, Tags, MessagesSquare, CircleSlash, Shapes, Repeat2,
+  Ban, ArrowUpRight, Puzzle, Search, Presentation, FolderKanban, ListOrdered, Layers, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2,
 } from 'lucide-react'
 import type { MechanicId } from './types'
 
@@ -36,6 +36,7 @@ export const MECHANIC_META: Record<MechanicId, MechanicMeta> = {
   translate_it:        { label: 'Translate It',        Icon: Languages,         classes: 'bg-violet-100 text-violet-700' },
   label_it:            { label: 'Label It',            Icon: Tags,              classes: 'bg-amber-100 text-amber-700' },
   complete_chat:       { label: 'Complete the Chat',   Icon: MessagesSquare,    classes: 'bg-sky-100 text-sky-700' },
+  dialogue_path:       { label: 'Dialogue Path',       Icon: Route,             classes: 'bg-fuchsia-100 text-fuchsia-700' },
   odd_one_out: { label: 'Odd One Out', Icon: CircleSlash, classes: 'bg-rose-100 text-rose-700' },
   word_formation: { label: 'Word Formation', Icon: Shapes, classes: 'bg-emerald-100 text-emerald-700' },
   rephrase: { label: 'Rephrase', Icon: Repeat2, classes: 'bg-indigo-100 text-indigo-700' },
