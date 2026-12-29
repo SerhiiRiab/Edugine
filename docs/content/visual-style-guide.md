@@ -44,7 +44,7 @@ Clean modern educational infographic for adult learners of English, like a premi
 Format: wide 16:9 (1920×1080), readable on a shared screen in a video call; the title on top, the cards in a row or a 2×2 grid, the examples strip and the "Watch out" line at the bottom.
 ```
 
-Перевірка: кожне слово збігається з промптом. Файли: `B01 Title (LEVEL).png` (друга картинка на ту саму дошку — `B02 …`), поруч з обкладинками `Title (LEVEL).png` і сценами `S01 Title (LEVEL).png`. Claude ставить їх через `PUT /api/lessons/<id>/image` з активністю дошки як `target`. Промпти B1: Word-документ «Lesson Board — промпти інфографіки, B1» (2026-12-28).
+Перевірка: кожне слово збігається з промптом. Файли: `B01 Title LEVEL.png` (друга картинка на ту саму дошку — `B02 …`), поруч з обкладинками `Title LEVEL.png` і сценами `S01 Title LEVEL.png`. Claude ставить їх через `PUT /api/lessons/<id>/image` з активністю дошки як `target`. Промпти B1: Word-документ «Lesson Board — промпти інфографіки, B1» (2026-12-28).
 
 ## Промпт-шаблон
 
