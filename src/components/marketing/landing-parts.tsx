@@ -19,8 +19,8 @@ export function SimulationGrid({ heading, more }: { heading: string; more: strin
   return (
     <div className="mt-14">
       <div className="flex items-end justify-between gap-4">
-        <p className="font-bold text-slate-900">{heading}</p>
-        <Link href="/public-lessons" className="text-sm font-semibold text-violet-700 hover:text-violet-900">{more} →</Link>
+        <p className="font-bold text-ink">{heading}</p>
+        <Link href="/public-lessons" className="text-sm font-semibold text-brand-700 hover:text-brand-900">{more} →</Link>
       </div>
       <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
         {SIMULATIONS.map(sim => (
@@ -49,19 +49,19 @@ export function Door({ href, Icon, title, text, secondaryHref, secondary, accent
   accent?: boolean
 }) {
   return (
-    <div className={`rounded-2xl p-5 flex flex-col gap-3 ${accent ? 'bg-white shadow-xl shadow-violet-950/25' : 'bg-white/10 border border-white/25 backdrop-blur'}`}>
+    <div className={`rounded-2xl p-5 flex flex-col gap-3 ${accent ? 'bg-white border border-slate-200 shadow-xl shadow-slate-900/10' : 'bg-white/10 border border-white/25 backdrop-blur'}`}>
       <Link href={href} className="group flex items-center gap-3">
-        <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-violet-600 text-white' : 'bg-white text-violet-700'}`}>
+        <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-brand-600 text-white' : 'bg-white text-brand-700'}`}>
           <Icon className="w-5 h-5" />
         </span>
         <span className="flex-1">
-          <span className={`flex items-center gap-1.5 text-lg font-extrabold ${accent ? 'text-slate-900' : 'text-white'}`}>
+          <span className={`flex items-center gap-1.5 text-lg font-extrabold ${accent ? 'text-ink' : 'text-white'}`}>
             {title}<ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </span>
-          <span className={`block text-sm ${accent ? 'text-slate-500' : 'text-violet-100'}`}>{text}</span>
+          <span className={`block text-sm ${accent ? 'text-ink-soft' : 'text-slate-200'}`}>{text}</span>
         </span>
       </Link>
-      <Link href={secondaryHref} className={`text-sm font-semibold ${accent ? 'text-violet-700 hover:text-violet-900' : 'text-white/85 hover:text-white'}`}>
+      <Link href={secondaryHref} className={`text-sm font-semibold ${accent ? 'text-brand-700 hover:text-brand-900' : 'text-white/85 hover:text-white'}`}>
         {secondary} →
       </Link>
     </div>

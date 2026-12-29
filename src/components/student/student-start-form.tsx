@@ -133,7 +133,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
           maxLength={100}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
         />
       </div>
 
@@ -146,7 +146,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
           maxLength={254}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+          className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
         />
         <p className="text-xs text-slate-400">Сюди надішлемо лист, щоб ви могли повернутися до карти з будь-якого пристрою.</p>
       </div>
@@ -157,7 +157,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
           type="checkbox"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
         />
         <span>
           Погоджуюсь на обробку моїх персональних даних (ім’я, email, відповіді тесту) школою, щоб скласти карту
@@ -170,7 +170,7 @@ export function StudentStartForm({ next = '/student' }: { next?: string }) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="w-full py-3.5 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors text-base"
+        className="w-full py-3.5 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors text-base"
       >
         {loading ? 'Хвилинку…' : 'Почати тест →'}
       </button>

@@ -44,7 +44,7 @@ export function JoinLessonForm() {
           placeholder="ABC123"
           className="w-full px-4 py-4 rounded-xl border border-slate-200 text-slate-800 text-center
             text-2xl font-bold tracking-[0.3em] placeholder:text-slate-300 placeholder:tracking-[0.3em]
-            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
         />
       </div>
 
@@ -55,7 +55,7 @@ export function JoinLessonForm() {
       <button
         type="submit"
         disabled={code.length !== CODE_LENGTH}
-        className="w-full py-3.5 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800
+        className="w-full py-3.5 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800
           disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl
           transition-colors text-base"
       >

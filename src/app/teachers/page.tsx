@@ -36,51 +36,51 @@ export default async function TeachersPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  const ctas = user ? (
+  // `onDark`: the closing block is dark grey; the hero is light.
+  const ctas = (onDark: boolean) => user ? (
     <Link href="/go"
-      className="inline-flex items-center gap-2 px-7 py-4 bg-white text-violet-700 font-bold text-lg rounded-2xl hover:bg-white/90 transition-colors shadow-xl shadow-violet-950/30">
+      className="inline-flex items-center gap-2 px-7 py-4 bg-brand-600 text-white font-bold text-lg rounded-2xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-600/25">
       Go to my dashboard <ArrowRight className="w-5 h-5" />
     </Link>
   ) : (
     <div className="flex flex-wrap gap-3">
       <Link href="/signup"
-        className="inline-flex items-center gap-2 px-7 py-4 bg-white text-violet-700 font-bold text-lg rounded-2xl hover:bg-white/90 transition-colors shadow-xl shadow-violet-950/30">
+        className="inline-flex items-center gap-2 px-7 py-4 bg-brand-600 text-white font-bold text-lg rounded-2xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-600/25">
         {SIGNUP_CTA} <ArrowRight className="w-5 h-5" />
       </Link>
       <Link href="/login"
-        className="px-7 py-4 border border-white/30 text-white font-bold text-lg rounded-2xl hover:bg-white/10 transition-colors">
+        className={`px-7 py-4 border font-bold text-lg rounded-2xl transition-colors ${onDark ? 'border-white/30 text-white hover:bg-white/10' : 'border-slate-300 bg-white text-ink hover:border-brand-300 hover:text-brand-700'}`}>
         Sign in
       </Link>
     </div>
   )
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-surface">
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-900">
-        <div aria-hidden className="pointer-events-none absolute -top-32 -left-24 w-[32rem] h-[32rem] rounded-full bg-violet-500/25 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 w-[36rem] h-[36rem] rounded-full bg-indigo-500/25 blur-3xl" />
-        <SiteHeader user={user} variant="dark" active="teachers" />
+      <div className="relative overflow-hidden bg-surface">
+        <div aria-hidden className="pointer-events-none absolute top-24 -right-32 w-[36rem] h-[36rem] rounded-full bg-brand-100/70 blur-3xl" />
+        <SiteHeader user={user} active="teachers" />
 
         <section className="relative max-w-6xl mx-auto px-6 pt-10 pb-24 grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-violet-300">For teachers</p>
-            <h1 className="mt-3 text-4xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.05]">
+            <p className="text-sm font-bold uppercase tracking-wide text-brand-600">For teachers</p>
+            <h1 className="mt-3 text-4xl md:text-6xl font-extrabold text-ink tracking-tight leading-[1.05]">
               See what every student is doing — live
             </h1>
-            <p className="mt-5 text-slate-300 text-lg md:text-xl leading-relaxed max-w-xl">
+            <p className="mt-5 text-ink-soft text-lg md:text-xl leading-relaxed max-w-xl">
               Launch a lesson, students join with a code, and every activity runs on their screens while you see
               each answer as it happens.
             </p>
-            <div className="mt-10">{ctas}</div>
+            <div className="mt-10">{ctas(false)}</div>
           </div>
           <div className="relative">
-            <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-violet-500/30 blur-3xl" />
+            <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-brand-200/40 blur-3xl" />
             <Image src="/landing/live-lesson.webp" alt="The teacher's screen in a live lesson: what each student sees and does" width={1400} height={994} priority
-              className="relative w-full h-auto rounded-2xl shadow-2xl ring-1 ring-white/10" />
+              className="relative w-full h-auto rounded-2xl shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/10" />
             <LandingPhoto slot="teacher" alt="A teacher running an online lesson" sizes="12rem"
-              className="hidden sm:block absolute -bottom-8 -left-6 w-44 aspect-square rounded-2xl ring-4 ring-slate-900 shadow-xl" />
+              className="hidden sm:block absolute -bottom-8 -left-6 w-44 aspect-square rounded-2xl ring-4 ring-white shadow-xl" />
           </div>
         </section>
       </div>
@@ -95,34 +95,34 @@ export default async function TeachersPage() {
             { Icon: MapIcon, title: 'Student maps', text: 'For school students: the map from their test, three next steps, and a short form after a lesson that updates it.' },
           ] as const).map(f => (
             <div key={f.title} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-              <span className="w-11 h-11 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center"><f.Icon className="w-5 h-5" /></span>
-              <p className="mt-4 font-extrabold text-slate-900 text-lg">{f.title}</p>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.text}</p>
+              <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center"><f.Icon className="w-5 h-5" /></span>
+              <p className="mt-4 font-extrabold text-ink text-lg">{f.title}</p>
+              <p className="mt-2 text-sm text-ink-soft leading-relaxed">{f.text}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* ── Why students like it ─────────────────────────────────────── */}
-      <section className="bg-gradient-to-b from-white to-violet-50/60 border-y border-slate-100">
+      <section className="bg-gradient-to-b from-white to-lilac-50 border-y border-slate-200/70">
         <div className="max-w-6xl mx-auto px-6 py-24">
           <div className="max-w-2xl">
-            <p className="text-sm font-bold uppercase tracking-wide text-violet-600">Why it works</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <p className="text-sm font-bold uppercase tracking-wide text-brand-600">Why it works</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-ink tracking-tight">
               Lessons where students don&apos;t just watch
             </h2>
           </div>
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {([
-              { Icon: MousePointerClick, title: 'Interactive', text: 'Every task runs on the students’ screens — they answer, argue and play, you see it all.', tone: 'bg-violet-100 text-violet-700' },
-              { Icon: SlidersHorizontal, title: 'Adaptive', text: 'An adaptive test builds each student’s map, so you know what to teach before the first lesson.', tone: 'bg-sky-100 text-sky-700' },
+              { Icon: MousePointerClick, title: 'Interactive', text: 'Every task runs on the students’ screens — they answer, argue and play, you see it all.', tone: 'bg-brand-50 text-brand-700' },
+              { Icon: SlidersHorizontal, title: 'Adaptive', text: 'An adaptive test builds each student’s map, so you know what to teach before the first lesson.', tone: 'bg-lilac-100 text-lilac-700' },
               { Icon: Drama, title: 'Simulations', text: 'A cyber attack, a crime to solve, a pitch to investors: each student gets a role, and English is the only way out.', tone: 'bg-amber-100 text-amber-700' },
               { Icon: Mic, title: 'More speaking', text: 'Roles, pairs, timers and debates: students talk, not the teacher.', tone: 'bg-emerald-100 text-emerald-700' },
             ] as const).map(f => (
               <div key={f.title} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                 <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${f.tone}`}><f.Icon className="w-5 h-5" /></span>
-                <p className="mt-4 font-extrabold text-slate-900 text-lg">{f.title}</p>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.text}</p>
+                <p className="mt-4 font-extrabold text-ink text-lg">{f.title}</p>
+                <p className="mt-2 text-sm text-ink-soft leading-relaxed">{f.text}</p>
               </div>
             ))}
           </div>
@@ -132,11 +132,11 @@ export default async function TeachersPage() {
 
       {/* ── Closing ──────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="rounded-[2rem] bg-gradient-to-br from-slate-900 to-violet-900 px-6 py-12 md:px-12 text-center shadow-xl">
+        <div className="rounded-[2rem] bg-ink px-6 py-12 md:px-12 text-center shadow-xl shadow-slate-900/15">
           <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Run your next lesson on Edugine</h2>
-          <div className="mt-8 flex justify-center">{ctas}</div>
+          <div className="mt-8 flex justify-center">{ctas(true)}</div>
           <p className="mt-8 text-sm text-slate-400">
-            Вчите англійську? <Link href="/" className="font-semibold text-violet-300 hover:text-white">Для учнів →</Link>
+            Вчите англійську? <Link href="/" className="font-semibold text-brand-300 hover:text-white">Для учнів →</Link>
           </p>
         </div>
       </section>

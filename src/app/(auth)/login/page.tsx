@@ -89,17 +89,17 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-white tracking-tight"><EdugineMark className="w-11 h-11" />Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
+          <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-ink tracking-tight"><EdugineMark tone="dark" className="w-11 h-11" />Edugine</h1>
+          <p className="text-ink-soft mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           <h2 className="text-2xl font-bold text-slate-800 mb-1">Welcome back!</h2>
           <p className="text-slate-500 text-sm mb-6">Sign in to continue</p>
 
@@ -116,7 +116,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="teacher@school.com"
                 required
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
               />
             </div>
 
@@ -132,7 +132,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                  className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 />
                 <button
                   type="button"
@@ -151,7 +151,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -163,7 +163,7 @@ export default function LoginPage() {
           </form>
 
           <div className="text-center mt-3">
-            <Link href="/forgot-password" className="text-sm text-violet-500 hover:text-violet-700 transition-colors">
+            <Link href="/forgot-password" className="text-sm text-brand-700 hover:text-brand-900 transition-colors">
               Forgot password?
             </Link>
           </div>
@@ -179,7 +179,7 @@ export default function LoginPage() {
           {!showMagicLink && (
             <button
               onClick={() => { setShowMagicLink(true); setMagicEmail(email) }}
-              className="w-full py-3 px-6 border-2 border-violet-200 hover:border-violet-400 text-violet-600 font-semibold rounded-xl transition-colors"
+              className="w-full py-3 px-6 border-2 border-brand-200 hover:border-brand-400 text-brand-600 font-semibold rounded-xl transition-colors"
             >
               Send magic link instead
             </button>
@@ -193,7 +193,7 @@ export default function LoginPage() {
                 onChange={(e) => setMagicEmail(e.target.value)}
                 placeholder="teacher@school.com"
                 required
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
               />
               <div className="flex gap-2">
                 <button
@@ -206,7 +206,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={magicLoading}
-                  className="flex-1 py-3 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60"
+                  className="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60"
                 >
                   {magicLoading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -224,7 +224,7 @@ export default function LoginPage() {
               <div className="text-4xl mb-2">📬</div>
               <p className="text-slate-600 text-sm">
                 Email sent to{' '}
-                <span className="font-semibold text-violet-600">{magicEmail}</span>.
+                <span className="font-semibold text-brand-600">{magicEmail}</span>.
                 Enter the code from it or click the link.
               </p>
               <form onSubmit={handleCode} className="mt-4 space-y-3">
@@ -236,20 +236,20 @@ export default function LoginPage() {
                   aria-label="Code from the email"
                   value={magicCode}
                   onChange={(e) => setMagicCode(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 text-center text-2xl tracking-[0.4em] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 text-center text-2xl tracking-[0.4em] font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 />
                 {codeError && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{codeError}</p>}
                 <button
                   type="submit"
                   disabled={codeLoading || magicCode.length < 6}
-                  className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors"
+                  className="w-full py-3 px-6 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors"
                 >
                   {codeLoading ? 'Checking…' : 'Sign in with code'}
                 </button>
               </form>
               <button
                 onClick={() => { setMagicSent(false); setMagicEmail(''); setMagicCode(''); setCodeError('') }}
-                className="mt-3 text-xs text-violet-500 hover:text-violet-700 underline underline-offset-2 transition-colors"
+                className="mt-3 text-xs text-brand-700 hover:text-brand-900 underline underline-offset-2 transition-colors"
               >
                 Use a different email
               </button>
@@ -258,7 +258,7 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-violet-600 hover:text-violet-800 font-semibold transition-colors">
+            <Link href="/signup" className="text-brand-600 hover:text-brand-800 font-semibold transition-colors">
               Sign up →
             </Link>
           </p>

@@ -36,7 +36,7 @@ export function InviteSignIn({ tokenHash, email }: { tokenHash: string; email: s
   if (!failed) {
     return (
       <div className="flex flex-col items-center gap-3 py-6 text-slate-600">
-        <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         <p>Входимо у ваш кабінет…</p>
       </div>
     )

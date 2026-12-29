@@ -53,26 +53,26 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
 
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur rounded-2xl mb-4">
-            <EdugineMark className="w-10 h-10" />
+            <EdugineMark tone="dark" className="w-10 h-10" />
           </div>
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
+          <h1 className="text-4xl font-extrabold text-ink tracking-tight">Edugine</h1>
+          <p className="text-ink-soft mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           <h2 className="text-2xl font-bold text-slate-800 mb-1">Set new password</h2>
           <p className="text-slate-500 text-sm mb-6">Choose a strong password for your account</p>
 
           {checking && (
             <div className="flex items-center justify-center gap-2 py-8 text-slate-400">
-              <span className="w-5 h-5 border-2 border-slate-300 border-t-violet-500 rounded-full animate-spin" />
+              <span className="w-5 h-5 border-2 border-slate-300 border-t-brand-500 rounded-full animate-spin" />
               Verifying session…
             </div>
           )}
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
               <p className="text-slate-400 text-sm mb-5">Please request a new password reset link.</p>
               <Link
                 href="/forgot-password"
-                className="px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors inline-block"
+                className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-colors inline-block"
               >
                 Request new link →
               </Link>
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
                     placeholder="••••••••"
                     required
                     minLength={8}
-                    className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                    className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                   />
                   <button
                     type="button"
@@ -130,7 +130,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                    className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                   />
                   <button
                     type="button"
@@ -152,7 +152,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
