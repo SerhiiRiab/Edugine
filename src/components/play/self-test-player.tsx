@@ -1,5 +1,6 @@
 'use client'
 
+import { WatchAgain } from '@/components/play/watch-again'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
 import { bindAudioUnlock } from '@/lib/sound/spin-sounds'
 import { playFinish } from '@/lib/sound/feedback'
@@ -41,6 +42,8 @@ interface Props {
   activityTitles?: string[]
   /** Homework attempt (156; 1 = the first). */
   attempt?: number
+  /** «Watch again» video per activity (`config.videoUrl`, activity-video.ts). */
+  activityVideos?: (string | null)[]
 }
 
 const NOOP_INPUT = {
@@ -85,7 +88,7 @@ function instructionFor(mechanicId: string, item: SelfTestItem | undefined): str
   return base
 }
 
-export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds, homeworkId, activityTitles, attempt = 1 }: Props) {
+export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds, homeworkId, activityTitles, attempt = 1, activityVideos }: Props) {
   const router = useRouter()
   const isHomework = !!homeworkId
   const startAt = Math.min(Math.max(startIndex, 0), Math.max(activities.length - 1, 0))
@@ -374,6 +377,7 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
         ) : item && activity.kind === 'items' ? (
           <>
             {context && <ContextText key={index} texts={context} />}
+            <WatchAgain key={`video-${index}`} url={activityVideos?.[index] ?? undefined} openLabel="Переглянути відео ще раз" closeLabel="Сховати відео" />
             <p className="text-sm text-slate-400">{instructionFor(activity.mechanic_id, item)}</p>
             {activity.mechanic_id === 'speed_match' || activity.mechanic_id === 'listen_match' ? (
               <>

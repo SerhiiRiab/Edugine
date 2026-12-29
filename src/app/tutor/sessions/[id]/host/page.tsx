@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { readActivityVideo } from '@/lib/mechanics/activity-video'
 import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { dialogueOf } from '@/lib/mechanics/dialogue-path/core'
 import { casePartOf } from '@/lib/mechanics/case-study/core'
@@ -92,6 +93,7 @@ export default async function HostPage({
           ? contentDisplayTypeFromItems(act.content_sets?.content_items)
           : undefined,
         sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
+        videoUrl: readActivityVideo(act.config as Record<string, unknown> | null, act.mechanic_id),
         instructions: ((act.config as Record<string, unknown> | null)?.instructions as string | undefined) ?? undefined,
         // content_sets label → legacy activity config label → default (in SessionHostView)
         rightLabel: pickSwipeLabel(act.content_sets?.swipe_right_label, (act.config as Record<string, unknown> | null)?.rightLabel),

@@ -6,6 +6,7 @@ import { CheckCircle2, FileText, Video, MessageSquare, Table2, BookOpen } from '
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { ContentBlockState } from './types'
 import { buildYouTubeEmbedUrl } from './youtube'
+import { WatchAgain } from '@/components/play/watch-again'
 import { FormattedText } from '@/components/ui/formatted-text'
 import { ReadingPaper, InstructionCard, READING_SIZES, DEFAULT_READING_SIZE, usesMarkdown } from './reading-text'
 import { hasVisibleVideoIntro, VIDEO_INTRO_COLLAPSE_CHARS } from './display-type'
@@ -127,6 +128,12 @@ export function ContentBlockPlayerPanel({ participantId, state, onGotIt, channel
           : <><BookOpen className="w-3.5 h-3.5 text-orange-400" /><span className="text-xs font-semibold text-slate-400">Vocabulary</span></>
         }
       </div>
+
+      {/* «Watch again» (owner, 2026-12-29): the video folds away once the
+          questions start, but each student can open it again */}
+      {content.type === 'video' && (inTF || inDiscussion) && (
+        <WatchAgain url={content.videoUrl} start={content.videoStart} end={content.videoEnd} className="px-5 pt-4" />
+      )}
 
       {/* ── T/F phase (takes over screen) ── */}
       {inTF && currentTFCard && (

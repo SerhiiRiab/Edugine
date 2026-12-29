@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { ChevronDown, ChevronUp, User, Users, BarChart2, Check, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { updateActivity } from '@/lib/actions/lessons'
+import { canCarryActivityVideo, checkActivityVideo } from '@/lib/mechanics/activity-video'
 import { INDIVIDUAL_ONLY, SHARED_ONLY, VOTE_CAPABLE, TIMER_SUPPORTED } from '@/lib/mechanics/activity-mode-capabilities'
 
 interface Props {
@@ -22,7 +23,11 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
   const [instructions, setInstructions] = useState(
     typeof initialConfig.instructions === 'string' ? initialConfig.instructions : '',
   )
+  const [videoUrl, setVideoUrl] = useState(
+    typeof initialConfig.videoUrl === 'string' ? initialConfig.videoUrl : '',
+  )
   const [saving, startSaving] = useTransition()
+  const videoSupported = canCarryActivityVideo(mechanicId)
 
   const indOnly = INDIVIDUAL_ONLY.has(mechanicId)
   const sharedOnly = SHARED_ONLY.has(mechanicId)
@@ -30,6 +35,8 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
   const timerSupported = TIMER_SUPPORTED.has(mechanicId)
 
   function handleSave() {
+    const video = videoSupported ? checkActivityVideo(videoUrl, mechanicId) : { videoUrl: null }
+    if ('error' in video) { toast.error(video.error); return }
     startSaving(async () => {
       try {
         const secs = timerSeconds ? parseInt(timerSeconds, 10) : null
@@ -40,6 +47,7 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
           config: {
             timerSeconds: secs && !isNaN(secs) ? secs : null,
             instructions: instructions.trim() || null,
+            ...(videoSupported ? { videoUrl: video.videoUrl } : {}),
           },
         })
         toast.success('Settings saved')
@@ -125,6 +133,28 @@ export function ActivitySettingsPanel({ activityId, mechanicId, initialMode, ini
                   focus-visible:border-violet-400 resize-none transition-colors placeholder:text-slate-300"
               />
             </div>
+
+            {/* «Watch again» video */}
+            {videoSupported && (
+              <div className="space-y-2 max-w-md">
+                <label className="text-sm font-semibold text-slate-700 block">
+                  Video to watch again{' '}
+                  <span className="text-slate-400 font-normal text-xs">optional</span>
+                </label>
+                <input
+                  type="url"
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="https://youtu.be/…"
+                  className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400
+                    focus-visible:border-violet-400 transition-colors placeholder:text-slate-300"
+                />
+                <p className="text-xs text-slate-400">
+                  A YouTube link. For an exercise made from a video: students get «Watch again» above it, in the live lesson and in homework.
+                </p>
+              </div>
+            )}
 
             {/* Timer */}
             {timerSupported && (

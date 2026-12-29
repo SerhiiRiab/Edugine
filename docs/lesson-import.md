@@ -454,6 +454,22 @@ for import):
   for invalid lines, a repeated code or a wrong `id`, `404` for someone
   else's. One transaction (`append_student_test()`, 120).
 
+## Watch again videos (owner, 2026-12-29)
+
+An exercise made from a video («listen again and complete») can carry the
+video: students get a folded «▶ Watch again» above the task — live and in
+homework (`lesson_activities.config.videoUrl`, `lib/mechanics/activity-video.ts`).
+Not for Reading / Video (its video is its content; during its discussion
+students get «Watch again» by themselves) or the Lesson Board. YouTube only.
+
+`PUT /api/lessons/<id>/activity-video` with
+`{ "videos": { "<activity id>": "https://youtu.be/…" }, "dry_run": true }`
+(`null` or `""` removes it); own lessons, not student tests, all or nothing.
+The export (`GET /api/lessons/<id>`) shows `video_url` on such activities;
+the import and `PUT /api/lessons/<id>` keep it (an activity updated in
+place keeps its settings). In the editor: the activity's Settings →
+«Video to watch again».
+
 ## Activity map codes (127, admins only)
 
 An activity can carry **one competency-map code** — a skill `G11.3` or a

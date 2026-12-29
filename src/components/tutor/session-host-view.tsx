@@ -1,5 +1,6 @@
 'use client'
 
+import { WatchAgain } from '@/components/play/watch-again'
 import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { silenceStudentSounds } from '@/lib/sound/feedback'
 import Link from 'next/link'
@@ -343,6 +344,8 @@ interface LessonActivity {
   rightLabel?: string
   leftLabel?: string
   sceneImageUrl?: string
+  /** «Watch again» video (`config.videoUrl`, activity-video.ts) */
+  videoUrl?: string
   items: CardItem[]
 }
 
@@ -4444,6 +4447,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
   const isLastActivity = !isLesson || currentActivityIndex >= (lesson?.activities.length ?? 1) - 1
 
   const sceneImageUrl = lesson?.activities[currentActivityIndex]?.sceneImageUrl
+  const activityVideoUrl = lesson?.activities[currentActivityIndex]?.videoUrl
   const sceneState =
     currentMechanicId === 'hidden_role' ? hiddenRoleState
     : currentMechanicId === 'mission_briefing' ? missionBriefingState
@@ -5135,6 +5139,8 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {isSceneImageVisible(currentMechanicId, 'host', sceneState) && (
               <SceneImage src={sceneImageUrl} />
             )}
+            {/* «Watch again»: the video this exercise is made from (students have the same button) */}
+            <WatchAgain key={`video-${currentActivityIndex}`} url={activityVideoUrl} tone="light" openLabel="Video (students can watch it again)" />
 
             {/* ── STORY BUILDER PANEL ──────────────────────────────────── */}
             {currentMechanicId === 'story_builder' && storyState && (
