@@ -15,7 +15,7 @@ import { readVocabulary } from '@/lib/lesson-vocabulary'
 type Owner = { id: string; role: Role }
 type Result = { status: 200 | 400 | 403 | 404 | 500 | 502; body: Record<string, unknown> }
 
-const AUDIO_MECHANICS = new Set(['listen_type', 'listen_quiz', 'listen_choose', 'listen_match'])
+const AUDIO_MECHANICS = new Set(['listen_type', 'listen_quiz', 'listen_choose', 'listen_match', 'dialogue_path'])
 const fail = (status: Result['status'], message: string): Result => ({ status, body: { ok: false, errors: [{ message }] } })
 
 async function fromDrive(id: string): Promise<{ bytes: Uint8Array; kind: AudioKind } | { error: string }> {
@@ -52,7 +52,37 @@ export async function setItemAudio(owner: Owner, lessonId: string, body: unknown
   if (!item) return fail(400, `The activity has ${(items ?? []).length} items; there is no item ${req.item}.`)
   const { data: rows } = await admin.from('lesson_activities').select('lessons(title)').eq('content_set_id', act.content_set_id)
   const usedIn = (rows ?? []).map(r => (r.lessons as unknown as { title: string } | null)?.title ?? '').filter(Boolean)
-  const phrase = String(item.data.text ?? item.data.script ?? item.data.question ?? '').slice(0, 200)
+  // Dialogue Path: the step's line, or with "choice" (1-based) that reply's reaction.
+  const isDialogue = act.mechanic_id === 'dialogue_path'
+  const rawChoice = (body as { choice?: unknown } | null)?.choice
+  let choiceAt: number | null = null
+  if (isDialogue) {
+    const choices = Array.isArray(item.data.choices) ? (item.data.choices as Array<Record<string, unknown>>) : null
+    if (!choices) return fail(400, `Item ${req.item} is an ending; recordings go on steps (the line) or their replies (the reaction).`)
+    if (rawChoice !== undefined) {
+      if (!Number.isInteger(rawChoice) || (rawChoice as number) < 1 || (rawChoice as number) > choices.length) return fail(400, `"choice" must be 1–${choices.length}.`)
+      choiceAt = (rawChoice as number) - 1
+      if (typeof choices[choiceAt].reaction !== 'string') return fail(400, `Reply ${rawChoice} has no reaction to record.`)
+    }
+  } else if (rawChoice !== undefined) return fail(400, '"choice" is only for Dialogue Path.')
+  /** The item's data with this recording set (url) or removed (null). */
+  const withAudio = (data: Record<string, unknown>, url: string | null): Record<string, unknown> => {
+    if (choiceAt === null) {
+      const { audio_url: _old, ...rest } = data
+      void _old
+      return url ? { ...rest, audio_url: url } : rest
+    }
+    const choices = (data.choices as Array<Record<string, unknown>>).map((c, i) => {
+      if (i !== choiceAt) return c
+      const { audio_url: _old, ...rest } = c
+      void _old
+      return url ? { ...rest, audio_url: url } : rest
+    })
+    return { ...data, choices }
+  }
+  const phrase = (isDialogue
+    ? String(choiceAt === null ? item.data.line ?? '' : (item.data.choices as Array<Record<string, unknown>>)[choiceAt].reaction ?? '')
+    : String(item.data.text ?? item.data.script ?? item.data.question ?? '')).slice(0, 200)
   // Listening Quiz: one recording for the whole clip — every question of it gets the URL.
   const all = (items ?? []) as { id: string; data: Record<string, unknown> }[]
   const targets = act.mechanic_id === 'listen_quiz'
@@ -62,9 +92,7 @@ export async function setItemAudio(owner: Owner, lessonId: string, body: unknown
   if ('clear' in req.source) {
     if (dryRun) return { status: 200, body: { ok: true, dry_run: true, item: req.item, phrase, clear: true, used_in: usedIn } }
     for (const t of targets) {
-      const { audio_url: _gone, ...rest } = t.data
-      void _gone
-      const { error } = await admin.from('content_items').update({ data: rest }).eq('id', t.id)
+      const { error } = await admin.from('content_items').update({ data: withAudio(t.data, null) }).eq('id', t.id)
       if (error) return fail(500, 'Could not save.')
     }
     return { status: 200, body: { ok: true, item: req.item, phrase, cleared: true, items_set: targets.length, used_in: usedIn } }
@@ -85,7 +113,7 @@ export async function setItemAudio(owner: Owner, lessonId: string, body: unknown
   if (upErr) return fail(500, `Upload failed: ${upErr.message}`)
   const url = bucket.getPublicUrl(path).data.publicUrl
   for (const t of targets) {
-    const { error } = await admin.from('content_items').update({ data: { ...t.data, audio_url: url } }).eq('id', t.id)
+    const { error } = await admin.from('content_items').update({ data: withAudio(t.data, url) }).eq('id', t.id)
     if (error) return fail(500, 'The recording was uploaded but could not be saved.')
   }
   return { status: 200, body: { ok: true, url, ...summary } }

@@ -63,3 +63,44 @@ describe('playing', () => {
     expect(validateDialoguePathItem({ key: 'Bad Key', ending: 'good', title: 't', line: 'l' })).toBe(false)
   })
 })
+
+import { keepDialogueAudio } from './core'
+import { gradeItemAnswer, isSkippedAnswer } from '@/lib/self-test/grading'
+import { toSelfTestActivity } from '@/lib/self-test/safe-items'
+import { correctText, givenText, itemCountsForScore, promptText } from '@/lib/homework/core'
+
+describe('homework and tests', () => {
+  const step = { scene: 'At the hotel.', speaker: 'Receptionist', line: 'How can I help?', tip: 'secret tip',
+    choices: [{ text: 'Give me my key.', quality: 'poor', reaction: 'Excuse me?' }, { text: 'Hi, I have a booking.', quality: 'best', reaction: 'Sure.' }] }
+  const ending = { ending: 'good', title: 'Welcome', line: 'You get the room.' }
+
+  it('grades the best reply only', () => {
+    expect(gradeItemAnswer({ mechanic: 'dialogue_path', choice: 1 }, step, {})).toBe(true)
+    expect(gradeItemAnswer({ mechanic: 'dialogue_path', choice: 0 }, step, {})).toBe(false)
+    expect(isSkippedAnswer({ mechanic: 'dialogue_path', choice: null })).toBe(true)
+  })
+  it('sends steps without quality, reactions, tips or endings', () => {
+    const a = toSelfTestActivity('dialogue_path', [{ id: 's', data: step }, { id: 'e', data: ending }], () => '')
+    expect(a.kind).toBe('items')
+    if (a.kind !== 'items') return
+    expect(a.items.map(i => i.id)).toEqual(['s'])
+    const json = JSON.stringify(a)
+    for (const secret of ['best', 'poor', 'Excuse me?', 'secret tip', 'Welcome']) expect(json).not.toContain(secret)
+    expect(a.items[0].scene).toBe('At the hotel.')
+  })
+  it('homework texts and counts', () => {
+    expect(promptText('dialogue_path', step)).toBe('Receptionist: How can I help?')
+    expect(correctText('dialogue_path', step)).toBe('Hi, I have a booking.')
+    expect(givenText({ mechanic: 'dialogue_path', choice: 0 }, step)).toBe('Give me my key.')
+    expect(itemCountsForScore('dialogue_path', step)).toBe(true)
+    expect(itemCountsForScore('dialogue_path', ending)).toBe(false)
+  })
+  it('keeps recordings when a line is re-parsed', () => {
+    const prev = { ...step, audio_url: 'a.mp3', choices: [{ ...step.choices[0], audio_url: 'r.mp3' }, step.choices[1]] } as never
+    const next = parseDialoguePathLine('Receptionist: How can I help? | Give me my key. => Excuse me? | *Hi! => Sure.')!
+    const kept = keepDialogueAudio(prev, next) as DialogueStep
+    expect(kept.audio_url).toBe('a.mp3')
+    expect(kept.choices[0].audio_url).toBe('r.mp3')
+    expect(kept.choices[1].audio_url).toBeUndefined()
+  })
+})

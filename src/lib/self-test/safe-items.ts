@@ -1,5 +1,6 @@
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { readChat } from '@/lib/mechanics/complete-chat/core'
+import { isEnding as isDialogueEnding } from '@/lib/mechanics/dialogue-path/core'
 import { pointOf } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { isLessonImageUrl } from '@/lib/lesson-images'
@@ -56,6 +57,8 @@ export interface SelfTestItem {
   point?: number
   /** Label It (pick version): the picture's word bank, shuffled (which word is right stays on the server). */
   bank?: string[]
+  /** Dialogue Path: what is happening before the line. */
+  scene?: string
 }
 
 export interface SelfTestText {
@@ -131,6 +134,24 @@ export function toSelfTestActivity(
       items: items.map(({ id, data }) => mechanicId === 'word_formation'
         ? { id, sentence: String(data.sentence ?? ''), base: String(data.base ?? '') }
         : { id, sentence: String(data.sentence ?? ''), original: String(data.original ?? ''), keyword: String(data.keyword ?? '') }),
+    }
+  }
+
+  if (mechanicId === 'dialogue_path') {
+    // Self-paced: the steps in order (no jumps, endings, reactions or tips —
+    // a test shows no right or wrong). One step = one item; endings are left out.
+    const steps = items.filter(i => !isDialogueEnding(i.data) && Array.isArray(i.data.choices))
+    if (steps.length === 0) return { kind: 'skip', mechanic_id: mechanicId }
+    return {
+      kind: 'items',
+      mechanic_id: mechanicId,
+      items: steps.map(({ id, data }) => ({
+        id,
+        chat: [{ name: String(data.speaker ?? ''), text: String(data.line ?? '') }],
+        ...(typeof data.scene === 'string' && data.scene ? { scene: data.scene } : {}),
+        ...(isLessonAudioUrl(data.audio_url) ? { audio_url: data.audio_url as string } : {}),
+        choices: shuffled((data.choices as Array<{ text?: unknown }>).map((c, index) => ({ index, text: String(c?.text ?? '') }))),
+      })),
     }
   }
 
