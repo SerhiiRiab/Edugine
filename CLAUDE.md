@@ -90,7 +90,7 @@ import text, a self-test, items for the bank — not only to the platform code.
   writes the lessons and the codes): right after saving a lesson, set one
   code per scored activity (`PRACTICE_KIND`: Fill the Gap, Correct the
   Mistake, Sentence Builder, Word Choice, Find the Mistake, Speed Match,
-  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Complete the Chat, Odd One Out, Word Formation, Rephrase, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
+  True/False, Swipe Battle, Multiple Choice, Word Bank, Sorting, Translate It, Label It, Complete the Chat, Dialogue Path, Odd One Out, Word Formation, Rephrase, Listen & Type, Listening Quiz, Listen & Choose, Listen & Match) with
   `PUT /api/lessons/<id>/activity-codes` (dry run, then save, re-read) —
   the import doesn't take them. Only these activities move a student's map,
   so an uncoded one is lost evidence. A node code when the activity trains
@@ -1205,9 +1205,8 @@ the trial card (`#trial`) while there is no request.
   `original`, `keyword`.
 
 ## Dialogue Path (158, owner 2026-12-29)
-- `dialogue_path` (Knowledge Check, individual, **live lessons only** for
-  now — homework / tests are the next stage): a conversation the student
-  steers. Items in order: steps `{ key?, scene?, speaker, line, choices: [{
+- `dialogue_path` (Knowledge Check, individual; live lessons, homework and
+  tests): a conversation the student steers. Items in order: steps `{ key?, scene?, speaker, line, choices: [{
   text, quality: best|ok|poor, reaction?, go? }], tip? }` (2–4 replies, ≥ 1
   best) and endings `{ key?, ending: good|ok|poor, title, line }`. A reply
   goes to the next step (endings skipped) or `go` = a later item's key
@@ -1227,6 +1226,19 @@ the trial card (`#trial`) while there is no request.
   (`DialoguePathHostPanel`: «What the class chose» per step + per student
   route, mood face, ending). Live pages map `dialogue` (`dialogueOf`).
   Editor = one textarea per line (`dialogue-path/ContentEditor.tsx`).
+  **Homework / tests**: the steps in order, one item each (no jumps,
+  endings, reactions or tips; `toSelfTestActivity` sends speaker + line,
+  scene, recording and shuffled replies with stored index — never the
+  quality, tested). Graded: the chosen reply is `best`; recognition
+  evidence, in `RECORDED_MECHANICS` and `PRACTICE_KIND` (can carry a map
+  code); endings don't count (`itemCountsForScore`).
+  **Recordings** (owner, 2026-12-29): `audio_url` on a step = the speaker's
+  line (autoplays live and in homework); `choices[].audio_url` = that
+  reaction (autoplays when it appears, live only). `PUT /api/lessons/<id>/audio`
+  `{ activity, item, audio }` sets the line, `+ "choice": 2` the reaction.
+  One voice per speaker for the whole dialogue (as Listening Quiz). The
+  editor keeps recordings when a line is re-saved unchanged
+  (`keepDialogueAudio`); an import with `lines` drops them, `items` keeps.
   Writing one: 4–7 steps, every reply natural English (the poor one rude /
   too direct / unclear, not a grammar mistake), reactions in character, one
   or two jumps at most, three endings.

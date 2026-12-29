@@ -8,7 +8,7 @@ import { createSession } from '@/lib/actions/sessions'
 import { bulkCreateContentItems, createContentItem, deleteContentItem, updateContentItem } from '@/lib/actions/content-sets'
 import { BulkImportModal } from '@/components/tutor/bulk-import-modal'
 import { dialoguePathDefinition } from './index'
-import { dialoguePathLine, dialoguePathProblems, isEnding, parseDialoguePathLine, validateDialoguePathItem } from './core'
+import { dialoguePathLine, dialoguePathProblems, isEnding, keepDialogueAudio, parseDialoguePathLine, validateDialoguePathItem } from './core'
 import type { DialoguePathItem } from './types'
 
 // Dialogue Path editor: one card per step / ending, edited as its line (the
@@ -32,7 +32,8 @@ export function DialoguePathContentEditor({ set, initialItems }: { set: ContentS
   const problems = useMemo(() => dialoguePathProblems(rows.map(r => r.data).filter(Boolean)), [rows])
 
   async function save(r: Row) {
-    const data = parseDialoguePathLine(r.line)
+    const parsed = parseDialoguePathLine(r.line)
+    const data = parsed ? keepDialogueAudio(r.data, parsed) : null
     if (!data) { setRows(rs => rs.map(x => (x.id === r.id ? { ...x, bad: true } : x))); toast.error('This line doesn\u2019t read as a step or an ending — see the format below'); return }
     setRows(rs => rs.map(x => (x.id === r.id ? { ...x, data, bad: false } : x)))
     try { await updateContentItem(r.id, data as unknown as Record<string, unknown>) } catch { toast.error('Failed to save') }
@@ -106,6 +107,7 @@ export function DialoguePathContentEditor({ set, initialItems }: { set: ContentS
               <span className="text-xs font-semibold text-slate-400">
                 {n + 1} · {r.data ? (isEnding(r.data) ? `Ending (${r.data.ending})` : `Step — ${r.data.choices.length} replies`) : 'Not readable'}
                 {r.data?.key ? <span className="ml-1 text-violet-500">#{r.data.key}</span> : null}
+                {r.data && !isEnding(r.data) && (r.data.audio_url || r.data.choices.some(c => c.audio_url)) ? <span className="ml-1" title="Has recordings">🔊</span> : null}
               </span>
               <button type="button" onClick={() => remove(r.id)} aria-label="Delete"
                 className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition-opacity"><Trash2 className="w-4 h-4" /></button>

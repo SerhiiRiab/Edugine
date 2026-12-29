@@ -63,6 +63,7 @@ const INSTRUCTIONS: Record<string, string> = {
   word_formation: 'Утворіть від слова великими літерами потрібну форму й впишіть її.',
   rephrase: 'Допишіть друге речення, щоб воно означало те саме, що перше. Використайте слово великими літерами, не змінюючи його.',
   complete_chat: 'Прочитайте переписку й оберіть найкращу наступну відповідь.',
+  dialogue_path: 'Ви в розмові. Оберіть, що ви відповісте — найприродніше й найввічливіше.',
   label_it: 'Оберіть слово для номера, що блимає на картинці.',
   translate_it: 'Перекладіть англійською: складіть речення з плиток. Деякі плитки зайві.',
   listen_quiz: 'Прослухайте запис і оберіть відповідь.',
@@ -639,6 +640,8 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
       case 'word_formation':
       case 'rephrase':
         return { mechanic: mechanicId, text: skip ? '' : fixed }
+      case 'dialogue_path':
+        return { mechanic: 'dialogue_path', choice: skip ? null : choice }
       case 'complete_chat':
         return item.choices
           ? { mechanic: 'complete_chat', choice: skip ? null : choice }
@@ -723,6 +726,22 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
               <span className="rounded-xl bg-amber-400 px-3 py-1 text-sm font-black tracking-wider text-slate-900">{item.base ?? item.keyword}</span>
             </div>
             <GapSentence sentence={item.sentence ?? ''} value={fixed} onChange={setFixed} onEnter={() => { if (!busy) onSubmit(answer(false)) }} wide={mechanicId === 'rephrase'} />
+          </div>
+        ) : mechanicId === 'dialogue_path' ? (
+          <div className="space-y-4">
+            {item.scene && <p className="text-sm italic text-slate-300 bg-slate-800/60 border border-slate-700 rounded-xl px-3 py-2">{item.scene}</p>}
+            {item.audio_url && <AudioPlayButton url={item.audio_url} lang="uk" autoPlay />}
+            <ChatView chat={item.chat ?? []} reply={{ text: item.choices?.find(c => c.index === choice)?.text ?? '' }} />
+            <div className="grid gap-2">
+              {(item.choices ?? []).map(c => (
+                <button key={c.index} type="button" onClick={() => setChoice(c.index)}
+                  className={`text-left rounded-xl border-2 px-4 py-3 text-base transition-colors ${
+                    choice === c.index ? 'border-violet-400 bg-violet-500/15 text-white' : 'border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200'
+                  }`}>
+                  {c.text}
+                </button>
+              ))}
+            </div>
           </div>
         ) : mechanicId === 'complete_chat' ? (
           <div className="space-y-4">
