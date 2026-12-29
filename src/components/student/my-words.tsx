@@ -1,9 +1,11 @@
 'use client'
 
 import { useMemo, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { SpeakButton } from '@/components/vocab/speak-button'
 import { toast } from 'sonner'
-import { BookOpen, Check, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
+import { BookOpen, Check, Dumbbell, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
+import { wordsUk } from '@/components/student/cabinet-tiles'
 import { addOwnWord, deleteMyWord, setWordKnown } from '@/lib/actions/my-words'
 import { vocabDisplay } from '@/lib/lesson-vocabulary'
 import { Example } from '@/components/play/vocabulary-overlay'
@@ -16,7 +18,7 @@ type Kind = 'all' | 'words' | 'phrases'
  * «Мій словник» (112): the student's own words — progress, filter, search,
  * add a word, mark «Знаю», delete. The page re-renders after each change.
  */
-export function MyWordsManager({ words }: { words: MyWord[] }) {
+export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: number | null }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [kind, setKind] = useState<Kind>('all')
   const phraseCount = words.filter(w => w.phrase).length
@@ -58,6 +60,15 @@ export function MyWordsManager({ words }: { words: MyWord[] }) {
           <div className="flex-1 min-w-[12rem]">
             <h1 className="text-3xl font-extrabold tracking-tight">My Vocabulary</h1>
           </div>
+          {due !== null && learning > 0 && (
+            due > 0 ? (
+              <Link href="/student/words/train" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-violet-700 font-bold shadow-sm hover:bg-violet-50">
+                <Dumbbell className="w-4 h-4" /> Тренувати · {due} {wordsUk(due)}
+              </Link>
+            ) : (
+              <span className="text-sm text-violet-100">На сьогодні все повторено ✓</span>
+            )
+          )}
         </div>
         <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
           <Stat value={words.length} label="усього" />

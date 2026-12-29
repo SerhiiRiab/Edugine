@@ -730,8 +730,26 @@ the trial card (`#trial`) while there is no request.
   Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
 - `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),
   card on `/student`. Loader `lib/my-words.ts`. Next (plan 9a/9b): «Додати в
-  мій словник» on the lesson summary (4a), export for Anki / Quizlet,
-  spaced repetition.
+  мій словник» on the lesson summary (4a), export for Anki / Quizlet.
+
+## Word training (stage 9b, 160)
+- Spaced repetition on `student_words`: `review_step` (0–5), `due_at`,
+  `reviewed_at`, `reviews`, `lapses`. Right answer → next review after 1, 3,
+  7, 14, 30 days; right at the 30-day review → `known`. Wrong → step 0, due
+  tomorrow. New words are due at once; «Ще вчу» again restarts the word today.
+- Logic in `lib/word-training.ts` (pure, tested): `nextReview`, `exerciseFor`,
+  `checkTyped` (case, punctuation, a leading «to»/article ignored; one letter
+  off in 5+ letters = typo, counted right), `chooseOptions`.
+- Exercises by step, from mechanics students know: steps 0–1 **choose** the
+  meaning of 4 (Quiz; needs 3 other meanings), 2–3 **listen** and type
+  (Listen & Type; lesson recording or the browser voice), 4–5 **recall**:
+  see the meaning (+ the example with a blank), type the word (Translate It).
+- `/student/words/train` (`WordTrainer`): 15 due words a session, oldest due
+  first; only the first answer counts (`reviewWord` action, own rows, only
+  when due); a wrong word comes back at the end once for practice; summary
+  with «знову через N днів». «На сьогодні N слів» on the `/student` tile
+  (links to training when N > 0) and a «Тренувати» button on My Vocabulary.
+  Ukrainian UI (student screen).
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,
