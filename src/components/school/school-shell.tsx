@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import {
   BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
-import { EnGlobalMark } from '@/components/brand/englobal-mark'
+import { EnGlobalMark, EnGlobalWordmark } from '@/components/brand/englobal-mark'
 import { MENU_COOKIE } from '@/lib/school/menu'
 import { SignOutButton } from '@/components/student/sign-out-button'
 
@@ -115,7 +115,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <Link href="/school" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-5 py-5 border-b border-white/10">
         <EnGlobalMark tile className="w-9 h-9" />
         <span className="leading-tight">
-          <span className="block font-extrabold tracking-tight">EnGlobal</span>
+          <EnGlobalWordmark tone="light" className="block h-5" />
           <span className="block text-[11px] text-violet-300/80">School cabinet</span>
         </span>
       </Link>

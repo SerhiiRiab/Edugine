@@ -6,7 +6,7 @@ import { getCurrentProfile } from '@/lib/auth/current-profile'
 import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
 import { TestPageBeacon } from '@/components/student/test-page-beacon'
-import { EnGlobalMark } from '@/components/brand/englobal-mark'
+import { EnGlobalMark, EnGlobalWordmark } from '@/components/brand/englobal-mark'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -46,7 +46,7 @@ export default async function PublicTestPage({ params, searchParams }: Props) {
         <div className="text-center mb-8">
           <span className="inline-flex items-center gap-2">
             <EnGlobalMark tile className="w-10 h-10" />
-            <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
+            <EnGlobalWordmark tone="light" className="h-7" />
           </span>
         </div>
 

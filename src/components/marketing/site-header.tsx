@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { JoinLessonLink } from './join-lesson-link'
 import { SIGNUP_CTA } from '@/lib/copy/positioning'
 import { EdugineMark } from '@/components/brand/edugine-mark'
-import { EnGlobalMark } from '@/components/brand/englobal-mark'
+import { EnGlobalMark, EnGlobalWordmark } from '@/components/brand/englobal-mark'
 import { SCHOOL_NAME } from '@/lib/copy/positioning'
 
 export type SiteSection = 'teachers' | 'public-lessons' | 'blog' | 'teaching-lab'
@@ -57,7 +57,9 @@ export function SiteHeader({
           {brand === SCHOOL_NAME
             ? <span className="hidden min-[400px]:inline-flex"><EnGlobalMark tile={dark} className="w-8 h-8" /></span>
             : <EdugineMark tone={dark ? 'light' : 'dark'} className="hidden min-[400px]:block w-7 h-7" />}
-          <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>{brand}</span>
+          {brand === SCHOOL_NAME
+            ? <EnGlobalWordmark tone={dark ? 'light' : 'dark'} className="h-6" />
+            : <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>{brand}</span>}
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">

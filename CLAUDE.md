@@ -418,7 +418,10 @@ student cabinet header and the school cabinet. `EdugineMark`
 (`components/brand/edugine-mark.tsx`, `tone` light / dark) stays on
 platform pages: `/teachers` and other «Edugine» headers, the tutor cabinet,
 `/play`, `/invite`, auth pages, 404, the tutor welcome screen, favicon and
-`apple-touch-icon.png`. The old graduation cap and gradient «E» are gone
+`apple-touch-icon.png`. Next to `EnGlobalMark` the wordmark is
+`EnGlobalWordmark` (`tone` dark / light: grey or white letters, blue «G»;
+`public/englobal-wordmark*.png`, cut from the logo without the «Modern
+training technologies» line). The old graduation cap and gradient «E» are gone
 (`edugine-mark.svg` / `edugine-lockup-dark.svg` unused).
 
 **Student path (plan stage 1, 2026-12-19):** the landing page's student

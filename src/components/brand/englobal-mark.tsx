@@ -20,3 +20,23 @@ export function EnGlobalMark({ className = 'w-8 h-8', tile = false }: {
     </span>
   )
 }
+
+// The «EnGlobal» wordmark from the school logo (grey letters, blue «G»),
+// without the old «Modern training technologies» line. `tone`: 'dark' =
+// grey letters for white / light grey backgrounds, 'light' = white letters
+// for dark or coloured backgrounds. Size it by height (h-6 etc.).
+export function EnGlobalWordmark({ tone = 'dark', className = 'h-6' }: {
+  tone?: 'dark' | 'light'
+  className?: string
+}) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={tone === 'light' ? '/englobal-wordmark-white.png' : '/englobal-wordmark.png'}
+      alt="EnGlobal"
+      width={596}
+      height={119}
+      className={`${className} relative w-auto`}
+    />
+  )
+}
