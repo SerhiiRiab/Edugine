@@ -36,7 +36,7 @@ export function StaffInviteSignIn({ tokenHash, email }: { tokenHash: string; ema
   if (!failed) {
     return (
       <div className="flex flex-col items-center gap-3 py-6 text-slate-600">
-        <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         <p>Signing you in…</p>
       </div>
     )
@@ -49,7 +49,7 @@ export function StaffInviteSignIn({ tokenHash, email }: { tokenHash: string; ema
         This link has expired or was already used. On the sign-in page choose «Send magic link instead»
         {email && <> and enter <span className="font-medium text-slate-700">{email}</span></>}: a sign-in code comes by email.
       </p>
-      <Link href="/login" className="inline-block rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700">
+      <Link href="/login" className="inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
         Go to sign in
       </Link>
     </div>

@@ -1550,6 +1550,12 @@ The platform moves from bright violet to the EnGlobal logo's colours on a
 light grey page, like EnGlobal Academy: calm, corporate, also fine for
 private students. Stages, one PR each: 1 marks and colour tokens → 2 public
 pages → 3 cabinets → 4 live lesson and homework (`/play`).
+- Done: 1 (marks, tokens), 2 (public pages: `/`, `/teachers`, `SiteHeader`
+  light by default, `/start*`, `/test/<slug>`, `/play` join, `/invite`,
+  auth pages, 404 — light grey page, white cards, `bg-brand-600` buttons,
+  `text-ink` headings; closing blocks `bg-ink`). The landing screenshots in
+  `public/landing/` still show the old violet UI: re-render them after
+  stages 3–4.
 - Tokens in `app/globals.css`: `brand-50…950` (logo blue #00A8D0; buttons
   `bg-brand-600` #0089AD so white text reads), `lilac-*` (soft surfaces and
   tags), `sun-*` (the warm accent: «new», progress, the next step), `ink`

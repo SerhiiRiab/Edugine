@@ -19,15 +19,15 @@ export default async function StaffInvitePage({ searchParams }: { searchParams: 
   const email = isEmail(typed) ? typed : ''
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/teachers" className="inline-flex items-center gap-2">
-            <EdugineMark className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-white tracking-tight">Edugine</span>
+            <EdugineMark tone="dark" className="w-9 h-9" />
+            <span className="text-2xl font-extrabold text-ink tracking-tight">Edugine</span>
           </Link>
         </div>
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           <StaffInviteSignIn tokenHash={tokenHash} email={email} />
         </div>
       </div>

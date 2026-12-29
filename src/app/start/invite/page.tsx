@@ -20,14 +20,14 @@ export default async function InviteSignInPage({ searchParams }: { searchParams:
   const email = isEmail(typed) ? typed : ''
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <EnGlobalWordmark tone="light" className="h-8" />
+            <EnGlobalWordmark className="h-8" />
           </Link>
         </div>
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           <InviteSignIn tokenHash={tokenHash} email={email} />
         </div>
       </div>

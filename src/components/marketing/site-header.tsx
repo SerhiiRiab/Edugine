@@ -17,7 +17,8 @@ const NAV: { href: string; label: string; section: SiteSection }[] = [
 /**
  * The one header for every public page (landing, public lessons, lesson
  * pages, blog, Teaching Lab, shared programs): same links, same buttons,
- * same sign-up label. `dark` = on the landing page's violet hero.
+ * same sign-up label. `dark` = on a dark background (light is the default:
+ * the EnGlobal look, white bar on the light grey page).
  */
 export function SiteHeader({
   user,
@@ -39,17 +40,17 @@ export function SiteHeader({
   const navClass = (on: boolean) =>
     dark
       ? `text-sm font-medium transition-colors ${on ? 'text-white' : 'text-white/80 hover:text-white'}`
-      : `text-sm transition-colors ${on ? 'text-violet-600 font-semibold' : 'text-slate-500 hover:text-violet-600 font-medium'}`
+      : `text-sm transition-colors ${on ? 'text-brand-700 font-semibold' : 'text-ink-soft hover:text-brand-700 font-medium'}`
   const primary = dark
-    ? 'bg-white text-violet-700 hover:bg-white/90 shadow-sm'
-    : 'bg-violet-600 hover:bg-violet-700 text-white'
+    ? 'bg-white text-brand-700 hover:bg-white/90 shadow-sm'
+    : 'bg-brand-600 hover:bg-brand-700 text-white'
 
   return (
     <header
       className={
         dark
           ? 'px-3 sm:px-6 py-5'
-          : `bg-white border-b border-slate-100 px-3 sm:px-6 py-3 ${sticky ? 'sticky top-0 z-10' : ''}`
+          : `bg-white border-b border-slate-200/80 px-3 sm:px-6 py-3 ${sticky ? 'sticky top-0 z-10' : ''}`
       }
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
@@ -57,7 +58,7 @@ export function SiteHeader({
           {brand !== SCHOOL_NAME && <EdugineMark tone={dark ? 'light' : 'dark'} className="hidden min-[400px]:block w-7 h-7" />}
           {brand === SCHOOL_NAME
             ? <EnGlobalWordmark tone={dark ? 'light' : 'dark'} className="h-6" />
-            : <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-slate-800'}`}>{brand}</span>}
+            : <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-ink'}`}>{brand}</span>}
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
@@ -82,7 +83,7 @@ export function SiteHeader({
               <Link
                 href="/login"
                 className={`px-1.5 sm:px-4 py-2 font-medium transition-colors text-sm whitespace-nowrap ${
-                  dark ? 'text-white/90 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}
+                  dark ? 'text-white/90 hover:text-white' : 'text-ink-soft hover:text-ink'}`}
               >
                 Sign in
               </Link>

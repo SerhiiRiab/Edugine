@@ -18,14 +18,14 @@ export default async function StudentLoginPage({ searchParams }: { searchParams:
   const typed = (Array.isArray(raw) ? raw[0] : raw ?? '').trim().toLowerCase()
   const invitedEmail = isEmail(typed) ? typed : ''
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <EnGlobalWordmark tone="light" className="h-8" />
+            <EnGlobalWordmark className="h-8" />
           </Link>
         </div>
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           {invitedEmail ? (
             <>
               <h1 className="text-2xl font-bold text-slate-800 mb-1">Вхід у кабінет</h1>
@@ -40,9 +40,9 @@ export default async function StudentLoginPage({ searchParams }: { searchParams:
           <StudentLoginForm defaultEmail={invitedEmail} />
         </div>
         {!invitedEmail && (
-          <p className="text-center text-sm text-violet-100 mt-6">
+          <p className="text-center text-sm text-ink-soft mt-6">
             Ще не проходили тест?{' '}
-            <Link href="/start" className="font-semibold text-white hover:underline">Почати</Link>
+            <Link href="/start" className="font-semibold text-brand-700 hover:underline">Почати</Link>
           </p>
         )}
       </div>

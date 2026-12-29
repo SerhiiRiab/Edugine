@@ -76,15 +76,15 @@ export default function SignupPage() {
 
   if (confirmed) {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
           <div className="text-center mb-8">
-            <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-white tracking-tight"><EdugineMark className="w-11 h-11" />Edugine</h1>
-            <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
+            <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-ink tracking-tight"><EdugineMark tone="dark" className="w-11 h-11" />Edugine</h1>
+            <p className="text-ink-soft mt-1 text-sm">Live interactive English lessons</p>
           </div>
-          <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
-            <div className="w-14 h-14 rounded-2xl bg-violet-100 flex items-center justify-center mx-auto mb-4">
-              <Mail className="w-7 h-7 text-violet-600" />
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
+            <div className="w-14 h-14 rounded-2xl bg-brand-50 flex items-center justify-center mx-auto mb-4">
+              <Mail className="w-7 h-7 text-brand-600" />
             </div>
             <h2 className="text-2xl font-bold text-slate-800 mb-2">Check your email</h2>
             <p className="text-slate-500 text-sm leading-relaxed">
@@ -94,7 +94,7 @@ export default function SignupPage() {
               Already confirmed?{' '}
               <Link
                 href={redirectAfterConfirm ? `/login?redirect=${encodeURIComponent(redirectAfterConfirm)}` : '/login'}
-                className="text-violet-600 hover:text-violet-800 font-semibold transition-colors"
+                className="text-brand-600 hover:text-brand-800 font-semibold transition-colors"
               >
                 Sign in →
               </Link>
@@ -106,17 +106,17 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-white tracking-tight"><EdugineMark className="w-11 h-11" />Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
+          <h1 className="inline-flex items-center gap-3 text-4xl font-extrabold text-ink tracking-tight"><EdugineMark tone="dark" className="w-11 h-11" />Edugine</h1>
+          <p className="text-ink-soft mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           <h2 className="text-2xl font-bold text-slate-800 mb-1">Create your account</h2>
           <p className="text-slate-500 text-sm mb-6">Start teaching with Edugine</p>
 
@@ -132,7 +132,7 @@ export default function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="teacher@school.com"
                 required
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
               />
             </div>
 
@@ -149,7 +149,7 @@ export default function SignupPage() {
                   placeholder="••••••••"
                   required
                   minLength={8}
-                  className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                  className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 />
                 <button
                   type="button"
@@ -191,7 +191,7 @@ export default function SignupPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                  className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 />
                 <button
                   type="button"
@@ -213,7 +213,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -226,7 +226,7 @@ export default function SignupPage() {
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Already have an account?{' '}
-            <Link href="/login" className="text-violet-600 hover:text-violet-800 font-semibold transition-colors">
+            <Link href="/login" className="text-brand-600 hover:text-brand-800 font-semibold transition-colors">
               Sign in →
             </Link>
           </p>

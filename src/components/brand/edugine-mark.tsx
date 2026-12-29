@@ -1,7 +1,7 @@
 // The Edugine mark (owner's pick, 2026-12-19): a hexagon of linked nodes —
 // knowledge that connects — with the top-right node yellow, the map's
 // «Ростете» colour (your next step). `tone`: 'light' = white nodes for
-// violet / dark backgrounds, 'dark' = violet nodes for white backgrounds.
+// dark backgrounds, 'dark' = ink nodes for white / light grey backgrounds.
 // Same drawing as public/edugine-network.svg (link previews, favicon).
 
 const HEX: Array<[number, number]> = [
@@ -13,7 +13,7 @@ export function EdugineMark({ tone = 'light', className = 'w-6 h-6' }: {
   tone?: 'light' | 'dark'
   className?: string
 }) {
-  const c = tone === 'light' ? '#ffffff' : '#7c3aed'
+  const c = tone === 'light' ? '#ffffff' : '#3e454a'
   const line = { stroke: c, strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, opacity: 0.6 }
   return (
     <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden>

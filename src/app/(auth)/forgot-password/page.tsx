@@ -32,34 +32,34 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
 
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur rounded-2xl mb-4">
-            <EdugineMark className="w-10 h-10" />
+            <EdugineMark tone="dark" className="w-10 h-10" />
           </div>
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">Edugine</h1>
-          <p className="text-violet-200 mt-1 text-sm">Live interactive English lessons</p>
+          <h1 className="text-4xl font-extrabold text-ink tracking-tight">Edugine</h1>
+          <p className="text-ink-soft mt-1 text-sm">Live interactive English lessons</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/30 p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">
           {sent ? (
             <div className="text-center py-4">
               <div className="text-6xl mb-4">📬</div>
               <h2 className="text-2xl font-bold text-slate-800 mb-2">Check your inbox!</h2>
               <p className="text-slate-500">
                 We sent a reset link to{' '}
-                <span className="font-semibold text-violet-600">{email}</span>
+                <span className="font-semibold text-brand-600">{email}</span>
               </p>
               <p className="text-slate-400 text-sm mt-3">
                 Click the link in the email to set a new password
               </p>
               <Link
                 href="/login"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm text-violet-500 hover:text-violet-700 transition-colors"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" /> Back to sign in
               </Link>
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="teacher@school.com"
                     required
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                   />
                 </div>
 
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 px-6 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-3 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -108,7 +108,7 @@ export default function ForgotPasswordPage() {
               <div className="text-center mt-5">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 text-sm text-violet-500 hover:text-violet-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back to sign in
                 </Link>

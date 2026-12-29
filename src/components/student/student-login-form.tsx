@@ -8,9 +8,9 @@ import { EmailCodeStep } from '@/components/student/email-code-step'
 import { readLoginMethod, rememberLoginMethod } from '@/lib/auth/login-method'
 
 const inputClass =
-  'w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition'
+  'w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition'
 const buttonClass =
-  'w-full py-3.5 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors'
+  'w-full py-3.5 px-6 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold rounded-xl transition-colors'
 
 /**
  * Coming back to the map: a one-time code by email (default, works for
@@ -95,7 +95,7 @@ export function StudentLoginForm({ defaultEmail = '' }: { defaultEmail?: string 
             key={m}
             type="button"
             onClick={() => switchTo(m)}
-            className={`py-2 rounded-lg transition-colors ${mode === m ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            className={`py-2 rounded-lg transition-colors ${mode === m ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
           >
             {m === 'code' ? 'Код на email' : 'Пароль'}
           </button>
