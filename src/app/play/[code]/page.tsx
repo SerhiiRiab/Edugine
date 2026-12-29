@@ -19,6 +19,7 @@ import { toSelfTestActivity, type SelfTestActivity } from '@/lib/self-test/safe-
 import { readRetake, retakePositions } from '@/lib/homework/attempts'
 import { matchToken } from '@/lib/self-test/match-token'
 import { isInvitedToSession } from '@/lib/session-invites/server'
+import { readActivityVideo } from '@/lib/mechanics/activity-video'
 
 interface Props {
   params: Promise<{ code: string }>
@@ -103,6 +104,7 @@ export default async function PlayPage({ params }: Props) {
         mode: act.mode as 'individual' | 'shared' | 'vote',
         content_set_title: act.content_sets?.title ?? '(deleted)',
         sceneImageUrl: act.content_sets?.scene_image_url ?? undefined,
+        videoUrl: readActivityVideo(act.config, act.mechanic_id),
         // content_sets label → legacy activity config label → default (in PlayerView)
         rightLabel: pickSwipeLabel(act.content_sets?.swipe_right_label, act.config?.rightLabel),
         leftLabel: pickSwipeLabel(act.content_sets?.swipe_left_label, act.config?.leftLabel),
@@ -389,14 +391,14 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
   const [{ data: lessonData }, { data: answered }] = await Promise.all([
     admin
       .from('lessons')
-      .select('id, title, lesson_activities(mechanic_id, position, content_sets(title, content_items(id, position, data)))')
+      .select('id, title, lesson_activities(mechanic_id, position, config, content_sets(title, content_items(id, position, data)))')
       .eq('id', session.lesson_id)
       .single(),
     admin.from('item_responses').select('item_id').eq('session_id', session.id),
   ])
   if (!lessonData) redirect('/student')
 
-  type Act = { mechanic_id: string; position: number; content_sets: { title: string | null; content_items: RawItem[] } | null }
+  type Act = { mechanic_id: string; position: number; config: Record<string, unknown> | null; content_sets: { title: string | null; content_items: RawItem[] } | null }
   const acts = ((lessonData.lesson_activities ?? []) as unknown as Act[]).sort((a, b) => a.position - b.position)
   const built: SelfTestActivity[] = acts.map(act => toSelfTestActivity(
     act.mechanic_id,
@@ -417,6 +419,7 @@ async function SelfTestPage({ session }: { session: SelfSession }) {
       homeworkId={homeworkId ?? undefined}
       activityTitles={homeworkId ? activityTitles : undefined}
       attempt={attempt}
+      activityVideos={acts.map(a => readActivityVideo(a.config, a.mechanic_id) ?? null)}
     />
   )
 }

@@ -1249,6 +1249,19 @@ the trial card (`#trial`) while there is no request.
   looks back to `clip_start`, tests use `clipStarts`). Editor
   `ImageUploadField`; API `PUT …/image` with `item` (`ITEM_IMAGE_MECHANICS`).
 
+## «Watch again» for videos (owner, 2026-12-29)
+- An exercise made from a video carries it in `lesson_activities.config.videoUrl`
+  (no migration; `lib/mechanics/activity-video.ts`, tested: YouTube only, never
+  on Reading / Video or the board). `WatchAgain` (`components/play/watch-again.tsx`,
+  folded, loads the video when opened) shows above the task in `PlayerView`, the
+  homework `SelfTestPlayer` («Переглянути відео ще раз», `activityVideos`) and the
+  host page. Set in the activity's Settings («Video to watch again») or
+  `PUT /api/lessons/<id>/activity-video`; the export shows `video_url`.
+- Reading / Video: once the discussion or the True / False cards start, the
+  student's screen gets «Watch again» for its own video.
+- Writing lessons from Academy videos: the exercise after a video keeps the
+  video's exact text and keys, and carries the video.
+
 ## Odd One Out, Word Formation, Rephrase (154, owner 2026-12-26)
 - In place of the plan's 12д games (owner agreed: Hangman / Memory /
   Spell It add little, Crossword is costly; these train what the map

@@ -9,6 +9,8 @@ import { MECHANICS } from '@/lib/mechanics/registry'
 import { loadMapCodeOptions } from '@/lib/map/lesson-codes-server'
 import { loadSetMapCodes, saveSetMapCodes } from '@/lib/map/activity-codes-server'
 import { canCarryMapCode, checkActivityMapCode } from '@/lib/map/practice'
+import { checkActivityVideo, readActivityVideo } from '@/lib/mechanics/activity-video'
+import { mergeActivityConfig } from '@/lib/activity-config'
 import { NO_MAP_CODES_WARNING } from '@/lib/map/coverage'
 import { canManageApiKeys, canManageMapCodes, canUseTutorCabinet, toRole, type Role } from '@/lib/auth/roles'
 import { trackEvent } from '@/lib/analytics/track'
@@ -160,6 +162,7 @@ interface ActivityRow {
   mechanic_id: string
   mode: string
   position: number
+  config?: Record<string, unknown> | null
   content_sets: { title: string; scene_image_url: string | null; content_items: StoredItem[] } | null
 }
 
@@ -167,7 +170,7 @@ interface ActivityRow {
 export async function exportLesson(owner: Owner, lessonId: string) {
   const { data: lesson } = await createAdminClient()
     .from('lessons')
-    .select('id, owner_id, title, description, language, level, map_codes, self_serve, cover_image_url, lesson_activities(content_set_id, mechanic_id, mode, position, content_sets(title, scene_image_url, content_items(data, position, item_code, cluster_code)))')
+    .select('id, owner_id, title, description, language, level, map_codes, self_serve, cover_image_url, lesson_activities(content_set_id, mechanic_id, mode, position, config, content_sets(title, scene_image_url, content_items(data, position, item_code, cluster_code)))')
     .eq('id', lessonId)
     .maybeSingle()
   if (!lesson || lesson.owner_id !== owner.id) return notFound
@@ -205,6 +208,8 @@ export async function exportLesson(owner: Owner, lessonId: string) {
       // Read-only (PUT ignores it): set in the editor, simulations only.
       ...(SCENE_IMAGE_MECHANICS.has(a.mechanic_id) ? { scene_image_url: a.content_sets?.scene_image_url ?? null } : {}),
       ...(setCodes && canCarryMapCode(a.mechanic_id) ? { map_code: setCodes[a.content_set_id] ?? null } : {}),
+      // «Watch again» (read-only here; PUT /api/lessons/<id>/activity-video sets it).
+      ...(readActivityVideo(a.config, a.mechanic_id) ? { video_url: readActivityVideo(a.config, a.mechanic_id) } : {}),
       ...(a.mechanic_id === 'lesson_board' ? {} : { items: items.map(exportItem) }),
     }
   })
@@ -799,4 +804,55 @@ async function setItemImage(
   const { error } = await admin.from('content_items').update({ data: { ...target.data, image_url: url } }).eq('id', target.id)
   if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: 'The image was uploaded but could not be saved.' }] } }
   return { status: 200 as const, body: { ok: true as const, url, ...summary } }
+}
+
+/**
+ * PUT /api/lessons/<id>/activity-video — «Watch again» videos of a lesson's
+ * activities (`lesson_activities.config.videoUrl`, owner 2026-12-29). Body
+ * `{ "videos": { "<activity id>": "https://youtu.be/…" | null } }`; own
+ * lessons, not student tests; all or nothing; "dry_run" writes nothing.
+ */
+export async function updateActivityVideos(owner: Owner, lessonId: string, body: unknown, dryRun: boolean) {
+  const admin = createAdminClient()
+  const { data: lesson } = await admin
+    .from('lessons')
+    .select('id, owner_id, self_serve, lesson_activities(id, content_set_id, mechanic_id, position, config)')
+    .eq('id', lessonId)
+    .maybeSingle()
+  if (!lesson || lesson.owner_id !== owner.id) return notFound
+  if (lesson.self_serve) {
+    return { status: 409 as const, body: { ok: false as const, errors: [{ message: 'Student tests can’t be edited here.' }] } }
+  }
+  const raw = (body as { videos?: unknown } | null)?.videos
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { status: 400 as const, body: { ok: false as const, errors: [{ message: '"videos" must be an object: { "<activity id>": "https://youtu.be/…" or null }.' }] } }
+  }
+  type Act = { id: string; content_set_id: string; mechanic_id: string; position: number; config: Record<string, unknown> | null }
+  const acts = ((lesson.lesson_activities ?? []) as unknown as Act[]).sort((a, b) => a.position - b.position)
+  const errors: ImportError[] = []
+  const changes: { act: Act; videoUrl: string | null }[] = []
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const act = acts.find(a => a.content_set_id === id)
+    if (!act) { errors.push({ message: `${id} is not an activity of this lesson.` }); continue }
+    const checked = checkActivityVideo(value, act.mechanic_id)
+    if ('error' in checked) errors.push({ activity: acts.indexOf(act) + 1, message: checked.error })
+    else changes.push({ act, videoUrl: checked.videoUrl })
+  }
+  if (errors.length) return { status: 400 as const, body: { ok: false as const, errors } }
+  if (!dryRun) {
+    for (const { act, videoUrl } of changes) {
+      const { error } = await admin.from('lesson_activities')
+        .update({ config: mergeActivityConfig(act.config, { videoUrl }) })
+        .eq('id', act.id)
+      if (error) return { status: 500 as const, body: { ok: false as const, errors: [{ message: error.message }] } }
+    }
+  }
+  return {
+    status: 200 as const,
+    body: {
+      ok: true as const,
+      dry_run: dryRun,
+      videos: Object.fromEntries(changes.map(c => [c.act.content_set_id, c.videoUrl])),
+    },
+  }
 }

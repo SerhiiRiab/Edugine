@@ -28,6 +28,7 @@ import { SwipeBattlePlayerPanel } from '@/lib/mechanics/swipe-battle/PlayerCompo
 import type { SwipeBattleResult } from '@/lib/mechanics/swipe-battle/PlayerComponent'
 import { DEFAULT_RIGHT_LABEL, DEFAULT_LEFT_LABEL } from '@/lib/mechanics/swipe-battle/types'
 import { SceneImage, LessonCoverBanner } from '@/components/lessons/lesson-image'
+import { WatchAgain } from '@/components/play/watch-again'
 import { isLessonImageUrl, isSceneImageVisible } from '@/lib/lesson-images'
 import type { TalkTimeState } from '@/lib/mechanics/talk-time/types'
 import { TalkTimePlayerPanel } from '@/lib/mechanics/talk-time/PlayerComponent'
@@ -235,6 +236,8 @@ interface LessonActivity {
   rightLabel?: string
   leftLabel?: string
   sceneImageUrl?: string
+  /** «Watch again» video (`config.videoUrl`, activity-video.ts) */
+  videoUrl?: string
   items: CardItem[]
 }
 
@@ -1473,6 +1476,8 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           {isSceneImageVisible(currentMechanicId, 'student', sceneState) && (
             <SceneImage src={currentActivity?.sceneImageUrl} className="px-4 pt-4" />
           )}
+          {/* «Watch again» — the video this exercise is made from */}
+          <WatchAgain key={currentActivityIndex} url={currentActivity?.videoUrl} className="px-4 pt-3" />
           {/* Story Builder */}
           {currentMechanicId === 'story_builder' && participantId && (
             storyState
