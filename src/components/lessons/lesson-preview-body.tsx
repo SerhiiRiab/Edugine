@@ -360,6 +360,24 @@ export function LessonPreviewBody({
   )
 }
 
+function VocabRows({ list }: { list: VocabEntry[] }) {
+  if (list.length === 0) return null
+  return (
+    <ul className="mt-3 divide-y divide-slate-100">
+      {list.map((e, i) => (
+        <li key={i} className="py-2 grid sm:grid-cols-[minmax(7rem,11rem)_1fr] gap-x-4 text-sm">
+          <span className="font-semibold text-violet-700 break-words">{e.word}</span>
+          <span className="text-slate-600">
+            {e.meaning}
+            {e.translations?.[VOCAB_UI_LANG] && <span className="text-slate-400"> · {e.translations[VOCAB_UI_LANG]}</span>}
+            {e.example && <span className="block italic text-slate-400">{e.example}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** The lesson's key words (111): word, English meaning, Ukrainian, example. */
 function LessonVocabularyList({ entries }: { entries: VocabEntry[] }) {
   if (entries.length === 0) return null
@@ -369,21 +387,13 @@ function LessonVocabularyList({ entries }: { entries: VocabEntry[] }) {
         <BookOpen className="w-4 h-4 text-violet-500" />
         Vocabulary <span className="text-slate-400 font-normal">({entries.length})</span>
       </h2>
-      <ul className="mt-3 divide-y divide-slate-100">
-        {[...entries.filter(e => !isPhrase(e)), ...entries.filter(isPhrase)].map((e, i) => (
-          <li key={i} className="py-2 grid sm:grid-cols-[minmax(7rem,11rem)_1fr] gap-x-4 text-sm">
-            <span className="font-semibold text-violet-700 break-words">
-              {e.word}
-              {isPhrase(e) && <span className="ml-1.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-amber-600">phrase</span>}
-            </span>
-            <span className="text-slate-600">
-              {e.meaning}
-              {e.translations?.[VOCAB_UI_LANG] && <span className="text-slate-400"> · {e.translations[VOCAB_UI_LANG]}</span>}
-              {e.example && <span className="block italic text-slate-400">{e.example}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <VocabRows list={entries.filter(e => !isPhrase(e))} />
+      {entries.some(isPhrase) && (
+        <>
+          <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Useful phrases</h3>
+          <VocabRows list={entries.filter(isPhrase)} />
+        </>
+      )}
     </section>
   )
 }
