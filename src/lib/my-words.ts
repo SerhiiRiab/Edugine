@@ -17,6 +17,9 @@ export interface MyWord {
   audioUrl?: string
   /** A useful phrase (155: student_words.kind, else the lesson's entry). */
   phrase?: boolean
+  /** Training (160): reviews in a row done right (0–5) and the next review; absent before 160. */
+  step?: number
+  dueAt?: string | null
 }
 
 /** Words still being learned first, then known ones; newest first in each. [] before 112. */
@@ -29,7 +32,8 @@ export async function loadMyWords(studentId: string): Promise<MyWord[]> {
     .order('created_at', { ascending: false })
     .limit(2000)
   const base = 'id, word, meaning, example, translations, known, created_at, lesson_id'
-  let res = await read(`${base}, kind`)
+  let res = await read(`${base}, kind, review_step, due_at`)
+  if (res.error) res = await read(`${base}, kind`) // before 160
   if (res.error) res = await read(base) // before 155
   const { data, error } = res as unknown as { data: Record<string, unknown>[] | null; error: unknown }
   if (error) return []
@@ -43,6 +47,7 @@ export async function loadMyWords(studentId: string): Promise<MyWord[]> {
     createdAt: r.created_at as string,
     lessonId: (r.lesson_id as string | null) ?? null,
     kind: (r.kind as string | null | undefined) ?? null,
+    ...(r.review_step !== undefined ? { step: Number(r.review_step) || 0, dueAt: (r.due_at as string | null) ?? null } : {}),
   }))
   const { audio, phrases } = await lessonWordInfo([...new Set(rows.map(r => r.lessonId).filter((x): x is string => !!x))])
   const withAudio = rows.map(({ lessonId, kind, ...r }): MyWord => {
