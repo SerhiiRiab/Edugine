@@ -1,0 +1,22 @@
+// The EnGlobal school mark (the school's own logo, from the owner, 2026-12-29):
+// overlapping lilac / teal / blue shapes with a white «EG». It goes on the
+// pages students see (home, /start, the test, the student cabinet, the school
+// cabinet). Platform pages (/teachers, the tutor cabinet, the live player)
+// keep the Edugine mark: Edugine is the platform, EnGlobal is the school.
+//
+// The shapes are see-through, so on a dark or coloured background pass
+// `tile` to set the mark on a small white tile; on white or light grey use it bare.
+
+export function EnGlobalMark({ className = 'w-8 h-8', tile = false }: {
+  className?: string
+  tile?: boolean
+}) {
+  // eslint-disable-next-line @next/next/no-img-element
+  const img = <img src="/englobal-mark.png" alt="" aria-hidden className={tile ? "w-[88%] h-[88%] object-contain" : `${className} object-contain`} />
+  if (!tile) return img
+  return (
+    <span className={`${className} relative inline-flex shrink-0 items-center justify-center rounded-xl bg-white shadow-sm`} aria-hidden>
+      {img}
+    </span>
+  )
+}

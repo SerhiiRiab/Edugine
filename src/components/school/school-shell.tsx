@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import {
   BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalMark } from '@/components/brand/englobal-mark'
 import { MENU_COOKIE } from '@/lib/school/menu'
 import { SignOutButton } from '@/components/student/sign-out-button'
 
@@ -113,7 +113,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   const nav = (
     <div className="flex h-full flex-col">
       <Link href="/school" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-5 py-5 border-b border-white/10">
-        <EdugineMark tone="light" className="w-8 h-8" />
+        <EnGlobalMark tile className="w-9 h-9" />
         <span className="leading-tight">
           <span className="block font-extrabold tracking-tight">EnGlobal</span>
           <span className="block text-[11px] text-violet-300/80">School cabinet</span>
@@ -172,7 +172,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-gradient-to-b from-violet-950 via-violet-950 to-indigo-950 text-white md:block">{nav}</aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur md:hidden">
         <Link href="/school" className="inline-flex items-center gap-2 text-violet-700">
-          <EdugineMark tone="dark" className="w-7 h-7" /><span className="font-extrabold tracking-tight">School</span>
+          <EnGlobalMark className="w-7 h-7" /><span className="font-extrabold tracking-tight">School</span>
         </Link>
         <button type="button" onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Menu className="w-5 h-5" /></button>
       </header>

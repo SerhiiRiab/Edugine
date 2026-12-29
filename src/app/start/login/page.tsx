@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { StudentLoginForm } from '@/components/student/student-login-form'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalMark } from '@/components/brand/englobal-mark'
 import { isEmail } from '@/lib/school/add-student-core'
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default async function StudentLoginPage({ searchParams }: { searchParams:
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <EdugineMark className="w-9 h-9" />
+            <EnGlobalMark tile className="w-10 h-10" />
             <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
           </Link>
         </div>

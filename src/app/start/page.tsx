@@ -6,7 +6,7 @@ import { homePathForRole } from '@/lib/auth/roles'
 import { StudentStartForm } from '@/components/student/student-start-form'
 import { TestPageBeacon } from '@/components/student/test-page-beacon'
 import { loadMainTestSlug, startNextPath } from '@/lib/student/main-test'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalMark } from '@/components/brand/englobal-mark'
 
 export const metadata: Metadata = {
   title: 'My English Map — EnGlobal',
@@ -32,7 +32,7 @@ export default async function StartPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <EdugineMark className="w-9 h-9" />
+            <EnGlobalMark tile className="w-10 h-10" />
             <span className="text-2xl font-extrabold text-white tracking-tight">EnGlobal</span>
           </Link>
         </div>
