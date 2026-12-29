@@ -724,8 +724,8 @@ the trial card (`#trial`) while there is no request.
   `setWordAudio`) else the browser's English voice (speechSynthesis, en-GB
   first). Saving words keeps recordings (`keepWordAudio`). My Vocabulary
   takes the recording from the word's lesson (`student_words.lesson_id`,
-  service role read of those lessons' vocabulary). Voice words with
-  ElevenLabs only after the move to a paid plan (Free = no commercial use).
+  service role read of those lessons' vocabulary). Words can be voiced
+  with ElevenLabs (paid plan since 2026-12-29).
   `/student/words`: gradient header with totals and a «Вивчено» bar, tabs
   Усі / Вчу / Знаю, search, «Додати слово» form, word cards.
 - `/student/words` («Мій словник»: add form, «Вчу / Знаю», learning first),
@@ -1119,9 +1119,27 @@ the trial card (`#trial`) while there is no request.
   `XrExE9yKIg1WjnnlVkGX` (f), Chris `iP95p4xoKVk53GoZ742B`, Eric
   `cjVigY5qzO86Huf0OWal`, Will `bIHbv24MWmeRgasZH58o` (m), River
   `SAz9YHcvj6GT2YYXdXww` (neutral); Australian — Charlie
-  `IKne3meq5aSn9XLyUdCD` (m). The account is on the Free plan (owner,
-  2026-12-25: no commercial use yet; they move to Starter when it starts):
-  voice freely with these 13; library voices need a paid plan.
+  `IKne3meq5aSn9XLyUdCD` (m). **Paid plan since 2026-12-29** (owner: «підписка
+  дозволяє»): every voice on the account may be used — also American Roger
+  `CwhRBWXzGAHq8TQ4Fs17`, Brian `nPczCjzI2devNBz1zQrb`, Adam
+  `pNInz6obpgDQGcFmaJgB` (firm, announcements), Bill `pqHfZKP75CvOlQylNhV4`
+  (old), Liam `TX3LPaxmHKxFdv7VOQHJ`, Callum `N2lVS1w4EtoT3dr4eOWO` (m),
+  Laura `FGY2WhTYpPnrIDTdsKH5`, Hope `tnSpp4vdxKPjI9w0GnoV` (f); British
+  Alexander Kensington `mZ8K1MPRiT5wDQaasg3i` (m); and two library voices
+  added on the owner's word: **Ranbir** `2iAXJEMO2o0PqUHzvZwQ` (Indian, m) and
+  **Louisamay** `t6WJWTYTryhcQnrBHdCr` (Irish, f). Concurrency 2.
+  **Other accents** (owner agreed, 2026-12-29): only where the situation
+  calls for them — Indian for work calls, colleagues in another office, IT
+  support, business courses; Irish for travel (B&B host, guide, locals).
+  A2: none (British / American, Australian Charlie at most). B1: now and
+  then, a secondary character whose lines don't carry most answers. B2 and
+  business courses: more often. At most one such voice per recording. Add
+  a library voice only on the owner's word.
+  **Listening in A2 / B1 lessons** (owner, 2026-12-29: «не в кожному
+  уроці»): one listening activity where listening is natural for the topic
+  (a call, voice message, announcement, interview, podcast), not where a
+  Dialogue Path or Case Study already covers the situation or the lesson is
+  a debate. Done: 19 A2 + 19 B1 lessons.
   `voice_settings.speed` 1.1 for «a bit fast». Then `audio` base64 (dry run first, re-read after). The
   owner checks by ear: this session can't open the bucket. First lesson
   voiced: «Shopping for Clothes» activity 6 (Lily, George). The Drive route (owner records,
