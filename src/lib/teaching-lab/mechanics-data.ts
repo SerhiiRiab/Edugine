@@ -513,6 +513,25 @@ export const TEACHING_LAB_MECHANICS: TeachingLabMechanic[] = [
     bulkFormat: ['One statement per line (not a question — a statement to agree or disagree with)'],
   },
   {
+    slug: 'case-study',
+    name: 'Case Study',
+    description: 'A real work situation the class solves step by step: understand the problem, weigh the options, decide and present — with useful phrases for every stage.',
+    category: 'speaking',
+    emoji: '💼',
+    howItWorks: [
+      'Everyone reads the case: the situation, key facts and their role',
+      'The teacher opens the stages one at a time; each has a task and useful phrases',
+      'Students note their ideas for each stage, then discuss them aloud',
+      'The teacher sees every note and can show one to the class',
+    ],
+    bestFor: ['Business English', 'Problem solving', 'Meetings and decisions', 'B2–C1 discussion'],
+    example: 'The Late Launch: the app is three weeks behind — launch with bugs, delay, or launch part of it?',
+    bulkFormat: [
+      'First line: case: Title | the situation | fact: … | role: You are …',
+      'Then one line per stage (2–6): Title | the task | phrases: a; b; c | tip: for the teacher',
+    ],
+  },
+  {
     slug: 'speed-debate',
     name: 'Speed Debate',
     description: 'Faster version of Debate Roulette. Quick-fire statements, short responses, high energy.',

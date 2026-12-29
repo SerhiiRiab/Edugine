@@ -49,6 +49,7 @@ const MECHANIC_OPTIONS: { id: string; label: string }[] = [
   { id: 'elevator_pitch',     label: 'Elevator Pitch' },
   { id: 'jigsaw_reading',     label: 'Jigsaw Reading' },
   { id: 'predict_verify',     label: 'Predict & Verify' },
+  { id: 'case_study',         label: 'Case Study' },
   { id: 'lesson_board',       label: 'Lesson Board' },
 ]
 

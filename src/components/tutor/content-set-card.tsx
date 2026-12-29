@@ -7,7 +7,7 @@ import {
   MoreHorizontal, Edit2, Copy, Trash2, BookOpen, Clock, Target, Zap, PenLine, Mic, Mic2, MessageCircle, Theater,
   Clapperboard, CheckSquare, ListChecks, PencilRuler, Library, ToggleLeft, Gamepad2, Sparkles, Ban, ArrowUpRight, Puzzle, Search, Presentation,
   FolderKanban, ListOrdered, Layers,
-  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2,
+  Blocks, MousePointerClick, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2, Briefcase
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -210,6 +210,11 @@ const MECHANIC_META: Record<string, { label: string; Icon: React.ComponentType<{
     label: 'Predict & Verify',
     Icon: Search,
     classes: 'bg-teal-100 text-teal-700 border-teal-200',
+  },
+  case_study: {
+    label: 'Case Study',
+    Icon: Briefcase,
+    classes: 'bg-amber-100 text-amber-800 border-amber-200',
   },
   lesson_board: {
     label: 'Lesson Board',

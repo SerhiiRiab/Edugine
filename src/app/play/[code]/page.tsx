@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { readChat } from '@/lib/mechanics/complete-chat/core'
 import { dialogueOf } from '@/lib/mechanics/dialogue-path/core'
+import { casePartOf } from '@/lib/mechanics/case-study/core'
 import { labelPoint } from '@/lib/mechanics/label-it/core'
 import { sourceText } from '@/lib/mechanics/translate-it/core'
 import { createClient } from '@/lib/supabase/server'
@@ -134,6 +135,7 @@ export default async function PlayPage({ params }: Props) {
             label_point: labelPoint(i.data),
             chat: Array.isArray(i.data.chat) ? readChat(i.data.chat) : undefined,
             dialogue: dialogueOf(i.data),
+            case_part: casePartOf(i.data, true),
             answer: typeof i.data.answer === 'string' ? i.data.answer : undefined,
             base: typeof i.data.base === 'string' ? i.data.base : undefined,
             original: typeof i.data.original === 'string' ? i.data.original : undefined,
@@ -214,6 +216,7 @@ export default async function PlayPage({ params }: Props) {
       label_point: labelPoint(d),
       chat: Array.isArray(d.chat) ? readChat(d.chat) : undefined,
       dialogue: dialogueOf(d),
+      case_part: casePartOf(d, true),
       answer: typeof d.answer === 'string' ? d.answer : undefined,
       base: typeof d.base === 'string' ? d.base : undefined,
       original: typeof d.original === 'string' ? d.original : undefined,

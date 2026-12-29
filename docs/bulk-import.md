@@ -126,6 +126,22 @@ end ok | Checked in | You get the key, nothing more.
 закінчились, фінал вибирає настрій (найкраща +20, нормальна +5, погана −20,
 старт 50: ≥ 70 — good, ≥ 40 — ok). Переходи — лише вперед. Роздільник — Pipe.
 
+## Case Study
+
+```
+case: The Late Launch | Brightway promised its biggest client a new app by 1 June. Testing shows serious bugs and the team is three weeks behind. | fact: Contract: €120,000 | fact: Penalty: €2,000 a week | role: You are the project team.
+Understand the problem | What exactly went wrong? List two or three causes. | phrases: The main issue is…; It seems that… | tip: Push for causes, not blame.
+Weigh the options | Compare: launch with bugs, delay, or launch part of the app. | phrases: On the one hand…; The risk is…
+Decide | Choose one option and give two reasons. | phrases: We recommend…; The main reason is…
+```
+
+Перший рядок — кейс (один, першим): `case: Назва` | ситуація | `fact:` —
+факти й цифри (скільки завгодно, до 8) | `role:` — хто учні в кейсі
+(необов'язково). Далі один рядок — один етап (2–6, у тому порядку, як
+відкриватиме викладач): назва | завдання | `phrases:` корисні фрази через `;` |
+`tip:` — підказка лише для викладача (учні її не бачать). Без балів.
+Роздільник — Pipe.
+
 ## Complete the Chat
 
 ```

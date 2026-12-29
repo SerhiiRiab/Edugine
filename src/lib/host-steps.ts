@@ -153,6 +153,19 @@ export const HOST_STEPS: Record<string, Steps> = {
       next: '"Reveal Answer", then "Next card" ("Comprehension check done!" at the end). Then "Next activity →".',
     },
   },
+  case_study: {
+    read: {
+      title: 'Read the case',
+      now: 'Students read the situation and the facts; stage 1 is open with its task.',
+      next: 'When they have read it and noted ideas for stage 1, discuss it aloud, then press "Open next stage →".',
+    },
+    stage: {
+      title: 'Next stage',
+      now: 'Students work on the stage just opened and write their notes.',
+      optional: '"Show to class" puts a good note on every screen.',
+      next: 'Discuss it, then "Open next stage →" (after the last stage: "Finish case").',
+    },
+  },
   talk_time: {
     idle: {
       title: 'Talk Time',
@@ -220,6 +233,8 @@ export function hostStepKey(mechanicId: string, state: unknown): string | null {
       return s.tfIndex !== null && s.tfIndex !== undefined ? 'tf'
         : s.discussionIndex !== null && s.discussionIndex !== undefined ? 'discussion'
         : 'material'
+    case 'case_study':
+      return s.finished ? null : s.open === 1 ? 'read' : 'stage'
     case 'talk_time':
       return s.status === 'finished' ? null : s.timerRunning && s.timerDuration !== 0 ? 'speaking' : 'idle'
     case 'speed_debate':

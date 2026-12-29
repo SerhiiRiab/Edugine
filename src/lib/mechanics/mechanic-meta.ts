@@ -1,7 +1,7 @@
 import {
   Target, Zap, BookText, Mic, Mic2, MessageCircle, Theater, Gamepad2, CheckSquare, ListChecks,
   PenLine, Library, Clapperboard, ToggleLeft, PencilRuler, Blocks, MousePointerClick, Sparkles,
-  Ban, ArrowUpRight, Puzzle, Search, Presentation, FolderKanban, ListOrdered, Layers, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2,
+  Ban, ArrowUpRight, Puzzle, Search, Presentation, FolderKanban, ListOrdered, Layers, Headphones, Languages, Tags, MessagesSquare, Route, CircleSlash, Shapes, Repeat2, Briefcase,
 } from 'lucide-react'
 import type { MechanicId } from './types'
 
@@ -54,6 +54,7 @@ export const MECHANIC_META: Record<MechanicId, MechanicMeta> = {
   elevator_pitch:      { label: 'Elevator Pitch',      Icon: ArrowUpRight,      classes: 'bg-emerald-100 text-emerald-700' },
   jigsaw_reading:      { label: 'Jigsaw Reading',      Icon: Puzzle,            classes: 'bg-teal-100 text-teal-700' },
   predict_verify:      { label: 'Predict & Verify',    Icon: Search,            classes: 'bg-teal-100 text-teal-700' },
+  case_study:          { label: 'Case Study',          Icon: Briefcase,         classes: 'bg-amber-100 text-amber-800' },
   lesson_board:        { label: 'Lesson Board',        Icon: Presentation,      classes: 'bg-slate-100 text-slate-600' },
   sorting:             { label: 'Sorting',             Icon: FolderKanban,      classes: 'bg-amber-100 text-amber-700' },
   sequence:            { label: 'Sequence',            Icon: ListOrdered,       classes: 'bg-indigo-100 text-indigo-700' },
