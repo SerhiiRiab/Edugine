@@ -740,16 +740,34 @@ the trial card (`#trial`) while there is no request.
 - Logic in `lib/word-training.ts` (pure, tested): `nextReview`, `exerciseFor`,
   `checkTyped` (case, punctuation, a leading «to»/article ignored; one letter
   off in 5+ letters = typo, counted right), `chooseOptions`.
-- Exercises by step, from mechanics students know: steps 0–1 **choose** the
-  meaning of 4 (Quiz; needs 3 other meanings), 2–3 **listen** and type
-  (Listen & Type; lesson recording or the browser voice), 4–5 **recall**:
-  see the meaning (+ the example with a blank), type the word (Translate It).
+- **Exercises** (owner, 2026-12-29: «різні механіки для вивчення та
+  повторення»), from mechanics students know: new words (step 0, 3–5 of
+  them, `matchGroup`) first in one **Match** round (tap a word, then its
+  translation; a wrong pair counts against that word); then one per word,
+  picked at random from `STEP_KINDS[step]` (`exerciseFor`, with fallbacks
+  when one can't be built): 0 **choose** the translation of 4; 1 **reverse**
+  (the translation, pick the word of 4) or choose; 2 **letters** (build it
+  from letter tiles, a phrase from word tiles; `letterTiles`,
+  `tilesMakeWord`) or **listen** and type; 3 **gap** (the example with a
+  gap, pick the word; `gapSentence` finds a form: works → work, a verb
+  without «to», a phrase without its «…» — `bareWord`), listen or letters;
+  4 **recall** (the translation, type the word) or listen; 5 recall. A word
+  back after a mistake gets the easy version (step 0).
 - `/student/words/train` (`WordTrainer`): 15 due words a session, oldest due
   first; only the first answer counts (`reviewWord` action, own rows, only
   when due); a wrong word comes back at the end once for practice; summary
   with «знову через N днів». «На сьогодні N слів» on the `/student` tile
   (links to training when N > 0) and a «Тренувати» button on My Vocabulary.
   Ukrainian UI (student screen).
+- **My Vocabulary shows the way** (2026-12-29): `loadMyWords` reads
+  `review_step` / `due_at` (`step`, `dueAt`); compact cards — word, 🔊,
+  translation, five stage bars + «Етап 2 з 5 · через 3 дні» / «Нове ·
+  можна тренувати» / «Вивчено», ✓ and 🗑 as icons, «Приклад» opens the
+  English meaning and example; the header says «На сьогодні все ✓ · далі
+  завтра, 5 слів» (`nextReviewDay`, Kyiv days, `daysUntil`) when nothing is
+  due; the bar is «Прогрес вивчення» = stages passed (`listProgress`: a
+  known word = all the way), so it grows after every training. A phrase's
+  closing «…» stays as written (owner).
 
 ## Competency map tables (089)
 - Reference: `map_clusters` (+ adaptive `block`), `map_cluster_edges`,

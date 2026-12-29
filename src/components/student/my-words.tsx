@@ -4,12 +4,13 @@ import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { SpeakButton } from '@/components/vocab/speak-button'
 import { toast } from 'sonner'
-import { BookOpen, Check, Dumbbell, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
+import { BookOpen, CalendarClock, Check, ChevronDown, Dumbbell, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
 import { wordsUk } from '@/components/student/cabinet-tiles'
 import { addOwnWord, deleteMyWord, setWordKnown } from '@/lib/actions/my-words'
 import { vocabDisplay } from '@/lib/lesson-vocabulary'
 import { Example } from '@/components/play/vocabulary-overlay'
 import type { MyWord } from '@/lib/my-words'
+import { daysUntil, listProgress, MAX_STEP, nextReviewDay, stageOf } from '@/lib/word-training'
 
 type Filter = 'all' | 'learning' | 'known'
 type Kind = 'all' | 'words' | 'phrases'
@@ -26,7 +27,9 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
   const [adding, setAdding] = useState(words.length === 0)
   const known = words.filter(w => w.known).length
   const learning = words.length - known
-  const pct = words.length ? Math.round((known / words.length) * 100) : 0
+  const pct = listProgress(words)
+  const [now] = useState(() => new Date())
+  const upcoming = useMemo(() => nextReviewDay(words, now), [words, now])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -58,7 +61,7 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
             <BookOpen className="w-6 h-6" />
           </span>
           <div className="flex-1 min-w-[12rem]">
-            <h1 className="text-3xl font-extrabold tracking-tight">My Vocabulary</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight whitespace-nowrap">My Vocabulary</h1>
           </div>
           {due !== null && learning > 0 && (
             due > 0 ? (
@@ -66,7 +69,13 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
                 <Dumbbell className="w-4 h-4" /> Тренувати · {due} {wordsUk(due)}
               </Link>
             ) : (
-              <span className="text-sm text-violet-100">На сьогодні все повторено ✓</span>
+              <span className="inline-flex items-center gap-2 text-sm text-violet-50 bg-white/12 ring-1 ring-white/20 rounded-2xl px-3.5 py-2">
+                <CalendarClock className="w-4 h-4 shrink-0" />
+                <span>
+                  На сьогодні все ✓
+                  {upcoming && <> · далі {whenUk(upcoming.days)}, <span className="font-bold tabular-nums">{upcoming.count}</span> {wordsUk(upcoming.count)}</>}
+                </span>
+              </span>
             )
           )}
         </div>
@@ -78,7 +87,7 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
         {words.length > 0 && (
           <div className="relative mt-5">
             <div className="flex items-center justify-between text-xs text-violet-100/90 mb-1.5">
-              <span>Вивчено</span>
+              <span title="Кожне правильне повторення просуває слово на етап; вивчене слово — увесь шлях">Прогрес вивчення</span>
               <span className="font-semibold tabular-nums">{pct}%</span>
             </div>
             <div className="h-2 rounded-full bg-white/20 overflow-hidden">
@@ -160,8 +169,8 @@ export function MyWordsManager({ words, due = null }: { words: MyWord[]; due?: n
           {query.trim() ? 'Нічого не знайдено.' : filter === 'known' ? 'Ще немає слів, які ви знаєте. Усе попереду!' : 'Усі слова вже вивчені 🎉'}
         </p>
       ) : (
-        <ul className="grid gap-3 sm:gap-4 sm:grid-cols-2">
-          {visible.map(w => <WordCard key={w.id} w={w} />)}
+        <ul className="grid gap-2.5 sm:grid-cols-2 items-start">
+          {visible.map(w => <WordCard key={w.id} w={w} now={now} />)}
         </ul>
       )}
     </div>
@@ -216,50 +225,88 @@ function AddWordForm({ onDone }: { onDone: () => void }) {
   )
 }
 
-function WordCard({ w }: { w: MyWord }) {
+/** «завтра», «через 3 дні». */
+export function whenUk(days: number): string {
+  if (days <= 0) return 'сьогодні'
+  if (days === 1) return 'завтра'
+  const m10 = days % 10, m100 = days % 100
+  const w = m10 === 1 && m100 !== 11 ? 'день' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'дні' : 'днів'
+  return `через ${days} ${w}`
+}
+
+/** Where the word is on its way: «Нове», «Етап 2 з 5 · завтра», «Вивчено». */
+function stageLabel(w: MyWord, now: Date): string {
+  if (w.known) return 'Вивчено'
+  if (w.step === undefined) return 'Вчу'
+  if (!w.step) return w.dueAt && daysUntil(new Date(w.dueAt), now) > 0 ? `Повторення ${whenUk(daysUntil(new Date(w.dueAt), now))}` : 'Нове · можна тренувати'
+  const when = w.dueAt ? daysUntil(new Date(w.dueAt), now) : 0
+  return `Етап ${w.step} з ${MAX_STEP} · ${when > 0 ? whenUk(when) : 'пора повторити'}`
+}
+
+function WordCard({ w, now }: { w: MyWord; now: Date }) {
   const [pending, start] = useTransition()
+  const [open, setOpen] = useState(false)
   const d = vocabDisplay(w)
+  const stage = stageOf(w)
+  const hasMore = !!(d.note || w.example)
   return (
     <li
-      className={`group relative flex flex-col bg-white rounded-2xl p-4 sm:p-5 ring-1 transition-all hover:shadow-md ${
-        w.known ? 'ring-emerald-200' : 'ring-slate-200/80'
+      className={`group relative bg-white rounded-2xl ring-1 transition-shadow hover:shadow-md ${
+        w.known ? 'ring-emerald-200 bg-emerald-50/30' : 'ring-slate-200/80'
       } ${pending ? 'opacity-60' : ''}`}
     >
-      <span aria-hidden className={`absolute left-0 top-5 bottom-5 w-1 rounded-r-full ${w.known ? 'bg-emerald-400' : 'bg-gradient-to-b from-violet-500 to-fuchsia-500'}`} />
-      <div className="flex-1">
-        <div className="flex items-center gap-1">
-          <p className="text-xl font-extrabold tracking-tight text-slate-900 break-words leading-tight">{w.word}</p>
-          <SpeakButton word={w.word} audioUrl={w.audioUrl} size="sm" />
-          {w.phrase && <span className="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">фраза</span>}
+      <div className="flex items-start gap-2 px-3.5 pt-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1 min-w-0">
+            <p className="font-extrabold tracking-tight text-slate-900 break-words leading-tight">{w.word}</p>
+            <SpeakButton word={w.word} audioUrl={w.audioUrl} size="sm" className="shrink-0" />
+            {w.phrase && <span className="shrink-0 text-[10px] font-semibold px-1.5 py-px rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">фраза</span>}
+          </div>
+          <p className="text-sm font-semibold text-violet-700 leading-snug mt-0.5">{d.main}</p>
         </div>
-        <p className="mt-1 font-semibold text-violet-700 leading-snug">{d.main}</p>
-        {d.note && <p className="text-sm text-slate-500 leading-snug">{d.note}</p>}
-        {w.example && <Example text={w.example} word={w.word} className="text-sm" />}
+        <div className="flex items-center gap-0.5 shrink-0 -mr-1">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => start(async () => { if (!(await setWordKnown(w.id, !w.known)).ok) toast.error('Не вдалося зберегти') })}
+            className={`p-1.5 rounded-lg transition-colors ${w.known ? 'text-emerald-600 bg-emerald-100 hover:bg-emerald-200' : 'text-slate-300 hover:text-emerald-600 hover:bg-emerald-50'}`}
+            aria-pressed={w.known}
+            aria-label={w.known ? `${w.word}: повернути у «Вчу»` : `${w.word}: позначити «Знаю»`}
+            title={w.known ? 'Знаю · натисніть, щоб повернути у «Вчу»' : 'Позначити «Знаю»'}
+          >
+            <Check className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => start(async () => { if (!(await deleteMyWord(w.id)).ok) toast.error('Не вдалося видалити') })}
+            className="p-1.5 rounded-lg text-slate-300 hover:bg-red-50 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition"
+            aria-label={`Видалити ${w.word}`}
+            title="Видалити"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
-      <div className="mt-4 flex items-center gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => start(async () => { if (!(await setWordKnown(w.id, !w.known)).ok) toast.error('Не вдалося зберегти') })}
-          className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-            w.known
-              ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-              : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
-          }`}
-          aria-pressed={w.known}
-        >
-          <Check className="w-3.5 h-3.5" /> {w.known ? 'Знаю' : 'Позначити «Знаю»'}
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => start(async () => { if (!(await deleteMyWord(w.id)).ok) toast.error('Не вдалося видалити') })}
-          className="ml-auto p-1.5 rounded-lg text-slate-300 hover:bg-red-50 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition"
-          aria-label={`Видалити ${w.word}`}
-          title="Видалити"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
+      {open && hasMore && (
+        <div className="px-3.5">
+          {d.note && <p className="text-sm text-slate-500 leading-snug mt-1">{d.note}</p>}
+          {w.example && <Example text={w.example} word={w.word} className="text-sm !mt-2" />}
+        </div>
+      )}
+      <div className="flex items-center gap-2 px-3.5 pb-2.5 pt-2">
+        <span className="flex gap-0.5" aria-hidden>
+          {Array.from({ length: MAX_STEP }, (_, i) => (
+            <span key={i} className={`h-1.5 w-4 rounded-full ${i < stage ? (w.known ? 'bg-emerald-400' : 'bg-violet-500') : 'bg-slate-200'}`} />
+          ))}
+        </span>
+        <span className={`text-[11px] font-medium truncate ${w.known ? 'text-emerald-700' : 'text-slate-500'}`}>{stageLabel(w, now)}</span>
+        {hasMore && (
+          <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+            className="ml-auto shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 hover:text-violet-700">
+            {open ? 'Менше' : 'Приклад'} <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+        )}
       </div>
     </li>
   )
