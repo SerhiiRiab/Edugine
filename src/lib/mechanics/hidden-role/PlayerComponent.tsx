@@ -23,7 +23,7 @@ function CircleTimer({ timeLeft, total, running }: { timeLeft: number; total: nu
   const stroke = isLow && running ? '#ef4444' : running ? '#db2777' : '#475569'
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#1e293b" strokeWidth="7" />
+      <circle cx="50" cy="50" r={r} fill="none" style={{ stroke: 'var(--color-slate-800)' }} strokeWidth="7" />
       <circle cx="50" cy="50" r={r} fill="none" stroke={stroke} strokeWidth="7"
         strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"
         transform="rotate(-90 50 50)" style={{ transition: 'stroke-dashoffset 0.9s linear, stroke 0.3s' }} />

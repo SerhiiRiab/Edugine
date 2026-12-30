@@ -25,7 +25,7 @@ function CircleTimerDark({ timeLeft, total, running }: { timeLeft: number; total
   const stroke = isLow && running ? '#ef4444' : running ? '#38bdf8' : '#475569'
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#1e293b" strokeWidth="7" />
+      <circle cx="50" cy="50" r={r} fill="none" style={{ stroke: 'var(--color-slate-800)' }} strokeWidth="7" />
       <circle cx="50" cy="50" r={r} fill="none"
         stroke={stroke} strokeWidth="7"
         strokeDasharray={circumference} strokeDashoffset={offset}

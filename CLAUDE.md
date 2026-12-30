@@ -1587,10 +1587,18 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   One Out, Translate It, Word Formation, Rephrase, Listen & Type, Listening
   Quiz, Listen & Choose; 4c: Word Choice, Word Bank, Sorting, Sequence
   (individual), Fill the Gap, Speed Match, Swipe Battle, Dialogue Path,
-  Listen & Match, Word Cards, Use the Word; plus the join / waiting /
-  between-activities / end screens. Still dark: shared modes, votes,
-  Correct the Mistake (its state comes from the server, so the offline
-  preview can't open it), Label It, the speaking / simulation panels.
+  Listen & Match, Word Cards, Use the Word; 4d: Talk Time, Story Builder,
+  Speaking Challenge, Taboo, Reading / Video, Case Study; plus the join /
+  waiting / between-activities / end screens. Still dark: shared modes,
+  votes, Correct the Mistake, Label It, Debate Roulette (its slot wheel
+  and banner need their own light look), Elevator Pitch, Speed Debate and
+  the simulations (Hidden Role, Mission Briefing, Drama Event, Roleplay
+  Quest, Jigsaw, Predict & Verify). Shared / speaking panels read their
+  state from `shared_activity_state`: the dev-preview injects a fake state
+  (built like `lib/actions/sessions.ts` does) through a temporary hook on
+  the `useState`s. Timer rings use theme variables
+  (`var(--color-violet-600)` etc. in `style`), never literal hex, so they
+  follow both themes.
   To add a panel: screenshot it light and dark (a temporary dev-preview
   page rendering `PlayerView`), answered too, then add it to the set.
   The board and unchecked panels stay dark.

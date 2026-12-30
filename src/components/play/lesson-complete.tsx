@@ -28,8 +28,8 @@ function Ring({ percent }: { percent: number }) {
       <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
         <defs>
           <linearGradient id="lc-ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#a78bfa" />
-            <stop offset="100%" stopColor="#34d399" />
+            <stop offset="0%" style={{ stopColor: 'var(--color-violet-400)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--color-emerald-400)' }} />
           </linearGradient>
         </defs>
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="10" />
