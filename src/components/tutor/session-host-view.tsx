@@ -4457,7 +4457,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
 
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="play-brand min-h-screen bg-slate-50">
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}
       <div className="bg-white border-b border-slate-200 px-6 py-3 sticky top-14 md:top-0 z-40">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2">
