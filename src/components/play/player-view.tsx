@@ -3,6 +3,8 @@
 import { ActivityDone } from './activity-done'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerSoundToggle } from '@/components/play/player-sound-toggle'
+import { PlayerThemeToggle } from '@/components/play/player-theme-toggle'
+import { isLightNow, useLessonTheme } from '@/lib/play/lesson-theme'
 import { bindAudioUnlock } from '@/lib/sound/spin-sounds'
 import { playCue, playFinish, resetStreak } from '@/lib/sound/feedback'
 import dynamic from 'next/dynamic'
@@ -372,6 +374,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   // ── Derived ──────────────────────────────────────────────────────────────────
   const currentActivity = lesson?.activities[currentActivityIndex] ?? null
   const currentMechanicId = currentActivity?.mechanic_id ?? 'swipe_battle'
+  const lessonTheme = useLessonTheme()
   const currentItems = currentActivity?.items ?? []
   // Mirrors session-host-view.tsx: the floating board joins the same
   // Liveblocks room as the lesson's own lesson_board activity, if it has
@@ -1315,9 +1318,11 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
     : currentMechanicId === 'roleplay_quest' ? roleplayQuestState
     : null
 
+  const lightNow = isLightNow(lessonTheme, phase === 'playing' ? (boardOpen ? 'lesson_board' : currentMechanicId) : null)
+
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <main className="min-h-screen bg-slate-900 text-white flex flex-col">
+    <main className={`play-brand min-h-screen bg-slate-900 text-white flex flex-col${lightNow ? ' play-light' : ''}`}>
 
       {/* ── NICKNAME ─────────────────────────────────────────────────────────── */}
       {phase === 'nickname' && (
@@ -2503,6 +2508,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
 
       {/* ── Sound on / off for the answer sounds (kept on this device) ───────── */}
       {phase !== 'nickname' && <PlayerSoundToggle />}
+      <PlayerThemeToggle alone={phase === 'nickname'} />
 
       {/* ── Lesson words, while the host shows them (111) ──────────────────── */}
       {vocab && phase !== 'nickname' && (vocabOpen ? (
