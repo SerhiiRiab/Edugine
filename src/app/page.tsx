@@ -180,7 +180,7 @@ export default async function Home() {
           </ol>
           <div className="relative">
             <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-brand-100 to-lilac-200 blur-2xl opacity-70" />
-            <Image src="/landing/next-steps.webp" alt="Три наступні кроки з карти і запис на безкоштовний пробний урок" width={1200} height={944}
+            <Image src="/landing/next-steps.webp" alt="Три наступні кроки з карти і запис на безкоштовний пробний урок" width={1200} height={1091}
               className="relative w-full h-auto rounded-2xl shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5" />
           </div>
         </div>

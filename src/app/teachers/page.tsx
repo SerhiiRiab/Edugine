@@ -77,7 +77,7 @@ export default async function TeachersPage() {
           </div>
           <div className="relative">
             <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-brand-200/40 blur-3xl" />
-            <Image src="/landing/live-lesson.webp" alt="The teacher's screen in a live lesson: what each student sees and does" width={1400} height={994} priority
+            <Image src="/landing/live-lesson.webp" alt="The teacher's screen in a live lesson: what each student sees and does" width={1400} height={1145} priority
               className="relative w-full h-auto rounded-2xl shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/10" />
             <LandingPhoto slot="teacher" alt="A teacher running an online lesson" sizes="12rem"
               className="hidden sm:block absolute -bottom-8 -left-6 w-44 aspect-square rounded-2xl ring-4 ring-white shadow-xl" />

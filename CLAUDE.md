@@ -1555,9 +1555,15 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   auth pages, 404 — light grey page, white cards, `bg-brand-600` buttons,
   `text-ink` headings; closing blocks `bg-ink`)., 3 (cabinets: student, school,
   tutor, lesson library / editor — violet / indigo / purple → `brand-*`,
-  fuchsia → `lilac-*`; dark sidebars are `bg-ink` with `white/10` lines). The landing screenshots in
-  `public/landing/` still show the old violet UI: re-render them after
-  stages 3–4.
+  fuchsia → `lilac-*`; dark sidebars are `bg-ink` with `white/10` lines).
+  The landing screenshots `live-lesson.webp` (teachers) and
+  `next-steps.webp` (students) were re-rendered in the new colours on
+  2026-12-30 (a temporary dev-preview page with the real components and
+  demo data, 2× then resized; the pages' `width` / `height` match the
+  files); `map.webp` is the star map, dark on purpose.
+  The host's live page (`SessionHostView` root) carries `play-brand`, so
+  the mechanics' host panels, still written in violet, show the brand
+  blue.
 - Tokens in `app/globals.css`: `brand-50…950` (logo blue #00A8D0; buttons
   `bg-brand-600` #0089AD so white text reads), `lilac-*` (soft surfaces and
   tags), `sun-*` (the warm accent: «new», progress, the next step), `ink`
