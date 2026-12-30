@@ -118,7 +118,7 @@ export function DebateRoulettePlayerPanel({
       {isMyTurn && (
         <div className="bg-violet-600 px-4 py-3 text-center shrink-0">
           <p className="text-white font-bold text-sm">🎤 Your turn!</p>
-          <p className="text-violet-100 text-sm mt-0.5">
+          <p className="text-white/85 text-sm mt-0.5">
             {state.spinState === 'done'
               ? 'Argue your side until the timer ends: give reasons and an example.'
               : 'Press Spin! to get a topic and your side: for or against.'}
@@ -138,8 +138,8 @@ export function DebateRoulettePlayerPanel({
 
       <div className="flex-1 flex flex-col gap-4 px-4 py-4">
 
-        {/* Wheel */}
-        <div className="flex justify-center">
+        {/* Wheel: a dark game object on both themes */}
+        <div className="play-keep flex justify-center">
           <RouletteWheel
             topics={state.topics}
             spinState={state.spinState}

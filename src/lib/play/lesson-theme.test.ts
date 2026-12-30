@@ -9,8 +9,9 @@ describe('isLightNow', () => {
   })
   it('keeps unchecked panels and the board dark', () => {
     expect(isLightNow('light', 'lesson_board')).toBe(false)
-    expect(isLightNow('light', 'hidden_role')).toBe(false)
-    expect(isLightNow('light', 'word_bank', 'shared')).toBe(false)
+    expect(isLightNow('light', 'some_new_mechanic', 'shared')).toBe(false)
+    expect(isLightNow('light', 'hidden_role')).toBe(true)
+    expect(isLightNow('light', 'word_bank', 'shared')).toBe(true)
   })
   it('is never light when the student chose dark', () => {
     expect(isLightNow('dark', null)).toBe(false)

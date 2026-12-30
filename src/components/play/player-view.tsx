@@ -1322,7 +1322,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <main className={`play-brand min-h-screen bg-slate-900 text-white flex flex-col${lightNow ? ' play-light' : ''}`}>
+    <main className={`play-brand min-h-screen pb-14 bg-slate-900 text-white flex flex-col${lightNow ? ' play-light' : ''}`}>
 
       {/* ── NICKNAME ─────────────────────────────────────────────────────────── */}
       {phase === 'nickname' && (

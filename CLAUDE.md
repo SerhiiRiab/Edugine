@@ -1594,12 +1594,15 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   Quiz, Listen & Choose; 4c: Word Choice, Word Bank, Sorting, Sequence
   (individual), Fill the Gap, Speed Match, Swipe Battle, Dialogue Path,
   Listen & Match, Word Cards, Use the Word; 4d: Talk Time, Story Builder,
-  Speaking Challenge, Taboo, Reading / Video, Case Study; plus the join /
-  waiting / between-activities / end screens. Still dark: shared modes,
-  votes, Correct the Mistake, Label It, Debate Roulette (its slot wheel
-  and banner need their own light look), Elevator Pitch, Speed Debate and
-  the simulations (Hidden Role, Mission Briefing, Drama Event, Roleplay
-  Quest, Jigsaw, Predict & Verify). Shared / speaking panels read their
+  Speaking Challenge, Taboo, Reading / Video, Case Study; 4e (2026-12-30):
+  Debate Roulette, Elevator Pitch, Speed Debate, the simulations (Hidden
+  Role, Mission Briefing, Drama Event, Roleplay Quest, Jigsaw, Predict &
+  Verify), Correct the Mistake, Label It, votes and every shared mode —
+  so every student panel but the Lesson Board; plus the join / waiting /
+  between-activities / end screens. Game objects that are dark on purpose
+  (the Debate Roulette slot reel, the Drama Event board) carry `play-keep`.
+  The board stays dark. A new mechanic stays dark until it is checked and
+  added to the set. Shared / speaking panels read their
   state from `shared_activity_state`: the dev-preview injects a fake state
   (built like `lib/actions/sessions.ts` does) through a temporary hook on
   the `useState`s. Timer rings use theme variables
