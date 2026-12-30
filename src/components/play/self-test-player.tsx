@@ -17,6 +17,8 @@ import type { ItemAnswer } from '@/lib/self-test/grading'
 import type { SelfTestActivity, SelfTestItem, SelfTestText } from '@/lib/self-test/safe-items'
 import { ReadingPaper } from '@/lib/mechanics/content-block/reading-text'
 import { MatchCard } from './self-test-match'
+import { PlayerThemeToggle } from './player-theme-toggle'
+import { useLessonTheme } from '@/lib/play/lesson-theme'
 
 // Self-paced test runner (no host), used by /play/[code] for sessions with a
 // student_id. It is a diagnostic, not a lesson: the student sees no right or
@@ -89,6 +91,7 @@ function instructionFor(mechanicId: string, item: SelfTestItem | undefined): str
 }
 
 export function SelfTestPlayer({ sessionId, title, activities, startIndex, answeredItemIds, homeworkId, activityTitles, attempt = 1, activityVideos }: Props) {
+  const lessonTheme = useLessonTheme()
   const router = useRouter()
   const isHomework = !!homeworkId
   const startAt = Math.min(Math.max(startIndex, 0), Math.max(activities.length - 1, 0))
@@ -254,7 +257,8 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
   const unfinished = menu.filter(m => !m.text && m.done < m.total)
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white flex flex-col">
+    <main className={`play-brand min-h-screen pb-14 bg-slate-900 text-white flex flex-col${lessonTheme === 'light' ? ' play-light' : ''}`}>
+      <PlayerThemeToggle alone />
       <header className="px-4 pt-3 pb-2 border-b border-slate-800 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <span className="font-semibold truncate">{title}{attempt > 1 && <span className="text-slate-400 font-normal"> · спроба {attempt}</span>}</span>
@@ -417,6 +421,7 @@ export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep, topicCh
   intro: SelfTestText[] | null
   firstStep: AdaptiveStep
 }) {
+  const lessonTheme = useLessonTheme()
   const router = useRouter()
   const [showIntro, setShowIntro] = useState(!!intro && firstStep.kind === 'step')
   const [step, setStep] = useState<AdaptiveStep>(firstStep)
@@ -483,7 +488,8 @@ export function AdaptiveTestPlayer({ sessionId, title, intro, firstStep, topicCh
   const parts = step.kind === 'step' ? step.parts : 3
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white flex flex-col">
+    <main className={`play-brand min-h-screen pb-14 bg-slate-900 text-white flex flex-col${lessonTheme === 'light' ? ' play-light' : ''}`}>
+      <PlayerThemeToggle alone />
       <header className="px-4 pt-3 pb-2 border-b border-slate-800 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <span className="font-semibold truncate">{title}</span>
