@@ -111,7 +111,7 @@ export function VocabularyOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+      className="play-keep fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}

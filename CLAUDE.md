@@ -1570,6 +1570,24 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   toggle next to the sound button, always visible; the student's choice is
   remembered and used for the next lessons. Panels move to light a few per
   PR; a panel not yet checked on light keeps the dark look.
+  How (4a, 2026-12-30): the panels stay written in dark classes; the
+  student's `<main>` in `PlayerView` gets `play-light`, a scope in
+  `app/play-light.css` (**generated** by `scripts/design/gen-play-light.mjs`,
+  never edit it by hand) that remaps Tailwind's colour variables: slate
+  flipped, white → ink, violet / purple / indigo → brand, feedback colours
+  300/400 → 700 and 800/900 tints → pale; exact `bg-*-500…700` /
+  `from-*-500…700` get white text back. `play-brand` (always on) turns
+  violet into brand in the dark theme too. A part already drawn for a light
+  page (the Lesson words window) carries `play-keep`. Store
+  `lib/play/lesson-theme.ts` (`useLessonTheme`, localStorage
+  `edugine-play-theme`, `isLightNow`, tested) and `PlayerThemeToggle`.
+  Checked on light (`LIGHT_READY_MECHANICS`): Multiple Choice, Complete the
+  Chat, Sentence Builder, Find the Mistake, Odd One Out, Translate It, Word
+  Formation, Rephrase, Listen & Type, Listening Quiz, Listen & Choose,
+  True / False, plus the join / waiting / between-activities / end screens.
+  To add a panel: screenshot it light and dark (a temporary dev-preview
+  page rendering `PlayerView`), answered too, then add it to the set.
+  The board and unchecked panels stay dark. Homework (`SelfTestPlayer`) next.
 
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
