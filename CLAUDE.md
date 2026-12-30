@@ -1587,7 +1587,13 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   True / False, plus the join / waiting / between-activities / end screens.
   To add a panel: screenshot it light and dark (a temporary dev-preview
   page rendering `PlayerView`), answered too, then add it to the set.
-  The board and unchecked panels stay dark. Homework (`SelfTestPlayer`) next.
+  The board and unchecked panels stay dark.
+  **Homework and the map test (4b):** `SelfTestPlayer` and
+  `AdaptiveTestPlayer` (homework, map test, «Перевірити») follow the same
+  choice, every exercise type at once (one `ItemCard`), with the toggle
+  bottom left (`pb-14` keeps the hint clear of it). `ReadingPaper` carries
+  `play-keep` (it is white paper on both themes). A saturated button with
+  no text colour of its own gets white from the scope (zero specificity).
 
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor

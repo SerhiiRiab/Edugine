@@ -239,7 +239,7 @@ export function ReadingPaper({
 }) {
   const sizeClass = READING_SIZES[Math.min(Math.max(size, 0), READING_SIZES.length - 1)]
   return (
-    <div className={`bg-white text-slate-900 rounded-2xl shadow-lg ring-1 ring-black/5 px-5 py-6 sm:px-10 sm:py-9 ${className}`}>
+    <div className={`play-keep bg-white text-slate-900 rounded-2xl shadow-lg ring-1 ring-black/5 px-5 py-6 sm:px-10 sm:py-9 ${className}`}>
       <ContentBlockText
         text={text}
         markdown={markdown}
