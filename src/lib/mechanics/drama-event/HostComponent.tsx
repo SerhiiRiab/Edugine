@@ -125,7 +125,7 @@ export function EventWheel({
 
   return (
     <div
-      className="flex-shrink-0 rounded-2xl"
+      className="play-keep flex-shrink-0 rounded-2xl"
       style={{
         width: size,
         padding: Math.round(size * 0.05),
