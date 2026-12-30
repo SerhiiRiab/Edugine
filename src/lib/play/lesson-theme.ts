@@ -71,6 +71,12 @@ export const LIGHT_READY_MECHANICS: ReadonlySet<string> = new Set([
   'word_cards',
   'use_the_word',
   'true_false:individual',
+  'talk_time',
+  'story_builder',
+  'speaking_challenge',
+  'taboo',
+  'content_block',
+  'case_study',
 ])
 
 /** Whether the student's screen is light now: the choice, and the panel is ready for it. */

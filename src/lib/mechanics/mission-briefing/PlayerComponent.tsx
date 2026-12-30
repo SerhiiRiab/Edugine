@@ -27,14 +27,14 @@ function CircleTimer({ timeLeft, total, running }: { timeLeft: number; total: nu
   const progress = total > 0 ? Math.max(0, timeLeft) / total : 0
   const offset = circumference * (1 - progress)
   const isLow = timeLeft <= Math.min(30, Math.floor(total * 0.15))
-  const stroke = isLow && running ? '#ef4444' : running ? '#7c3aed' : '#475569'
+  const stroke = isLow && running ? 'var(--color-red-500)' : running ? 'var(--color-violet-600)' : 'var(--color-slate-600)'
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#1e293b" strokeWidth="7" />
-      <circle cx="50" cy="50" r={r} fill="none" stroke={stroke} strokeWidth="7"
+      <circle cx="50" cy="50" r={r} fill="none" style={{ stroke: 'var(--color-slate-800)' }} strokeWidth="7" />
+      <circle cx="50" cy="50" r={r} fill="none"  strokeWidth="7"
         strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"
-        transform="rotate(-90 50 50)" style={{ transition: 'stroke-dashoffset 0.9s linear, stroke 0.3s' }} />
-      <text x="50" y="47" textAnchor="middle" fill={stroke} fontSize="24" fontWeight="bold" fontFamily="inherit">
+        transform="rotate(-90 50 50)" style={{ stroke, transition: 'stroke-dashoffset 0.9s linear, stroke 0.3s' }} />
+      <text x="50" y="47" textAnchor="middle" style={{ fill: stroke }} fontSize="24" fontWeight="bold" fontFamily="inherit">
         {total === 0 ? '∞' : timeLeft}
       </text>
       <text x="50" y="63" textAnchor="middle" fill="#64748b" fontSize="11" fontFamily="inherit">
