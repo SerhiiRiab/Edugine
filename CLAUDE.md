@@ -1581,10 +1581,16 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   page (the Lesson words window) carries `play-keep`. Store
   `lib/play/lesson-theme.ts` (`useLessonTheme`, localStorage
   `edugine-play-theme`, `isLightNow`, tested) and `PlayerThemeToggle`.
-  Checked on light (`LIGHT_READY_MECHANICS`): Multiple Choice, Complete the
-  Chat, Sentence Builder, Find the Mistake, Odd One Out, Translate It, Word
-  Formation, Rephrase, Listen & Type, Listening Quiz, Listen & Choose,
-  True / False, plus the join / waiting / between-activities / end screens.
+  Checked on light (`LIGHT_READY_MECHANICS`; a mechanic id = every mode,
+  `mechanic:mode` = that mode only): Multiple Choice and True / False
+  (individual), Complete the Chat, Sentence Builder, Find the Mistake, Odd
+  One Out, Translate It, Word Formation, Rephrase, Listen & Type, Listening
+  Quiz, Listen & Choose; 4c: Word Choice, Word Bank, Sorting, Sequence
+  (individual), Fill the Gap, Speed Match, Swipe Battle, Dialogue Path,
+  Listen & Match, Word Cards, Use the Word; plus the join / waiting /
+  between-activities / end screens. Still dark: shared modes, votes,
+  Correct the Mistake (its state comes from the server, so the offline
+  preview can't open it), Label It, the speaking / simulation panels.
   To add a panel: screenshot it light and dark (a temporary dev-preview
   page rendering `PlayerView`), answered too, then add it to the set.
   The board and unchecked panels stay dark.
