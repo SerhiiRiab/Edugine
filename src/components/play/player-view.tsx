@@ -1318,7 +1318,7 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
     : currentMechanicId === 'roleplay_quest' ? roleplayQuestState
     : null
 
-  const lightNow = isLightNow(lessonTheme, phase === 'playing' ? (boardOpen ? 'lesson_board' : currentMechanicId) : null)
+  const lightNow = isLightNow(lessonTheme, phase === 'playing' ? (boardOpen ? 'lesson_board' : currentMechanicId) : null, currentActivity?.mode)
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (

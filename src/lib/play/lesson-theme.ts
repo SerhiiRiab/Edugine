@@ -43,9 +43,12 @@ export function useLessonTheme(): LessonTheme {
   )
 }
 
-/** Student panels checked on the light theme (screenshots, both themes). */
+/**
+ * Student panels checked on the light theme (screenshots, both themes): a
+ * mechanic id = every mode, `mechanic:mode` = that mode only.
+ */
 export const LIGHT_READY_MECHANICS: ReadonlySet<string> = new Set([
-  'multiple_choice',
+  'multiple_choice:individual',
   'complete_chat',
   'sentence_builder',
   'find_the_mistake',
@@ -56,11 +59,23 @@ export const LIGHT_READY_MECHANICS: ReadonlySet<string> = new Set([
   'listen_type',
   'listen_quiz',
   'listen_choose',
-  'true_false',
+  'word_choice:individual',
+  'fill_the_gap',
+  'speed_match',
+  'swipe_battle',
+  'dialogue_path',
+  'listen_match',
+  'word_bank:individual',
+  'sorting:individual',
+  'sequence:individual',
+  'word_cards',
+  'use_the_word',
+  'true_false:individual',
 ])
 
 /** Whether the student's screen is light now: the choice, and the panel is ready for it. */
-export function isLightNow(theme: LessonTheme, mechanicId: string | null): boolean {
+export function isLightNow(theme: LessonTheme, mechanicId: string | null, mode?: string): boolean {
   if (theme !== 'light') return false
-  return mechanicId === null || LIGHT_READY_MECHANICS.has(mechanicId)
+  if (mechanicId === null) return true
+  return LIGHT_READY_MECHANICS.has(mechanicId) || (!!mode && LIGHT_READY_MECHANICS.has(`${mechanicId}:${mode}`))
 }
