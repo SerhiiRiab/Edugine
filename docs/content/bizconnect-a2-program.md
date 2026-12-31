@@ -125,18 +125,18 @@ Map codes попередні, уточнюються під час написа�
 
 | # | Урок | Фокус | Map codes | Статус |
 |---|---|---|---|---|
-| 4 | Making and receiving phone calls | відповісти, перепросити, передзвонити | F11.1 G1.2 F6.2 | ⬜ |
-| 5 | Phone conversations | voicemail, hold, transfer; simple vs continuous | F11.1 G1.2 G1.3 | ⬜ |
-| 6 | Work identity | посада й обов'язки, візитка, нетворкінг | F11.6 G1.1 L1.3 | ⬜ |
+| 4 | Making and receiving phone calls → «Phone Calls at Work: Hello, How Can I Help?» | відповісти, перепросити, передзвонити; дзвінок про офісні меблі (запис власника); Dialogue Path на ресепшені | F11.1 G1.2 F6.2 L10.7 | 🟡 |
+| 5 | Phone conversations → «Phone Conversations: Hold On, Let Me Transfer You» | voicemail, hold, transfer; simple vs continuous; дзвінок про ціни (запис власника) | F11.1 F6.2 G1.2 G1.3 | 🟡 |
+| 6 | Work identity → «Work Identity: Who Are You at Work?» | посада й обов'язки, візитка, нетворкінг; новий діалог на нетворкінгу (озвучено) | F11.6 L1.4 G1.1 | 🟡 |
 
 ### Module 3: Products and services
 *Past Simple. Опис продукту, як його створили, відгук.*
 
 | # | Урок | Фокус | Map codes | Статус |
 |---|---|---|---|---|
-| 7 | Describing products and services | прикметники продукту; Past Simple | G2.1 G2.2 | ⬜ |
-| 8 | Business processes | етапи: research → prototype → launch | G2.1 G2.3 F1.1 | ⬜ |
-| 9 | Giving feedback | відгук про подію чи продукт | G2.1 F2.1 | ⬜ |
+| 7 | Describing products and services → «Products and Services: Stylish, Practical, Well-Designed» | прикметники продукту, сфери послуг; Listen & Match (озвучено); Past Simple | L10.7 G2.1 G2.2 G2.3 | 🟡 |
+| 8 | Business processes → «Business Processes: From Idea to Market» | етапи: research → prototype → launch; «From idea to market» (запис власника) | L10.7 G2.1 G2.3 F1.1 | 🟡 |
+| 9 | Giving feedback → «Giving Feedback: I Really Liked It, But…» | відгук про продукт; клієнт і продавець (запис власника); Dialogue Path з готелем | F2.1 L10.6 G2.1 G2.3 | 🟡 |
 
 ### Module 4: Visitors
 *Питання. Зустріти гостя, програма візиту, відділи компанії.*
