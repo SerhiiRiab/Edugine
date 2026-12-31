@@ -143,27 +143,27 @@ Map codes попередні, уточнюються під час написа�
 
 | # | Урок | Фокус | Map codes | Статус |
 |---|---|---|---|---|
-| 10 | Welcoming visitors | порядок слів у питанні, small talk | G1.5 G2.3 F6.1 | ⬜ |
-| 11 | Optimizing visitor experiences | програма візиту, час і дати | G1.5 G16.2 L10.4 | ⬜ |
-| 12 | Company structure exploration | відділи й хто за що відповідає | L10.7 F11.6 | ⬜ |
+| 10 | Welcoming visitors → «Welcoming Visitors: Make Your Guests Feel at Home» | порядок слів у питанні; гість на рецепції (Dialogue Path, озвучено) | G1.5 G2.3 F6.1 L10.7 | 🟡 |
+| 11 | Optimizing visitor experiences → «Visitor Experience: A Well-Planned Agenda» | програма візиту; «How to optimize visitor experiences» (запис власника); Case Study | L10.4 G1.5 G16.2 L10.7 | 🟡 |
+| 12 | Company structure exploration → «Company Structure: Who Does What?» | відділи; Listen & Match на 8 записах власника | L10.7 F11.6 L1.4 G1.1 | 🟡 |
 
 ### Module 5: Customer service
 *Порівняння. Що потрібно клієнту, добрий сервіс, лояльність.*
 
 | # | Урок | Фокус | Map codes | Статус |
 |---|---|---|---|---|
-| 13 | Understanding customer needs | скарга, опитування, потреба клієнта | L10.2 F2.1 | ⬜ |
-| 14 | Delivering exceptional service | comparatives & superlatives | G14.1 G14.2 L10.2 | ⬜ |
-| 15 | Building customer loyalty | refund, receipt, loyalty card | G14.1 G14.2 L2.4 | ⬜ |
+| 13 | Understanding customer needs → «Customer Needs: I Have a Problem With My Order» | скарги; дзвінок клієнта (новий, озвучено); кейс зі скаргами | L10.2 F2.1 L10.5 | 🟡 |
+| 14 | Delivering exceptional service → «Exceptional Service: Better, Faster, the Best» | comparatives & superlatives; вибір постачальника (новий діалог, озвучено) | G14.1 G14.2 L10.2 G14.5 | 🟡 |
+| 15 | Building customer loyalty → «Customer Loyalty: Keep Them Coming Back» | refund, receipt, loyalty card; «Building customer loyalty» (запис власника) | L2.4 G14.1 G14.2 F2.2 | 🟡 |
 
 ### Module 6: Employment
 *Present Perfect (перший погляд). Вакансія, навички, умови роботи.*
 
 | # | Урок | Фокус | Map codes | Статус |
 |---|---|---|---|---|
-| 16 | Professional profile | вакансія, CV, супровідний лист | L1.1 G3.1 W2.1 | ⬜ |
-| 17 | Professional skills | навички; Present Perfect vs Past Simple | G3.1 G3.4 F11.5 | ⬜ |
-| 18 | Career opportunities | bonus, paid holiday, pension | L1.2 G3.4 G3.5 | ⬜ |
+| 16 | Professional profile → «Professional Profile: CVs, Vacancies and Job Ads» | вакансія, CV; «How companies create job profiles» (запис власника) | L1.1 G3.1 G3.4 F11.6 | 🟡 |
+| 17 | Professional skills → «Professional Skills: What Have You Done So Far?» | навички, нарада про прогрес; Zoe / James / Amanda (записи власника) | G3.1 G3.4 G3.5 F11.5 L10.4 | 🟡 |
+| 18 | Career opportunities → «Career Opportunities: Bonus, Benefits and Big Goals» | bonus, paid holiday, pension; пропозиція роботи (новий діалог, озвучено) | L1.2 G3.4 G3.5 F2.1 | 🟡 |
 
 ### Module 7: Travel
 *Майбутнє: will, going to, Present Continuous. Відрядження.*
