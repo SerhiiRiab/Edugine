@@ -222,10 +222,12 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
             <div key={n} className="space-y-2">
               <StepHead step={s} />
               <Bubble mine quality={e.quality}>{s.choices[e.choice].text}</Bubble>
+              {/* The verdict belongs to the student's reply, not between the other
+                  person's lines (owner, 2027-01-01): right under it, at once. */}
+              <Feedback step={s} picked={e.choice} full={last && !ending} />
               {(!current || showReaction) && s.choices[e.choice].reaction && (
                 <Bubble name={s.speaker}>{s.choices[e.choice].reaction}</Bubble>
               )}
-              {last && (!current || showReaction) && !ending && <Feedback step={s} picked={e.choice} />}
             </div>
           )
         })}
@@ -327,17 +329,24 @@ export function Bubble({ children, name, mine, quality, dark = true }: {
   )
 }
 
-function Feedback({ step, picked }: { step: DialogueStep; picked: number }) {
+/** Under the student's own reply: a small verdict chip; on the latest reply
+ *  also the better reply and the tip. */
+function Feedback({ step, picked, full }: { step: DialogueStep; picked: number; full: boolean }) {
   const q = step.choices[picked].quality
   const best = bestChoice(step)
+  const tone = q === 'best' ? 'text-emerald-300' : q === 'ok' ? 'text-amber-200' : 'text-red-300'
   return (
-    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-      className={`rounded-xl border px-3 py-2 space-y-1 text-sm ${
-        q === 'best' ? 'border-emerald-600 bg-emerald-900/20 text-emerald-200' : q === 'ok' ? 'border-amber-500 bg-amber-900/20 text-amber-100' : 'border-red-500 bg-red-900/20 text-red-200'
-      }`}>
-      <p className="font-bold">{QUALITY_LABEL[q]}</p>
-      {q !== 'best' && best && <p>Better: <span className="font-semibold text-white">{best.text}</span></p>}
-      {step.tip && <p className="flex items-start gap-1.5 text-slate-200"><Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />{step.tip}</p>}
+    <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col items-end gap-1 -mt-1">
+      <p className={`inline-flex items-center gap-1 text-xs font-bold ${tone}`}>
+        {q === 'best' ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}{QUALITY_LABEL[q]}
+      </p>
+      {full && (q !== 'best' && best || step.tip) && (
+        <div className="max-w-[85%] rounded-xl bg-slate-800/70 border border-slate-700 px-3 py-1.5 space-y-0.5 text-xs text-slate-300 text-right">
+          {q !== 'best' && best && <p>Better: <span className="font-semibold text-white">{best.text}</span></p>}
+          {step.tip && <p className="inline-flex items-start gap-1"><Lightbulb className="w-3.5 h-3.5 shrink-0 mt-px text-amber-300" />{step.tip}</p>}
+        </div>
+      )}
     </motion.div>
   )
 }
