@@ -1201,12 +1201,15 @@ the trial card (`#trial`) while there is no request.
   files `A<activity>-<item>.mp3`) stays as a fallback. A PUT with `lines`
   drops recordings; `items` keeps them.
 - Live: `ListenTypePlayerPanel` (`AudioPlayButton`: «Listen» → «Pause» →
-  «Resume» / «Again», ↺ «From the start», speed «Slower» 0.75× / «Normal
-  speed» — the speed changes where the recording is, never restarts it
+  «Resume» / «Again», ↺ «From the start», speed «🐌 0.75× | 1×» — one
+  compact row (owner, 2027-01-01: the controls were too big); the speed
+  changes where the recording is, never restarts it
   (owner, 2027-01-01); autoplay once per phrase; **one recording at a time and a recording
   never starts by itself twice** — `lib/sound/recording.ts`, tested:
-  `takeTurn` stops the other one, `claimAutoplay` guards 4 s, a remount at
-  once releases it; owner, 2027-01-01, Dialogue Path reactions restarted on
+  `takeTurn` stops the other one, `claimAutoplay` guards 10 min (once a
+  lesson), a remount at once releases it, and a player remounted mid-play
+  goes on from where it was (`handOff` / `takeHandOff`, 1.5 s; owner,
+  2027-01-01: a clip started over while the student answered); owner, 2027-01-01, Dialogue Path reactions restarted on
   every re-render — key audio effects by the URL, never by an item object) and `ListenTypeHostPanel` (generic quiz
   panel; phrases with no recording listed on top to read aloud). Tests and
   homework: `toSelfTestActivity` sends only `audio_url` (+ shuffled tiles),
@@ -1225,7 +1228,8 @@ the trial card (`#trial`) while there is no request.
   per student (live: seeded; tests: `choices` with stored index). Graded
   `choice === correctIndex`, recognition evidence, in `RECORDED_MECHANICS`
   and `PRACTICE_KIND`. Tests / homework: the clip plays by itself only on its
-  first question (`clip_first`). Dialogues (owner, 2026-12-25): **one voice
+  first question (`clip_first`); in homework it sits above the question card
+  (`ClipPlayer`, keyed by the recording), so answering doesn't stop it. Dialogues (owner, 2026-12-25): **one voice
   per character** for the whole dialogue (Assistant = Lily every line,
   Customer = Eric every line); two characters never share a voice. Voiced
   line by line (one ElevenLabs call per line, in that character's voice),

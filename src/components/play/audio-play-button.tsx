@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, Pause, RotateCcw, Snail, Volume2 } from 'lucide-react'
-import { claimAutoplay, releaseAutoplay, takeTurn } from '@/lib/sound/recording'
+import { claimAutoplay, handOff, releaseAutoplay, takeHandOff, takeTurn } from '@/lib/sound/recording'
 
 const LABELS = {
   uk: {
@@ -50,11 +50,15 @@ export function AudioPlayButton({ url, lang = 'en', autoPlay = false, tone = 'da
     a.addEventListener('pause', onPause)
     a.addEventListener('error', onErr)
     setState('idle')
+    // Remounted mid-play (whatever the cause): go on from where it was.
+    const resumeAt = takeHandOff(url)
     // Once per recording: a re-render or a quick remount doesn't start it again.
     const claimedAt = Date.now()
-    const auto = autoPlay && claimAutoplay(url, claimedAt)
-    if (auto) start(a)
+    const auto = resumeAt === null && autoPlay && claimAutoplay(url, claimedAt)
+    if (resumeAt !== null) { a.currentTime = resumeAt; start(a) }
+    else if (auto) start(a)
     return () => {
+      if (!a.paused && !a.ended) handOff(url, a.currentTime)
       a.pause()
       if (auto) releaseAutoplay(url, claimedAt)
       a.removeEventListener('playing', onPlay)
@@ -96,34 +100,37 @@ export function AudioPlayButton({ url, lang = 'en', autoPlay = false, tone = 'da
   const dark = tone === 'dark'
   const busy = state === 'playing' || state === 'loading'
   const label = busy ? t.pause : state === 'paused' ? t.resume : state === 'ended' ? t.again : t.play
-  const side = (active: boolean) => `inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border font-semibold text-sm ${
+  const side = (active: boolean) => `inline-flex items-center justify-center gap-1 h-9 px-2.5 font-semibold text-xs ${
     active
-      ? dark ? 'border-sky-500 bg-sky-900/40 text-sky-300' : 'border-sky-400 bg-sky-50 text-sky-700'
-      : dark ? 'border-slate-600 bg-slate-800 text-slate-200 hover:border-sky-500' : 'border-slate-200 bg-white text-slate-600 hover:border-sky-400'
+      ? dark ? 'bg-sky-900/50 text-sky-300' : 'bg-sky-50 text-sky-700'
+      : dark ? 'bg-slate-800 text-slate-300 hover:text-white' : 'bg-white text-slate-500 hover:text-slate-800'
   }`
+  const frame = dark ? 'border-slate-600' : 'border-slate-200'
+  // One compact row (owner, 2027-01-01: the controls were too big): the main
+  // button, «From the start», and the speed as a small two-part switch.
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <div className="flex items-center gap-2">
         <button type="button" onClick={main}
-          className="flex-1 inline-flex items-center justify-center gap-2 py-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-base">
-          {state === 'loading' ? <Loader2 className="w-5 h-5 animate-spin" />
-            : state === 'playing' ? <Pause className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-          {label}
+          className="flex-1 min-w-0 inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">
+          {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" />
+            : state === 'playing' ? <Pause className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          <span className="truncate">{label}</span>
         </button>
         {(state === 'paused' || busy) && (
           <button type="button" onClick={() => start(audio.current, true)} title={t.restart} aria-label={t.restart}
-            className={`${side(false)} py-4 px-4 rounded-2xl`}>
+            className={`${side(false)} w-10 h-10 px-0 rounded-xl border ${frame}`}>
             <RotateCcw className="w-4 h-4" />
           </button>
         )}
-      </div>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Speed">
-        <button type="button" onClick={() => speed(SLOW_RATE)} aria-pressed={rate === SLOW_RATE} className={side(rate === SLOW_RATE)}>
-          <Snail className="w-4 h-4" /> {t.slow}
-        </button>
-        <button type="button" onClick={() => speed(1)} aria-pressed={rate === 1} className={side(rate === 1)}>
-          {t.normal}
-        </button>
+        <div className={`inline-flex shrink-0 rounded-xl border overflow-hidden divide-x ${frame} ${dark ? 'divide-slate-600' : 'divide-slate-200'}`} role="group" aria-label="Speed">
+          <button type="button" onClick={() => speed(SLOW_RATE)} aria-pressed={rate === SLOW_RATE} title={t.slow} aria-label={t.slow} className={side(rate === SLOW_RATE)}>
+            <Snail className="w-3.5 h-3.5" /> 0.75×
+          </button>
+          <button type="button" onClick={() => speed(1)} aria-pressed={rate === 1} title={t.normal} aria-label={t.normal} className={side(rate === 1)}>
+            1×
+          </button>
+        </div>
       </div>
       {state === 'error' && <p className={`text-xs ${dark ? 'text-red-300' : 'text-red-500'}`}>{t.error}</p>}
     </div>
