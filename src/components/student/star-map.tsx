@@ -216,6 +216,18 @@ export function StarMap({ map, lessons, wishes, checks }: {
   }
 
   const selPos = sel ? pos.get(sel) : null
+  // The chosen level's territory (owner, 2027-01-01: the border must follow
+  // the skills, not a ring): a soft spot round every skill of that level or
+  // below; spots melt into one area (islands for an easy skill in a hard
+  // topic), the sky outside sinks under a veil, a bright line traces the edge.
+  const territory = useMemo(() => {
+    if (!level) return []
+    const lv = new Map(map.clusters.flatMap(c => c.nodes.map(n => [n.code, n.level] as const)))
+    return layout.clusters.flatMap(c => c.nodes
+      .filter(n => upToLevel(lv.get(n.code) ?? '', level))
+      .map(n => ({ key: n.code, x: c.x + n.x, y: c.y + n.y })))
+  }, [level, layout, map])
+  const spots = (fill: string) => territory.map(t => <circle key={t.key} cx={t.x} cy={t.y} r={40} fill={fill} />)
   const selView = sel ? byCode.get(sel) : null
 
   return (
@@ -237,6 +249,19 @@ export function StarMap({ map, lessons, wishes, checks }: {
             <filter id="sm-gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-gw" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-bl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="18" /></filter>
+            {/* Level territory: blurred spots cut at half strength = one smooth area; sm-edge keeps only its rim. */}
+            <filter id="sm-terr" filterUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
+              <feGaussianBlur stdDeviation="16" />
+              <feComponentTransfer><feFuncA type="linear" slope="24" intercept="-9" /></feComponentTransfer>
+            </filter>
+            <filter id="sm-edge" filterUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
+              <feGaussianBlur stdDeviation="16" />
+              <feComponentTransfer result="shape"><feFuncA type="linear" slope="24" intercept="-9" /></feComponentTransfer>
+              <feMorphology in="shape" operator="erode" radius="1.6" result="inner" />
+              <feComposite in="shape" in2="inner" operator="out" result="line" />
+              <feGaussianBlur in="line" stdDeviation="3" result="glow" />
+              <feMerge><feMergeNode in="glow" /><feMergeNode in="line" /></feMerge>
+            </filter>
           </defs>
 
           <g opacity={0.7}>
@@ -263,17 +288,30 @@ export function StarMap({ map, lessons, wishes, checks }: {
               stroke="#57e4ff" strokeWidth={1.6} opacity={soft ? 0.35 : 0.55} strokeDasharray={soft ? '5 6' : undefined} />
           })}
 
+          {/* Fog over untested topics, then the level veil: outside the chosen
+              level's skills the sky goes dark and a bright line traces the edge. */}
+          <g pointerEvents="none">
+            {layout.clusters.filter(c => c.territory === 'x').flatMap(c => [0, 1, 2].map(i => (
+              <circle key={`${c.code}-${i}`} cx={c.x + (i - 1) * 26} cy={c.y + (i % 2 ? 14 : -8)} r={46} fill="#8ea2d6" opacity={0.13} filter="url(#sm-bl)" />
+            )))}
+          </g>
+          {territory.length > 0 && (
+            <g pointerEvents="none" className="star-fade" key={level ?? 'all'}>
+              <mask id="sm-veil" maskUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
+                <rect x={-400} y={-400} width={1800} height={1800} fill="white" />
+                <g filter="url(#sm-terr)">{spots('black')}</g>
+              </mask>
+              <rect x={-400} y={-400} width={1800} height={1800} fill="#040a22" opacity={0.62} mask="url(#sm-veil)" />
+              <g filter="url(#sm-terr)" opacity={0.05}>{spots('#57e4ff')}</g>
+              <g filter="url(#sm-edge)">{spots('#57e4ff')}</g>
+            </g>
+          )}
+
           <g style={{ opacity: sheet ? 0.16 : 1, transition: 'opacity .5s' }}>
           {layout.clusters.map(c => (
             <Constellation key={c.code} c={c} view={byCode.get(c.code)!} selected={sel === c.code} level={level} focus={focus} business={business}
               onOpen={() => { if (!moved.current) open(c.code) }} />
           ))}
-          </g>
-
-          <g pointerEvents="none">
-            {layout.clusters.filter(c => c.territory === 'x').flatMap(c => [0, 1, 2].map(i => (
-              <circle key={`${c.code}-${i}`} cx={c.x + (i - 1) * 26} cy={c.y + (i % 2 ? 14 : -8)} r={46} fill="#8ea2d6" opacity={0.13} filter="url(#sm-bl)" />
-            )))}
           </g>
 
           {stepMark && !sheet && (
@@ -313,7 +351,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
           <SheetToggle open={sheet} level={sheetLevel} onClick={() => setSheet(v => !v)} className="mt-2 hidden sm:flex" />
         </div>
         <span className={`${sheet ? 'hidden' : 'hidden sm:block'} absolute left-3.5 top-3 text-xs text-[#a0abcc] bg-[#0a1230aa] px-2.5 py-1 rounded-lg pointer-events-none`}>
-          Натисніть на сузір&apos;я, щоб відкрити
+          {level ? <>Світла зона — вміння до {level} включно</> : <>Натисніть на сузір&apos;я, щоб відкрити</>}
         </span>
         <button type="button" onClick={() => setFull(f => !f)} aria-pressed={full}
           className="absolute right-3 bottom-3 rounded-xl border border-[#27346a] bg-[#0f1a46e6] px-3.5 py-2 text-sm font-medium hover:bg-[#1a2760]">
@@ -382,7 +420,7 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
   return (
     <g
       className={`star-cl${selected ? ' sel' : ''}`}
-      style={{ transform: `translate(${c.x}px, ${c.y}px)`, opacity: any ? 1 : 0.3 }}
+      style={{ transform: `translate(${c.x}px, ${c.y}px)`, opacity: any ? 1 : level ? 0.2 : 0.3 }}
       tabIndex={0}
       role="button"
       aria-label={view.name}
