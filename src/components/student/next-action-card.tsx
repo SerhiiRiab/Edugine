@@ -12,7 +12,7 @@ function Card({ label, title, text, href, button }: { label: string; title: stri
       <span aria-hidden className="pointer-events-none absolute -left-8 -bottom-20 h-40 w-40 rounded-full bg-lilac-400/30 blur-2xl" />
       <div className="relative flex-1">
         <p className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white/90">{label}</p>
-        <h2 className="text-2xl font-black tracking-tight mt-2">{title}</h2>
+        <h2 className="text-xl sm:text-2xl font-bold leading-snug mt-2">{title}</h2>
         {text && <p className="text-white/80 text-sm mt-1.5">{text}</p>}
       </div>
       <Link

@@ -68,7 +68,7 @@ export default async function StudentHomePage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">{hello}, {firstName}!</h1>
+        <h1 className="text-3xl font-bold text-slate-900">{hello}, {firstName}!</h1>
         <p className="text-slate-500 mt-1 text-sm">
           {profile.goals.length > 0 ? (
             <>
