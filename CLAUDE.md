@@ -1201,7 +1201,11 @@ the trial card (`#trial`) while there is no request.
   files `A<activity>-<item>.mp3`) stays as a fallback. A PUT with `lines`
   drops recordings; `items` keeps them.
 - Live: `ListenTypePlayerPanel` (`AudioPlayButton`, «Listen» / «Slower»
-  0.75×, autoplay once per phrase) and `ListenTypeHostPanel` (generic quiz
+  0.75×, autoplay once per phrase; **one recording at a time and a recording
+  never starts by itself twice** — `lib/sound/recording.ts`, tested:
+  `takeTurn` stops the other one, `claimAutoplay` guards 4 s, a remount at
+  once releases it; owner, 2027-01-01, Dialogue Path reactions restarted on
+  every re-render — key audio effects by the URL, never by an item object) and `ListenTypeHostPanel` (generic quiz
   panel; phrases with no recording listed on top to read aloud). Tests and
   homework: `toSelfTestActivity` sends only `audio_url` (+ shuffled tiles),
   never the phrase; items with no recording are left out

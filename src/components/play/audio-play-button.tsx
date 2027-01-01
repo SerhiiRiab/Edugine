@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, Snail, Volume2 } from 'lucide-react'
+import { claimAutoplay, releaseAutoplay, takeTurn } from '@/lib/sound/recording'
 
 const LABELS = {
   uk: { play: 'Слухати', again: 'Ще раз', slow: 'Повільніше', error: 'Не вдалося відтворити запис' },
@@ -9,7 +10,8 @@ const LABELS = {
 } as const
 
 /** A recording for a listening task: a big «Listen» button and «Slower»
- *  (0.75×). Plays once by itself when `autoPlay` (a new item). */
+ *  (0.75×). Plays once by itself when `autoPlay` (a new item); one recording at a
+ *  time on the page (`lib/sound/recording.ts`). */
 export function AudioPlayButton({ url, lang = 'en', autoPlay = false, tone = 'dark' }: {
   url: string
   lang?: keyof typeof LABELS
@@ -34,9 +36,13 @@ export function AudioPlayButton({ url, lang = 'en', autoPlay = false, tone = 'da
     a.addEventListener('error', onErr)
     setPlayed(false)
     setState('idle')
-    if (autoPlay) play(1, a)
+    // Once per recording: a re-render or a quick remount doesn't start it again.
+    const claimedAt = Date.now()
+    const auto = autoPlay && claimAutoplay(url, claimedAt)
+    if (auto) play(1, a)
     return () => {
       a.pause()
+      if (auto) releaseAutoplay(url, claimedAt)
       a.removeEventListener('playing', onPlay)
       a.removeEventListener('ended', onEnd)
       a.removeEventListener('pause', onEnd)
@@ -51,6 +57,7 @@ export function AudioPlayButton({ url, lang = 'en', autoPlay = false, tone = 'da
     a.pause()
     a.currentTime = 0
     a.playbackRate = rate
+    takeTurn(a)
     setState('loading')
     setPlayed(true)
     // Autoplay can be refused before the first tap: then the button waits.

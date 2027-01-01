@@ -6,6 +6,7 @@ import { Flag, Lightbulb, MapPin, MessageCircle, Check, X } from 'lucide-react'
 import { playAnswer } from '@/lib/sound/feedback'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
+import { claimAutoplay, releaseAutoplay, takeTurn } from '@/lib/sound/recording'
 import { createClient } from '@/lib/supabase/client'
 import { shuffled, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
@@ -79,14 +80,17 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [history.length, showReaction, ending, at])
 
   // The reaction's recording plays by itself when the reaction appears.
+  // Keyed by the URL, not the step: the items are rebuilt on every render of
+  // the page, and a new step object used to restart the reaction each time.
+  const reactionUrl = showReaction && picked !== null && step ? step.choices[picked]?.audio_url : undefined
   useEffect(() => {
-    if (!showReaction || picked === null || !step) return
-    const url = step.choices[picked]?.audio_url
-    if (!isLessonAudioUrl(url)) return
-    const a = new Audio(url)
-    a.play().catch(() => {})
-    return () => { a.pause() }
-  }, [showReaction, picked, step])
+    if (!isLessonAudioUrl(reactionUrl)) return
+    const a = new Audio(reactionUrl)
+    const claimedAt = Date.now()
+    const auto = claimAutoplay(reactionUrl, claimedAt)
+    if (auto) { takeTurn(a); a.play().catch(() => {}) }
+    return () => { a.pause(); if (auto) releaseAutoplay(reactionUrl, claimedAt) }
+  }, [reactionUrl])
 
   function choose(ci: number) {
     if (!step || picked !== null || done.current) return
