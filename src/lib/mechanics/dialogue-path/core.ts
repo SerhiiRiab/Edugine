@@ -87,6 +87,17 @@ export function endingForMood(items: DialoguePathItem[], mood: number): Dialogue
 }
 
 /** The best reply of a step (the first one marked best). */
+/** How long the reaction stays on its own before the conversation goes on
+ *  (the next line and replies appear by themselves — owner, 2027-01-01: no
+ *  «Continue» between the reaction and the next line). Time to read it:
+ *  1.2 s + 45 ms a character, at most 4 s; no reaction → 0.4 s. A recorded
+ *  reaction goes on when the recording ends instead. */
+export function reactionPauseMs(reaction: string | undefined): number {
+  const t = (reaction ?? '').trim()
+  if (!t) return 400
+  return Math.min(4000, 1200 + 45 * t.length)
+}
+
 export const bestChoice = (s: DialogueStep): DialogueChoice | undefined => s.choices.find(c => c.quality === 'best')
 
 /** Steps on the longest possible route: the counter's total ("Step 2 of ~5"). */

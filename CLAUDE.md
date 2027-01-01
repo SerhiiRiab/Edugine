@@ -1200,8 +1200,10 @@ the trial card (`#trial`) while there is no request.
   voiced: «Shopping for Clothes» activity 6 (Lily, George). The Drive route (owner records,
   files `A<activity>-<item>.mp3`) stays as a fallback. A PUT with `lines`
   drops recordings; `items` keeps them.
-- Live: `ListenTypePlayerPanel` (`AudioPlayButton`, «Listen» / «Slower»
-  0.75×, autoplay once per phrase; **one recording at a time and a recording
+- Live: `ListenTypePlayerPanel` (`AudioPlayButton`: «Listen» → «Pause» →
+  «Resume» / «Again», ↺ «From the start», speed «Slower» 0.75× / «Normal
+  speed» — the speed changes where the recording is, never restarts it
+  (owner, 2027-01-01); autoplay once per phrase; **one recording at a time and a recording
   never starts by itself twice** — `lib/sound/recording.ts`, tested:
   `takeTurn` stops the other one, `claimAutoplay` guards 4 s, a remount at
   once releases it; owner, 2027-01-01, Dialogue Path reactions restarted on
@@ -1318,8 +1320,12 @@ the trial card (`#trial`) while there is no request.
 - Student (English): **a start card first** (owner, 2027-01-01) — the first
   step's scene, «You're talking to: <speaker>», how replies move the mood and
   the ending, «Start the conversation →» (`pathIntro`); then chat bubbles,
-  replies shuffled per student, the reaction after 0.7 s, «Great / OK / Not
-  the best reply», «Better: …» and the tip, «Continue →»; «Step 3 of 6»
+  replies shuffled per student, the reaction after 0.7 s, then **the conversation goes on by
+  itself** (owner, 2027-01-01: no «Continue» between the reaction and the
+  next line): the next line and its replies (or the ending) follow once a
+  recorded reaction ends, else after time to read it (`reactionPauseMs`);
+  «Great / OK / Not the best reply», «Better: …» and the tip stay under the
+  last answered step until the next reply; «Step 3 of 6»
   (`stepLabel`; no total when a reply jumps) and «<speaker>'s mood» with a
   face and bar; the ending card with «Great replies X of Y» and «Review your
   replies» (every reply, the better one and the tip where it wasn't best). Score = best replies. Broadcasts `question_answer`
