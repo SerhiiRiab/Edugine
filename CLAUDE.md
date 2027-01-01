@@ -915,13 +915,15 @@ the trial card (`#trial`) while there is no request.
   level not closed (< 80% of its own checked skills known).
   **Level area** (owner, 2027-01-01: switching levels looked the same; a
   ring would lie — topics mix skills of several levels; blobs round each
-  skill looked like bacteria and left holes): a chosen level draws one
-  solid area from the centre with a smooth glowing rim. `levelReach` /
+  skill looked like bacteria and left holes): a chosen level lights one
+  solid area from the centre in a soft blue, no line: the edge fades over
+  a short distance (`sm-soft`; owner, 2027-01-01: «без контуру», one
+  colour inside, another outside). `levelReach` /
   `reachPath` (`star-layout.ts`, tested): 72 rays, each reaching past the
   farthest topic in its direction that has at least a third of its skills
   at that level or below, then a loose rubber band (dips filled, 40
   rounds) and a closed Catmull-Rom path; the path animates between levels
-  (CSS `d`). The sky outside sits under a dark veil, topics with nothing lit
+  (CSS `d`). The sky outside sits under a darker veil, topics with nothing lit
   at 0.2; stars keep their own level, so an easy skill further out still
   shines. Corner hint «Світла зона — вміння до B1 включно». «Усі» has none.
   **«💼 Бізнес»** (owner, 2026-12-20): a toggle under the level filter

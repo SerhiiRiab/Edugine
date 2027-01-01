@@ -249,6 +249,8 @@ export function StarMap({ map, lessons, wishes, checks }: {
             <filter id="sm-gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-gw" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-bl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="18" /></filter>
+            {/* The level area has no line: its edge fades over a short distance. */}
+            <filter id="sm-soft" filterUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}><feGaussianBlur stdDeviation="14" /></filter>
           </defs>
 
           <g opacity={0.7}>
@@ -286,18 +288,16 @@ export function StarMap({ map, lessons, wishes, checks }: {
             <g pointerEvents="none">
               <defs>
                 <radialGradient id="sm-area" cx={500} cy={500} r={Math.max(300, layout.outer)} gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#57e4ff" stopOpacity={0.1} />
-                  <stop offset="1" stopColor="#57e4ff" stopOpacity={0.03} />
+                  <stop offset="0" stopColor="#4f8dff" stopOpacity={0.2} />
+                  <stop offset="1" stopColor="#57c8ff" stopOpacity={0.14} />
                 </radialGradient>
               </defs>
               <mask id="sm-veil" maskUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
                 <rect x={-400} y={-400} width={1800} height={1800} fill="white" />
-                <path className="star-area" d={outline} style={{ d: shape }} fill="black" />
+                <path className="star-area" d={outline} style={{ d: shape }} fill="black" filter="url(#sm-soft)" />
               </mask>
-              <rect x={-400} y={-400} width={1800} height={1800} fill="#040a22" opacity={0.6} mask="url(#sm-veil)" />
-              <path className="star-area" d={outline} style={{ d: shape }} fill="url(#sm-area)" />
-              <path className="star-area" d={outline} style={{ d: shape }} fill="none" stroke="#57e4ff" strokeOpacity={0.35} strokeWidth={8} filter="url(#sm-gl)" />
-              <path className="star-area" d={outline} style={{ d: shape }} fill="none" stroke="#8aeeff" strokeWidth={1.6} />
+              <rect x={-400} y={-400} width={1800} height={1800} fill="#03081c" opacity={0.72} mask="url(#sm-veil)" />
+              <path className="star-area" d={outline} style={{ d: shape }} fill="url(#sm-area)" filter="url(#sm-soft)" />
             </g>
           )}
 
