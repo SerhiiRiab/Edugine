@@ -12,6 +12,8 @@ export const CASE_LIMITS = {
   phrase: 120,
   phrases: 8,
   tip: 300,
+  info: 200,
+  infos: 6,
   minStages: 2,
   maxStages: 6,
   note: 600,
@@ -33,6 +35,7 @@ export function validateCaseStudyItem(data: unknown): data is CaseStudyItem {
   if (d.kind === 'stage') {
     return str(d.title, CASE_LIMITS.title) && str(d.task, CASE_LIMITS.task)
       && strList(d.phrases, CASE_LIMITS.phrase, CASE_LIMITS.phrases) && str(d.tip, CASE_LIMITS.tip, false)
+      && strList(d.info, CASE_LIMITS.info, CASE_LIMITS.infos)
   }
   return false
 }
@@ -63,7 +66,24 @@ export function readCaseStudy(datas: unknown[]): { caseItem: CaseItem | null; st
 // ── Live state ───────────────────────────────────────────────────────────────
 
 export function initCaseState(): CaseStudyState {
-  return { kind: 'case_study', open: 1, notes: {}, names: {}, spotlight: null, finished: false }
+  return { kind: 'case_study', open: 0, notes: {}, names: {}, spotlight: null, finished: false, timerEndsAt: null }
+}
+
+/** Stage timer: start for `seconds` from `now`, or stop with null. */
+export function withTimer(s: CaseStudyState, seconds: number | null, now = Date.now()): CaseStudyState {
+  if (s.finished) return s
+  return { ...s, timerEndsAt: seconds && seconds > 0 ? now + seconds * 1000 : null }
+}
+
+/** Whole seconds left on the timer (0 when it ran out), or null with no timer. */
+export function secondsLeft(s: Pick<CaseStudyState, 'timerEndsAt'>, now = Date.now()): number | null {
+  if (!s.timerEndsAt) return null
+  return Math.max(0, Math.ceil((s.timerEndsAt - now) / 1000))
+}
+
+/** Students present who have not written a note for a stage yet. */
+export function silentOf(s: CaseStudyState, stage: number, participantIds: string[]): string[] {
+  return participantIds.filter(pid => !noteOf(s, pid, stage).trim())
 }
 
 export function isCaseState(s: unknown): s is CaseStudyState {
@@ -73,11 +93,11 @@ export function isCaseState(s: unknown): s is CaseStudyState {
 /** Open the next stage (no further than the last one). */
 export function openNextStage(s: CaseStudyState, stageCount: number): CaseStudyState {
   if (s.finished || s.open >= stageCount) return s
-  return { ...s, open: s.open + 1, spotlight: null }
+  return { ...s, open: s.open + 1, spotlight: null, timerEndsAt: null }
 }
 
 export function finishCase(s: CaseStudyState): CaseStudyState {
-  return { ...s, finished: true, spotlight: null }
+  return { ...s, finished: true, spotlight: null, timerEndsAt: null }
 }
 
 /** A student's note for an open stage; ignored for a locked stage or after the end. */
@@ -120,7 +140,7 @@ export function spotlightNote(s: CaseStudyState): { name: string; stage: number;
 // ── Line format (bulk import) ────────────────────────────────────────────────
 //
 // Case:  case: Title | situation | fact: … | fact: … | role: You are …
-// Stage: [stage:] Title | task | phrases: a; b; c | tip: for the teacher
+// Stage: [stage:] Title | task | phrases: a; b; c | info: … | info: … | tip: for the teacher
 
 const field = (part: string, name: string): string | null => {
   const m = part.match(new RegExp(`^${name}\\s*:\\s*(.*)$`, 'i'))
@@ -148,12 +168,15 @@ export function parseCaseStudyLine(line: string, sep = '|'): CaseStudyItem | nul
   const title = field(parts[0], 'stage') ?? parts[0]
   let phrases: string[] | undefined
   let tip: string | undefined
+  const info: string[] = []
   for (const p of parts.slice(2)) {
+    const inf = field(p, 'info'); if (inf !== null) { if (inf) info.push(inf); continue }
     const ph = field(p, 'phrases'); if (ph !== null) { phrases = ph.split(';').map(x => x.trim()).filter(Boolean); continue }
     const t = field(p, 'tip'); if (t !== null) { tip = t || undefined; continue }
   }
   const item: CaseStage = { kind: 'stage', title, task: parts[1] ?? '' }
   if (phrases?.length) item.phrases = phrases
+  if (info.length) item.info = info
   if (tip) item.tip = tip
   return validateCaseStudyItem(item) ? item : null
 }
@@ -163,7 +186,8 @@ export function caseStudyLine(d: CaseStudyItem): string {
   if (isCase(d)) {
     return [`case: ${d.title}`, d.situation, ...(d.facts ?? []).map(f => `fact: ${f}`), ...(d.role ? [`role: ${d.role}`] : [])].join(' | ')
   }
-  return [d.title, d.task, ...(d.phrases?.length ? [`phrases: ${d.phrases.join('; ')}`] : []), ...(d.tip ? [`tip: ${d.tip}`] : [])].join(' | ')
+  return [d.title, d.task, ...(d.phrases?.length ? [`phrases: ${d.phrases.join('; ')}`] : []),
+    ...(d.info ?? []).map(f => `info: ${f}`), ...(d.tip ? [`tip: ${d.tip}`] : [])].join(' | ')
 }
 
 /** What students may see of a stage (no teacher tip). */

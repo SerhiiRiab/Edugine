@@ -44,7 +44,7 @@ describe('hostStepFor', () => {
     expect(hostStepFor('predict_verify', { phase: 'predict' })?.next).toContain('"Reveal Text"')
     expect(hostStepFor('hidden_role', { phase: 2, status: 'active' })).toMatchObject({ title: 'Discussion', index: 3, total: 5 })
     expect(hostStepFor('mission_briefing', { phase: 3, status: 'active' })?.title).toBe('Verdict')
-    expect(hostStepFor('case_study', { kind: 'case_study', open: 1, finished: false })).toMatchObject({ title: 'Read the case', index: 1, total: 2 })
+    expect(hostStepFor('case_study', { kind: 'case_study', open: 0, finished: false })).toMatchObject({ title: 'Read the case', index: 1, total: 2 })
     expect(hostStepFor('case_study', { kind: 'case_study', open: 3, finished: false })?.next).toContain('"Open next stage →"')
   })
 

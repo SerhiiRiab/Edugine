@@ -19,6 +19,8 @@ export interface CaseStage {
   title: string
   task: string
   phrases?: string[]
+  /** Facts for this stage only: shown while the stage is current, folded later. */
+  info?: string[]
   /** For the teacher, never sent to students. */
   tip?: string
 }
@@ -32,7 +34,7 @@ export interface CaseStudyConfig {
 /** Live state, kept in shared_activity_state for the activity. */
 export interface CaseStudyState {
   kind: 'case_study'
-  /** Stages open so far (1 = the first stage). */
+  /** Stages open so far: 0 = everyone reads the case, 1 = the first stage. */
   open: number
   /** participantId → stage index (as a string) → the note. */
   notes: Record<string, Record<string, string>>
@@ -41,4 +43,6 @@ export interface CaseStudyState {
   /** A student's note the teacher shows to the class. */
   spotlight: { participantId: string; stage: number } | null
   finished: boolean
+  /** When the teacher's stage timer runs out (epoch ms), or null. */
+  timerEndsAt?: number | null
 }

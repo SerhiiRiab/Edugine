@@ -1311,14 +1311,24 @@ the trial card (`#trial`) while there is no request.
   `lib/mechanics/dialogue-path/core.ts` (tested). Line `[#key] [scene: … |]
   Speaker: line | *best => reaction | ~ok | poor -> key | tip: …`, ending
   `[#key] end good | Title | text`.
-- Student (English): chat bubbles, replies shuffled per student, the
-  reaction after 0.7 s, «Great / OK / Not the best reply», «Better: …» and
-  the tip, «Continue →»; a mood bar with a face; the ending card with
-  «Great replies X of Y». Score = best replies. Broadcasts `question_answer`
+- Student (English): **a start card first** (owner, 2027-01-01) — the first
+  step's scene, «You're talking to: <speaker>», how replies move the mood and
+  the ending, «Start the conversation →» (`pathIntro`); then chat bubbles,
+  replies shuffled per student, the reaction after 0.7 s, «Great / OK / Not
+  the best reply», «Better: …» and the tip, «Continue →»; «Step 3 of 6»
+  (`stepLabel`; no total when a reply jumps) and «<speaker>'s mood» with a
+  face and bar; the ending card with «Great replies X of Y» and «Review your
+  replies» (every reply, the better one and the tip where it wasn't best). Score = best replies. Broadcasts `question_answer`
   with `questionIndex` = the step's item index and `quizAnswer { choice,
   quality, mood }`; the host rebuilds each route from those
-  (`DialoguePathHostPanel`: «What the class chose» per step + per student
-  route, mood face, ending). Live pages map `dialogue` (`dialogueOf`).
+  (`DialoguePathHostPanel`: Finished / Great replies % / Hardest step on
+  top; «What the class chose» per step with counts and % bars, a step where
+  ≥ 2 answered and under half chose the best reply is marked «Discuss» with
+  the tip (`stepStats`, `stepsToDiscuss`); per student the mood face, the
+  route folded into coloured dots, the ending).
+  **Voice every reaction too** (owner, 2027-01-01: a reaction without sound
+  next to a voiced line confuses): the speaker's voice, `PUT …/audio` with
+  `choice`. Done for the A2 lessons 4, 9, 10, 13. Live pages map `dialogue` (`dialogueOf`).
   Editor = one textarea per line (`dialogue-path/ContentEditor.tsx`).
   **Homework / tests**: the steps in order, one item each (no jumps,
   endings, reactions or tips; `toSelfTestActivity` sends speaker + line,
@@ -1348,17 +1358,24 @@ the trial card (`#trial`) while there is no request.
   `caseStudyProblems` — one case first, 2–6 stages — refuses in the import,
   warns in the editor). All in `lib/mechanics/case-study/core.ts` (tested).
 - Live: state `{ kind: 'case_study', open, notes[participant][stage],
-  names, spotlight, finished }` in `shared_activity_state`
-  (`initCaseStudyState`, restored on reconnect on both sides). Students
-  (`CaseStudyPlayerPanel`, English) see the case (folds away when a stage
-  opens), the open stages with task, phrase chips and a notes box (sent as
-  `case_study_note` 0.7 s after typing stops / on blur), later stages
-  locked; the host merges notes (`withNote`: open stages only, ≤ 600 chars)
-  and rebroadcasts `case_study_state_update`. Host (`CaseStudyHostPanel`):
-  the case, stage tabs, the tip, every student's note for the stage with
-  «Show to class» (the note on every screen), «Open next stage →»,
-  «Finish case», then «Next activity →». Host steps «Read the case» /
-  «Next stage», tip `case_study:shared`, Teaching Lab entry, preview.
+  names, spotlight, finished, timerEndsAt? }` in `shared_activity_state`
+  (`initCaseStudyState`, restored on reconnect on both sides). **`open` starts
+  at 0 = reading** (owner, 2027-01-01: «зручніше й зрозуміліше»): students see
+  only «How it works», their role and the case; the host's «Start stage 1 →»
+  opens the first stage. Students (`CaseStudyPlayerPanel`, English): a stage
+  bar «Stage 2 of 4», the role in its own plate (always visible), **one stage
+  in focus** — task, its `info` facts, phrase chips that add the phrase to the
+  notes on a tap, notes (sent as `case_study_note` 0.7 s after typing stops /
+  on blur); the case and earlier stages fold into rows that open on tap,
+  later stages are one locked row. The host merges notes (`withNote`: open
+  stages only, ≤ 600 chars) and rebroadcasts `case_study_state_update`.
+  Host (`CaseStudyHostPanel`): the case (open while reading and on stage 1),
+  stage tabs, the stage's facts and tip, a **stage timer** (3 / 5 / 7 / 10 min,
+  `withTimer`, the pill `CaseTimerPill` on every screen; cleared on the next
+  stage / finish), every note with «Show to class», «Not yet: …» (online
+  students with no note, `silentOf`), «Open next stage →», «Finish case»,
+  then «Next activity →». Host steps «Read the case» (open 0) / «Next
+  stage», tip `case_study:shared`, Teaching Lab entry, preview.
 - Writing one: B2–C1 / business lessons; a situation with numbers and a
   real decision, 3–4 stages (understand the problem → weigh options →
   decide → present), 3–5 phrases per stage from the lesson's language.

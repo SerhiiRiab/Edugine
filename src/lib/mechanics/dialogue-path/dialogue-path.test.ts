@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   dialoguePathLine, dialoguePathProblems, endingForMood, moodAfter, nextIndex, parseDialoguePathLine,
-  START_MOOD, validateDialoguePathItem,
+  START_MOOD, validateDialoguePathItem, hasJumps, stepLabel, pathIntro, stepStats, stepsToDiscuss,
 } from './core'
 import type { DialoguePathItem, DialogueStep } from './types'
 
@@ -102,5 +102,31 @@ describe('homework and tests', () => {
     expect(kept.audio_url).toBe('a.mp3')
     expect(kept.choices[0].audio_url).toBe('r.mp3')
     expect(kept.choices[1].audio_url).toBeUndefined()
+  })
+})
+
+describe('helpers for the screens', () => {
+  const plain = [
+    parseDialoguePathLine('scene: A shop. | Customer: Hi! | *Hello! | Yes?')!,
+    parseDialoguePathLine('Customer: Can I pay by card? | *Of course. | No.')!,
+    parseDialoguePathLine('end good | Happy | They buy it.')!,
+  ]
+  it('labels the step with a total only when the route has no jumps', () => {
+    expect(stepLabel(plain, 2)).toBe('Step 2 of 2')
+    expect(hasJumps(plain)).toBe(false)
+    const jumpy = [parseDialoguePathLine(step1)!, ...plain]
+    expect(hasJumps(jumpy)).toBe(true)
+    expect(stepLabel(jumpy, 2)).toBe('Step 2')
+  })
+  it('introduces the speaker and the scene of the first step', () => {
+    expect(pathIntro(plain)).toEqual({ speaker: 'Customer', scene: 'A shop.' })
+  })
+  it('counts best replies per step and flags hard steps', () => {
+    const stats = stepStats(plain, [
+      [{ index: 0, quality: 'best' }, { index: 1, quality: 'poor' }],
+      [{ index: 0, quality: 'best' }, { index: 1, quality: 'ok' }],
+    ])
+    expect(stats).toEqual([{ index: 0, reached: 2, bestShare: 1 }, { index: 1, reached: 2, bestShare: 0 }])
+    expect(stepsToDiscuss(stats)).toEqual([1])
   })
 })

@@ -61,7 +61,7 @@ import { CompleteChatHostPanel } from '@/lib/mechanics/complete-chat/HostCompone
 import { DialoguePathHostPanel } from '@/lib/mechanics/dialogue-path/HostComponent'
 import { CaseStudyHostPanel } from '@/lib/mechanics/case-study/HostComponent'
 import { CaseStudyPlayerPanel } from '@/lib/mechanics/case-study/PlayerComponent'
-import { finishCase, isCaseState, openNextStage, readCaseStudy, setSpotlight, withNote } from '@/lib/mechanics/case-study/core'
+import { finishCase, isCaseState, openNextStage, readCaseStudy, setSpotlight, withNote, withTimer } from '@/lib/mechanics/case-study/core'
 import type { DialoguePathItem } from '@/lib/mechanics/dialogue-path/types'
 import type { CaseStudyItem, CaseStudyState } from '@/lib/mechanics/case-study/types'
 import { OddOneOutHostPanel } from '@/lib/mechanics/odd-one-out/HostComponent'
@@ -3843,6 +3843,10 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
     const cur = caseStudyStateRef.current
     if (cur) void caseStudyStateUpdate(setSpotlight(cur, participantId, stage))
   }
+  function handleCaseTimer(seconds: number | null) {
+    const cur = caseStudyStateRef.current
+    if (cur) void caseStudyStateUpdate(withTimer(cur, seconds))
+  }
 
   // ── Predict & Verify handlers ─────────────────────────────────────────────────
   async function predictVerifyStateUpdate(newState: PredictVerifyState) {
@@ -5848,6 +5852,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 onOpenNext={handleCaseOpenNext}
                 onFinish={handleCaseFinish}
                 onSpotlight={handleCaseSpotlight}
+                onTimer={handleCaseTimer}
               />
             )}
             {currentMechanicId === 'predict_verify' && predictVerifyState && (
