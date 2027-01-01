@@ -1328,8 +1328,10 @@ the trial card (`#trial`) while there is no request.
   itself** (owner, 2027-01-01: no «Continue» between the reaction and the
   next line): the next line and its replies (or the ending) follow once a
   recorded reaction ends, else after time to read it (`reactionPauseMs`);
-  «Great / OK / Not the best reply», «Better: …» and the tip stay under the
-  last answered step until the next reply; «Step 3 of 6»
+  the verdict sits **under the student's own reply**, at once (owner,
+  2027-01-01: not between the other person's lines) — a small «✓ Great
+  reply / OK reply / Not the best reply» chip under every reply, and under
+  the latest one also «Better: …» and the tip; «Step 3 of 6»
   (`stepLabel`; no total when a reply jumps) and «<speaker>'s mood» with a
   face and bar; the ending card with «Great replies X of Y» and «Review your
   replies» (every reply, the better one and the tip where it wasn't best). Score = best replies. Broadcasts `question_answer`
@@ -1357,7 +1359,11 @@ the trial card (`#trial`) while there is no request.
   One voice per speaker for the whole dialogue (as Listening Quiz). The
   editor keeps recordings when a line is re-saved unchanged
   (`keepDialogueAudio`); an import with `lines` drops them, `items` keeps.
-  Writing one: 4–7 steps, every reply natural English (the poor one rude /
+  Writing one: **a reaction never repeats or pre-empts the speaker's next
+  line** (owner, 2027-01-01: «Oh, good. I'd like to speak to Ms Bondar» and
+  then «Can I speak to Ms Bondar?») — react to the reply («Oh, good. Thank
+  you.»), let the next line carry the content, and read each reply →
+  reaction → next line aloud; 4–7 steps, every reply natural English (the poor one rude /
   too direct / unclear, not a grammar mistake), reactions in character, one
   or two jumps at most, three endings.
 
