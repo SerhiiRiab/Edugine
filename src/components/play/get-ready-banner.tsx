@@ -34,7 +34,7 @@ export function GetReadyBanner({ timerRunning, timerStartedAt, name, isMe = fals
             : 'rounded-xl border bg-amber-50 border-amber-200 text-amber-800'}`}
         >
           <motion.span key={left} initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-lg font-black tabular-nums ${
+            className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-lg font-bold tabular-nums ${
               tone === 'dark' ? (isMe ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white') : 'bg-amber-400 text-white'}`}>
             {left}
           </motion.span>

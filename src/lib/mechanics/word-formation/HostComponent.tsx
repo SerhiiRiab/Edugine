@@ -23,7 +23,7 @@ function GapHostPanel({ kind, ...props }: Props & { kind: 'word_formation' | 're
       renderTask={it => (
         <div className="space-y-2">
           {kind === 'rephrase' && it.original && <p className="text-slate-300">{it.original}</p>}
-          <span className="inline-block rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black tracking-wider text-slate-900">
+          <span className="inline-block rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-bold tracking-wider text-slate-900">
             {kind === 'word_formation' ? it.base : it.keyword}
           </span>
           <p className="text-sm font-semibold text-white">{gapText(it.sentence)}</p>

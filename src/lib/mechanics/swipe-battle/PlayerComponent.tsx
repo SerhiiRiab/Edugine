@@ -345,7 +345,7 @@ export function SwipeBattlePlayerPanel({
         </div>
 
         <div className="flex items-center justify-center mt-3">
-          <div className={`text-2xl font-black tabular-nums transition-colors ${
+          <div className={`text-2xl font-bold tabular-nums transition-colors ${
             timeLeft <= 3 ? 'text-red-400 animate-pulse' : 'text-slate-300'
           }`}>
             {timeLeft}s
@@ -379,10 +379,10 @@ export function SwipeBattlePlayerPanel({
               {/* Right/wrong is carried by the green/red highlight and the
                   points change — no ✓/✗ next to the tutor's label. */}
               <div className="flex flex-col items-center gap-1 px-6 text-center">
-                <span className="max-w-full text-2xl font-black text-white line-clamp-2 [overflow-wrap:anywhere]">
+                <span className="max-w-full text-2xl font-bold text-white line-clamp-2 [overflow-wrap:anywhere]">
                   {lastChoice === 'timeout' ? "Time's up" : lastChoice === 'right' ? rightLabel : leftLabel}
                 </span>
-                <span className={`text-lg font-black tabular-nums ${
+                <span className={`text-lg font-bold tabular-nums ${
                   swipeResult === 'correct' ? 'text-emerald-400' : 'text-red-400'
                 }`}>
                   {swipeResult === 'correct' ? 'Correct!' : 'Not quite'}
@@ -432,7 +432,7 @@ export function SwipeBattlePlayerPanel({
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
                   Correct answer
                 </span>
-                <span className={`text-2xl font-black ${
+                <span className={`text-2xl font-bold ${
                   currentItem.isCorrect ? 'text-emerald-400' : 'text-red-400'
                 }`}>
                   {currentItem.isCorrect ? rightLabel : leftLabel}
@@ -450,15 +450,15 @@ export function SwipeBattlePlayerPanel({
         {/* Score row */}
         <div className="flex justify-around w-full max-w-sm text-center mt-4">
           <div>
-            <div className="text-xl font-black text-emerald-400">{correctCount}</div>
+            <div className="text-xl font-bold text-emerald-400">{correctCount}</div>
             <div className="text-xs text-slate-500 mt-0.5">Correct</div>
           </div>
           <div>
-            <div className="text-xl font-black text-violet-400">{score}</div>
+            <div className="text-xl font-bold text-violet-400">{score}</div>
             <div className="text-xs text-slate-500 mt-0.5">Points</div>
           </div>
           <div>
-            <div className="text-xl font-black text-slate-300">
+            <div className="text-xl font-bold text-slate-300">
               {Math.max(0, items.length - currentCardIndex - 1)}
             </div>
             <div className="text-xs text-slate-500 mt-0.5">Left</div>
@@ -557,7 +557,7 @@ function SwipeCard({
     >
       <motion.div
         style={{ opacity: wrongOpacity, scale: wrongOpacity }}
-        className="absolute top-5 left-5 max-w-[40%] text-red-400 font-black text-lg
+        className="absolute top-5 left-5 max-w-[40%] text-red-400 font-bold text-lg
           border-2 border-red-500 px-3 py-1 rounded-lg -rotate-12 truncate"
       >
         {leftLabel.toUpperCase()}
@@ -565,7 +565,7 @@ function SwipeCard({
 
       <motion.div
         style={{ opacity: correctOpacity, scale: correctOpacity }}
-        className="absolute top-5 right-5 max-w-[40%] text-emerald-400 font-black text-lg
+        className="absolute top-5 right-5 max-w-[40%] text-emerald-400 font-bold text-lg
           border-2 border-emerald-500 px-3 py-1 rounded-lg rotate-12 truncate"
       >
         {rightLabel.toUpperCase()}
@@ -573,13 +573,13 @@ function SwipeCard({
 
       {statement ? (
         <div className="text-center px-2">
-          <p className="text-2xl font-black text-white leading-snug">
+          <p className="text-2xl font-bold text-white leading-snug">
             {item.word}
           </p>
         </div>
       ) : (
         <div className="text-center space-y-3 px-4">
-          <div className="text-3xl font-black text-white leading-tight">
+          <div className="text-3xl font-bold text-white leading-tight">
             {item.word}
           </div>
           <div className="w-12 h-0.5 bg-slate-600 mx-auto rounded-full" />

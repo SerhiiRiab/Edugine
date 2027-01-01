@@ -556,7 +556,7 @@ function GapItems({ items, hideAnswers, kind }: RendererProps & { kind: 'word_fo
           {kind === 'rephrase' && <p className="text-slate-600">{String(r.original ?? '')}</p>}
           <p className="text-slate-800">
             {String(r.sentence ?? '').replace('___', '_____')}{' '}
-            <span className="ml-1 rounded bg-amber-300 px-1.5 py-0.5 text-[11px] font-black text-slate-900">{String((kind === 'word_formation' ? r.base : r.keyword) ?? '')}</span>
+            <span className="ml-1 rounded bg-amber-300 px-1.5 py-0.5 text-[11px] font-bold text-slate-900">{String((kind === 'word_formation' ? r.base : r.keyword) ?? '')}</span>
           </p>
           {!hideAnswers && <p className="text-emerald-700 font-medium">{displayAnswer(String(r.answer ?? ''))}</p>}
         </li>

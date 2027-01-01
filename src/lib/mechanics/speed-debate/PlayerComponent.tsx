@@ -199,7 +199,7 @@ export function SpeedDebatePlayerPanel({
         {myDebatePosition && (
           <div className={`w-full max-w-sm rounded-2xl border px-5 py-3 text-center ${
             isMyTurn
-              ? POSITION_STYLES[myDebatePosition].activeBadge + ' text-xl font-black'
+              ? POSITION_STYLES[myDebatePosition].activeBadge + ' text-xl font-bold'
               : POSITION_STYLES[myDebatePosition].badge + ' text-base font-bold'
           }`}>
             {isMyTurn ? `You are: ${POSITION_STYLES[myDebatePosition].label}` : POSITION_STYLES[myDebatePosition].label}

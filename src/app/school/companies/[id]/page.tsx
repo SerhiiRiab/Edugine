@@ -46,7 +46,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-lilac-500 text-white shadow-md"><Building2 className="w-6 h-6" /></span>
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">{company.name}</h1>
+            <h1 className="text-3xl font-bold text-slate-900">{company.name}</h1>
             <p className="flex flex-wrap gap-x-4 text-sm text-slate-500">
               {company.contactName && <span className="inline-flex items-center gap-1"><UserIcon className="w-3.5 h-3.5" />{company.contactName}</span>}
               {company.contactEmail && <a href={`mailto:${company.contactEmail}`} className="inline-flex items-center gap-1 hover:text-brand-700"><Mail className="w-3.5 h-3.5" />{company.contactEmail}</a>}
@@ -56,7 +56,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
         </div>
         <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
           {[['Groups', people.groupIds.length], ['Individual', people.individual.length], ['Students in all', people.all.length]].map(([l, v]) => (
-            <div key={l} className="rounded-2xl bg-white p-3 ring-1 ring-slate-200/80"><p className="text-2xl font-black tabular-nums text-slate-900">{v}</p><p className="text-xs text-slate-500">{l}</p></div>
+            <div key={l} className="rounded-2xl bg-white p-3 ring-1 ring-slate-200/80"><p className="text-2xl font-bold tabular-nums text-slate-900">{v}</p><p className="text-xs text-slate-500">{l}</p></div>
           ))}
         </div>
       </div>

@@ -79,7 +79,7 @@ export function JigsawReadingPlayerPanel({
           </svg>
         </div>
         <div className="text-center space-y-2">
-          <p className="text-2xl font-black text-white">Activity Complete!</p>
+          <p className="text-2xl font-bold text-white">Activity Complete!</p>
           <p className="text-slate-400 text-sm">Great discussion. Waiting for the next activity…</p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function JigsawReadingPlayerPanel({
             <p className="text-[10px] font-bold uppercase tracking-wide text-violet-400">
               Question {state.currentQuestionIndex + 1}
             </p>
-            <FormattedText text={currentQuestion} className="text-2xl font-black text-white leading-snug" />
+            <FormattedText text={currentQuestion} className="text-2xl font-bold text-white leading-snug" />
           </div>
         ) : (
           <div className="bg-slate-800 border border-slate-700 rounded-2xl p-5 text-center">
@@ -191,7 +191,7 @@ export function JigsawReadingPlayerPanel({
                   <span className="text-[10px] font-bold uppercase tracking-wide text-violet-400">Your reading</span>
                   <span className="text-[10px] bg-violet-800/50 text-violet-300 font-bold px-2 py-0.5 rounded-full">private</span>
                 </div>
-                <p className="text-xl font-black text-white leading-snug">{frag.title}</p>
+                <p className="text-xl font-bold text-white leading-snug">{frag.title}</p>
                 <FormattedText text={frag.text} className="text-base text-slate-200 leading-relaxed" />
               </div>
             )

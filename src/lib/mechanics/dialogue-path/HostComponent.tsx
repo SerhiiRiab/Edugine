@@ -65,15 +65,15 @@ export function DialoguePathHostPanel({ participants, items, isLastActivity, isA
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-white rounded-2xl border border-slate-200 px-3 py-2.5">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Finished</p>
-          <p className="text-xl font-black text-slate-800 tabular-nums">{finished}<span className="text-sm text-slate-400 font-semibold"> / {participants.length}</span></p>
+          <p className="text-xl font-bold text-slate-800 tabular-nums">{finished}<span className="text-sm text-slate-400 font-semibold"> / {participants.length}</span></p>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 px-3 py-2.5">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Great replies</p>
-          <p className="text-xl font-black text-emerald-600 tabular-nums">{answered ? Math.round(best / answered * 100) : 0}%</p>
+          <p className="text-xl font-bold text-emerald-600 tabular-nums">{answered ? Math.round(best / answered * 100) : 0}%</p>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 px-3 py-2.5">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Hardest step</p>
-          <p className="text-xl font-black text-red-600 tabular-nums">{hardest && hardest.bestShare! < 1 ? `Step ${stepNo(hardest.index)}` : '—'}</p>
+          <p className="text-xl font-bold text-red-600 tabular-nums">{hardest && hardest.bestShare! < 1 ? `Step ${stepNo(hardest.index)}` : '—'}</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@ export function DialoguePathHostPanel({ participants, items, isLastActivity, isA
           return (
             <div key={it.id} className={`space-y-1.5 rounded-xl p-2.5 -mx-1 ${flag ? 'bg-amber-50 ring-1 ring-amber-200' : ''}`}>
               <div className="flex items-start gap-2">
-                <span className="text-[11px] font-black text-slate-400 w-10 shrink-0 pt-0.5">Step {n + 1}</span>
+                <span className="text-[11px] font-bold text-slate-400 w-10 shrink-0 pt-0.5">Step {n + 1}</span>
                 <p className="flex-1 text-sm text-slate-700"><span className="font-semibold">{s.speaker}:</span> {s.line}</p>
                 {flag && <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-amber-700"><MessageSquareWarning className="w-3.5 h-3.5" />Discuss</span>}
               </div>
@@ -138,7 +138,7 @@ export function DialoguePathHostPanel({ participants, items, isLastActivity, isA
                 </div>
                 <span className="text-xl" title={`Mood ${w.mood}`}>{MOOD_FACE(w.mood)}</span>
                 <div className="text-right">
-                  <p className="text-lg font-black text-violet-600 tabular-nums">{best}<span className="text-sm text-slate-400 font-semibold">/{w.steps.length}</span></p>
+                  <p className="text-lg font-bold text-violet-600 tabular-nums">{best}<span className="text-sm text-slate-400 font-semibold">/{w.steps.length}</span></p>
                   <p className="text-xs text-slate-400">great</p>
                 </div>
               </div>

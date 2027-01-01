@@ -45,7 +45,7 @@ function GapPanel(props: IndividualQuizPanelProps<GapLiveItem> & { kind: 'word_f
               <p className="rounded-2xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-base text-slate-200">{item.original}</p>
             )}
             <div className="flex justify-center">
-              <span className="rounded-xl bg-amber-400 px-3 py-1 text-sm font-black tracking-wider text-slate-900">
+              <span className="rounded-xl bg-amber-400 px-3 py-1 text-sm font-bold tracking-wider text-slate-900">
                 {kind === 'word_formation' ? item.base : item.keyword}
               </span>
             </div>

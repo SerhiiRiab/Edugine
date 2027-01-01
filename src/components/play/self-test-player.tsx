@@ -733,7 +733,7 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
           <div className="space-y-4">
             {item.original && <p className="text-slate-300 text-base">{item.original}</p>}
             <div className="flex justify-center">
-              <span className="rounded-xl bg-amber-400 px-3 py-1 text-sm font-black tracking-wider text-slate-900">{item.base ?? item.keyword}</span>
+              <span className="rounded-xl bg-amber-400 px-3 py-1 text-sm font-bold tracking-wider text-slate-900">{item.base ?? item.keyword}</span>
             </div>
             <GapSentence sentence={item.sentence ?? ''} value={fixed} onChange={setFixed} onEnter={() => { if (!busy) onSubmit(answer(false)) }} wide={mechanicId === 'rephrase'} />
           </div>

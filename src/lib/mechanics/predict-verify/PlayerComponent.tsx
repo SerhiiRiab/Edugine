@@ -90,7 +90,7 @@ export function PredictVerifyPlayerPanel({
           </svg>
         </div>
         <div className="text-center space-y-2">
-          <p className="text-2xl font-black text-white">Activity Complete!</p>
+          <p className="text-2xl font-bold text-white">Activity Complete!</p>
           <p className="text-slate-400 text-sm">Great work. Waiting for the next activity…</p>
         </div>
       </div>
@@ -111,7 +111,7 @@ export function PredictVerifyPlayerPanel({
             <p className="text-[10px] font-bold uppercase tracking-wide text-violet-400">
               Question {state.currentQuestionIndex + 1}
             </p>
-            <p className="text-2xl font-black text-white leading-snug">{currentQuestion}</p>
+            <p className="text-2xl font-bold text-white leading-snug">{currentQuestion}</p>
           </div>
         ) : (
           <div className="bg-slate-800 border border-slate-700 rounded-2xl p-5 text-center">
@@ -168,7 +168,7 @@ export function PredictVerifyPlayerPanel({
         {/* Full text */}
         {currentItem && (
           <div className="bg-slate-800 border-2 border-violet-500/40 rounded-2xl p-5 space-y-3">
-            <p className="text-xl font-black text-white leading-snug">{currentItem.headline}</p>
+            <p className="text-xl font-bold text-white leading-snug">{currentItem.headline}</p>
             <p className="text-base text-slate-200 leading-relaxed whitespace-pre-wrap">{currentItem.text}</p>
           </div>
         )}
@@ -195,7 +195,7 @@ export function PredictVerifyPlayerPanel({
           <p className="text-[10px] font-bold uppercase tracking-wide text-violet-400">
             Article {state.currentArticleIndex + 1} — what&apos;s this about?
           </p>
-          <p className="text-2xl font-black text-white leading-snug">{currentItem.headline}</p>
+          <p className="text-2xl font-bold text-white leading-snug">{currentItem.headline}</p>
           {currentItem.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={currentItem.imageUrl} alt="" className="w-full rounded-xl object-cover max-h-48 mt-2" />

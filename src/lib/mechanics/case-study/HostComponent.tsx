@@ -79,7 +79,7 @@ export function CaseStudyHostPanel({
             <Briefcase className="w-5 h-5 text-amber-600 shrink-0" />
             <span className="flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-wide text-amber-600">The case</span>
-              <span className="block font-black text-slate-900">{caseItem.title}</span>
+              <span className="block font-bold text-slate-900">{caseItem.title}</span>
             </span>
             <span className="text-xs text-amber-700">Show / hide</span>
           </summary>
@@ -123,7 +123,7 @@ export function CaseStudyHostPanel({
       {stage && (
         <div className="bg-white border-2 border-violet-200 rounded-2xl p-5 space-y-3">
           <p className="text-[10px] font-bold uppercase tracking-wide text-violet-500">Stage {viewStage + 1} of {stages.length}</p>
-          <p className="text-xl font-black text-slate-900 leading-snug">{stage.task}</p>
+          <p className="text-xl font-bold text-slate-900 leading-snug">{stage.task}</p>
           {stage.phrases && stage.phrases.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {stage.phrases.map((p, k) => <span key={k} className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-sm border border-violet-100">{p}</span>)}

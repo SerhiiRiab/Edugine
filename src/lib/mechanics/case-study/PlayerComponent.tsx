@@ -153,7 +153,7 @@ export function CaseStudyPlayerPanel({ participantId, nickname, state, items, ch
         {active === 'case' && caseItem && (
           <>
             <p className="text-[10px] font-bold uppercase tracking-wide text-amber-300">The case</p>
-            <p className="text-lg font-black text-white leading-tight">{caseItem.title}</p>
+            <p className="text-lg font-bold text-white leading-tight">{caseItem.title}</p>
             <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">{caseItem.situation}</p>
             {caseItem.facts && caseItem.facts.length > 0 && (
               <ul className="grid gap-1.5 sm:grid-cols-2">
@@ -168,7 +168,7 @@ export function CaseStudyPlayerPanel({ participantId, nickname, state, items, ch
         {active === 'task' && current && (
           <>
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-violet-500 text-white flex items-center justify-center text-sm font-black shrink-0">{currentIdx + 1}</span>
+              <span className="w-7 h-7 rounded-full bg-violet-500 text-white flex items-center justify-center text-sm font-bold shrink-0">{currentIdx + 1}</span>
               <span className="flex-1 font-bold text-white">{current.title}</span>
             </div>
             <p className="text-white text-lg font-semibold leading-snug">{current.task}</p>
@@ -211,7 +211,7 @@ export function CaseStudyPlayerPanel({ participantId, nickname, state, items, ch
               return (
                 <div key={i} className="rounded-xl border border-slate-700 bg-slate-900/40 overflow-hidden">
                   <button type="button" onClick={() => setPastOpen(opened ? null : i)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left">
-                    <span className="w-6 h-6 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-black shrink-0">{i + 1}</span>
+                    <span className="w-6 h-6 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
                     <span className="flex-1 font-semibold text-slate-200 text-sm">{s.title}</span>
                     {note.trim() && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
                     <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${opened ? 'rotate-180' : ''}`} />

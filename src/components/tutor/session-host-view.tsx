@@ -4945,7 +4945,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                 Share with your students
               </p>
               <div className="text-center">
-                <div className="text-6xl font-black tracking-[0.15em] text-brand-600
+                <div className="text-6xl font-bold tracking-[0.15em] text-brand-600
                   font-mono select-all">
                   {session.code}
                 </div>
@@ -6011,7 +6011,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
             {/* Header */}
             <div className="text-center py-4">
               <div className="mb-2 text-slate-500">{isLastActivity ? <PartyPopper className="w-10 h-10 inline" /> : <CheckCircle2 className="w-10 h-10 inline text-emerald-500" />}</div>
-              <h2 className="text-2xl font-black text-slate-800">
+              <h2 className="text-2xl font-bold text-slate-800">
                 Activity {currentActivityIndex + 1} complete!
               </h2>
               <p className="text-slate-500 mt-0.5 text-sm font-medium">
@@ -6075,7 +6075,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
                             </div>
                           </div>
                           {r ? (
-                            <span className="text-brand-600 font-black tabular-nums text-lg">
+                            <span className="text-brand-600 font-bold tabular-nums text-lg">
                               {acc !== null ? `${acc}%` : '—'}
                             </span>
                           ) : (
@@ -6182,7 +6182,7 @@ export function SessionHostView({ session, lesson, invitePanel, vocabulary = [],
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="text-center py-4">
               <div className="mb-3 text-brand-500"><PartyPopper className="w-12 h-12 inline" /></div>
-              <h2 className="text-3xl font-black text-slate-800">
+              <h2 className="text-3xl font-bold text-slate-800">
                 {isLesson ? 'Lesson complete!' : 'Game over!'}
               </h2>
               {isLesson ? (

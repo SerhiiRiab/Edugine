@@ -102,9 +102,9 @@ export function SentenceBuilderPlayerPanel(props: IndividualQuizPanelProps<Sente
 export function Stats({ correct, score, left }: { correct: number; score: number; left: number }) {
   return (
     <div className="flex justify-around text-center pt-1">
-      <div><div className="text-xl font-black text-emerald-400">{correct}</div><div className="text-xs text-slate-500 mt-0.5">Correct</div></div>
-      <div><div className="text-xl font-black text-sky-400">{score}</div><div className="text-xs text-slate-500 mt-0.5">Points</div></div>
-      <div><div className="text-xl font-black text-slate-300">{left}</div><div className="text-xs text-slate-500 mt-0.5">Left</div></div>
+      <div><div className="text-xl font-bold text-emerald-400">{correct}</div><div className="text-xs text-slate-500 mt-0.5">Correct</div></div>
+      <div><div className="text-xl font-bold text-sky-400">{score}</div><div className="text-xs text-slate-500 mt-0.5">Points</div></div>
+      <div><div className="text-xl font-bold text-slate-300">{left}</div><div className="text-xs text-slate-500 mt-0.5">Left</div></div>
     </div>
   )
 }

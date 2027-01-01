@@ -52,7 +52,7 @@ export default async function SchoolUsersPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Users</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Users</h1>
         <p className="text-sm text-slate-500 mt-1">Every account: students, teachers, coordinators. Roles and the «Englobal» mark are changed here.</p>
       </div>
       <section className="space-y-3">
