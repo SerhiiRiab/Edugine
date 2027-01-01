@@ -179,7 +179,7 @@ export function ElevatorPitchHostPanel({
       {currentItem && (
         <div className="bg-white rounded-2xl border-2 border-violet-200 p-5 space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-wide text-violet-500">Current topic</p>
-          <p className="text-2xl font-black text-slate-900 leading-snug">{currentItem.topic}</p>
+          <p className="text-2xl font-bold text-slate-900 leading-snug">{currentItem.topic}</p>
           {currentItem.context && (
             <p className="text-sm text-slate-500 italic">{currentItem.context}</p>
           )}

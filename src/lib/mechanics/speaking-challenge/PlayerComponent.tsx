@@ -142,7 +142,7 @@ export function SpeakingChallengePlayerPanel({
             {isMyTurn ? <Mic className="w-5 h-5" /> : <Ear className="w-5 h-5" />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className={`font-black leading-tight ${isMyTurn ? 'text-emerald-200 text-lg' : 'text-slate-200 text-base'}`}>
+            <p className={`font-bold leading-tight ${isMyTurn ? 'text-emerald-200 text-lg' : 'text-slate-200 text-base'}`}>
               {preparing
                 ? (isMyTurn ? 'Your turn – get ready!' : `${currentSpeaker?.nickname ?? 'Someone'} is getting ready`)
                 : isMyTurn ? 'Your turn!' : `${currentSpeaker?.nickname ?? 'Someone'} is speaking`}
@@ -180,7 +180,7 @@ export function SpeakingChallengePlayerPanel({
                   key={prepLeft}
                   initial={{ opacity: 0, scale: 1.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}
                   transition={{ duration: 0.3 }}
-                  className={`text-6xl font-black tabular-nums leading-none ${isMyTurn ? 'text-emerald-300' : 'text-violet-300'}`}
+                  className={`text-6xl font-bold tabular-nums leading-none ${isMyTurn ? 'text-emerald-300' : 'text-violet-300'}`}
                 >
                   {prepLeft}
                 </motion.span>

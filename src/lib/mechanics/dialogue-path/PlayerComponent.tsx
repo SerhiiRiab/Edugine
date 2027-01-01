@@ -252,7 +252,7 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
                 tone === 'good' ? 'border-emerald-500 bg-emerald-900/30' : tone === 'ok' ? 'border-amber-400 bg-amber-900/20' : 'border-red-500 bg-red-900/20'
               }`}>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-300"><Flag className="w-4 h-4" /> The ending</p>
-              <p className="text-xl font-black text-white">{ending.title}</p>
+              <p className="text-xl font-bold text-white">{ending.title}</p>
               {ending.line && <p className="text-[15px] text-slate-200 leading-snug">{ending.line}</p>}
               <p className="text-sm text-slate-300 pt-1">Great replies: <span className="font-bold text-white">{bestCount} of {history.length}</span></p>
               <Review path={path} history={history} />

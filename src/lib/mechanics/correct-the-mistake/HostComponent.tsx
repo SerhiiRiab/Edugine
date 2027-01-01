@@ -72,7 +72,7 @@ export function CorrectTheMistakeIndividualHostPanel({
       <div className="space-y-4">
         <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 text-center space-y-2">
           <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
-          <p className="text-lg font-black text-emerald-800">All sentences complete!</p>
+          <p className="text-lg font-bold text-emerald-800">All sentences complete!</p>
           <p className="text-sm text-emerald-600">{doneCount}/{participants.length} student{participants.length !== 1 ? 's' : ''} finished</p>
         </div>
 
@@ -88,7 +88,7 @@ export function CorrectTheMistakeIndividualHostPanel({
                   {p.gameResult ? `${p.gameResult.correct}/${p.gameResult.totalCards} correct` : 'not finished'}
                 </p>
               </div>
-              <p className="text-lg font-black text-violet-600 tabular-nums shrink-0">{p.gameResult?.score ?? 0}</p>
+              <p className="text-lg font-bold text-violet-600 tabular-nums shrink-0">{p.gameResult?.score ?? 0}</p>
             </div>
           ))}
           {participants.length === 0 && (

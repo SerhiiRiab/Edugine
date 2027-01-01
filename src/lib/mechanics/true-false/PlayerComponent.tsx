@@ -278,15 +278,15 @@ export function TrueFalsePlayerPanel({
         {/* Stats row */}
         <div className="flex justify-around w-full max-w-sm text-center">
           <div>
-            <div className="text-xl font-black text-emerald-400">{correctCount}</div>
+            <div className="text-xl font-bold text-emerald-400">{correctCount}</div>
             <div className="text-xs text-slate-500 mt-0.5">Correct</div>
           </div>
           <div>
-            <div className="text-xl font-black text-violet-400">{score}</div>
+            <div className="text-xl font-bold text-violet-400">{score}</div>
             <div className="text-xs text-slate-500 mt-0.5">Points</div>
           </div>
           <div>
-            <div className="text-xl font-black text-slate-300">
+            <div className="text-xl font-bold text-slate-300">
               {Math.max(0, items.length - currentIndex - 1)}
             </div>
             <div className="text-xs text-slate-500 mt-0.5">Left</div>
@@ -316,7 +316,7 @@ function TFButton({
   const isCorrect = feedback?.correct
   const otherSelected = feedback !== null && feedback.choice !== value
 
-  let classes = 'flex-1 flex flex-col items-center justify-center gap-2 py-5 rounded-2xl border-2 font-black text-xl transition-all select-none '
+  let classes = 'flex-1 flex flex-col items-center justify-center gap-2 py-5 rounded-2xl border-2 font-bold text-xl transition-all select-none '
 
   if (feedback === null) {
     // Default state
@@ -529,7 +529,7 @@ function VoteTFButton({
   const isCorrect = correctAnswer === value
   const isWrong = revealed && isMyChoice && !isCorrect
 
-  let classes = 'flex-1 flex flex-col items-center justify-center gap-1.5 py-5 rounded-2xl border-2 font-black text-xl transition-all select-none '
+  let classes = 'flex-1 flex flex-col items-center justify-center gap-1.5 py-5 rounded-2xl border-2 font-bold text-xl transition-all select-none '
 
   if (!revealed && !isMyChoice && !disabled) {
     classes += value

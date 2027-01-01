@@ -67,7 +67,7 @@ export function WordCardsHostPanel({
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-lg font-black text-violet-600 tabular-nums">{p.correctCount}</p>
+                  <p className="text-lg font-bold text-violet-600 tabular-nums">{p.correctCount}</p>
                   <p className="text-xs text-slate-400">knew it</p>
                 </div>
               </div>

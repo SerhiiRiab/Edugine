@@ -286,15 +286,15 @@ export function MultipleChoicePlayerPanel({
         {/* Stats */}
         <div className="flex justify-around text-center pt-2">
           <div>
-            <div className="text-xl font-black text-emerald-400">{correctCount}</div>
+            <div className="text-xl font-bold text-emerald-400">{correctCount}</div>
             <div className="text-xs text-slate-500 mt-0.5">Correct</div>
           </div>
           <div>
-            <div className="text-xl font-black text-violet-400">{score}</div>
+            <div className="text-xl font-bold text-violet-400">{score}</div>
             <div className="text-xs text-slate-500 mt-0.5">Points</div>
           </div>
           <div>
-            <div className="text-xl font-black text-slate-300">
+            <div className="text-xl font-bold text-slate-300">
               {Math.max(0, items.length - currentIndex - 1)}
             </div>
             <div className="text-xs text-slate-500 mt-0.5">Left</div>
@@ -344,12 +344,12 @@ function OptionButton({
       disabled={disabled || state !== 'default'}
       className={base + stateClasses[state] + (disabled || state !== 'default' ? ' pointer-events-none' : '')}
     >
-      <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${letterClasses[state]}`}>
+      <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${letterClasses[state]}`}>
         {letter}
       </span>
       <span className="flex-1">{text}</span>
-      {state === 'selected-correct' && <span className="text-emerald-400 font-black shrink-0">✓</span>}
-      {state === 'selected-wrong' && <span className="text-red-400 font-black shrink-0">✗</span>}
+      {state === 'selected-correct' && <span className="text-emerald-400 font-bold shrink-0">✓</span>}
+      {state === 'selected-wrong' && <span className="text-red-400 font-bold shrink-0">✗</span>}
       {state === 'reveal-correct' && <span className="text-emerald-400/70 shrink-0">✓</span>}
     </button>
   )
@@ -549,15 +549,15 @@ function VoteOptionButton({
       disabled={disabled}
       className={base + stateClasses[state] + (disabled ? ' pointer-events-none' : '')}
     >
-      <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${letterClasses[state]}`}>
+      <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${letterClasses[state]}`}>
         {letter}
       </span>
       <span className="flex-1">{text}</span>
       {count !== undefined && (
         <span className="shrink-0 text-xs font-bold opacity-70 tabular-nums">{count}</span>
       )}
-      {state === 'correct' && <span className="text-emerald-400 font-black shrink-0">✓</span>}
-      {state === 'wrong' && <span className="text-red-400 font-black shrink-0">✗</span>}
+      {state === 'correct' && <span className="text-emerald-400 font-bold shrink-0">✓</span>}
+      {state === 'wrong' && <span className="text-red-400 font-bold shrink-0">✗</span>}
       {state === 'reveal-correct' && <span className="text-emerald-400/70 shrink-0">✓</span>}
     </button>
   )

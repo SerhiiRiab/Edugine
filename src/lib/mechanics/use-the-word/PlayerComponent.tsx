@@ -114,7 +114,7 @@ export function UseTheWordPlayerPanel({
               transition={{ duration: 0.2 }} className="w-full max-w-sm space-y-3">
               <div className={`rounded-3xl border bg-slate-800 px-6 py-6 text-center space-y-4 shadow-xl ${done.has(index) ? 'border-emerald-500' : 'border-slate-700'}`}>
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Use this</span>
-                <p className="text-2xl font-black text-amber-300 leading-snug">{card.word}</p>
+                <p className="text-2xl font-bold text-amber-300 leading-snug">{card.word}</p>
                 <p className="text-base text-slate-100 leading-relaxed">{card.task}</p>
                 <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500"><MessageCircle className="w-3.5 h-3.5" />Answer aloud</p>
               </div>

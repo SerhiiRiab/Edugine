@@ -14,7 +14,7 @@ export default async function SchoolCompaniesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Companies</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Companies</h1>
         <p className="text-sm text-slate-500 mt-1">Corporate clients. Set a student&apos;s company on their page; filter the Students list by company.</p>
       </div>
       {companies === null ? (

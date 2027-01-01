@@ -76,7 +76,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
       {/* When and who */}
       <div className="flex flex-wrap items-start gap-4">
         <div className={`rounded-2xl px-3 py-2 text-center ${open ? 'bg-gradient-to-br from-brand-600 to-lilac-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-          <p className="text-lg font-black tabular-nums leading-none">{time(card.start)}</p>
+          <p className="text-lg font-bold tabular-nums leading-none">{time(card.start)}</p>
           <p className="text-[11px] opacity-80 mt-1 tabular-nums">– {time(card.end)}</p>
         </div>
         <div className="min-w-0 flex-1">

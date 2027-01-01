@@ -40,7 +40,7 @@ function Ring({ percent }: { percent: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-black tabular-nums tracking-tight">{percent}%</span>
+        <span className="text-4xl font-bold tabular-nums tracking-tight">{percent}%</span>
         <span className="text-[11px] uppercase tracking-widest text-slate-400">correct</span>
       </div>
     </div>
@@ -60,7 +60,7 @@ export function LessonComplete({ rows, team, student }: { rows: CompleteRow[]; t
             {percent >= 80 ? <Trophy className="w-3.5 h-3.5 text-amber-300" /> : <Sparkles className="w-3.5 h-3.5 text-violet-300" />}
             {percent >= 80 ? 'Great job' : 'Well done'}
           </span>
-          <h2 className="text-3xl font-black tracking-tight bg-gradient-to-r from-white via-violet-100 to-violet-300 bg-clip-text text-transparent">Lesson complete!</h2>
+          <h2 className="text-3xl font-bold bg-gradient-to-r from-white via-violet-100 to-violet-300 bg-clip-text text-transparent">Lesson complete!</h2>
         </div>
 
         {rows.length > 0 && (
@@ -68,7 +68,7 @@ export function LessonComplete({ rows, team, student }: { rows: CompleteRow[]; t
             <div className="flex items-center gap-5">
               <Ring percent={percent} />
               <div>
-                <p className="text-3xl font-black tabular-nums">{correct}<span className="text-slate-500 font-bold"> / {total}</span></p>
+                <p className="text-3xl font-bold tabular-nums">{correct}<span className="text-slate-500 font-bold"> / {total}</span></p>
                 <p className="text-sm text-slate-400">correct answers</p>
                 <p className="mt-2 text-xs text-slate-500">{rows.length} {rows.length === 1 ? 'exercise' : 'exercises'}</p>
               </div>

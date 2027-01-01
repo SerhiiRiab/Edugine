@@ -155,7 +155,7 @@ export function TabooPlayerPanel({
 
         {currentItem && (
           <div className="bg-slate-800 border-2 border-violet-500/60 rounded-2xl p-5 space-y-4">
-            <p className="text-4xl font-black text-white tracking-tight text-center leading-none">{currentItem.word}</p>
+            <p className="text-4xl font-bold text-white tracking-tight text-center leading-none">{currentItem.word}</p>
             <div className="space-y-1.5">
               <p className="text-[10px] font-bold uppercase tracking-wide text-red-400 text-center">Don&apos;t say:</p>
               <div className="flex flex-wrap gap-2 justify-center">

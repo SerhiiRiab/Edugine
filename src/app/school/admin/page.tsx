@@ -35,7 +35,7 @@ export default async function SchoolAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Control room</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Control room</h1>
         <p className="text-sm text-slate-500 mt-1">What needs an admin now. Empty sections are hidden.</p>
       </div>
 

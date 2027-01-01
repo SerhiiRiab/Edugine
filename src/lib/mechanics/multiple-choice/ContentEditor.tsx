@@ -609,7 +609,7 @@ function MCQuestionCard({
             </button>
 
             {/* Option letter */}
-            <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
+            <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
               row.correctIndex === i ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
             }`}>
               {optionLetters[i]}

@@ -93,7 +93,7 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Schedule</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Schedule</h1>
         <p className="text-sm text-slate-500 mt-1">
           Weekly lessons or one-off lessons for a group or a student, Kyiv time. The teacher starts them from their Schedule; the group or student is invited at once.
         </p>

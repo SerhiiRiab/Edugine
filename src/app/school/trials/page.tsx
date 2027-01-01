@@ -28,7 +28,7 @@ export default async function SchoolTrialsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Trial lessons</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Trial lessons</h1>
         <p className="text-sm text-slate-500 mt-1">Requests from the map test and the results sent after the trial. A request with a time and a teacher appears in the Schedule.</p>
       </div>
       <section className="space-y-3">

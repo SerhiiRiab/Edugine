@@ -1605,6 +1605,9 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 - Keep right / wrong / hint colours readable on light: dark text shades
   (emerald-700, rose-700, amber-700) on pale fills, never 300/400 text.
 - The star map stays dark on purpose.
+- **No `font-black`** (owner, 2027-01-01: Geist at 900 with tight
+  tracking reads like a poster face): headings, titles and big numbers use
+  `font-bold` (or `font-extrabold` at most), normal tracking.
 - **Live lesson theme switch** (stage 4): light by default, a light / dark
   toggle next to the sound button, always visible; the student's choice is
   remembered and used for the next lessons. Panels move to light a few per

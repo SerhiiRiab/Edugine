@@ -192,7 +192,7 @@ export function TabooHostPanel({
             <p className="text-[10px] font-bold uppercase tracking-wide text-violet-500">Current card</p>
             <span className="text-xs text-slate-400">{cardsRemaining} remaining</span>
           </div>
-          <p className="text-3xl font-black text-slate-900 tracking-tight">{currentItem.word}</p>
+          <p className="text-3xl font-bold text-slate-900 tracking-tight">{currentItem.word}</p>
           <div className="space-y-1">
             <p className="text-[10px] font-bold uppercase tracking-wide text-red-400">Don&apos;t say:</p>
             <div className="flex flex-wrap gap-1.5">

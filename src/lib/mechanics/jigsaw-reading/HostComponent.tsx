@@ -132,7 +132,7 @@ export function JigsawReadingHostPanel({
 
         <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 text-center space-y-2">
           <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
-          <p className="text-lg font-black text-emerald-800">Activity Complete!</p>
+          <p className="text-lg font-bold text-emerald-800">Activity Complete!</p>
           <p className="text-sm text-emerald-600">All discussion questions covered.</p>
         </div>
 
@@ -172,7 +172,7 @@ export function JigsawReadingHostPanel({
             <p className="text-[10px] font-bold uppercase tracking-wide text-violet-500">
               Question {state.currentQuestionIndex + 1} of {state.questions.length}
             </p>
-            <p className="text-xl font-black text-slate-900 leading-snug">{currentQuestion}</p>
+            <p className="text-xl font-bold text-slate-900 leading-snug">{currentQuestion}</p>
             {currentAnswer && (
               <div>
                 {revealedAnswers.has(state.currentQuestionIndex) ? (

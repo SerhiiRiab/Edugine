@@ -25,7 +25,7 @@ export function DashboardToday({ greeting, name, students, last, next }: { greet
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-brand-600">{greeting}</p>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">{name}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900">{name}</h1>
         </div>
         <Link href="/tutor/lessons/new" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 shadow-sm hover:ring-brand-300 hover:text-brand-700 transition">
           <Plus className="w-4 h-4" />New lesson
@@ -55,7 +55,7 @@ export function DashboardToday({ greeting, name, students, last, next }: { greet
         {students !== null && (
           <Link href="/tutor/students" className="group rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-brand-200 transition-all">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"><Users className="w-5 h-5" /></span>
-            <p className="mt-4 text-4xl font-black tracking-tight text-slate-900 tabular-nums">{students}</p>
+            <p className="mt-4 text-4xl font-bold text-slate-900 tabular-nums">{students}</p>
             <p className="text-sm text-slate-500">{students === 1 ? 'student' : 'students'}</p>
             <p className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">My students <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></p>
           </Link>

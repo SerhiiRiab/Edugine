@@ -2430,22 +2430,22 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
                       ? <PartyPopper className="w-12 h-12 inline text-violet-400" />
                       : <Dumbbell className="w-12 h-12 inline text-slate-400" />}
                   </div>
-                  <h2 className="text-2xl font-black">
+                  <h2 className="text-2xl font-bold">
                     {lastActivityResult.correct} of {lastActivityResult.totalCards} {resultLabels(lastActivityMechanicId).heading}
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/20">
-                    <div className="text-2xl font-black text-emerald-400">{lastActivityResult.correct}</div>
+                    <div className="text-2xl font-bold text-emerald-400">{lastActivityResult.correct}</div>
                     <div className="text-xs text-emerald-500 mt-0.5">{resultLabels(lastActivityMechanicId).correct}</div>
                   </div>
                   <div className="bg-red-500/10 rounded-xl p-3 border border-red-500/20">
-                    <div className="text-2xl font-black text-red-400">{lastActivityResult.incorrect}</div>
+                    <div className="text-2xl font-bold text-red-400">{lastActivityResult.incorrect}</div>
                     <div className="text-xs text-red-400 mt-0.5">{resultLabels(lastActivityMechanicId).incorrect}</div>
                   </div>
                   <div className="bg-violet-500/10 rounded-xl p-3 border border-violet-500/20">
-                    <div className="text-2xl font-black text-violet-400">
+                    <div className="text-2xl font-bold text-violet-400">
                       {lastActivityResult.totalCards > 0
                         ? Math.round((lastActivityResult.correct / lastActivityResult.totalCards) * 100)
                         : 0}%

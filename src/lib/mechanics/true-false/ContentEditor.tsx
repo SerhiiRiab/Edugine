@@ -474,7 +474,7 @@ function StatementRow({
               : 'bg-white border-slate-200 text-slate-400 hover:border-red-300 hover:text-red-600'
           }`}
         >
-          <span className="font-black">✗</span>False
+          <span className="font-bold">✗</span>False
         </button>
       </div>
     </div>

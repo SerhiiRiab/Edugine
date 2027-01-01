@@ -168,7 +168,7 @@ export function WordCardsPlayerPanel({
         )}
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm text-slate-400">Card {cardIndex + 1} of {items.length}</span>
-          <span className="text-lg font-black text-sky-400">{known} knew it</span>
+          <span className="text-lg font-bold text-sky-400">{known} knew it</span>
         </div>
       </div>
 

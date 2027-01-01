@@ -320,11 +320,11 @@ export function CorrectTheMistakePlayerPanel({
         {isDone && (
           <div className="flex justify-around text-center pt-1">
             <div>
-              <div className="text-xl font-black text-emerald-400">{correctCount}</div>
+              <div className="text-xl font-bold text-emerald-400">{correctCount}</div>
               <div className="text-xs text-slate-500 mt-0.5">Correct</div>
             </div>
             <div>
-              <div className="text-xl font-black text-sky-400">{correctCount}</div>
+              <div className="text-xl font-bold text-sky-400">{correctCount}</div>
               <div className="text-xs text-slate-500 mt-0.5">Points</div>
             </div>
           </div>

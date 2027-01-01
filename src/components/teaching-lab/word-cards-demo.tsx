@@ -52,7 +52,7 @@ export function WordCardsDemo() {
           <h3 className="font-bold text-slate-800 mb-4">Tutor View</h3>
           <div className="bg-slate-50 rounded-xl border border-slate-100 p-4">
             <p className="text-sm text-slate-600">Card {seen}/{CARDS.length} reviewed</p>
-            <p className="text-2xl font-black text-violet-600 mt-1">{known} knew it</p>
+            <p className="text-2xl font-bold text-violet-600 mt-1">{known} knew it</p>
           </div>
         </div>
 

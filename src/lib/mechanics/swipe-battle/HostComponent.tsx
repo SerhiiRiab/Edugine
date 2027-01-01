@@ -183,7 +183,7 @@ export function SwipeBattleHostPanel({
                       What <span className="text-white">{selectedParticipant.nickname}</span> sees
                     </span>
                   </div>
-                  <div className={`text-xl font-black tabular-nums transition-colors ${
+                  <div className={`text-xl font-bold tabular-nums transition-colors ${
                     mirrorTimeLeft <= 3 ? 'text-red-400 animate-pulse' : 'text-slate-300'
                   }`}>
                     {mirrorTimeLeft}s
@@ -220,7 +220,7 @@ export function SwipeBattleHostPanel({
                           initial={{ scale: 0.4 }}
                           animate={{ scale: 1 }}
                           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                          className={`text-6xl font-black ${
+                          className={`text-6xl font-bold ${
                             mirrorFlash === 'correct' ? 'text-emerald-400' : 'text-red-400'
                           }`}
                         >
@@ -254,7 +254,7 @@ export function SwipeBattleHostPanel({
                           {mirrorItem.isCorrect ? `✓ ${rightLabel}` : `✗ ${leftLabel}`}
                         </span>
                         <div className="text-center space-y-3">
-                          <div className="text-3xl sm:text-4xl font-black text-white leading-tight">
+                          <div className="text-3xl sm:text-4xl font-bold text-white leading-tight">
                             {mirrorItem.word}
                           </div>
                           {!mirrorIsStatement && (
@@ -389,7 +389,7 @@ export function SwipeBattleHostPanel({
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <div className="flex items-center gap-3">
                   <div className={`w-11 h-11 rounded-full flex items-center justify-center
-                    font-black text-lg text-white shrink-0 ${avatarBg(
+                    font-bold text-lg text-white shrink-0 ${avatarBg(
                       participants.findIndex(p => p.id === selectedParticipantId)
                     )}`}>
                     {selectedParticipant.nickname[0].toUpperCase()}
@@ -408,7 +408,7 @@ export function SwipeBattleHostPanel({
                       initial={{ scale: 1.3, color: '#7c3aed' }}
                       animate={{ scale: 1, color: '#7c3aed' }}
                       transition={{ duration: 0.3 }}
-                      className="text-2xl font-black text-violet-600 tabular-nums"
+                      className="text-2xl font-bold text-violet-600 tabular-nums"
                     >
                       {selectedParticipant.correctCount}<span className="text-base text-slate-400 font-semibold">/{selectedParticipant.totalSwipes}</span>
                     </motion.div>
@@ -459,7 +459,7 @@ export function SwipeBattleHostPanel({
                         className="flex items-start gap-2 text-xs"
                       >
                         <span className={`w-4 h-4 rounded-full flex items-center justify-center
-                          text-[10px] font-black shrink-0 mt-0.5 ${
+                          text-[10px] font-bold shrink-0 mt-0.5 ${
                           s.correct
                             ? 'bg-emerald-100 text-emerald-700'
                             : 'bg-red-100 text-red-600'

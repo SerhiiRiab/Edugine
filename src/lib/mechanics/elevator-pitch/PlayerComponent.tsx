@@ -113,7 +113,7 @@ export function ElevatorPitchPlayerPanel({
         {/* Topic card */}
         {currentItem && (
           <div className="bg-slate-800 border-2 border-amber-500/40 rounded-2xl p-5 space-y-2">
-            <p className="text-3xl font-black text-white leading-snug">{currentItem.topic}</p>
+            <p className="text-3xl font-bold text-white leading-snug">{currentItem.topic}</p>
             {currentItem.context && (
               <p className="text-slate-400 text-sm italic">{currentItem.context}</p>
             )}

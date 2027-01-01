@@ -70,7 +70,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     <div className="space-y-8">
       <div>
         <p className="text-sm font-medium text-brand-600">{greeting}</p>
-        <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">{name}</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-slate-900">{name}</h1>
         <p className="text-sm text-slate-500 mt-1">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })} · EnGlobal</p>
       </div>
 
@@ -86,7 +86,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         {stats.map(s => (
           <Link key={s.label} href={s.href} className="group rounded-3xl bg-white p-4 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-brand-200 transition-all">
             <span className={`flex h-9 w-9 items-center justify-center rounded-2xl ${s.tone}`}><s.icon className="w-4.5 h-4.5" /></span>
-            <p className="mt-3 text-3xl font-black tabular-nums tracking-tight text-slate-900">{s.value}</p>
+            <p className="mt-3 text-3xl font-bold tabular-nums tracking-tight text-slate-900">{s.value}</p>
             <p className="text-sm text-slate-500">{s.label}</p>
           </Link>
         ))}

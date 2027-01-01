@@ -78,7 +78,7 @@ export function MultipleChoiceHostPanel({
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-lg font-black text-violet-600 tabular-nums">{p.correctCount}<span className="text-sm text-slate-400 font-semibold">/{p.totalSwipes}</span></p>
+                  <p className="text-lg font-bold text-violet-600 tabular-nums">{p.correctCount}<span className="text-sm text-slate-400 font-semibold">/{p.totalSwipes}</span></p>
                   <p className="text-xs text-slate-400">right</p>
                 </div>
               </div>
@@ -400,7 +400,7 @@ function MCVoteBar({
 
   return (
     <div className="flex items-center gap-3">
-      <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0
+      <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0
         ${isCorrect === true ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'}`}>
         {letter}
       </span>
