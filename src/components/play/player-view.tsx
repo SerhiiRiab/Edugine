@@ -294,7 +294,6 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
   const [vocabOpen, setVocabOpen] = useState(false)
   // «Мій словник» (112): a signed-in student (joinAs) can save the words.
   const [savedWords, setSavedWords] = useState<Set<string>>(new Set())
-  const [savingWords, setSavingWords] = useState(false)
   const [nickname, setNickname] = useState(joinAs?.name ?? '')
   const [nicknameError, setNicknameError] = useState('')
   const [isJoining, setIsJoining] = useState(false)
@@ -2519,16 +2518,19 @@ export function PlayerView({ session, lesson, joinAs }: Props) {
           onClose={() => setVocabOpen(false)}
           myWords={joinAs ? {
             saved: savedWords,
-            busy: savingWords,
+            busy: false,
+            // Saved at once on screen (owner, 2027-01-01: the button reacted slowly);
+            // taken back with a message if the server refuses.
             onAdd: (entries) => {
-              setSavingWords(true)
+              const keys = entries.map(e => e.word.toLowerCase())
+              setSavedWords(prev => new Set([...prev, ...keys]))
+              const undo = (msg: string) => {
+                setSavedWords(prev => { const n = new Set(prev); keys.forEach(k => n.delete(k)); return n })
+                toast.error(msg)
+              }
               addLessonWords(entries, lesson?.id ?? null)
-                .then(res => {
-                  if (res.ok) setSavedWords(prev => new Set([...prev, ...res.saved]))
-                  else toast.error(res.error)
-                })
-                .catch(() => toast.error('Не вдалося зберегти. Спробуйте ще раз.'))
-                .finally(() => setSavingWords(false))
+                .then(res => { if (!res.ok) undo(res.error) })
+                .catch(() => undo('Не вдалося зберегти. Спробуйте ще раз.'))
             },
           } : undefined}
           signInHint={!joinAs}

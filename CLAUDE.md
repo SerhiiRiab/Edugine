@@ -722,7 +722,8 @@ the trial card (`#trial`) while there is no request.
 - In the live lesson's Lesson words window (word cards, the word highlighted
   in its example — `highlightSegments` in `lib/lesson-vocabulary.ts`) a
   signed-in student (`joinAs`; also one with no name — they then type one
-  to join) gets the save buttons. Guests get none, but a line «Sign in as a
+  to join) gets the save buttons (they turn ✓ at once and go back with a message if
+  the server refuses — owner, 2027-01-01: they reacted slowly). Guests get none, but a line «Sign in as a
   student to add words to My Vocabulary» (`signInHint`, English). **Compact
   tiles** (owner, 2026-12-26: the full cards were too much, then a long
   list looked bad with many words): 🔊 · word with the translation under
@@ -1223,6 +1224,10 @@ the trial card (`#trial`) while there is no request.
   `audio_url` (the editor and `PUT …/audio` set it on the whole clip —
   `clipItemIndexes`, `lib/mechanics/listen-quiz/core.ts`, tested). Line
   `script: A: … / B: … | Question? | *right | wrong`, then `Question? | …`.
+  **One clip per recording** (owner, 2027-01-01): more questions on the same
+  dialogue (e.g. a gap-fill after the comprehension questions) just follow
+  on the same clip — never a second `script:` with the same dialogue, or the
+  recording starts over in the middle of the student's listening.
   `script` never reaches students (the play page doesn't map it; host page
   does: shown to read aloud when there is no recording). Options shuffled
   per student (live: seeded; tests: `choices` with stored index). Graded

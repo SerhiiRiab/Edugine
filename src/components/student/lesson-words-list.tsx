@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useState } from 'react'
 import { SpeakButton } from '@/components/vocab/speak-button'
 import { addLessonWords, myWordsAmong } from '@/lib/actions/my-words'
 import { isPhrase, vocabDisplay, type VocabEntry } from '@/lib/lesson-vocabulary'
@@ -8,17 +8,24 @@ import { isPhrase, vocabDisplay, type VocabEntry } from '@/lib/lesson-vocabulary
 // The lesson's words in «Матеріали уроку», with «＋ Add to My Vocabulary».
 export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; lessonId: string }) {
   const [saved, setSaved] = useState<Set<string>>(new Set())
-  const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     myWordsAmong(words.map(w => w.word)).then(have => setSaved(new Set(have.map(w => w.toLowerCase())))).catch(() => {})
   }, [words])
-  const save = (list: VocabEntry[]) => start(async () => {
+  // Shown as saved at once (owner, 2027-01-01: the button reacted slowly); taken
+  // back if the server refuses.
+  const save = (list: VocabEntry[]) => {
+    const keys = list.map(w => w.word.toLowerCase())
     setError(null)
-    const r = await addLessonWords(list, lessonId)
-    if (r.ok) setSaved(prev => new Set([...prev, ...list.map(w => w.word.toLowerCase())]))
-    else setError(r.error)
-  })
+    setSaved(prev => new Set([...prev, ...keys]))
+    const undo = (msg: string) => {
+      setSaved(prev => { const n = new Set(prev); keys.forEach(k => n.delete(k)); return n })
+      setError(msg)
+    }
+    addLessonWords(list, lessonId)
+      .then(r => { if (!r.ok) undo(r.error) })
+      .catch(() => undo('Не вдалося зберегти. Спробуйте ще раз.'))
+  }
   const unsaved = words.filter(w => !saved.has(w.word.toLowerCase()))
   const phrases = words.filter(isPhrase)
   const groups = [
@@ -35,7 +42,7 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
                 <p className="text-sm"><span className="font-semibold text-slate-800">{w.word}</span> <span className="text-slate-600">— {d.main}</span></p>
                 {w.example && <p className="text-xs text-slate-500 mt-0.5 italic">{w.example}</p>}
               </div>
-              <button type="button" disabled={pending || isSaved} onClick={() => save([w])} className={`shrink-0 text-xs font-medium rounded-lg px-2 py-1 ${isSaved ? 'text-emerald-700' : 'text-brand-700 hover:bg-brand-50'}`}>
+              <button type="button" disabled={isSaved} onClick={() => save([w])} className={`shrink-0 text-xs font-medium rounded-lg px-2 py-1 ${isSaved ? 'text-emerald-700' : 'text-brand-700 hover:bg-brand-50'}`}>
                 {isSaved ? '✓ In My Vocabulary' : '＋ Add to My Vocabulary'}
               </button>
             </li>
@@ -52,7 +59,7 @@ export function LessonWordsList({ words, lessonId }: { words: VocabEntry[]; less
         </div>
       ))}
       {unsaved.length > 1 && (
-        <button type="button" disabled={pending} onClick={() => save(unsaved)} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+        <button type="button" onClick={() => save(unsaved)} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">
           Add all to My Vocabulary
         </button>
       )}
