@@ -529,7 +529,7 @@ export const HOST_TIPS: Record<string, HostTip> = {
   },
   'case_study:shared': {
     title: 'Case Study',
-    students: 'First the case and their role. Then the open stage: task, its facts, tap-to-use phrases, notes. The case and earlier stages fold into rows; later ones are locked.',
+    students: 'First the case and their role. Then tabs: the case, the open task, its phrases (tap to use), earlier stages; notes stay under them. Later stages are locked.',
     you: 'The case, the open stage with your tip, each note as it is typed, who hasn\'t written yet.',
     next: 'After reading, "Start stage 1 →". A few minutes per stage (timer optional), discuss, "Show to class" a good note, then "Open next stage →"; at the end "Finish case".',
     buttons: [
