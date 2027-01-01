@@ -1,14 +1,19 @@
 'use client'
 
-// Case Study, the teacher's panel: the case, the stages (open / locked) with
-// the teacher's tip, every student's note for the chosen stage, «Show to
-// class», «Open next stage →», «Finish case», then «Next activity →».
+// Case Study, the teacher's panel: while students read, the case and «Start
+// stage 1 →»; then the stages (open / locked) with the teacher's tip and the
+// stage's facts, a stage timer, every student's note for the chosen stage
+// and who hasn't written yet, «Show to class», «Open next stage →»,
+// «Finish case», then «Next activity →».
 
 import { useEffect, useState } from 'react'
-import { Briefcase, Lock, Megaphone, ChevronRight, StopCircle, Lightbulb, EyeOff } from 'lucide-react'
+import { Briefcase, Lock, Megaphone, ChevronRight, StopCircle, Lightbulb, EyeOff, BookOpen, Timer, Info } from 'lucide-react'
 import { NextStepLabel } from '@/components/tutor/host-step-guide'
 import type { CaseStudyItem, CaseStudyState } from './types'
-import { noteOf, readCaseStudy, writersOf } from './core'
+import { noteOf, readCaseStudy, silentOf, writersOf } from './core'
+import { CaseTimerPill } from './Timer'
+
+const TIMER_MINUTES = [3, 5, 7, 10]
 
 export interface CaseStudyHostPanelProps {
   state: CaseStudyState
@@ -22,33 +27,61 @@ export interface CaseStudyHostPanelProps {
   onOpenNext: () => void
   onFinish: () => void
   onSpotlight: (participantId: string | null, stage: number) => void
+  /** Start the stage timer for this many seconds, or stop it (null). */
+  onTimer?: (seconds: number | null) => void
 }
 
 export function CaseStudyHostPanel({
   state, items, participants, isLastActivity, isAdvancing, isLesson = true,
-  onNextActivity, onEndLesson, onOpenNext, onFinish, onSpotlight,
+  onNextActivity, onEndLesson, onOpenNext, onFinish, onSpotlight, onTimer,
 }: CaseStudyHostPanelProps) {
   const { caseItem, stages } = readCaseStudy(items)
-  const [viewStage, setViewStage] = useState(state.open - 1)
-  useEffect(() => { setViewStage(state.open - 1) }, [state.open])
+  const reading = state.open === 0 && !state.finished
+  const [viewStage, setViewStage] = useState(Math.max(0, state.open - 1))
+  useEffect(() => { setViewStage(Math.max(0, state.open - 1)) }, [state.open])
 
   const stage = stages[viewStage]
   const writers = writersOf(state, viewStage)
   const students = participants.length
   const nameOf = (pid: string) => participants.find(p => p.id === pid)?.nickname ?? state.names[pid] ?? 'Student'
   const isLastStage = state.open >= stages.length
+  const online = participants.filter(p => p.online).map(p => p.id)
+  const silent = reading ? [] : silentOf(state, viewStage, online)
 
   return (
     <div className="space-y-4">
+      {/* Where the class is + the stage timer */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          {state.finished ? 'Case closed' : reading ? 'Students are reading the case' : `Stage ${state.open} of ${stages.length}`}
+        </span>
+        <span className="flex-1" />
+        {!state.finished && !reading && onTimer && (
+          <span className="flex items-center gap-1">
+            <Timer className="w-4 h-4 text-slate-400" />
+            {state.timerEndsAt ? (
+              <>
+                <CaseTimerPill timerEndsAt={state.timerEndsAt} dark={false} />
+                <button type="button" onClick={() => onTimer(null)}
+                  className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 border border-slate-200 hover:bg-slate-50">Stop timer</button>
+              </>
+            ) : TIMER_MINUTES.map(m => (
+              <button key={m} type="button" onClick={() => onTimer(m * 60)}
+                className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 border border-slate-200 bg-white hover:border-violet-300">{m} min</button>
+            ))}
+          </span>
+        )}
+      </div>
+
       {caseItem && (
-        <details className="bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden">
+        <details open={state.open <= 1 || undefined} className="bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden">
           <summary className="cursor-pointer list-none flex items-center gap-3 px-4 py-3">
             <Briefcase className="w-5 h-5 text-amber-600 shrink-0" />
             <span className="flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-wide text-amber-600">The case</span>
               <span className="block font-black text-slate-900">{caseItem.title}</span>
             </span>
-            <span className="text-xs text-amber-700">Show</span>
+            <span className="text-xs text-amber-700">Show / hide</span>
           </summary>
           <div className="px-4 pb-4 space-y-2 text-sm text-slate-700">
             <p className="whitespace-pre-wrap leading-relaxed">{caseItem.situation}</p>
@@ -58,7 +91,19 @@ export function CaseStudyHostPanel({
         </details>
       )}
 
+      {reading && (
+        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 flex gap-3 items-start">
+          <BookOpen className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
+          <div className="text-sm text-slate-700 space-y-1">
+            <p className="font-bold text-slate-900">Students see only the case and their role now.</p>
+            <p>Give them a minute to read. Check they understand the situation, then open stage 1.</p>
+            <p className="text-slate-500">Stages: {stages.map((s, i) => `${i + 1}. ${s.title}`).join(' · ')}</p>
+          </div>
+        </div>
+      )}
+
       {/* Stage tabs */}
+      {!reading && (<>
       <div className="flex flex-wrap gap-1.5">
         {stages.map((s, i) => {
           const open = i < state.open
@@ -84,6 +129,13 @@ export function CaseStudyHostPanel({
               {stage.phrases.map((p, k) => <span key={k} className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-sm border border-violet-100">{p}</span>)}
             </div>
           )}
+          {stage.info && stage.info.length > 0 && (
+            <ul className="space-y-1">
+              {stage.info.map((f, k) => (
+                <li key={k} className="flex gap-2 text-sm text-slate-700 bg-slate-50 rounded-lg px-3 py-1.5"><Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />{f}</li>
+              ))}
+            </ul>
+          )}
           {stage.tip && (
             <p className="flex gap-2 text-sm text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
               <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" /><span><span className="font-bold">For you:</span> {stage.tip}</span>
@@ -98,6 +150,11 @@ export function CaseStudyHostPanel({
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Students&apos; notes · stage {viewStage + 1}</p>
           <p className="text-xs text-slate-500">{writers.length} of {students} wrote</p>
         </div>
+        {!state.finished && silent.length > 0 && writers.length > 0 && (
+          <p className="px-4 py-2 text-xs text-slate-500 bg-slate-50 border-b border-slate-100">
+            <span className="font-semibold">Not yet:</span> {silent.map(nameOf).join(', ')}
+          </p>
+        )}
         {writers.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-slate-400">Notes appear here as students type.</p>
         ) : (
@@ -125,6 +182,8 @@ export function CaseStudyHostPanel({
         )}
       </div>
 
+      </>)}
+
       {/* Controls */}
       <div className="space-y-2">
         {!state.finished && !isLastStage && (
@@ -132,7 +191,7 @@ export function CaseStudyHostPanel({
             <NextStepLabel />
             <button type="button" onClick={onOpenNext}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm">
-              Open next stage → <span className="font-normal opacity-80">({stages[state.open]?.title})</span>
+              {reading ? 'Start stage 1 →' : 'Open next stage →'} <span className="font-normal opacity-80">({stages[state.open]?.title})</span>
             </button>
           </div>
         )}
@@ -145,7 +204,7 @@ export function CaseStudyHostPanel({
             </button>
           </div>
         )}
-        {!state.finished && !isLastStage && (
+        {!state.finished && !isLastStage && !reading && (
           <button type="button" onClick={onFinish}
             className="w-full py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 text-xs font-semibold">
             Finish case now (skip the other stages)

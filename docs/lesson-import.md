@@ -162,7 +162,7 @@ curl -X POST "https://www.edugine.app/api/import/lesson?dry_run=true" \
 | `elevator_pitch` | `Topic \| Context (optional)` | pipe | shared |
 | `jigsaw_reading` | `Title \| Text` | pipe | shared |
 | `predict_verify` | `Headline \| Full text` | pipe | shared |
-| `case_study` | first line `case: Title \| situation \| fact: … \| fact: … \| role: You are …` (once, first), then 2–6 stages `Title \| task \| phrases: a; b; c \| tip: for the teacher` — items `{ kind: 'case', title, situation, facts?, role? }` / `{ kind: 'stage', title, task, phrases?, tip? }`. Refused without exactly one case first and 2–6 stages. Not scored, live lessons only (not in homework / tests); the tip never reaches students | pipe | shared |
+| `case_study` | first line `case: Title \| situation \| fact: … \| fact: … \| role: You are …` (once, first), then 2–6 stages `Title \| task \| phrases: a; b; c \| info: … \| info: … \| tip: for the teacher` — items `{ kind: 'case', title, situation, facts?, role? }` / `{ kind: 'stage', title, task, phrases?, info?, tip? }`. `info:` (up to 6) = facts for that stage only: students see them while the stage is open, folded later — put a fact there rather than in the case when only one stage needs it. Refused without exactly one case first and 2–6 stages. Not scored, live lessons only (not in homework / tests); the tip never reaches students | pipe | shared |
 
 The first mode listed is the default.
 

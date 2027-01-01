@@ -643,6 +643,7 @@ function CaseStudy({ items, hideAnswers }: RendererProps) {
           <li key={i} className="rounded-xl border border-slate-200 px-4 py-3 space-y-1 text-sm">
             <p className="font-semibold text-slate-800">Stage {i + 1} · {st.title}</p>
             <p className="text-slate-700">{st.task}</p>
+            {st.info && <ul className="list-disc pl-5 text-slate-600">{st.info.map((f, k) => <li key={k}>{f}</li>)}</ul>}
             {st.phrases && <p className="text-slate-500">{st.phrases.join(' · ')}</p>}
             {!hideAnswers && st.tip && <p className="text-xs text-slate-500">💡 {st.tip}</p>}
           </li>

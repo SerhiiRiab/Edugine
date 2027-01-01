@@ -94,6 +94,45 @@ export function stepCount(items: DialoguePathItem[]): number {
   return items.filter(d => !isEnding(d)).length
 }
 
+/** True when some reply jumps (`go`): then the number of steps depends on the route. */
+export function hasJumps(items: DialoguePathItem[]): boolean {
+  return items.some(d => !isEnding(d) && d.choices.some(c => !!c.go))
+}
+
+/** «Step 3 of 6» — or «Step 3» when jumps make the length unknown. */
+export function stepLabel(items: DialoguePathItem[], n: number): string {
+  const total = stepCount(items)
+  return hasJumps(items) || total < 1 ? `Step ${n}` : `Step ${Math.min(n, total)} of ${total}`
+}
+
+/** Who the student talks to and where: the first step's speaker and scene. */
+export function pathIntro(items: DialoguePathItem[]): { speaker: string; scene: string | null } | null {
+  const first = items.find((d): d is DialogueStep => !isEnding(d))
+  return first ? { speaker: first.speaker, scene: first.scene ?? null } : null
+}
+
+export interface StepStats {
+  index: number
+  reached: number
+  /** Share of best replies among those who answered (0–1), null if nobody did. */
+  bestShare: number | null
+}
+
+/** For the host: how many reached each step and how many chose the best reply. */
+export function stepStats(items: DialoguePathItem[], answers: Array<Array<{ index: number; quality: ReplyQuality }>>): StepStats[] {
+  return items.flatMap((d, index) => {
+    if (isEnding(d)) return []
+    const here = answers.flatMap(a => a.filter(e => e.index === index))
+    const best = here.filter(e => e.quality === 'best').length
+    return [{ index, reached: here.length, bestShare: here.length ? best / here.length : null }]
+  })
+}
+
+/** Steps worth discussing: at least 2 answered and fewer than half chose the best reply. */
+export function stepsToDiscuss(stats: StepStats[]): number[] {
+  return stats.filter(s => s.reached >= 2 && s.bestShare !== null && s.bestShare < 0.5).map(s => s.index)
+}
+
 // ── Line format (bulk import) ────────────────────────────────────────────────
 //
 // Step:   [#key] [scene: text |] Speaker: line | *best reply => reaction | ~ok reply => reaction -> key | poor reply | tip: why

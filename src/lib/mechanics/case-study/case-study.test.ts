@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  caseStudyLine, caseStudyProblems, finishCase, initCaseState, noteOf, openNextStage,
+  caseStudyLine, caseStudyProblems, finishCase, initCaseState, noteOf, openNextStage, secondsLeft, silentOf, withTimer,
   parseCaseStudyLine, readCaseStudy, setSpotlight, spotlightNote, studentStage,
   validateCaseStudyItem, withNote, writersOf,
 } from './core'
@@ -52,21 +52,48 @@ describe('Case Study as a whole', () => {
     expect(caseStudyProblems([items[0], items[0], items[1], items[2]])[0]).toMatch(/exactly one case/)
     expect(caseStudyProblems(items.slice(0, 2))[0]).toMatch(/2–6 stages/)
   })
+  it('reads stage facts (info:) and writes them back', () => {
+    const st = parseCaseStudyLine('Security | Plan the entrance. | info: Guests need a pass. | info: The lift is slow. | tip: Ask why')
+    expect(st).toMatchObject({ kind: 'stage', info: ['Guests need a pass.', 'The lift is slow.'], tip: 'Ask why' })
+    expect(caseStudyLine(st!)).toBe('Security | Plan the entrance. | info: Guests need a pass. | info: The lift is slow. | tip: Ask why')
+  })
   it('never gives students the teacher tip', () => {
     expect(studentStage(items[1] as never)).not.toHaveProperty('tip')
   })
 })
 
+/** The state once the class has read the case and stage 1 is open. */
+const started = () => openNextStage(initCaseState(), 3)
+
 describe('Case Study live state', () => {
+  it('starts with reading the case: no notes before stage 1', () => {
+    const s = initCaseState()
+    expect(withNote(s, 'p1', 'Sam', 0, 'early')).toBe(s)
+  })
+  it('runs a stage timer that the next stage and the end clear', () => {
+    const s = withTimer(started(), 300, 1_000)
+    expect(s.timerEndsAt).toBe(301_000)
+    expect(secondsLeft(s, 181_000)).toBe(120)
+    expect(secondsLeft(s, 400_000)).toBe(0)
+    expect(secondsLeft(withTimer(s, null))).toBeNull()
+    expect(openNextStage(s, 3).timerEndsAt).toBeNull()
+    expect(finishCase(s).timerEndsAt).toBeNull()
+  })
+  it('names who has not written yet', () => {
+    const s = withNote(started(), 'p1', 'Sam', 0, 'Idea')
+    expect(silentOf(s, 0, ['p1', 'p2', 'p3'])).toEqual(['p2', 'p3'])
+  })
   it('opens stages one by one, never past the last', () => {
     let s = initCaseState()
+    expect(s.open).toBe(0)
+    s = openNextStage(s, 2)
     expect(s.open).toBe(1)
     s = openNextStage(s, 2)
     expect(s.open).toBe(2)
     expect(openNextStage(s, 2)).toBe(s)
   })
   it('keeps notes only for open stages and before the end', () => {
-    let s = withNote(initCaseState(), 'p1', 'Sam', 0, 'Too few testers')
+    let s = withNote(started(), 'p1', 'Sam', 0, 'Too few testers')
     expect(noteOf(s, 'p1', 0)).toBe('Too few testers')
     expect(s.names.p1).toBe('Sam')
     expect(withNote(s, 'p1', 'Sam', 1, 'locked')).toBe(s)
@@ -76,10 +103,10 @@ describe('Case Study live state', () => {
     expect(withNote(done, 'p1', 'Sam', 0, 'late')).toBe(done)
   })
   it('cuts long notes', () => {
-    expect(noteOf(withNote(initCaseState(), 'p', 'A', 0, 'x'.repeat(700)), 'p', 0)).toHaveLength(600)
+    expect(noteOf(withNote(started(), 'p', 'A', 0, 'x'.repeat(700)), 'p', 0)).toHaveLength(600)
   })
   it('spotlights a note that exists, and clears it on the next stage', () => {
-    let s = withNote(initCaseState(), 'p1', 'Sam', 0, 'Budget is the issue')
+    let s = withNote(started(), 'p1', 'Sam', 0, 'Budget is the issue')
     s = withNote(s, 'p2', 'Kim', 0, '')
     expect(writersOf(s, 0)).toEqual(['p1'])
     expect(setSpotlight(s, 'p2', 0)).toBe(s)

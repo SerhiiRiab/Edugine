@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Flag, Lightbulb, MapPin } from 'lucide-react'
+import { Flag, Lightbulb, MapPin, MessageCircle, Check, X } from 'lucide-react'
 import { playAnswer } from '@/lib/sound/feedback'
 import { AudioPlayButton } from '@/components/play/audio-play-button'
 import { isLessonAudioUrl } from '@/lib/lesson-audio'
 import { createClient } from '@/lib/supabase/client'
 import { shuffled, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
-import { bestChoice, endingForMood, isEnding, moodAfter, nextIndex, START_MOOD, stepCount, toneOfMood } from './core'
+import { bestChoice, endingForMood, isEnding, moodAfter, nextIndex, pathIntro, START_MOOD, stepLabel, toneOfMood } from './core'
 import type { DialogueEnding, DialoguePathItem, DialogueStep, ReplyQuality } from './types'
 
 export interface DialogueLiveItem { id: string; dialogue: DialoguePathItem }
@@ -38,6 +38,8 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
   const [picked, setPicked] = useState<number | null>(null)
   const [ending, setEnding] = useState<DialogueEnding | null>(null)
   const [showReaction, setShowReaction] = useState(false)
+  const [started, setStarted] = useState(false)
+  const intro = useMemo(() => pathIntro(path), [path])
   const bottomRef = useRef<HTMLDivElement>(null)
 
   const done = useRef(false)
@@ -50,7 +52,6 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
     () => (step ? shuffled(step.choices.map((_, i) => i), `${participantId}:${items[at]?.id}`) : []),
     [step, participantId, items, at],
   )
-  const total = stepCount(path)
 
   const finishRef = useRef<() => void>(() => {})
   finishRef.current = () => {
@@ -129,6 +130,7 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
 
   const bestCount = history.filter(e => e.quality === 'best').length
   const tone = ending?.ending
+  const other = step?.speaker ?? intro?.speaker ?? 'They'
 
   return (
     <div className="flex-1 flex flex-col">
@@ -143,27 +145,46 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
             </div>
           </div>
         )}
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-slate-400 shrink-0">Reply {Math.min(history.length + (ending ? 0 : 1), Math.max(total, 1))}</span>
+        {started && <div className="flex items-center gap-3">
+          <span className="text-sm text-slate-400 shrink-0">{ending ? 'The end' : stepLabel(path, history.length + (picked !== null ? 0 : 1))}</span>
           <div className="flex-1 flex items-center gap-2" title="How the conversation is going">
-            <span className="text-lg leading-none" aria-hidden>{MOOD_FACE(mood)}</span>
+            <span className="text-xs text-slate-400 shrink-0 max-w-[40%] truncate">{other}&apos;s mood</span>
+            <span className="text-lg leading-none" aria-label={`${other}'s mood`}>{MOOD_FACE(mood)}</span>
             <div className="flex-1 h-2 rounded-full bg-slate-700 overflow-hidden">
               <motion.div className={`h-full rounded-full ${mood >= 70 ? 'bg-emerald-500' : mood >= 40 ? 'bg-amber-400' : 'bg-red-500'}`}
                 animate={{ width: `${mood}%` }} transition={{ duration: 0.4 }} />
             </div>
           </div>
-        </div>
+        </div>}
       </div>
 
       <div className="flex-1 flex flex-col px-4 py-3 gap-3 overflow-y-auto">
-        <p className="text-sm text-slate-400">Choose what you say. Your replies change how the conversation goes.</p>
+        {!started && firstStep >= 0 && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            className="rounded-2xl border border-slate-700 bg-slate-800 p-5 space-y-3">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-sky-300"><MessageCircle className="w-4 h-4" /> A conversation</p>
+            {intro?.scene && (
+              <p className="flex items-start gap-2 text-[15px] text-slate-100 leading-snug"><MapPin className="w-4 h-4 shrink-0 mt-1 text-sky-300" />{intro.scene}</p>
+            )}
+            <p className="text-lg font-bold text-white">You&apos;re talking to: {intro?.speaker}</p>
+            <ul className="space-y-1.5 text-sm text-slate-300">
+              <li>💬 They speak — you choose what to say.</li>
+              <li>😊 Good replies make them happier; 😠 rude or unclear replies make them angry. Watch the mood bar.</li>
+              <li>🏁 Your replies decide how the conversation ends.</li>
+            </ul>
+            <button type="button" autoFocus onClick={() => setStarted(true)}
+              className="w-full py-3.5 rounded-2xl font-bold text-sm bg-sky-600 hover:bg-sky-500 text-white">
+              Start the conversation →
+            </button>
+          </motion.div>
+        )}
         {firstStep < 0 && !ending && (
           <button type="button" onClick={() => finishRef.current()}
             className="w-full py-3 rounded-2xl font-bold text-sm bg-violet-600 hover:bg-violet-500 text-white">Finish</button>
         )}
 
         {/* The conversation so far */}
-        {history.map((e, n) => {
+        {started && history.map((e, n) => {
           const s = path[e.index] as DialogueStep
           const current = n === history.length - 1 && picked !== null
           return (
@@ -178,7 +199,7 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
           )
         })}
 
-        {step && picked === null && (
+        {started && step && picked === null && (
           <motion.div key={at} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <StepHead step={step} />
             {isLessonAudioUrl(step.audio_url) && <AudioPlayButton key={at} url={step.audio_url!} autoPlay />}
@@ -210,6 +231,7 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
               <p className="text-xl font-black text-white">{ending.title}</p>
               {ending.line && <p className="text-[15px] text-slate-200 leading-snug">{ending.line}</p>}
               <p className="text-sm text-slate-300 pt-1">Great replies: <span className="font-bold text-white">{bestCount} of {history.length}</span></p>
+              <Review path={path} history={history} />
               <button type="button" autoFocus onClick={() => finishRef.current()}
                 className="mt-2 w-full py-3 rounded-2xl font-bold text-sm bg-violet-600 hover:bg-violet-500 text-white">
                 Finish
@@ -220,6 +242,35 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
         <div ref={bottomRef} />
       </div>
     </div>
+  )
+}
+
+/** After the ending: every reply the student chose, and the better one where it wasn't the best. */
+function Review({ path, history }: { path: DialoguePathItem[]; history: PathEntry[] }) {
+  if (!history.length) return null
+  return (
+    <details className="group rounded-xl border border-slate-600 bg-slate-900/40">
+      <summary className="list-none cursor-pointer px-3 py-2 text-sm font-semibold text-slate-200 flex items-center justify-between">
+        Review your replies <span className="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+      </summary>
+      <ol className="px-3 pb-3 space-y-2.5">
+        {history.map((e, n) => {
+          const s = path[e.index] as DialogueStep
+          const best = bestChoice(s)
+          const good = e.quality === 'best'
+          return (
+            <li key={n} className="text-sm space-y-0.5">
+              <p className="text-slate-400"><span className="font-semibold">{s.speaker}:</span> {s.line}</p>
+              <p className={`flex items-start gap-1.5 ${good ? 'text-emerald-300' : e.quality === 'ok' ? 'text-amber-200' : 'text-red-300'}`}>
+                {good ? <Check className="w-4 h-4 shrink-0 mt-0.5" /> : <X className="w-4 h-4 shrink-0 mt-0.5" />}You: {s.choices[e.choice]?.text}
+              </p>
+              {!good && best && <p className="pl-5 text-slate-200">Better: <span className="font-semibold text-white">{best.text}</span></p>}
+              {!good && s.tip && <p className="pl-5 text-xs text-slate-400">{s.tip}</p>}
+            </li>
+          )
+        })}
+      </ol>
+    </details>
   )
 }
 

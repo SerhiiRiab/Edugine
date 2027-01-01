@@ -529,10 +529,12 @@ export const HOST_TIPS: Record<string, HostTip> = {
   },
   'case_study:shared': {
     title: 'Case Study',
-    students: 'Everyone reads the case (situation, facts, their role), then works on the open stage: its task, useful phrases and a box for their notes. Earlier stages stay open above; later ones are locked.',
-    you: 'The case, the open stage with your tip, and every student\'s note for it as they type.',
-    next: 'Give a few minutes per stage, then discuss it aloud — "Show to class" puts a good note on every screen. "Open next stage →" moves on; after the last stage, "Finish case" and "Next activity →".',
+    students: 'First the case and their role. Then the open stage: task, its facts, tap-to-use phrases, notes. The case and earlier stages fold into rows; later ones are locked.',
+    you: 'The case, the open stage with your tip, each note as it is typed, who hasn\'t written yet.',
+    next: 'After reading, "Start stage 1 →". A few minutes per stage (timer optional), discuss, "Show to class" a good note, then "Open next stage →"; at the end "Finish case".',
     buttons: [
+      ['Start stage 1 →', 'after reading: opens the first stage for everyone'],
+      ['a timer button', '3 / 5 / 7 / 10 min on every screen; «Stop timer» stops it'],
       ['Show to class', 'puts that student\'s note on every screen («Hide from class» takes it off)'],
       ['Open next stage →', 'unlocks the next stage for everyone'],
       ['Finish case', 'closes the notes and shows everyone the full case'],
