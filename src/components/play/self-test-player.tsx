@@ -390,7 +390,15 @@ export function SelfTestPlayer({ sessionId, title, activities, startIndex, answe
                   mechanic={activity.mechanic_id === 'listen_match' ? 'listen_match' : 'speed_match'} />
               </>
             ) : (
-              <ItemCard key={item.id} mechanicId={activity.mechanic_id} item={item} busy={busy} onSubmit={a => submit(item, a)} />
+              <>
+                {/* The clip outlives its questions (owner, 2027-01-01: answering while it
+                    played stopped it, and the next question started it over): keyed by
+                    the recording, not the question. */}
+                {isClipMechanic(activity.mechanic_id) && item.audio_url && (
+                  <ClipPlayer key={item.audio_url} url={item.audio_url} image={item.image_url} autoPlay={item.clip_first === true} />
+                )}
+                <ItemCard key={item.id} mechanicId={activity.mechanic_id} item={item} busy={busy} onSubmit={a => submit(item, a)} clipOutside />
+              </>
             )}
           </>
         ) : null}
@@ -619,11 +627,29 @@ function TileBuilder({ tiles, built, setBuilt }: { tiles: string[]; built: numbe
   )
 }
 
-function ItemCard({ mechanicId, item, busy, onSubmit }: {
+const isClipMechanic = (m: string) => m === 'listen_quiz' || m === 'listen_choose'
+
+/** Listening Quiz / Listen & Choose in homework: the recording (and its picture)
+ *  above the question card, so moving to the clip's next question doesn't stop it. */
+function ClipPlayer({ url, image, autoPlay }: { url: string; image?: string; autoPlay: boolean }) {
+  return (
+    <div className="space-y-3">
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" className="w-full max-h-56 object-cover rounded-xl border border-slate-700" />
+      )}
+      <AudioPlayButton url={url} lang="uk" autoPlay={autoPlay} />
+    </div>
+  )
+}
+
+function ItemCard({ mechanicId, item, busy, onSubmit, clipOutside = false }: {
   mechanicId: string
   item: SelfTestItem
   busy: boolean
   onSubmit: (answer: ItemAnswer) => void
+  /** The clip is drawn by `ClipPlayer` above the card (homework). */
+  clipOutside?: boolean
 }) {
   const blankCount = item.blanks?.length ?? 0
   const [texts, setTexts] = useState<string[]>(() => Array(blankCount).fill(''))
@@ -683,11 +709,11 @@ function ItemCard({ mechanicId, item, busy, onSubmit }: {
       <div className="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 text-lg leading-relaxed">
         {(mechanicId === 'listen_quiz' || mechanicId === 'listen_choose') && item.audio_url ? (
           <div className="space-y-4">
-            {item.image_url && (
+            {!clipOutside && item.image_url && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={item.image_url} alt="" className="w-full max-h-56 object-cover rounded-xl border border-slate-700" />
             )}
-            <AudioPlayButton url={item.audio_url} lang="uk" autoPlay={item.clip_first === true} />
+            {!clipOutside && <AudioPlayButton url={item.audio_url} lang="uk" autoPlay={item.clip_first === true} />}
             <p>{item.question}</p>
             <div className="grid gap-2">
               {(item.choices ?? []).map(c => (
