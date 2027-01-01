@@ -204,7 +204,7 @@ export function WordTrainer({ words, pool, dueTotal }: { words: TrainWord[]; poo
       <div className="space-y-5">
         {item.kind === 'choose' && (
           <div className="flex items-center gap-3">
-            <h2 className="text-4xl font-black tracking-tight text-slate-900 break-words">{w.word}</h2>
+            <h2 className="text-4xl font-bold text-slate-900 break-words">{w.word}</h2>
             <SpeakButton word={w.word} audioUrl={w.audioUrl} />
           </div>
         )}

@@ -30,7 +30,7 @@ export function HomeworkTile({ open, done }: { open: number; done: number }) {
     <Tile href="/student/homework" icon={<ClipboardCheck className="w-5 h-5" />} tint="bg-amber-100 text-amber-700" title="Домашнє" cta={open ? 'Зробити' : 'Переглянути'}>
       {open > 0 ? (
         <>
-          <p className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">{open}</p>
+          <p className="text-4xl font-bold text-slate-900 tabular-nums">{open}</p>
           <p className="text-sm text-slate-500">{open === 1 ? 'завдання чекає' : 'завдання чекають'}{done ? ` · зроблено ${done}` : ''}</p>
         </>
       ) : done > 0 ? (
@@ -48,7 +48,7 @@ export function WordsTile({ total, known, due = 0 }: { total: number; known: num
     <Tile href={due > 0 ? '/student/words/train' : '/student/words'} icon={<Languages className="w-5 h-5" />} tint="bg-sky-100 text-sky-700" title="My Vocabulary" cta={due > 0 ? 'Тренувати' : 'Відкрити словник'}>
       {total > 0 ? (
         <>
-          <p className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">{total}</p>
+          <p className="text-4xl font-bold text-slate-900 tabular-nums">{total}</p>
           <p className="text-sm text-slate-500">слів · знаю {known}</p>
           {due > 0 && <p className="mt-2 text-sm font-semibold text-brand-700">На сьогодні {due} {wordsUk(due)}</p>}
           <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden">
