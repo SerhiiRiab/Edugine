@@ -9,7 +9,7 @@ import { addLearningWish } from '@/lib/actions/wishes'
 import { startTopicCheck } from '@/lib/actions/self-test'
 import { canOfferTopicCheck } from '@/lib/map/topic-check'
 import { useRouter } from 'next/navigation'
-import { homeRadius, LEVEL_BANDS, levelBand, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
+import { homeRadius, LEVEL_BANDS, levelBand, levelReach, reachPath, starLayout, type LayoutCluster, type LevelBand } from '@/lib/map/star-layout'
 import { SHOWN_ORDER, STATE_HEX, STATE_TEXT, shownNode, type ShownState } from '@/lib/map/palette'
 
 // The student's map as a star chart (ported from the prototype): clusters are
@@ -216,18 +216,18 @@ export function StarMap({ map, lessons, wishes, checks }: {
   }
 
   const selPos = sel ? pos.get(sel) : null
-  // The chosen level's territory (owner, 2027-01-01: the border must follow
-  // the skills, not a ring): a soft spot round every skill of that level or
-  // below; spots melt into one area (islands for an easy skill in a hard
-  // topic), the sky outside sinks under a veil, a bright line traces the edge.
-  const territory = useMemo(() => {
-    if (!level) return []
+  // The chosen level's area (owner, 2027-01-01: one solid shape from the
+  // centre, no holes, following the topics rather than a ring): it reaches
+  // each topic where at least a third of the skills are of that level or below.
+  // Stars keep their own level, so an easy skill further out still shines.
+  const outline = useMemo(() => {
+    if (!level) return null
     const lv = new Map(map.clusters.flatMap(c => c.nodes.map(n => [n.code, n.level] as const)))
-    return layout.clusters.flatMap(c => c.nodes
-      .filter(n => upToLevel(lv.get(n.code) ?? '', level))
-      .map(n => ({ key: n.code, x: c.x + n.x, y: c.y + n.y })))
+    const inside = layout.clusters.filter(c => c.nodes.length &&
+      c.nodes.filter(n => upToLevel(lv.get(n.code) ?? '', level)).length * 3 >= c.nodes.length)
+    return reachPath(levelReach(inside))
   }, [level, layout, map])
-  const spots = (fill: string) => territory.map(t => <circle key={t.key} cx={t.x} cy={t.y} r={40} fill={fill} />)
+  const shape = outline ? `path('${outline}')` : undefined
   const selView = sel ? byCode.get(sel) : null
 
   return (
@@ -249,19 +249,6 @@ export function StarMap({ map, lessons, wishes, checks }: {
             <filter id="sm-gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-gw" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="sm-bl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="18" /></filter>
-            {/* Level territory: blurred spots cut at half strength = one smooth area; sm-edge keeps only its rim. */}
-            <filter id="sm-terr" filterUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
-              <feGaussianBlur stdDeviation="16" />
-              <feComponentTransfer><feFuncA type="linear" slope="24" intercept="-9" /></feComponentTransfer>
-            </filter>
-            <filter id="sm-edge" filterUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
-              <feGaussianBlur stdDeviation="16" />
-              <feComponentTransfer result="shape"><feFuncA type="linear" slope="24" intercept="-9" /></feComponentTransfer>
-              <feMorphology in="shape" operator="erode" radius="1.6" result="inner" />
-              <feComposite in="shape" in2="inner" operator="out" result="line" />
-              <feGaussianBlur in="line" stdDeviation="3" result="glow" />
-              <feMerge><feMergeNode in="glow" /><feMergeNode in="line" /></feMerge>
-            </filter>
           </defs>
 
           <g opacity={0.7}>
@@ -289,21 +276,28 @@ export function StarMap({ map, lessons, wishes, checks }: {
           })}
 
           {/* Fog over untested topics, then the level veil: outside the chosen
-              level's skills the sky goes dark and a bright line traces the edge. */}
+              level's area the sky goes dark and a bright line traces the edge. */}
           <g pointerEvents="none">
             {layout.clusters.filter(c => c.territory === 'x').flatMap(c => [0, 1, 2].map(i => (
               <circle key={`${c.code}-${i}`} cx={c.x + (i - 1) * 26} cy={c.y + (i % 2 ? 14 : -8)} r={46} fill="#8ea2d6" opacity={0.13} filter="url(#sm-bl)" />
             )))}
           </g>
-          {territory.length > 0 && (
-            <g pointerEvents="none" className="star-fade" key={level ?? 'all'}>
+          {outline && (
+            <g pointerEvents="none">
+              <defs>
+                <radialGradient id="sm-area" cx={500} cy={500} r={Math.max(300, layout.outer)} gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor="#57e4ff" stopOpacity={0.1} />
+                  <stop offset="1" stopColor="#57e4ff" stopOpacity={0.03} />
+                </radialGradient>
+              </defs>
               <mask id="sm-veil" maskUnits="userSpaceOnUse" x={-400} y={-400} width={1800} height={1800}>
                 <rect x={-400} y={-400} width={1800} height={1800} fill="white" />
-                <g filter="url(#sm-terr)">{spots('black')}</g>
+                <path className="star-area" d={outline} style={{ d: shape }} fill="black" />
               </mask>
-              <rect x={-400} y={-400} width={1800} height={1800} fill="#040a22" opacity={0.62} mask="url(#sm-veil)" />
-              <g filter="url(#sm-terr)" opacity={0.05}>{spots('#57e4ff')}</g>
-              <g filter="url(#sm-edge)">{spots('#57e4ff')}</g>
+              <rect x={-400} y={-400} width={1800} height={1800} fill="#040a22" opacity={0.6} mask="url(#sm-veil)" />
+              <path className="star-area" d={outline} style={{ d: shape }} fill="url(#sm-area)" />
+              <path className="star-area" d={outline} style={{ d: shape }} fill="none" stroke="#57e4ff" strokeOpacity={0.35} strokeWidth={8} filter="url(#sm-gl)" />
+              <path className="star-area" d={outline} style={{ d: shape }} fill="none" stroke="#8aeeff" strokeWidth={1.6} />
             </g>
           )}
 
@@ -392,6 +386,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
 
       <style>{`
         .star-pulse { animation: star-pu 1.8s ease-out infinite; }
+        .star-area { transition: d .7s cubic-bezier(.3,.7,.2,1); }
         @keyframes star-pu { 0% { r: 8; opacity: 1 } 100% { r: 26; opacity: 0 } }
         .star-cl { transition: transform .8s cubic-bezier(.3,.7,.2,1), opacity .4s; cursor: pointer; }
         .star-cl .hit { fill: transparent; }
@@ -402,7 +397,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
         .star-fade { animation: star-in .5s ease-out both; }
         @keyframes star-in { from { opacity: 0; transform: scale(.96) } to { opacity: 1; transform: none } }
         .star-cl:focus-visible .hit { stroke: #57e4ff; stroke-width: 2; }
-        @media (prefers-reduced-motion: reduce) { .star-pulse { animation: none; r: 16 } .star-cl { transition: none } .star-fade { animation: none } }
+        @media (prefers-reduced-motion: reduce) { .star-pulse { animation: none; r: 16 } .star-cl, .star-area { transition: none } .star-fade { animation: none } }
       `}</style>
     </div>
   )

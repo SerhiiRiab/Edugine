@@ -195,3 +195,51 @@ export function starLayout(clusters: LayoutClusterIn[], nodeEdges: MapEdge[]): S
     outer: Math.max(500, ...rings.map(r => r.r)),
   }
 }
+
+/** Rays of the level outline, evenly round the centre. */
+export const REACH_RAYS = 72
+const REACH_MIN = 110 // the centre is always inside
+const REACH_PAD = 62 // a topic's stars and label stay inside
+
+/** How far the chosen level reaches in each direction (owner, 2027-01-01:
+ *  one solid area from the centre, no holes, following the topics rather
+ *  than a ring). `inside` = topics with at least a third of their skills at that level or below. Each ray
+ *  goes to the far side of the farthest such topic it crosses; then a
+ *  rubber band is stretched over them, so the outline reads as one calm shape. */
+export function levelReach(clusters: { x: number; y: number }[], n = REACH_RAYS): number[] {
+  const reach = Array.from({ length: n }, () => REACH_MIN)
+  for (const c of clusters) {
+    const dx = c.x - CENTRE, dy = c.y - CENTRE
+    const d = Math.hypot(dx, dy), at = Math.atan2(dy, dx)
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU
+      const off = Math.atan2(Math.sin(a - at), Math.cos(a - at))
+      if (Math.abs(off) > Math.PI / 2 && d > REACH_PAD) continue
+      const across = d * Math.sin(off)
+      if (Math.abs(across) >= REACH_PAD) continue
+      reach[i] = Math.max(reach[i], d * Math.cos(off) + Math.sqrt(REACH_PAD ** 2 - across ** 2))
+    }
+  }
+  // A rubber band over the topics: dips between them fill in (averaging
+  // with the topics held in place), then the last kinks are smoothed away.
+  const at = (arr: number[], i: number) => arr[((i % n) + n) % n]
+  let band = reach.slice()
+  for (let k = 0; k < 40; k++) band = band.map((r, i) => Math.max(reach[i], (at(band, i - 1) + r + at(band, i + 1)) / 3))
+  const w = [1, 2, 3, 4, 3, 2, 1]
+  return band.map((_, i) => round(Math.max(reach[i], w.reduce((s, k, j) => s + k * at(band, i + j - 3), 0) / 16)))
+}
+
+/** A closed smooth SVG path through the rays' ends (Catmull-Rom → Bézier).
+ *  Always the same number of points, so a change of level can animate. */
+export function reachPath(reach: number[]): string {
+  const n = reach.length
+  const p = reach.map((r, i) => [CENTRE + r * Math.cos((i / n) * TAU), CENTRE + r * Math.sin((i / n) * TAU)])
+  const q = (i: number) => p[((i % n) + n) % n]
+  const f = (v: number) => Math.round(v * 10) / 10
+  let d = `M${f(p[0][0])},${f(p[0][1])}`
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, e] = [q(i - 1), q(i), q(i + 1), q(i + 2)]
+    d += `C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)},${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])},${f(c[1])}`
+  }
+  return d + 'Z'
+}

@@ -913,14 +913,17 @@ the trial card (`#trial`) while there is no request.
   `docs/karta/plan-cefr-overlay.md`). The panel counts per level with
   everything below («До B1 включно», plus «з них B1») and marks the nearest
   level not closed (< 80% of its own checked skills known).
-  **Level territory** (owner, 2027-01-01: switching levels looked the
-  same, and a ring-shaped border would lie — topics hold skills of several
-  levels): a chosen level lights a territory traced round its own skills —
-  a soft spot round every skill of that level or below, melted into one
-  area by an SVG blur + threshold filter (`sm-terr`; islands for an easy
-  skill in a hard topic), a glowing cyan rim (`sm-edge`), the sky outside
-  under a dark veil, topics with nothing lit at 0.2; the corner hint reads
-  «Світла зона — вміння до B1 включно». «Усі» has none.
+  **Level area** (owner, 2027-01-01: switching levels looked the same; a
+  ring would lie — topics mix skills of several levels; blobs round each
+  skill looked like bacteria and left holes): a chosen level draws one
+  solid area from the centre with a smooth glowing rim. `levelReach` /
+  `reachPath` (`star-layout.ts`, tested): 72 rays, each reaching past the
+  farthest topic in its direction that has at least a third of its skills
+  at that level or below, then a loose rubber band (dips filled, 40
+  rounds) and a closed Catmull-Rom path; the path animates between levels
+  (CSS `d`). The sky outside sits under a dark veil, topics with nothing lit
+  at 0.2; stars keep their own level, so an easy skill further out still
+  shines. Corner hint «Світла зона — вміння до B1 включно». «Усі» has none.
   **«💼 Бізнес»** (owner, 2026-12-20): a toggle under the level filter
   also lights the work / business topics, at every level, with a gold
   dashed halo and a gold label (`BUSINESS_CLUSTERS` in `lib/map/business.ts`:

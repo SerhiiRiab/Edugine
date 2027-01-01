@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { homeRadius, learningOrder, levelBand, ringOf, starLayout, territoryOf } from './star-layout'
+import { homeRadius, learningOrder, levelBand, levelReach, reachPath, ringOf, starLayout, territoryOf } from './star-layout'
 
 describe('star map layout', () => {
   it('puts prerequisites first inside a constellation', () => {
@@ -62,5 +62,22 @@ describe('homeRadius on a phone-wide map', () => {
     expect(homeRadius('A2', 740, true)).toBe(285)
     expect(homeRadius('B1', 740, true)).toBe(380)
     expect(homeRadius(null, 740, true)).toBe(740)
+  })
+})
+
+describe('levelReach: the chosen level\'s outline', () => {
+  it('keeps the centre inside with no topics', () => {
+    expect(levelReach([], 8).every(r => r === 110)).toBe(true)
+  })
+  it('reaches past a topic in its direction, less elsewhere', () => {
+    const r = levelReach([{ x: 800, y: 500 }], 72) // straight right, 300 out
+    expect(r[0]).toBeGreaterThanOrEqual(300)
+    expect(r[36]).toBeLessThan(150) // the opposite side stays near the centre
+  })
+  it('gives one closed path with a point per ray', () => {
+    const d = reachPath(levelReach([{ x: 500, y: 200 }], 12))
+    expect(d.startsWith('M')).toBe(true)
+    expect(d.endsWith('Z')).toBe(true)
+    expect(d.match(/C/g)).toHaveLength(12)
   })
 })
