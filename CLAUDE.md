@@ -1363,11 +1363,15 @@ the trial card (`#trial`) while there is no request.
   at 0 = reading** (owner, 2027-01-01: «зручніше й зрозуміліше»): students see
   only «How it works», their role and the case; the host's «Start stage 1 →»
   opens the first stage. Students (`CaseStudyPlayerPanel`, English): a stage
-  bar «Stage 2 of 4», the role in its own plate (always visible), **one stage
-  in focus** — task, its `info` facts, phrase chips that add the phrase to the
-  notes on a tap, notes (sent as `case_study_note` 0.7 s after typing stops /
-  on blur); the case and earlier stages fold into rows that open on tap,
-  later stages are one locked row. The host merges notes (`withNote`: open
+  bar «Stage 2 of 4», the role in its own plate (always visible), then **tabs**
+  (owner, 2027-01-01: students flip between the conditions, the task and
+  the phrases) — «The case», «Task N» (opens by itself on a new stage),
+  «Phrases» (chips add the phrase to the notes), «Earlier» (past stages with
+  their notes, «All stages» after the end) and «?» (how it works); one part
+  on screen at a time, wrapping on narrow phones, and **the notes box for
+  the open stage stays under the tabs** whatever is shown (sent as
+  `case_study_note` 0.7 s after typing stops / on blur); later stages are
+  one locked row. The host merges notes (`withNote`: open
   stages only, ≤ 600 chars) and rebroadcasts `case_study_state_update`.
   Host (`CaseStudyHostPanel`): the case (open while reading and on stage 1),
   stage tabs, the stage's facts and tip, a **stage timer** (3 / 5 / 7 / 10 min,
@@ -1376,7 +1380,9 @@ the trial card (`#trial`) while there is no request.
   students with no note, `silentOf`), «Open next stage →», «Finish case»,
   then «Next activity →». Host steps «Read the case» (open 0) / «Next
   stage», tip `case_study:shared`, Teaching Lab entry, preview.
-- Writing one: B2–C1 / business lessons; a situation with numbers and a
+- Writing one (owner, 2027-01-01: all the conditions up front): put every
+  fact in the case, not in `info:` — keep `info:` for a twist that really
+  arrives later. B2–C1 / business lessons; a situation with numbers and a
   real decision, 3–4 stages (understand the problem → weigh options →
   decide → present), 3–5 phrases per stage from the lesson's language.
 
