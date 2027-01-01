@@ -10,7 +10,7 @@ import { claimAutoplay, releaseAutoplay, takeTurn } from '@/lib/sound/recording'
 import { createClient } from '@/lib/supabase/client'
 import { shuffled, type IndividualQuizPanelProps } from '@/lib/mechanics/individual-quiz'
 import type { IndividualQuizResult } from '@/lib/mechanics/true-false/PlayerComponent'
-import { bestChoice, endingForMood, isEnding, moodAfter, nextIndex, pathIntro, START_MOOD, stepLabel, toneOfMood } from './core'
+import { bestChoice, endingForMood, isEnding, moodAfter, nextIndex, pathIntro, reactionPauseMs, START_MOOD, stepLabel, toneOfMood } from './core'
 import type { DialogueEnding, DialoguePathItem, DialogueStep, ReplyQuality } from './types'
 
 export interface DialogueLiveItem { id: string; dialogue: DialoguePathItem }
@@ -79,18 +79,44 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [history.length, showReaction, ending, at])
 
-  // The reaction's recording plays by itself when the reaction appears.
-  // Keyed by the URL, not the step: the items are rebuilt on every render of
-  // the page, and a new step object used to restart the reaction each time.
-  const reactionUrl = showReaction && picked !== null && step ? step.choices[picked]?.audio_url : undefined
+  // After a reply the reaction appears, then the conversation goes on by
+  // itself: the next line and its replies (or the ending) follow — no
+  // «Continue» click in between (owner, 2027-01-01). A recorded reaction
+  // plays first and the next line comes when it ends (so the next line's
+  // recording never cuts it off); otherwise after time to read it.
+  // Keyed by the step, the reply and the URL, never by item objects: the
+  // items are rebuilt on every render of the page.
+  const reaction = picked !== null && step ? step.choices[picked] : undefined
+  const reactionUrl = showReaction ? reaction?.audio_url : undefined
+  const reactionText = reaction?.reaction
+  const goOnRef = useRef<() => void>(() => {})
+  goOnRef.current = goOn
   useEffect(() => {
-    if (!isLessonAudioUrl(reactionUrl)) return
-    const a = new Audio(reactionUrl)
-    const claimedAt = Date.now()
-    const auto = claimAutoplay(reactionUrl, claimedAt)
-    if (auto) { takeTurn(a); a.play().catch(() => {}) }
-    return () => { a.pause(); if (auto) releaseAutoplay(reactionUrl, claimedAt) }
-  }, [reactionUrl])
+    if (!showReaction || picked === null) return
+    let went = false
+    const timers: number[] = []
+    const go = () => { if (!went) { went = true; goOnRef.current() } }
+    const later = (ms: number) => { timers.push(window.setTimeout(go, ms)) }
+    let a: HTMLAudioElement | null = null
+    let claimedAt = 0
+    let auto = false
+    if (isLessonAudioUrl(reactionUrl)) {
+      a = new Audio(reactionUrl)
+      claimedAt = Date.now()
+      auto = claimAutoplay(reactionUrl, claimedAt)
+      if (auto) {
+        takeTurn(a)
+        a.onended = () => later(500)
+        a.play().catch(() => later(reactionPauseMs(reactionText)))
+        later(20000) // a recording that never ends doesn't stop the conversation
+      } else later(reactionPauseMs(reactionText))
+    } else later(reactionPauseMs(reactionText))
+    return () => {
+      timers.forEach(t => window.clearTimeout(t))
+      if (a) { a.onended = null; a.pause(); if (auto) releaseAutoplay(reactionUrl!, claimedAt) }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showReaction, picked, at, reactionUrl])
 
   function choose(ci: number) {
     if (!step || picked !== null || done.current) return
@@ -190,7 +216,8 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
         {/* The conversation so far */}
         {started && history.map((e, n) => {
           const s = path[e.index] as DialogueStep
-          const current = n === history.length - 1 && picked !== null
+          const last = n === history.length - 1
+          const current = last && picked !== null
           return (
             <div key={n} className="space-y-2">
               <StepHead step={s} />
@@ -198,7 +225,7 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
               {(!current || showReaction) && s.choices[e.choice].reaction && (
                 <Bubble name={s.speaker}>{s.choices[e.choice].reaction}</Bubble>
               )}
-              {current && showReaction && <Feedback step={s} picked={e.choice} />}
+              {last && (!current || showReaction) && !ending && <Feedback step={s} picked={e.choice} />}
             </div>
           )
         })}
@@ -216,13 +243,6 @@ export function DialoguePathPlayerPanel(props: IndividualQuizPanelProps<Dialogue
               ))}
             </div>
           </motion.div>
-        )}
-
-        {picked !== null && showReaction && (
-          <button type="button" autoFocus onClick={goOn}
-            className="w-full py-3.5 rounded-2xl font-bold text-sm bg-sky-600 hover:bg-sky-500 text-white">
-            Continue →
-          </button>
         )}
 
         <AnimatePresence>

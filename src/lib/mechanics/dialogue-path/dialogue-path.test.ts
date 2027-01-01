@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   dialoguePathLine, dialoguePathProblems, endingForMood, moodAfter, nextIndex, parseDialoguePathLine,
-  START_MOOD, validateDialoguePathItem, hasJumps, stepLabel, pathIntro, stepStats, stepsToDiscuss,
+  START_MOOD, validateDialoguePathItem, hasJumps, stepLabel, pathIntro, stepStats, stepsToDiscuss, reactionPauseMs,
 } from './core'
 import type { DialoguePathItem, DialogueStep } from './types'
 
@@ -128,5 +128,14 @@ describe('helpers for the screens', () => {
     ])
     expect(stats).toEqual([{ index: 0, reached: 2, bestShare: 1 }, { index: 1, reached: 2, bestShare: 0 }])
     expect(stepsToDiscuss(stats)).toEqual([1])
+  })
+})
+
+describe('reactionPauseMs', () => {
+  it('gives time to read the reaction, capped', () => {
+    expect(reactionPauseMs(undefined)).toBe(400)
+    expect(reactionPauseMs('  ')).toBe(400)
+    expect(reactionPauseMs('Oh… OK.')).toBe(1200 + 45 * 7)
+    expect(reactionPauseMs('x'.repeat(200))).toBe(4000)
   })
 })
