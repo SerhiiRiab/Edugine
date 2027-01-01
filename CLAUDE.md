@@ -926,6 +926,13 @@ the trial card (`#trial`) while there is no request.
   (CSS `d`). The sky outside sits under a darker veil, topics with nothing lit
   at 0.2; stars keep their own level, so an easy skill further out still
   shines. Corner hint «Світла зона — вміння до B1 включно». «Усі» has none.
+  **Zones open topic by topic** (owner, 2027-01-01: mixed topics stay,
+  skills above the level dimmed, the level's skills readable, and switching
+  levels must visibly open zones even where the area hardly widens): each
+  topic gets a soft blue glow, stronger the larger the share of its skills
+  at the chosen level or below (0.12 + 0.4 × share); skills above it stay
+  in place at 0.2; topics with nothing lit at 0.35; stars fade in and out
+  over 0.6 s.
   **«💼 Бізнес»** (owner, 2026-12-20): a toggle under the level filter
   also lights the work / business topics, at every level, with a gold
   dashed halo and a gold label (`BUSINESS_CLUSTERS` in `lib/map/business.ts`:

@@ -387,6 +387,7 @@ export function StarMap({ map, lessons, wishes, checks }: {
       <style>{`
         .star-pulse { animation: star-pu 1.8s ease-out infinite; }
         .star-area { transition: d .7s cubic-bezier(.3,.7,.2,1); }
+        .star-cl circle, .star-cl g, .star-cl line { transition: opacity .6s; }
         @keyframes star-pu { 0% { r: 8; opacity: 1 } 100% { r: 26; opacity: 0 } }
         .star-cl { transition: transform .8s cubic-bezier(.3,.7,.2,1), opacity .4s; cursor: pointer; }
         .star-cl .hit { fill: transparent; }
@@ -411,11 +412,14 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
   const biz = business && isBusinessCluster(c.code)
   const lit = (code: string) => (biz || upToLevel(node.get(code)?.level ?? '', level)) && (!focus || shown(code) === focus)
   const any = c.nodes.some(n => lit(n.code))
+  // How much of the topic the chosen level opens (owner, 2027-01-01: switching
+  // levels must visibly open zones of the field, even where it hardly widens).
+  const open = level ? c.nodes.filter(n => upToLevel(node.get(n.code)?.level ?? '', level)).length / Math.max(1, c.nodes.length) : 0
   const at = new Map(c.nodes.map(n => [n.code, n]))
   return (
     <g
       className={`star-cl${selected ? ' sel' : ''}`}
-      style={{ transform: `translate(${c.x}px, ${c.y}px)`, opacity: any ? 1 : level ? 0.2 : 0.3 }}
+      style={{ transform: `translate(${c.x}px, ${c.y}px)`, opacity: any ? 1 : 0.35 }}
       tabIndex={0}
       role="button"
       aria-label={view.name}
@@ -423,6 +427,7 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}
     >
       <circle className="hit" r={58} cy={4} />
+      {level && <circle r={c.radius + 30} fill="#4f8dff" filter="url(#sm-bl)" style={{ opacity: open ? 0.12 + 0.4 * open : 0, transition: 'opacity .7s' }} />}
       {biz && <circle r={c.radius + 16} fill="#ffd166" fillOpacity={0.06} stroke="#ffd166" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="5 5" />}
       {c.edges.map(e => {
         const a = at.get(e.from)!, b = at.get(e.to)!
@@ -432,7 +437,8 @@ function Constellation({ c, view, selected, level, focus, business, onOpen }: {
       {c.nodes.map(n => {
         const st = shown(n.code)
         const hex = STATE_HEX[st]
-        const dim = lit(n.code) ? 1 : 0.13
+        // Skills above the chosen level stay in place, dimmed; they light up as it opens.
+        const dim = lit(n.code) ? 1 : 0.2
         if (st === 'fog') return <circle key={n.code} cx={n.x} cy={n.y} r={6.5} fill="#0a1230" stroke={hex} strokeWidth={1.5} strokeDasharray="3 3" opacity={dim} />
         if (st === 'likely') return (
           <g key={n.code} opacity={dim}>
