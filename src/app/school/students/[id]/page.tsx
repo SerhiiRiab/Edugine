@@ -24,6 +24,7 @@ import { readStudentStatus } from '@/lib/school/student-status'
 import { companyOptions, loadStudentCompany } from '@/lib/school/companies'
 import { StudentCompany } from '@/components/school/student-company'
 import { staffList } from '@/lib/tutor/access'
+import { StudentLearns } from '@/components/school/student-learns'
 
 export const dynamic = 'force-dynamic'
 
@@ -98,13 +99,15 @@ export default async function SchoolStudentPage({ params }: Props) {
         <Link href="/school/students" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
           <ArrowLeft className="w-4 h-4" /> Students
         </Link>
-        <h1 className="text-xl font-semibold text-slate-800">{p.full_name ?? 'Student'}</h1>
+        <h1 className="text-3xl font-bold text-slate-900">{p.full_name ?? 'Student'}</h1>
         <p className="text-sm text-slate-500">
           {p.email}
           {goals.length > 0 && <> · Goals: {goals.map(g => (g === 'other' && p.goal_note ? p.goal_note : GOAL_LABELS_EN[g])).join(', ')}</>}
           {' · '}joined {new Date(p.created_at).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
         </p>
       </div>
+
+      <StudentLearns studentId={id} companyId={companyId} tutorId={assignment?.tutorId ?? null} />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-sm">
         <h2 className="font-semibold text-slate-800">Tutor, status and company</h2>

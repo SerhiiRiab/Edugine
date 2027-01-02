@@ -1841,6 +1841,14 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 - `/school/students/[id]`: a student's map + next steps + every test answer;
   linked from the Users table and from trial requests.
 - vitest resolves `@/` via `vitest.config.mts`.
+- **15ґ (owner, 2027-01-02):** «Users» merged into Students — tab «All
+  accounts» (`/school/students?tab=accounts`, `components/school/all-accounts.tsx`:
+  the Users table with roles / Englobal and the public tests);
+  `/school/users` redirects there; no Users menu item. The student page
+  opens with **«Learns»** (`components/school/student-learns.tsx`): the
+  next lesson, each group the student is in (company, teacher, course, days
+  → the group card) and «One to one» (their own slots, teacher, course →
+  the individual card; «Not set up» when none).
 - `/school/students` («Students» in the school header): every student with a
   map summary (state counts bar, provisional), test date / in progress, latest
   trial request status and tutor; search by name/email, "with a map only".

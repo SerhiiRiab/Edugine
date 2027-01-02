@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AllAccounts } from '@/components/school/all-accounts'
 import { requireRole } from '@/lib/auth/current-profile'
 import { canUseSchoolCabinet } from '@/lib/auth/roles'
 import { loadSchoolStudents } from '@/lib/school/students'
@@ -26,6 +27,16 @@ const STATUS_BADGE: Record<StudentStatus, string> = {
 }
 
 export const dynamic = 'force-dynamic'
+
+function StudentTabs({ tab }: { tab: 'students' | 'accounts' }) {
+  const cls = (on: boolean) => `whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium ${on ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`
+  return (
+    <nav className="flex w-fit gap-1 rounded-full bg-white p-1 ring-1 ring-slate-200/80">
+      <Link href="/school/students" className={cls(tab === 'students')}>Students</Link>
+      <Link href="/school/students?tab=accounts" className={cls(tab === 'accounts')}>All accounts</Link>
+    </nav>
+  )
+}
 
 // Staff UI, English. Colours match the student map (STATE_META).
 const STATE_EN: Record<MapState, { label: string; bar: string }> = {
@@ -85,10 +96,21 @@ function MapBar({ row }: { row: StudentListRow }) {
 export default async function SchoolStudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; map?: string; tutor?: string; status?: string; company?: string }>
+  searchParams: Promise<{ q?: string; map?: string; tutor?: string; status?: string; company?: string; tab?: string }>
 }) {
   await requireRole(canUseSchoolCabinet)
-  const { q = '', map, tutor = 'all', status: statusParam, company = 'all' } = await searchParams
+  const sp = await searchParams
+  // 15ґ: «Users» is the «All accounts» tab here.
+  if (sp.tab === 'accounts') {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold text-slate-900">Students</h1>
+        <StudentTabs tab="accounts" />
+        <AllAccounts />
+      </div>
+    )
+  }
+  const { q = '', map, tutor = 'all', status: statusParam, company = 'all' } = sp
   const withMapOnly = map === '1'
   const status = readStatusFilter(statusParam)
   const [all, staff, links, companies] = await Promise.all([loadSchoolStudents(), staffList(), loadCompanyLinks(), companyOptions()])
@@ -104,7 +126,7 @@ export default async function SchoolStudentsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-800">Students</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Students</h1>
         <p className="text-sm text-slate-500 mt-1">
           {all.length} student{all.length === 1 ? '' : 's'}, {withMap} with a competency map. Open a student to see the full map,
           next steps, test answers and record a lesson.
@@ -112,6 +134,7 @@ export default async function SchoolStudentsPage({
       </div>
       <AddStudent tutors={staff.map(t => ({ id: t.id, name: t.name }))} />
       </div>
+      <StudentTabs tab="students" />
 
       <form className="flex flex-wrap items-center gap-3 text-sm" method="get">
         <input

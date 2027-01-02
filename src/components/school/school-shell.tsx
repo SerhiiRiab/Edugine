@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, UserCog, Users, UsersRound, X,
+  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Users, UsersRound, X,
 } from 'lucide-react'
 import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 import { MENU_COOKIE } from '@/lib/school/menu'
@@ -36,8 +36,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   // and coordination in one cabinet): one short list of the daily work, the
   // rest under «More». Today is the inbox — trial lessons live there with a
   // button to the full trials page, so they have no menu item of their own.
-  // Schedule and Users stay under «More» until their work moves into the
-  // group / student cards (15б, 15ґ).
+  // Schedule stays under «More» until the cards are checked (15б); Users
+  // became Students → «All accounts» (15ґ).
   const main: Item[] = [
     { href: '/school', label: 'Today', icon: Home, badge: newTrials },
     { href: '/school/companies', label: 'Companies', icon: Building2 },
@@ -52,7 +52,6 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   const more: Item[] = [
     { href: '/school/programs', label: 'Courses', icon: BookOpen },
     { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
-    { href: '/school/users', label: 'Users', icon: UserCog },
     ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
   ]
   const adminGroups: { title: string; items: Item[] }[] = [
