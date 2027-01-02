@@ -13,8 +13,12 @@ import type { SlotView } from '@/lib/schedule/server'
 type Opt = { id: string; name: string }
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
-export function ScheduleManager({ part, slots, groups, students, tutors }: {
+export { SlotCard }
+
+export function ScheduleManager({ part, slots, groups, students, tutors, fixed }: {
   part: 'add' | 'week'
+  /** On a group / individual card (15б): the target is set, the picker hidden. */
+  fixed?: { target: 'group' | 'student'; id: string; tutorId: string | null }
   slots: SlotView[]
   groups: (Opt & { tutorId: string | null; members: number })[]
   students: Opt[]
@@ -24,8 +28,8 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [kind, setKind] = useState<'weekly' | 'once'>('weekly')
-  const [target, setTarget] = useState('')
-  const [tutorId, setTutorId] = useState('')
+  const [target, setTarget] = useState(fixed ? `${fixed.target}:${fixed.id}` : '')
+  const [tutorId, setTutorId] = useState(fixed?.tutorId ?? '')
   const [days, setDays] = useState<number[]>([])
   const [startTime, setStartTime] = useState('15:00')
   const [endTime, setEndTime] = useState('16:00')
@@ -59,23 +63,23 @@ export function ScheduleManager({ part, slots, groups, students, tutors }: {
 
   return (
     <div className="space-y-6">
-      {part === 'add' && <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-4">
+      {part === 'add' && <section className={fixed ? 'space-y-4' : 'rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-4'}>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-semibold text-slate-800 mr-2">Add to the schedule</h2>
+          <h2 className="font-semibold text-slate-800 mr-2">{fixed ? 'Add lessons' : 'Add to the schedule'}</h2>
           <div className="inline-flex rounded-full bg-slate-100 p-1 text-sm">
             <button type="button" onClick={() => setKind('weekly')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${kind === 'weekly' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}><Repeat className="w-3.5 h-3.5" />Weekly</button>
             <button type="button" onClick={() => setKind('once')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${kind === 'once' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}><CalendarDays className="w-3.5 h-3.5" />One lesson</button>
           </div>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <label className="text-sm space-y-1">
+          {!fixed && <label className="text-sm space-y-1">
             <span className="text-slate-600">Group or student</span>
             <select value={target} onChange={e => pickTarget(e.target.value)} className={`${input} w-full`}>
               <option value="">Pick…</option>
               <optgroup label="Groups">{groups.map(g => <option key={g.id} value={`group:${g.id}`}>{g.name} ({g.members})</option>)}</optgroup>
               <optgroup label="Students">{students.map(s => <option key={s.id} value={`student:${s.id}`}>{s.name}</option>)}</optgroup>
             </select>
-          </label>
+          </label>}
           <label className="text-sm space-y-1">
             <span className="text-slate-600">Teacher</span>
             <select value={tutorId} onChange={e => setTutorId(e.target.value)} className={`${input} w-full`}>

@@ -104,7 +104,7 @@ function byDay(rows: PlanDateRow[]): [string, PlanDateRow[]][] {
   return [...out]
 }
 
-function PauseControl({ paused, disabled, onPause, onResume }: { paused: boolean; disabled: boolean; onPause: (until: string | null) => void; onResume: () => void }) {
+export function PauseControl({ paused, disabled, onPause, onResume }: { paused: boolean; disabled: boolean; onPause: (until: string | null) => void; onResume: () => void }) {
   const [open, setOpen] = useState(false)
   const [until, setUntil] = useState('')
   if (paused) {

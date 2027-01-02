@@ -3,7 +3,8 @@
 import { CallLinkField } from '@/components/tutor/call-link-field'
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Building2, ChevronDown, Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import Link from 'next/link'
+import { Building2, ChevronDown, ChevronRight, Loader2, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import { setGroupCompany } from '@/lib/actions/companies'
 import {
   createStudentGroup, deleteStudentGroup, renameStudentGroup, searchStudents, setGroupMember, setGroupTutor,
@@ -27,8 +28,6 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
   const [q, setQ] = useState(initialQuery)
   const [tutorFilter, setTutorFilter] = useState('all')
   const [companyFilter, setCompanyFilter] = useState('all')
-  // From a company card («Add students →», `?q=<name>`): open that group at once.
-  const [open, setOpen] = useState<string | null>(() => groups.find(g => initialQuery && g.name.toLowerCase() === initialQuery.toLowerCase())?.id ?? null)
   const needle = q.trim().toLowerCase()
   const shown = groups.filter(g =>
     (tutorFilter === 'all' || (tutorFilter === 'none' ? !g.tutorId : g.tutorId === tutorFilter)) &&
@@ -41,9 +40,7 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
     startTransition(async () => {
       const res = await createStudentGroup(name, tutorId || null)
       if (!res.ok) { setError(res.error); return }
-      setName('')
-      setTutorId('')
-      router.refresh()
+      router.push(`/school/groups/${res.id}`)
     })
   }
 
@@ -94,17 +91,15 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
           </div>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 shadow-sm">
             {shown.length === 0 && <p className="px-5 py-4 text-sm text-slate-500">Nothing matches.</p>}
-            {shown.map(g => open === g.id
-              ? <GroupCard key={g.id} group={g} tutors={tutors} companies={companies} onClose={() => setOpen(null)} />
-              : (
-                <button key={g.id} type="button" onClick={() => setOpen(g.id)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50">
+            {shown.map(g => (
+                <Link key={g.id} href={`/school/groups/${g.id}`} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50">
                   <Users className="w-4 h-4 shrink-0 text-brand-500" />
                   <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{g.name}</span>
                   {g.companyId && <span className="hidden items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 md:inline-flex"><Building2 className="w-3 h-3" />{companies.find(c => c.id === g.companyId)?.name ?? 'Company'}</span>}
                   <span className="hidden text-sm text-slate-500 sm:block">{tutors.find(t => t.id === g.tutorId)?.name ?? 'No teacher'}</span>
                   <span className="w-24 text-right text-xs text-slate-400">{g.members.length} {g.members.length === 1 ? 'student' : 'students'}</span>
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
-                </button>
+                  <ChevronRight className="w-4 h-4 text-slate-400" />
+                </Link>
               ))}
           </div>
         </>
@@ -113,7 +108,7 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
   )
 }
 
-function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup; tutors: Tutor[]; companies: Company[]; onClose: () => void }) {
+export function GroupCard({ group, tutors, companies, onClose, bare = false }: { group: StudentGroup; tutors: Tutor[]; companies: Company[]; onClose?: () => void; bare?: boolean }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(group.name)
@@ -147,7 +142,7 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
   }
 
   return (
-    <div className="bg-brand-50/40 p-5 space-y-3">
+    <div className={bare ? 'space-y-3' : 'bg-brand-50/40 p-5 space-y-3'}>
       <div className="flex items-center gap-2">
         <Users className="w-4 h-4 text-brand-500 shrink-0" />
         {editing ? (
@@ -182,13 +177,13 @@ function GroupCard({ group, tutors, companies, onClose }: { group: StudentGroup;
               <Pencil className="w-4 h-4" />
             </button>
             <button
-              onClick={() => { if (window.confirm(`Delete the group "${group.name}"? The students stay; only the group goes, and its tutor no longer sees them as a group.`)) run('delete', () => deleteStudentGroup(group.id)) }}
+              onClick={() => { if (window.confirm(`Delete the group "${group.name}"? The students stay; only the group goes, and its tutor no longer sees them as a group.`)) run('delete', () => deleteStudentGroup(group.id), () => { if (bare) router.push('/school/groups') }) }}
               className="p-1.5 text-slate-400 hover:text-red-600"
               title="Delete group"
             >
               {busy === 'delete' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             </button>
-            <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700" title="Close"><ChevronDown className="w-4 h-4 rotate-180" /></button>
+            {onClose && <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700" title="Close"><ChevronDown className="w-4 h-4 rotate-180" /></button>}
           </>
         )}
       </div>
