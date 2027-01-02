@@ -1860,6 +1860,38 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   filters by it; the schedule's company filter matches a group by its own
   company, else its members'. Next: reports per company.
 
+## Company HR cabinet (stage 16, 164, owner 2027-01-02)
+- Role **`hr`** (164 adds it to `profiles_role_check`; `homePathForRole` →
+  `/hr`, `canUseHrCabinet`, label «Company HR»). Their company =
+  `profiles.company_id` (149). Never picked in the role select
+  (`assignableRoles` leaves it out; an HR row shows only «Company HR»);
+  `set_user_role()` can't make one. The middleware sends signed-out `/hr`
+  to `/login`.
+- **Invited from the company card** («HR» block,
+  `components/school/company-hr.tsx` → `inviteCompanyHr`,
+  `lib/actions/company-hr.ts`, coordinators / admins): name + email → a
+  new auth user + profile `hr` with the company and a Ukrainian letter
+  (`hrLetter`, `lib/hr/invite-core.ts`, tested) whose button is the staff
+  `/invite?token_hash=…` link → `/go` → `/hr`; an HR email → moved to this
+  company (and unblocked); any other account's email → refused. If the
+  letter didn't go, a text to paste. «Remove access» / «Restore access» =
+  ban (`setHrBlocked`), data kept.
+- **The cabinet** `/hr` (Ukrainian, own light header, EnGlobal wordmark):
+  the company from the profile, never from the URL; periods 30 days / 3
+  months / a year. `HrReport` (`components/hr/hr-report.tsx`; loader
+  `loadCompanyReport`, `lib/hr/report.ts`, service role; pure
+  `lib/hr/report-core.ts`, tested): tiles (employees, attendance,
+  homework done, skills closed, level up) and per employee (everyone
+  `companyPeople` counts: its groups' members + its individuals): what they
+  learn, **attendance** = past timetable dates of their slots, not moved or
+  paused (`pastOccurrences`) vs live sessions they have results in;
+  **homework** given in the period vs finished, with the score; **level at
+  the start → now** (the trial result's level, else the map after the first
+  test → `suggestLevel` of the map now); **skills** known and closed in the
+  period (`closedSkills`: became «knows» in the period and still are).
+  Never test answers, staff notes or vocabulary. The school sees the same
+  page as «View as HR →» (`/school/companies/<id>/report`).
+
 ## Coordinator report and student view (stage 5c)
 - `/school/report`: per cluster (states, provisional share, contradictions,
   tutor disagreeing = `student_map_history` rows from lesson/tutor that

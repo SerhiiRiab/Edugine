@@ -133,7 +133,7 @@ export async function updateSession(request: NextRequest) {
   // Unauthenticated → cabinets send you to their sign-in page. Role checks
   // (student vs tutor vs coordinator) happen in each cabinet's layout, which
   // reads the role from the DB — see lib/auth/current-profile.ts.
-  if (!user && (pathname.startsWith('/tutor') || pathname.startsWith('/school'))) {
+  if (!user && (pathname.startsWith('/tutor') || pathname.startsWith('/school') || pathname.startsWith('/hr'))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
