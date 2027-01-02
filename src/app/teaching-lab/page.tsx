@@ -53,25 +53,25 @@ function TipItem({ children }: { children: React.ReactNode }) {
 }
 
 export const metadata: Metadata = {
-  title: 'Teaching Lab — Master Modern Lesson Design | Edugine',
+  title: 'Teaching Lab — Master Modern Lesson Design | EnGlobal',
   description:
     'Discover interactive teaching mechanics, lesson design principles, and creative activities for language tutors and corporate trainers.',
   alternates: { canonical: 'https://www.edugine.app/teaching-lab' },
   openGraph: {
     type: 'website',
     url: 'https://www.edugine.app/teaching-lab',
-    siteName: 'Edugine',
-    title: 'Teaching Lab — Master Modern Lesson Design | Edugine',
+    siteName: 'EnGlobal',
+    title: 'Teaching Lab — Master Modern Lesson Design | EnGlobal',
     description:
       'Discover interactive teaching mechanics, lesson design principles, and creative activities for language tutors and corporate trainers.',
-    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine Teaching Lab' }],
+    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal Teaching Lab' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Teaching Lab — Master Modern Lesson Design | Edugine',
+    title: 'Teaching Lab — Master Modern Lesson Design | EnGlobal',
     description:
       'Discover interactive teaching mechanics, lesson design principles, and creative activities for language tutors and corporate trainers.',
-    images: ['https://www.edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-englobal.jpg'],
   },
 }
 

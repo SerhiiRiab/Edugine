@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 import { StaffInviteSignIn } from '@/components/auth/staff-invite-sign-in'
 import { isEmail } from '@/lib/school/add-student-core'
 
 export const metadata: Metadata = {
-  title: 'Sign in — Edugine',
+  title: 'Sign in — EnGlobal',
   robots: { index: false, follow: false },
 }
 
@@ -22,9 +22,8 @@ export default async function StaffInvitePage({ searchParams }: { searchParams: 
     <main className="min-h-screen bg-surface flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/teachers" className="inline-flex items-center gap-2">
-            <EdugineMark tone="dark" className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-ink tracking-tight">Edugine</span>
+          <Link href="/" className="inline-flex items-center gap-2">
+            <EnGlobalWordmark className="h-8" />
           </Link>
         </div>
         <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-900/5 p-8">

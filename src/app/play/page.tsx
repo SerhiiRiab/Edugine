@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { JoinLessonForm } from '@/components/play/join-lesson-form'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 
 export const metadata: Metadata = {
-  title: 'Join a lesson — Edugine',
-  description: 'Enter your session code to join a live Edugine lesson.',
+  title: 'Join a lesson — EnGlobal',
+  description: 'Enter your session code to join a live EnGlobal lesson.',
   alternates: { canonical: 'https://www.edugine.app/play' },
 }
 
@@ -17,8 +17,7 @@ export default function JoinLessonPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <EdugineMark tone="dark" className="w-9 h-9" />
-            <span className="text-2xl font-extrabold text-ink tracking-tight">Edugine</span>
+            <EnGlobalWordmark className="h-8" />
           </Link>
         </div>
 

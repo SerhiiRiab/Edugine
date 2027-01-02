@@ -7,7 +7,19 @@ students — «Англійська за картою знань» (`/`, Ukraini
 interactive lessons (`/teachers`, English). The owner's product description:
 `docs/content/product-description.md`. Public **competency-map test** as
 the entry point for students.
-**Two names** (owner, 2026-12-19): students see the school, **EnGlobal**
+**One name now: EnGlobal** (owner, 2027-01-02): Edugine is no longer named
+anywhere people or Google see it — titles, link previews, JSON-LD
+(`EducationalOrganization`), auth / `/play` / `/invite` / 404 / tutor
+sidebar (EnGlobal wordmark or mark), the teacher letter, the favicon
+(`ENGLOBAL_ICONS` in the root layout). SEO copy in `lib/seo/school.ts`
+(«EnGlobal — онлайн-школа англійської мови», Ukrainian description and
+keywords, `og-englobal.jpg`); the sitemap lists only `/`. Teacher pages
+(`/teachers`, Public Lessons and `/lessons/*`, Teaching Lab, Blog) stay
+reachable by link but are noindex (their own `layout.tsx`) and gone from
+the header nav and the landing. The domain stays edugine.app; code names
+(`EdugineMark`, the «Edugine Labs» CMS section) are internal. The notes
+below about two brands are history.
+**Two names** (owner, 2026-12-19, superseded 2027-01-02): students see the school, **EnGlobal**
 (exact spelling; `SCHOOL_NAME` in `lib/copy/positioning.ts`) — the landing
 `/` (`SiteHeader brand={SCHOOL_NAME}`, footer «уроки проходять на
 платформі Edugine»), its link preview, `/start`, `/start/login`,

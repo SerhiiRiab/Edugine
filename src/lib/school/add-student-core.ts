@@ -113,7 +113,7 @@ export function inviteMessage(fullName: string, email: string, base = SITE_URL):
 }
 
 /** «Name <address>» with the school's name: the address from the env value
- *  (`Edugine <hi@x.com>` or a bare `hi@x.com`). */
+ *  (`EnGlobal <hi@x.com>` or a bare `hi@x.com`). */
 export function inviteFrom(envValue: string | undefined | null): string {
   const raw = (envValue ?? '').trim()
   const address = raw.match(/<([^>]+)>/)?.[1]?.trim() ?? raw

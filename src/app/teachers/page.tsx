@@ -14,20 +14,20 @@ import { SimulationGrid } from '@/components/marketing/landing-parts'
 // students and teachers). The student landing is `/` (Ukrainian).
 
 export const metadata: Metadata = {
-  title: 'Edugine for teachers — live interactive English lessons',
+  title: 'EnGlobal for teachers — live interactive English lessons',
   description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live. 25+ activities, a guide for every step.',
   alternates: { canonical: 'https://www.edugine.app/teachers' },
   openGraph: {
-    type: 'website', url: 'https://www.edugine.app/teachers', siteName: 'Edugine',
-    title: 'Edugine for teachers — see what every student is doing, live',
+    type: 'website', url: 'https://www.edugine.app/teachers', siteName: 'EnGlobal',
+    title: 'EnGlobal for teachers — see what every student is doing, live',
     description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
-    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine for teachers' }],
+    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal for teachers' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Edugine for teachers — see what every student is doing, live',
+    title: 'EnGlobal for teachers — see what every student is doing, live',
     description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
-    images: ['https://www.edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-englobal.jpg'],
   },
 }
 
@@ -128,7 +128,7 @@ export default async function TeachersPage() {
       {/* ── Closing ──────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-6 py-20">
         <div className="rounded-[2rem] bg-ink px-6 py-12 md:px-12 text-center shadow-xl shadow-slate-900/15">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Run your next lesson on Edugine</h2>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Run your next lesson on EnGlobal</h2>
           <div className="mt-8 flex justify-center">{ctas(true)}</div>
           <p className="mt-8 text-sm text-slate-400">
             Вчите англійську? <Link href="/" className="font-semibold text-brand-300 hover:text-white">Для учнів →</Link>

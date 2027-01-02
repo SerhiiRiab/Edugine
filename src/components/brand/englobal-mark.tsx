@@ -3,7 +3,7 @@
 // `variant`: 'ink' (main: dark grey tile, white «En», logo blue «G» #00A8D0) or
 // 'blue' (logo blue tile, white «En», dark grey «G»). It is the app / tab
 // icon and the avatar; headers show the wordmark alone (EnGlobalWordmark).
-// Platform pages keep the Edugine mark: Edugine is the platform, EnGlobal
+// Platform pages keep the EnGlobal mark: EnGlobal is the platform, EnGlobal
 // is the school.
 export function EnGlobalMark({ variant = 'ink', className = 'w-8 h-8' }: {
   variant?: 'ink' | 'blue'
@@ -41,7 +41,7 @@ export function EnGlobalWordmark({ tone = 'dark', className = 'h-6' }: {
 }
 
 // Tab and home-screen icons for the pages students see (their own
-// `metadata.icons`); the rest of the site keeps the Edugine favicon.
+// `metadata.icons`); the rest of the site keeps the EnGlobal favicon.
 export const ENGLOBAL_ICONS = {
   icon: [
     { url: '/englobal-mark.svg', type: 'image/svg+xml' },

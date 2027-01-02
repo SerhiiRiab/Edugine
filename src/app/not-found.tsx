@@ -1,16 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalMark } from '@/components/brand/englobal-mark'
 
 export const metadata: Metadata = {
-  title: 'Page not found — Edugine',
+  title: 'Page not found — EnGlobal',
   robots: { index: false, follow: true },
 }
 
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-surface flex flex-col items-center justify-center text-center px-6">
-      <EdugineMark tone="dark" className="w-14 h-14 mb-4" />
+      <EnGlobalMark className="w-14 h-14 mb-4 rounded-2xl" />
       <h1 className="text-3xl font-extrabold text-ink tracking-tight mb-2">Page not found</h1>
       <p className="text-ink-soft mb-8 max-w-md">
         The page you&apos;re looking for doesn&apos;t exist or may have moved.

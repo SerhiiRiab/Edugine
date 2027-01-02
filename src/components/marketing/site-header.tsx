@@ -1,18 +1,10 @@
 import Link from 'next/link'
 import { JoinLessonLink } from './join-lesson-link'
 import { SIGNUP_CTA } from '@/lib/copy/positioning'
-import { EdugineMark } from '@/components/brand/edugine-mark'
 import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
-import { SCHOOL_NAME } from '@/lib/copy/positioning'
 
 export type SiteSection = 'teachers' | 'public-lessons' | 'blog' | 'teaching-lab'
 
-const NAV: { href: string; label: string; section: SiteSection }[] = [
-  { href: '/teachers', label: 'For teachers', section: 'teachers' },
-  { href: '/public-lessons', label: 'Public Lessons', section: 'public-lessons' },
-  { href: '/blog', label: 'Blog', section: 'blog' },
-  { href: '/teaching-lab', label: 'Teaching Lab', section: 'teaching-lab' },
-]
 
 /**
  * The one header for every public page (landing, public lessons, lesson
@@ -22,13 +14,12 @@ const NAV: { href: string; label: string; section: SiteSection }[] = [
  */
 export function SiteHeader({
   user,
-  active,
   variant = 'light',
   signupHref,
   sticky = false,
-  brand = 'Edugine',
 }: {
   user: { id: string } | null
+  /** Kept for callers; the teacher nav is gone (owner, 2027-01-02). */
   active?: SiteSection
   variant?: 'light' | 'dark'
   signupHref?: string
@@ -37,10 +28,6 @@ export function SiteHeader({
   brand?: string
 }) {
   const dark = variant === 'dark'
-  const navClass = (on: boolean) =>
-    dark
-      ? `text-sm font-medium transition-colors ${on ? 'text-white' : 'text-white/80 hover:text-white'}`
-      : `text-sm transition-colors ${on ? 'text-brand-700 font-semibold' : 'text-ink-soft hover:text-brand-700 font-medium'}`
   const primary = dark
     ? 'bg-white text-brand-700 hover:bg-white/90 shadow-sm'
     : 'bg-brand-600 hover:bg-brand-700 text-white'
@@ -55,19 +42,9 @@ export function SiteHeader({
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          {brand !== SCHOOL_NAME && <EdugineMark tone={dark ? 'light' : 'dark'} className="hidden min-[400px]:block w-7 h-7" />}
-          {brand === SCHOOL_NAME
-            ? <EnGlobalWordmark tone={dark ? 'light' : 'dark'} className="h-6" />
-            : <span className={`font-extrabold text-lg tracking-tight ${dark ? 'text-white' : 'text-ink'}`}>{brand}</span>}
+          <EnGlobalWordmark tone={dark ? 'light' : 'dark'} className="h-6" />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6">
-          {NAV.map(n => (
-            <Link key={n.href} href={n.href} className={navClass(active === n.section)}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
 
         <div className="flex items-center sm:gap-2 shrink-0">
           {user ? (

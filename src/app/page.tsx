@@ -11,11 +11,12 @@ import { LandingPhoto, hasLandingPhoto } from '@/components/marketing/landing-ph
 import { Door, SimulationGrid } from '@/components/marketing/landing-parts'
 import { SCHOOL_NAME } from '@/lib/copy/positioning'
 import { ENGLOBAL_ICONS } from '@/components/brand/englobal-mark'
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_OG_IMAGE } from '@/lib/seo/school'
 
 // What a shared link shows (Telegram, Viber, Facebook…): Ukrainian, for students.
-const TITLE = `${SCHOOL_NAME} — англійська за картою знань`
-const DESCRIPTION = 'Живі уроки англійської з викладачем і карта ваших знань: що вже вмієте, що знаєте лише пасивно і що тримає вас на місці. Тест → карта → безкоштовний пробний урок.'
-const OG_IMAGE = { url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: TITLE }
+const TITLE = SITE_TITLE
+const DESCRIPTION = SITE_DESCRIPTION
+const OG_IMAGE = SITE_OG_IMAGE
 
 export const metadata: Metadata = {
   icons: ENGLOBAL_ICONS,
@@ -80,9 +81,6 @@ export default async function Home() {
                   secondary="Уже маю акаунт"
                   accent
                 />
-                <p className="mt-5 text-sm text-ink-soft">
-                  Ви викладач? <Link href="/teachers" className="font-semibold text-brand-700 hover:underline">For teachers →</Link>
-                </p>
               </div>
             )}
           </div>
@@ -261,16 +259,13 @@ export default async function Home() {
               <Door href="/start" Icon={GraduationCap} title="Отримати свою карту" text="Пройти тест і записатися на пробний урок"
                 secondaryHref="/start/login" secondary="Уже маю акаунт" accent />
             </div>
-            <p className="mt-8 text-sm text-slate-400">
-              Ви викладач? <Link href="/teachers" className="font-semibold text-brand-300 hover:text-white">For teachers →</Link>
-            </p>
           </div>
         </section>
       )}
       <footer className="border-t border-slate-200">
         <div className="max-w-6xl mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
-          <span><b className="text-ink">{SCHOOL_NAME}</b> · уроки проходять на платформі Edugine</span>
-          <Link href="/teachers" className="font-semibold text-brand-700 hover:text-brand-900">For teachers →</Link>
+          <span><b className="text-ink">{SCHOOL_NAME}</b> · онлайн-школа англійської мови</span>
+          <Link href="/login" className="font-semibold text-brand-700 hover:text-brand-900">Вхід для викладачів</Link>
         </div>
       </footer>
     </main>
