@@ -37,9 +37,9 @@ export interface NewSlotInput {
 
 export async function createScheduleSlots(input: NewSlotInput): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Not allowed.' }
-  if ((input.target !== 'group' && input.target !== 'student') || !UUID_RE.test(input.targetId)) return { ok: false, error: 'Pick a group or a student.' }
-  if (!UUID_RE.test(input.tutorId) || !(await isSchoolStaffId(input.tutorId))) return { ok: false, error: 'Pick the teacher.' }
+  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Немає доступу.' }
+  if ((input.target !== 'group' && input.target !== 'student') || !UUID_RE.test(input.targetId)) return { ok: false, error: 'Оберіть групу або студента.' }
+  if (!UUID_RE.test(input.tutorId) || !(await isSchoolStaffId(input.tutorId))) return { ok: false, error: 'Оберіть викладача.' }
   const problem = slotProblem(input)
   if (problem) return { ok: false, error: problem }
   const once = input.once || null
@@ -56,16 +56,16 @@ export async function createScheduleSlots(input: NewSlotInput): Promise<Result> 
     created_by: me.user.id,
   }))
   const { error } = await createAdminClient().from('schedule_slots').insert(rows)
-  if (error) return { ok: false, error: /schedule_slots|relation/i.test(error.message) ? 'Run migration 146 first.' : 'Could not save.' }
+  if (error) return { ok: false, error: /schedule_slots|relation/i.test(error.message) ? 'Спершу запустіть міграцію 146.' : 'Не вдалося зберегти.' }
   revalidatePath('/school/schedule')
   return { ok: true }
 }
 
 export async function deleteScheduleSlot(id: string): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canManageStudentGroups(me.role) || !UUID_RE.test(id)) return { ok: false, error: 'Not allowed.' }
+  if (!me || !canManageStudentGroups(me.role) || !UUID_RE.test(id)) return { ok: false, error: 'Немає доступу.' }
   const { error } = await createAdminClient().from('schedule_slots').delete().eq('id', id)
-  if (error) return { ok: false, error: 'Could not delete.' }
+  if (error) return { ok: false, error: 'Не вдалося видалити.' }
   revalidatePath('/school/schedule')
   return { ok: true }
 }
@@ -76,7 +76,7 @@ export async function deleteScheduleSlot(id: string): Promise<Result> {
  */
 export async function startScheduledLesson(slotId: string, date: string, lessonId: string): Promise<{ ok: false; error: string }> {
   const me = await getCurrentProfile()
-  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Not allowed.' }
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Немає доступу.' }
   const slot = await loadSlot(slotId)
   if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
   if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
@@ -113,18 +113,18 @@ export async function startScheduledLesson(slotId: string, date: string, lessonI
 /** Coordinator / admin: the program of a group or a student (null = none). */
 export async function assignScheduleProgram(target: 'group' | 'student', targetId: string, programId: string | null): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Not allowed.' }
-  if ((target !== 'group' && target !== 'student') || !UUID_RE.test(targetId)) return { ok: false, error: 'Pick a group or a student.' }
+  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Немає доступу.' }
+  if ((target !== 'group' && target !== 'student') || !UUID_RE.test(targetId)) return { ok: false, error: 'Оберіть групу або студента.' }
   const admin = createAdminClient()
   const col = target === 'group' ? 'group_id' : 'student_id'
   if (!programId) {
     const { error } = await admin.from('schedule_programs').delete().eq(col, targetId)
-    if (error) return { ok: false, error: 'Could not save.' }
+    if (error) return { ok: false, error: 'Не вдалося зберегти.' }
   } else {
-    if (!UUID_RE.test(programId) || !(await isSchoolProgram(programId))) return { ok: false, error: 'Pick a school program.' }
+    if (!UUID_RE.test(programId) || !(await isSchoolProgram(programId))) return { ok: false, error: 'Оберіть програму школи.' }
     await admin.from('schedule_programs').delete().eq(col, targetId)
     const { error } = await admin.from('schedule_programs').insert({ [col]: targetId, program_id: programId, assigned_by: me.user.id })
-    if (error) return { ok: false, error: /schedule_programs|relation/i.test(error.message) ? 'Run migration 147 first.' : 'Could not save.' }
+    if (error) return { ok: false, error: /schedule_programs|relation/i.test(error.message) ? 'Спершу запустіть міграцію 147.' : 'Не вдалося зберегти.' }
   }
   revalidatePath('/school/schedule')
   revalidatePath('/tutor/schedule')
@@ -134,7 +134,7 @@ export async function assignScheduleProgram(target: 'group' | 'student', targetI
 /** The slot's teacher (or a coordinator / admin) skips the program's lesson for this group / student, or undoes it. */
 export async function skipProgramLesson(slotId: string, lessonId: string, undo = false): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Not allowed.' }
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Немає доступу.' }
   const slot = await loadSlot(slotId)
   if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
   if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
@@ -148,7 +148,7 @@ export async function skipProgramLesson(slotId: string, lessonId: string, undo =
   const { error } = undo
     ? await admin.from('program_skips').delete().eq(col, targetId).eq('program_id', prog.program_id).eq('lesson_id', lessonId)
     : await admin.from('program_skips').insert({ [col]: targetId, program_id: prog.program_id, lesson_id: lessonId, skipped_by: me.user.id })
-  if (error && !/duplicate|unique/i.test(error.message)) return { ok: false, error: 'Could not save.' }
+  if (error && !/duplicate|unique/i.test(error.message)) return { ok: false, error: 'Не вдалося зберегти.' }
   revalidatePath('/tutor/schedule')
   revalidatePath('/school/schedule')
   return { ok: true }
@@ -157,15 +157,15 @@ export async function skipProgramLesson(slotId: string, lessonId: string, undo =
 /** Coordinator / admin: the lesson for one date of a slot (null = none). */
 export async function setPlannedLesson(slotId: string, date: string, lessonId: string | null): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canManageStudentGroups(me.role) || !UUID_RE.test(slotId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Not allowed.' }
-  if (lessonId && (!UUID_RE.test(lessonId) || !(await mayStartLesson(me, lessonId)))) return { ok: false, error: 'Pick a school lesson.' }
+  if (!me || !canManageStudentGroups(me.role) || !UUID_RE.test(slotId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Немає доступу.' }
+  if (lessonId && (!UUID_RE.test(lessonId) || !(await mayStartLesson(me, lessonId)))) return { ok: false, error: 'Оберіть урок школи.' }
   const slot = await loadSlot(slotId)
   if (!slot || !upcoming([slot], new Date(), 60).some(o => o.date === date)) return { ok: false, error: 'This date is not in the timetable.' }
   const { error } = await createAdminClient().from('schedule_lessons').upsert(
     { slot_id: slotId, occurs_on: date, lesson_id: lessonId, assigned_by: me.user.id, updated_at: new Date().toISOString() },
     { onConflict: 'slot_id,occurs_on' },
   )
-  if (error) return { ok: false, error: 'Could not save.' }
+  if (error) return { ok: false, error: 'Не вдалося зберегти.' }
   revalidatePath('/school/schedule')
   revalidatePath('/tutor/schedule')
   return { ok: true }
@@ -174,7 +174,7 @@ export async function setPlannedLesson(slotId: string, date: string, lessonId: s
 /** «Start» on a trial lesson in the timetable: the trial's tutor (or a coordinator / admin), from 30 min before. */
 export async function startTrialLesson(trialId: string, lessonId: string): Promise<{ ok: false; error: string }> {
   const me = await getCurrentProfile()
-  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(trialId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Not allowed.' }
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(trialId) || !UUID_RE.test(lessonId)) return { ok: false, error: 'Немає доступу.' }
   const admin = createAdminClient()
   const { data: trial } = await admin.from('trial_requests').select('student_id, tutor_id, status, scheduled_at').eq('id', trialId).maybeSingle()
   if (!trial || trial.status !== 'scheduled' || !trial.scheduled_at) return { ok: false, error: 'This trial lesson is no longer scheduled.' }
@@ -200,7 +200,7 @@ export async function startTrialLesson(trialId: string, lessonId: string): Promi
 /** The coordinator or the lesson's teacher marks one date «Перенесено» (or undoes it). The timetable goes on as usual. */
 export async function setLessonMoved(slotId: string, date: string, moved: boolean): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Not allowed.' }
+  if (!me || !canUseTutorCabinet(me.role) || !UUID_RE.test(slotId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Немає доступу.' }
   const slot = await loadSlot(slotId)
   if (!slot) return { ok: false, error: 'This lesson is no longer in the timetable.' }
   if (slot.tutorId !== me.user.id && !canManageStudentGroups(me.role)) return { ok: false, error: 'Not your lesson.' }
@@ -212,7 +212,7 @@ export async function setLessonMoved(slotId: string, date: string, moved: boolea
     { slot_id: slotId, occurs_on: date, cancelled: moved, assigned_by: me.user.id, updated_at: new Date().toISOString() },
     { onConflict: 'slot_id,occurs_on' },
   )
-  if (error) return { ok: false, error: 'Could not save.' }
+  if (error) return { ok: false, error: 'Не вдалося зберегти.' }
   revalidatePath('/tutor/schedule')
   revalidatePath('/school/schedule')
   revalidatePath('/student')
@@ -225,17 +225,17 @@ export async function setLessonMoved(slotId: string, date: string, moved: boolea
 /** Pause a group or a student — until «Resume» (`until` null) or until a date (inclusive) — or resume them. */
 export async function setSchedulePaused(target: 'group' | 'student', targetId: string, paused: boolean, until: string | null = null): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Not allowed.' }
-  if ((target !== 'group' && target !== 'student') || !UUID_RE.test(targetId)) return { ok: false, error: 'Pick a group or a student.' }
+  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Немає доступу.' }
+  if ((target !== 'group' && target !== 'student') || !UUID_RE.test(targetId)) return { ok: false, error: 'Оберіть групу або студента.' }
   const today = kyivDate(new Date())
-  if (paused && until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < today)) return { ok: false, error: 'The end date must be today or later.' }
+  if (paused && until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < today)) return { ok: false, error: 'Кінцева дата — сьогодні або пізніше.' }
   const admin = createAdminClient()
   const col = target === 'group' ? 'group_id' : 'student_id'
   const { error: delError } = await admin.from('schedule_pauses').delete().eq(col, targetId)
-  if (delError) return { ok: false, error: /schedule_pauses|relation/i.test(delError.message) ? 'Run migration 148 first.' : 'Could not save.' }
+  if (delError) return { ok: false, error: /schedule_pauses|relation/i.test(delError.message) ? 'Спершу запустіть міграцію 148.' : 'Не вдалося зберегти.' }
   if (paused) {
     const { error } = await admin.from('schedule_pauses').insert({ [col]: targetId, paused_from: today, paused_until: until || null, paused_by: me.user.id })
-    if (error) return { ok: false, error: 'Could not save.' }
+    if (error) return { ok: false, error: 'Не вдалося зберегти.' }
   }
   revalidatePath('/school/schedule')
   revalidatePath('/tutor/schedule')

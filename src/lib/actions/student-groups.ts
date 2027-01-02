@@ -47,59 +47,59 @@ function done() {
 
 export async function createStudentGroup(name: string, tutorId: string | null): Promise<Result<{ id: string }>> {
   const me = await staff()
-  if (!me) return { ok: false, error: 'Not allowed.' }
+  if (!me) return { ok: false, error: 'Немає доступу.' }
   const clean = cleanName(name)
-  if (!clean) return { ok: false, error: 'Give the group a name (up to 80 characters).' }
-  if (!(await validTutor(tutorId))) return { ok: false, error: 'Pick an Englobal tutor from the list.' }
+  if (!clean) return { ok: false, error: 'Дайте групі назву (до 80 символів).' }
+  if (!(await validTutor(tutorId))) return { ok: false, error: 'Оберіть викладача школи зі списку.' }
   const { data, error } = await createAdminClient()
     .from('student_groups').insert({ name: clean, tutor_id: tutorId, created_by: me.user.id }).select('id').single()
-  if (error || !data) return { ok: false, error: 'Could not create the group. Has migration 109 been applied?' }
+  if (error || !data) return { ok: false, error: 'Не вдалося створити групу. Міграцію 109 запущено?' }
   done()
   return { ok: true, id: data.id as string }
 }
 
 export async function renameStudentGroup(groupId: string, name: string): Promise<Result> {
-  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Немає доступу.' }
   const clean = cleanName(name)
-  if (!clean) return { ok: false, error: 'Give the group a name (up to 80 characters).' }
+  if (!clean) return { ok: false, error: 'Дайте групі назву (до 80 символів).' }
   const { error } = await createAdminClient().from('student_groups').update({ name: clean }).eq('id', groupId)
-  if (error) return { ok: false, error: 'Could not rename the group.' }
+  if (error) return { ok: false, error: 'Не вдалося перейменувати групу.' }
   done()
   return { ok: true }
 }
 
 export async function setGroupTutor(groupId: string, tutorId: string | null): Promise<Result> {
-  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Немає доступу.' }
   const { data: cur } = await createAdminClient().from('student_groups').select('tutor_id').eq('id', groupId).maybeSingle()
-  if (!(await validTutor(tutorId, (cur?.tutor_id as string | null) ?? null))) return { ok: false, error: 'Pick an Englobal tutor from the list.' }
+  if (!(await validTutor(tutorId, (cur?.tutor_id as string | null) ?? null))) return { ok: false, error: 'Оберіть викладача школи зі списку.' }
   const { error } = await createAdminClient().from('student_groups').update({ tutor_id: tutorId }).eq('id', groupId)
-  if (error) return { ok: false, error: 'Could not change the tutor.' }
+  if (error) return { ok: false, error: 'Не вдалося змінити викладача.' }
   done()
   return { ok: true }
 }
 
 export async function deleteStudentGroup(groupId: string): Promise<Result> {
-  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Немає доступу.' }
   const { error } = await createAdminClient().from('student_groups').delete().eq('id', groupId)
-  if (error) return { ok: false, error: 'Could not delete the group.' }
+  if (error) return { ok: false, error: 'Не вдалося видалити групу.' }
   done()
   return { ok: true }
 }
 
 export async function setGroupMember(groupId: string, studentId: string, member: boolean): Promise<Result> {
-  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Not allowed.' }
-  if (!UUID_RE.test(studentId)) return { ok: false, error: 'Unknown student.' }
+  if (!(await staff()) || !(await groupExists(groupId))) return { ok: false, error: 'Немає доступу.' }
+  if (!UUID_RE.test(studentId)) return { ok: false, error: 'Невідомий студент.' }
   const admin = createAdminClient()
   if (!member) {
     const { error } = await admin.from('student_group_members').delete().eq('group_id', groupId).eq('student_id', studentId)
-    if (error) return { ok: false, error: 'Could not remove the student.' }
+    if (error) return { ok: false, error: 'Не вдалося прибрати студента.' }
   } else {
     const { data: p } = await admin.from('profiles').select('role').eq('id', studentId).maybeSingle()
-    if (p?.role !== 'student') return { ok: false, error: 'Unknown student.' }
+    if (p?.role !== 'student') return { ok: false, error: 'Невідомий студент.' }
     const { error } = await admin
       .from('student_group_members')
       .upsert({ group_id: groupId, student_id: studentId }, { onConflict: 'group_id,student_id', ignoreDuplicates: true })
-    if (error) return { ok: false, error: 'Could not add the student.' }
+    if (error) return { ok: false, error: 'Не вдалося додати студента.' }
   }
   done()
   return { ok: true }
@@ -107,7 +107,7 @@ export async function setGroupMember(groupId: string, studentId: string, member:
 
 /** Students to add to a group (coordinators / admins only): up to 20, by name or email. */
 export async function searchStudents(query: string): Promise<Result<{ students: GroupMember[] }>> {
-  if (!(await staff())) return { ok: false, error: 'Not allowed.' }
+  if (!(await staff())) return { ok: false, error: 'Немає доступу.' }
   const q = (typeof query === 'string' ? query : '').trim().slice(0, 60)
   // PostgREST or() filter: keep only characters that can't break its syntax.
   const safe = q.replace(/[^\p{L}\p{N} @._+-]/gu, '')
@@ -119,7 +119,7 @@ export async function searchStudents(query: string): Promise<Result<{ students: 
     .or(`full_name.ilike.%${safe}%,email.ilike.%${safe}%`)
     .order('full_name', { ascending: true })
     .limit(20)
-  if (error) return { ok: false, error: 'Search failed.' }
+  if (error) return { ok: false, error: 'Пошук не вдався.' }
   return {
     ok: true,
     students: (data ?? []).map(p => ({

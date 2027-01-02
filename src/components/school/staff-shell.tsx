@@ -1,5 +1,5 @@
 import { requireRole } from '@/lib/auth/current-profile'
-import { canManageMapCodes, canManageSchoolTutors, canUseSchoolCabinet, ROLE_LABELS } from '@/lib/auth/roles'
+import { canManageMapCodes, canManageSchoolTutors, canUseSchoolCabinet, ROLE_LABELS_UK } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isPlatformOwner } from '@/lib/auth/owner'
 import { cookies } from 'next/headers'
@@ -23,7 +23,7 @@ export async function StaffShell({ bare = false, children }: { bare?: boolean; c
   return (
     <SchoolShell
       name={profile.fullName ?? profile.email ?? ''}
-      roleLabel={ROLE_LABELS[profile.role]}
+      roleLabel={ROLE_LABELS_UK[profile.role]}
       admin={admin}
       mapCodes={canManageMapCodes(profile.role)}
       newTrials={count ?? 0}

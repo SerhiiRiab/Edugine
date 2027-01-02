@@ -50,7 +50,7 @@ export type AddTeacherResult =
  *  self-registered tutor is only marked Englobal. Never touches students. */
 export async function addTeacher(input: { fullName: string; email: string }): Promise<AddTeacherResult> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, kind: 'error', error: 'Only coordinators and admins can add teachers.' }
+  if (!me) return { ok: false, kind: 'error', error: 'Додавати викладачів можуть лише координатори й адміни.' }
   const clean = cleanStudentInput(input?.fullName, input?.email)
   if ('error' in clean) return { ok: false, kind: 'error', error: clean.error }
   const { fullName, email } = clean
@@ -60,15 +60,15 @@ export async function addTeacher(input: { fullName: string; email: string }): Pr
     .from('profiles')
     .select('id, role, full_name, school_tutor')
     .ilike('email', likeLiteral(email))
-  if (lookupError) return { ok: false, kind: 'error', error: 'Could not check the email. Try again.' }
+  if (lookupError) return { ok: false, kind: 'error', error: 'Не вдалося перевірити email. Спробуйте ще раз.' }
 
   const decision = decideAddTeacher((existing ?? []).map(p => ({ id: p.id, role: toRole(p.role), school_tutor: p.school_tutor as boolean | null })))
   const nameOf = (id: string) => ((existing ?? []).find(p => p.id === id)?.full_name as string | null) ?? null
-  if (decision.kind === 'student') return { ok: false, kind: 'error', error: 'This email belongs to a student. A student can’t be made a teacher here.' }
+  if (decision.kind === 'student') return { ok: false, kind: 'error', error: 'Цей email належить студенту. Студента тут не можна зробити викладачем.' }
   if (decision.kind === 'already') return { ok: false, kind: 'already', id: decision.id, name: nameOf(decision.id) }
   if (decision.kind === 'mark') {
     const { error } = await admin.from('profiles').update({ school_tutor: true }).eq('id', decision.id)
-    if (error) return { ok: false, kind: 'error', error: 'Could not mark them as Englobal. Try again.' }
+    if (error) return { ok: false, kind: 'error', error: 'Не вдалося позначити викладачем школи. Спробуйте ще раз.' }
     refresh()
     return { ok: true, kind: 'marked', id: decision.id, name: nameOf(decision.id) }
   }
@@ -81,9 +81,9 @@ export async function addTeacher(input: { fullName: string; email: string }): Pr
   if (createError || !created?.user) {
     console.error('[addTeacher] createUser failed:', createError?.message)
     if (createError && /already|registered|exists/i.test(createError.message)) {
-      return { ok: false, kind: 'error', error: 'An account with this email already exists but has no profile. Check it in Supabase.' }
+      return { ok: false, kind: 'error', error: 'Акаунт із цим email уже існує, але без профілю. Перевірте його в Supabase.' }
     }
-    return { ok: false, kind: 'error', error: 'Could not create the account. Try again.' }
+    return { ok: false, kind: 'error', error: 'Не вдалося створити акаунт. Спробуйте ще раз.' }
   }
   const id = created.user.id
   const base = { id, role: 'tutor', full_name: fullName, email, signup_source: 'school', school_tutor: true }
@@ -116,14 +116,14 @@ export type ResendTeacherResult = { ok: true; invite: InviteOutcome } | { ok: fa
 /** Send the teacher's letter again (a fresh one-click link), every 2 minutes at most. */
 export async function resendTeacherInvite(id: string): Promise<ResendTeacherResult> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only an admin can send invitations.' }
+  if (!me) return { ok: false, error: 'Надсилати запрошення може лише адмін.' }
   const t = await loadTutor(id)
-  if (!t) return { ok: false, error: 'Teacher not found.' }
+  if (!t) return { ok: false, error: 'Викладача не знайдено.' }
   const email = ((t.email as string | null) ?? '').trim().toLowerCase()
-  if (!email) return { ok: false, error: 'This teacher has no email.' }
+  if (!email) return { ok: false, error: 'У викладача немає email.' }
   const { data: sentRow } = await createAdminClient().from('profiles').select('invite_sent_at').eq('id', id).maybeSingle()
   const wait = resendWaitMs((sentRow?.invite_sent_at as string | null) ?? null, Date.now())
-  if (wait > 0) return { ok: false, error: `Sent less than 2 minutes ago. Try again in ${Math.ceil(wait / 1000)} s.` }
+  if (wait > 0) return { ok: false, error: `Надіслано менш ніж 2 хвилини тому. Спробуйте ще раз через ${Math.ceil(wait / 1000)} s.` }
   const invite = await inviteTeacher(id, (t.full_name as string | null) ?? 'Teacher', email)
   return { ok: true, invite }
 }
@@ -139,12 +139,12 @@ const OPEN_TRIAL = ['new', 'contacted', 'scheduled']
  */
 export async function disableTeacher(id: string, transferTo: string | null): Promise<Result> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
-  if (id === me.user.id) return { ok: false, error: 'You can’t switch yourself off.' }
+  if (!me) return { ok: false, error: 'Це можуть лише координатори й адміни.' }
+  if (id === me.user.id) return { ok: false, error: 'Не можна вимкнути самого себе.' }
   const t = await loadTutor(id)
-  if (!t) return { ok: false, error: 'Only tutors can be switched off here. Change a coordinator’s role in Students → All accounts first.' }
+  if (!t) return { ok: false, error: 'Тут можна вимкнути лише викладачів. Роль координатора спершу змініть у «Студенти → Усі акаунти».' }
   const to = transferTo || null
-  if (to && (to === id || !(await isSchoolStaffId(to)))) return { ok: false, error: 'Pick another of the school’s teachers.' }
+  if (to && (to === id || !(await isSchoolStaffId(to)))) return { ok: false, error: 'Оберіть іншого викладача школи.' }
 
   const admin = createAdminClient()
   const moved = { students: 0, groups: 0, trials: 0 }
@@ -152,7 +152,7 @@ export async function disableTeacher(id: string, transferTo: string | null): Pro
   if (!mainError) {
     for (const s of mains ?? []) {
       const r = await writeMainTutor(s.id as string, to, me.user.id)
-      if (!r.ok) return { ok: false, error: `Stopped: ${r.error} Nothing else changed after ${moved.students} student(s).` }
+      if (!r.ok) return { ok: false, error: `Зупинено: ${r.error} Після цього нічого не змінено: передано студентів — ${moved.students}.` }
       moved.students++
     }
   }
@@ -162,7 +162,7 @@ export async function disableTeacher(id: string, transferTo: string | null): Pro
   moved.trials = trials?.length ?? 0
 
   const { error } = await admin.from('profiles').update({ school_tutor: false }).eq('id', id)
-  if (error) return { ok: false, error: 'Students were handed over, but the Englobal mark could not be removed. Try again.' }
+  if (error) return { ok: false, error: 'Студентів передано, але позначку викладача школи зняти не вдалося. Спробуйте ще раз.' }
   refresh()
   return { ok: true, moved }
 }
@@ -170,11 +170,11 @@ export async function disableTeacher(id: string, transferTo: string | null): Pro
 /** Mark a tutor Englobal again (from the «Not Englobal» part of the list). */
 export async function enableTeacher(id: string): Promise<Result> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
+  if (!me) return { ok: false, error: 'Це можуть лише координатори й адміни.' }
   const t = await loadTutor(id)
-  if (!t) return { ok: false, error: 'Teacher not found.' }
+  if (!t) return { ok: false, error: 'Викладача не знайдено.' }
   const { error } = await createAdminClient().from('profiles').update({ school_tutor: true }).eq('id', id)
-  if (error) return { ok: false, error: 'Could not save. Try again.' }
+  if (error) return { ok: false, error: 'Не вдалося зберегти. Спробуйте ще раз.' }
   refresh()
   return { ok: true }
 }
@@ -182,14 +182,14 @@ export async function enableTeacher(id: string): Promise<Result> {
 /** Block or unblock signing in at all (a tutor, never yourself). */
 export async function setTeacherBlocked(id: string, blocked: boolean): Promise<Result> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
+  if (!me) return { ok: false, error: 'Це можуть лише координатори й адміни.' }
   if (id === me.user.id) return { ok: false, error: 'You can’t block yourself.' }
   const t = await loadTutor(id)
   if (!t) return { ok: false, error: 'Only tutors can be blocked here.' }
   const { error } = await createAdminClient().auth.admin.updateUserById(id, { ban_duration: blocked ? '876000h' : 'none' })
   if (error) {
     console.error('[setTeacherBlocked]', error.message)
-    return { ok: false, error: 'Could not save. Try again.' }
+    return { ok: false, error: 'Не вдалося зберегти. Спробуйте ще раз.' }
   }
   refresh()
   return { ok: true }
@@ -199,7 +199,7 @@ export async function setTeacherBlocked(id: string, blocked: boolean): Promise<R
  *  school's and not blocked yet. Their data stays; «Restore access» any time. */
 export async function blockUnreviewedTutors(): Promise<Result & { blocked?: number }> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
+  if (!me) return { ok: false, error: 'Це можуть лише координатори й адміни.' }
   const rows = toReview(await loadTeachers({ everyTutor: true })).filter(r => r.id !== me.user.id)
   const admin = createAdminClient()
   let blocked = 0
@@ -208,7 +208,7 @@ export async function blockUnreviewedTutors(): Promise<Result & { blocked?: numb
     if (error) {
       console.error('[blockUnreviewedTutors]', r.id, error.message)
       refresh()
-      return { ok: false, error: `Stopped after ${blocked} of ${rows.length}. Try again.` }
+      return { ok: false, error: `Зупинено після ${blocked} з ${rows.length}. Спробуйте ще раз.` }
     }
     blocked++
   }

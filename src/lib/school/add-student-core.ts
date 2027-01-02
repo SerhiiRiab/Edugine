@@ -18,8 +18,8 @@ export function cleanStudentInput(rawName: string, rawEmail: string):
   | { error: string } {
   const fullName = (rawName ?? '').trim().replace(/\s+/g, ' ')
   const email = (rawEmail ?? '').trim().toLowerCase()
-  if (fullName.length < 2 || fullName.length > 100) return { error: 'Enter the name (2 to 100 characters).' }
-  if (!isEmail(email)) return { error: 'Check the email.' }
+  if (fullName.length < 2 || fullName.length > 100) return { error: 'Вкажіть ім’я (від 2 до 100 символів).' }
+  if (!isEmail(email)) return { error: 'Перевірте email.' }
   return { fullName, email }
 }
 

@@ -30,30 +30,30 @@ function done() {
 
 export async function shareProgram(programId: string, tutorId: string): Promise<Result> {
   const me = await allowed(programId, tutorId)
-  if (!me) return { ok: false, error: 'Not allowed.' }
+  if (!me) return { ok: false, error: 'Немає доступу.' }
   const admin = createAdminClient()
   const { data: program } = await admin.from('programs').select('tutor_id').eq('id', programId).maybeSingle()
-  if (!program) return { ok: false, error: 'Program not found.' }
-  if (program.tutor_id !== me.user.id) return { ok: false, error: 'Only your own programs can be shared.' }
+  if (!program) return { ok: false, error: 'Програму не знайдено.' }
+  if (program.tutor_id !== me.user.id) return { ok: false, error: 'Ділитися можна лише своїми програмами.' }
   const { data: tutor } = await admin.from('profiles').select('role, school_tutor').eq('id', tutorId).maybeSingle()
   if (!tutor || tutor.role !== 'tutor' || tutor.school_tutor !== true) {
-    return { ok: false, error: 'Pick an Englobal tutor.' }
+    return { ok: false, error: 'Оберіть викладача школи.' }
   }
   const { error } = await admin
     .from('program_shares')
     .upsert({ program_id: programId, tutor_id: tutorId, shared_by: me.user.id }, { onConflict: 'program_id,tutor_id', ignoreDuplicates: true })
-  if (error) return { ok: false, error: 'Could not share. Has migration 114 been applied?' }
+  if (error) return { ok: false, error: 'Не вдалося поділитися. Міграцію 114 запущено?' }
   done()
   return { ok: true }
 }
 
 export async function unshareProgram(programId: string, tutorId: string): Promise<Result> {
   const me = await allowed(programId, tutorId)
-  if (!me) return { ok: false, error: 'Not allowed.' }
+  if (!me) return { ok: false, error: 'Немає доступу.' }
   const { data: program } = await createAdminClient().from('programs').select('tutor_id').eq('id', programId).maybeSingle()
-  if (!program || program.tutor_id !== me.user.id) return { ok: false, error: 'Not allowed.' }
+  if (!program || program.tutor_id !== me.user.id) return { ok: false, error: 'Немає доступу.' }
   const { error } = await createAdminClient().from('program_shares').delete().eq('program_id', programId).eq('tutor_id', tutorId)
-  if (error) return { ok: false, error: 'Could not remove.' }
+  if (error) return { ok: false, error: 'Не вдалося прибрати.' }
   done()
   return { ok: true }
 }

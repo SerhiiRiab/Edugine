@@ -4,7 +4,7 @@
 
 import { addDays, kyivDate, kyivToUtc, weekdayOf } from '@/lib/schedule/core'
 
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const
+export const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'] as const
 export const DURATIONS = [45, 60, 90] as const
 
 /** The weeks (Monday first) shown for a month: 'YYYY-MM-DD' cells, days of
@@ -24,9 +24,9 @@ export function monthGrid(year: number, month: number): string[][] {
 /** Today, tomorrow and next Monday (a Monday today → the one after). */
 export function quickDates(today: string): { label: string; date: string }[] {
   return [
-    { label: 'Today', date: today },
-    { label: 'Tomorrow', date: addDays(today, 1) },
-    { label: 'Next Monday', date: addDays(today, 8 - weekdayOf(today)) },
+    { label: 'Сьогодні', date: today },
+    { label: 'Завтра', date: addDays(today, 1) },
+    { label: 'Наступний понеділок', date: addDays(today, 8 - weekdayOf(today)) },
   ]
 }
 
@@ -45,7 +45,7 @@ export function timeSlots(from = '07:00', to = '22:00', step = 15): string[] {
 /** «Mon, 4 Jan 2027» for a button; '' for none. */
 export function dateLabel(date: string): string {
   if (!date) return ''
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
 /** An instant → Kyiv date and time (a trial lesson's scheduled_at). */

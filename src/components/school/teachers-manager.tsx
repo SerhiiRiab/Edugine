@@ -13,6 +13,7 @@ import {
   type AddTeacherResult,
 } from '@/lib/actions/school-teachers'
 import type { InviteOutcome } from '@/lib/actions/school-students'
+import { ukCount, UK } from '@/lib/ui/plural-uk'
 
 // /school/teachers (admins only; every action checks again). Staff UI, English.
 
@@ -26,16 +27,16 @@ function TeacherInviteNotice({ invite, email }: { invite: InviteOutcome; email?:
     <div className="space-y-2 text-sm">
       {invite.sent ? (
         <p className="text-emerald-700">
-          Invitation sent{email ? <> to <b>{email}</b></> : null}{invite.from ? <> from {invite.from}</> : null}. One click in the letter signs them in.
+          Запрошення надіслано{email ? <> на <b>{email}</b></> : null}{invite.from ? <> з {invite.from}</> : null}. Вхід — одним натисканням у листі.
         </p>
       ) : (
         <>
-          <p className="font-medium text-amber-700">Email not sent.</p>
-          {invite.reason && <p className="text-xs text-slate-600 rounded-lg bg-amber-50 px-3 py-2">Reason: {invite.reason}</p>}
+          <p className="font-medium text-amber-700">Лист не надіслано.</p>
+          {invite.reason && <p className="text-xs text-slate-600 rounded-lg bg-amber-50 px-3 py-2">Причина: {invite.reason}</p>}
         </>
       )}
       <details open={!invite.sent}>
-        <summary className="cursor-pointer text-xs text-slate-500">Text for a messenger</summary>
+        <summary className="cursor-pointer text-xs text-slate-500">Текст для месенджера</summary>
         <textarea readOnly value={invite.message} rows={4} className={`${inputClass} mt-1 font-mono text-xs`} />
         <button
           type="button"
@@ -45,7 +46,7 @@ function TeacherInviteNotice({ invite, email }: { invite: InviteOutcome; email?:
             setCopied(true)
           }}
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Скопійовано' : 'Копіювати'}
         </button>
       </details>
     </div>
@@ -73,7 +74,7 @@ export function AddTeacher() {
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
-        <UserPlus className="h-4 w-4" /> Add teacher
+        <UserPlus className="h-4 w-4" /> Додати викладача
       </button>
     )
   }
@@ -83,13 +84,12 @@ export function AddTeacher() {
     <div className="w-full max-w-xl rounded-2xl border border-brand-200 bg-white p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-slate-800">Add teacher</h2>
+          <h2 className="font-semibold text-slate-800">Додати викладача</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Creates a tutor account marked Englobal and emails an invitation (English) with a one-click sign-in. If the person already
-            signed up as a tutor, they are only marked Englobal.
+            Створює акаунт викладача школи й надсилає лист-запрошення (англійською) із входом в одне натискання. Якщо людина вже мала акаунт викладача, її лише позначать викладачем школи.
           </p>
         </div>
-        <button type="button" aria-label="Close" onClick={() => { setOpen(false); reset() }} className="text-slate-400 hover:text-slate-700">
+        <button type="button" aria-label="Закрити" onClick={() => { setOpen(false); reset() }} className="text-slate-400 hover:text-slate-700">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -98,15 +98,15 @@ export function AddTeacher() {
         <div className="space-y-3">
           {r.kind === 'created' ? (
             <>
-              <p className="text-sm text-slate-700"><b>{name.trim()}</b> is added as a teacher.</p>
+              <p className="text-sm text-slate-700"><b>{name.trim()}</b> — доданий(-а) як викладач.</p>
               <TeacherInviteNotice invite={r.invite} email={res?.email} />
             </>
           ) : (
             <p className="text-sm text-slate-700">
-              <b>{r.name || res?.email}</b> already had a tutor account. They are now an Englobal teacher; no letter was sent.
+              <b>{r.name || res?.email}</b> уже мав(-ла) акаунт викладача. Тепер це викладач школи; лист не надсилали.
             </p>
           )}
-          <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">Add another teacher</button>
+          <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">Додати ще викладача</button>
         </div>
       ) : (
         <form
@@ -123,8 +123,8 @@ export function AddTeacher() {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
-              <span className="text-slate-600">Name</span>
-              <input value={name} onChange={e => setName(e.target.value)} required maxLength={100} className={inputClass} placeholder="Iryna Petrenko" />
+              <span className="text-slate-600">Ім’я</span>
+              <input value={name} onChange={e => setName(e.target.value)} required maxLength={100} className={inputClass} placeholder="Ірина Петренко" />
             </label>
             <label className="space-y-1 text-sm">
               <span className="text-slate-600">Email</span>
@@ -134,7 +134,7 @@ export function AddTeacher() {
           {r && !r.ok && r.kind === 'error' && <p className="text-sm text-rose-600">{r.error}</p>}
           {r && !r.ok && r.kind === 'already' && (
             <p className="text-sm text-slate-700 rounded-lg bg-slate-50 p-3">
-              <b>{r.name || res?.email}</b> is already one of the school&apos;s staff. Nothing changed.
+              <b>{r.name || res?.email}</b> — уже працівник школи. Нічого не змінилося.
             </p>
           )}
           <button
@@ -142,7 +142,7 @@ export function AddTeacher() {
             disabled={pending || name.trim().length < 2 || !email.trim()}
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-40"
           >
-            {pending ? 'Adding…' : 'Add and send invitation'}
+            {pending ? 'Додаю…' : 'Додати й надіслати запрошення'}
           </button>
         </form>
       )}
@@ -177,7 +177,7 @@ export function TeacherActions(p: TeacherActionsProps) {
       setError(null)
       setNote(null)
       const out = await fn()
-      if (!out.ok) setError(out.error ?? 'Something went wrong.')
+      if (!out.ok) setError(out.error ?? 'Щось пішло не так.')
       else {
         if (done) setNote(done)
         setConfirming(false)
@@ -204,17 +204,17 @@ export function TeacherActions(p: TeacherActionsProps) {
               })
             }
           >
-            Send invitation
+            Надіслати запрошення
           </button>
         )}
         {p.school && p.canDisable && !confirming && (
           <button type="button" disabled={pending} className="text-xs font-medium text-rose-700 hover:underline" onClick={() => setConfirming(true)}>
-            Disable access
+            Вимкнути доступ
           </button>
         )}
         {!p.school && p.canDisable && (
-          <button type="button" disabled={pending} className={linkBtn} onClick={() => run(() => enableTeacher(p.id), 'Marked as our teacher: access is back.')}>
-            This is our teacher
+          <button type="button" disabled={pending} className={linkBtn} onClick={() => run(() => enableTeacher(p.id), 'Позначено нашим викладачем: доступ повернуто.')}>
+            Це наш викладач
           </button>
         )}
         {!p.school && p.canDisable && (
@@ -222,9 +222,9 @@ export function TeacherActions(p: TeacherActionsProps) {
             type="button"
             disabled={pending}
             className={p.blocked ? linkBtn : 'text-xs font-medium text-rose-700 hover:underline'}
-            onClick={() => run(() => setTeacherBlocked(p.id, !p.blocked), p.blocked ? 'Access restored.' : 'Sign-in blocked. Data is kept.')}
+            onClick={() => run(() => setTeacherBlocked(p.id, !p.blocked), p.blocked ? 'Доступ відновлено.' : 'Sign-in blocked. Data is kept.')}
           >
-            {p.blocked ? 'Restore access' : 'Block sign-in'}
+            {p.blocked ? 'Відновити доступ' : 'Заблокувати вхід'}
           </button>
         )}
       </div>
@@ -232,18 +232,17 @@ export function TeacherActions(p: TeacherActionsProps) {
       {confirming && (
         <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-2 text-xs text-slate-700 max-w-sm">
           <p>
-            <b>{p.name}</b> stops being an Englobal teacher: no school students, groups or shared programs. They can still use the
-            ordinary tutor cabinet (block sign-in afterwards if needed).
+            <b>{p.name}</b> перестає бути викладачем школи: без студентів школи, груп і спільних програм. Звичайний кабінет викладача лишається (за потреби потім заблокуйте вхід).
           </p>
           {hasStudents && (
             <label className="block space-y-1">
               <span>
-                Hand over {p.mainStudents > 0 && <>{p.mainStudents} student{p.mainStudents === 1 ? '' : 's'}</>}
-                {p.mainStudents > 0 && p.groups > 0 && ' and '}
-                {p.groups > 0 && <>{p.groups} group{p.groups === 1 ? '' : 's'}</>} (and open trial requests) to:
+                Передати {p.mainStudents > 0 && <>{ukCount(p.mainStudents, UK.student)}</>}
+                {p.mainStudents > 0 && p.groups > 0 && ' і '}
+                {p.groups > 0 && <>{ukCount(p.groups, UK.group)}</>} (і відкриті заявки на пробний) кому:
               </span>
               <select value={to} onChange={e => setTo(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm">
-                <option value="">Nobody (leave without a tutor)</option>
+                <option value="">Нікому (лишити без викладача)</option>
                 {p.others.map(o => (
                   <option key={o.id} value={o.id}>{o.name}</option>
                 ))}
@@ -260,15 +259,15 @@ export function TeacherActions(p: TeacherActionsProps) {
                   const out = await disableTeacher(p.id, to || null)
                   if (out.ok && out.moved) {
                     const m = out.moved
-                    setNote(`Access disabled. Handed over: ${m.students} student(s), ${m.groups} group(s), ${m.trials} trial request(s).`)
+                    setNote(`Доступ вимкнено. Передано: студентів — ${m.students}, груп — ${m.groups}, заявок на пробний — ${m.trials}.`)
                   }
                   return out
                 })
               }
             >
-              {pending ? 'Saving…' : 'Disable access'}
+              {pending ? 'Зберігаю…' : 'Вимкнути доступ'}
             </button>
-            <button type="button" className="text-slate-500 hover:underline" onClick={() => setConfirming(false)}>Cancel</button>
+            <button type="button" className="text-slate-500 hover:underline" onClick={() => setConfirming(false)}>Скасувати</button>
           </div>
         </div>
       )}
@@ -291,18 +290,18 @@ export function BlockAllOthers({ count }: { count: number }) {
     <div className="flex flex-wrap items-center gap-3">
       {!sure ? (
         <button type="button" disabled={pending || count === 0} onClick={() => setSure(true)} className="rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-40">
-          Block all {count} others
+          Заблокувати всіх {count} інших
         </button>
       ) : (
         <>
-          <span className="text-sm text-slate-700">Block sign-in for {count} account{count === 1 ? '' : 's'}? Their data stays.</span>
+          <span className="text-sm text-slate-700">Заблокувати вхід для {ukCount(count, UK.account)}? Їхні дані лишаться.</span>
           <button type="button" disabled={pending} onClick={() => start(async () => {
             const r = await blockUnreviewedTutors()
             setSure(false)
-            setMsg(r.ok ? `Blocked ${r.blocked ?? 0}. «Restore access» gives it back any time.` : r.error)
+            setMsg(r.ok ? `Заблоковано: ${r.blocked ?? 0}. «Відновити доступ» повертає його будь-коли.` : r.error)
             router.refresh()
-          })} className="rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-40">{pending ? 'Blocking…' : 'Yes, block'}</button>
-          <button type="button" onClick={() => setSure(false)} className="text-sm text-slate-500 hover:underline">Cancel</button>
+          })} className="rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-40">{pending ? 'Блокую…' : 'Yes, block'}</button>
+          <button type="button" onClick={() => setSure(false)} className="text-sm text-slate-500 hover:underline">Скасувати</button>
         </>
       )}
       {msg && <span className="text-sm text-emerald-700">{msg}</span>}

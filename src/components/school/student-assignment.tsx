@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { setStudentStatus, setStudentTutor } from '@/lib/actions/student-assignment'
-import { STUDENT_STATUSES, STUDENT_STATUS_LABELS, type StudentStatus } from '@/lib/school/student-status'
+import { STUDENT_STATUSES, STUDENT_STATUS_LABELS_UK, type StudentStatus } from '@/lib/school/student-status'
 
 // Stage 1b, on the school's student card: main tutor (change any time) and
 // status. Coordinators and admins only; the actions check again.
@@ -21,11 +21,14 @@ export function StudentAssignment({
   tutorId,
   status,
   tutors,
+  show = 'both',
 }: {
   studentId: string
   tutorId: string | null
   status: StudentStatus
   tutors: TutorOption[]
+  /** The student card shows the status, the individual card the teacher (owner, 2027-01-02). */
+  show?: 'both' | 'tutor' | 'status'
 }) {
   const router = useRouter()
   const [pending, start] = useTransition()
@@ -38,7 +41,7 @@ export function StudentAssignment({
       setMsg(null)
       const res = await run()
       if (res.ok) {
-        setMsg({ ok: true, text: 'Saved' })
+        setMsg({ ok: true, text: 'Збережено' })
         router.refresh()
       } else {
         undo()
@@ -48,8 +51,8 @@ export function StudentAssignment({
 
   return (
     <div className="flex flex-wrap items-end gap-4">
-      <label className="space-y-1 text-sm">
-        <span className="block text-slate-600">Main tutor</span>
+      {show !== 'status' && <label className="space-y-1 text-sm">
+        <span className="block text-slate-600">Викладач індивідуальних уроків</span>
         <select
           value={tutor}
           disabled={pending}
@@ -61,14 +64,14 @@ export function StudentAssignment({
           }}
           className={`${selectClass} min-w-52`}
         >
-          <option value="">No tutor</option>
+          <option value="">Без викладача</option>
           {tutors.map(t => (
             <option key={t.id} value={t.id}>{t.name}</option>
           ))}
         </select>
-      </label>
-      <label className="space-y-1 text-sm">
-        <span className="block text-slate-600">Status</span>
+      </label>}
+      {show !== 'tutor' && <label className="space-y-1 text-sm">
+        <span className="block text-slate-600">Статус</span>
         <select
           value={st}
           disabled={pending}
@@ -81,11 +84,11 @@ export function StudentAssignment({
           className={selectClass}
         >
           {STUDENT_STATUSES.map(s => (
-            <option key={s} value={s}>{STUDENT_STATUS_LABELS[s]}</option>
+            <option key={s} value={s}>{STUDENT_STATUS_LABELS_UK[s]}</option>
           ))}
         </select>
-      </label>
-      {pending && <span className="text-xs text-slate-500 pb-2">Saving…</span>}
+      </label>}
+      {pending && <span className="text-xs text-slate-500 pb-2">Зберігаю…</span>}
       {!pending && msg && <span className={`text-xs pb-2 ${msg.ok ? 'text-emerald-700' : 'text-rose-600'}`}>{msg.text}</span>}
     </div>
   )

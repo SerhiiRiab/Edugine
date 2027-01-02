@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { setUserRole, setSchoolTutor } from '@/lib/actions/roles'
-import { ROLES, ROLE_LABELS, GOAL_LABELS_EN, type Role, type Goal } from '@/lib/auth/roles'
+import { ROLES, ROLE_LABELS_UK, GOAL_LABELS, type Role, type Goal } from '@/lib/auth/roles'
 
 export interface SchoolUserRow {
   id: string
@@ -66,11 +66,11 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
   }
 
   const chips: { key: typeof filter; label: string }[] = [
-    { key: 'all', label: 'All' },
-    ...ROLES.map((r) => ({ key: r as typeof filter, label: ROLE_LABELS[r] })),
-    { key: 'englobal', label: 'Englobal tutors' },
+    { key: 'all', label: 'Усі' },
+    ...ROLES.map((r) => ({ key: r as typeof filter, label: ROLE_LABELS_UK[r] })),
+    { key: 'englobal', label: 'Викладачі EnGlobal' },
     // Only admins see tutors from outside the school at all.
-    ...(canMarkSchoolTutors ? [{ key: 'outside' as const, label: 'Other tutors' }] : []),
+    ...(canMarkSchoolTutors ? [{ key: 'outside' as const, label: 'Інші викладачі' }] : []),
   ]
 
   return (
@@ -91,7 +91,7 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name or email"
+          placeholder="Пошук за ім’ям або email"
           className="ml-auto px-3 py-1.5 rounded-lg border border-slate-200 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
@@ -102,17 +102,17 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-slate-400 border-b border-slate-100">
             <tr>
-              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Ім’я</th>
               <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Goal</th>
-              <th className="px-4 py-3">Registered</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3" title="The school's own tutors: only they can be picked for trial requests and groups">Englobal</th>
+              <th className="px-4 py-3">Мета</th>
+              <th className="px-4 py-3">Зареєструвався(-лась)</th>
+              <th className="px-4 py-3">Роль</th>
+              <th className="px-4 py-3" title="Власні викладачі школи: лише їх можна обрати для пробних і груп">Englobal</th>
             </tr>
           </thead>
           <tbody>
             {visible.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">No users found</td></tr>
+              <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">Користувачів не знайдено</td></tr>
             )}
             {visible.map((r) => {
               const role = overrides[r.id] ?? r.role
@@ -120,14 +120,14 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
                 <tr key={r.id} className="border-b border-slate-50 last:border-0">
                   <td className="px-4 py-3 text-slate-800">
                     {role === 'student'
-                      ? <a href={`/school/students/${r.id}`} className="text-brand-700 hover:underline">{r.fullName || 'Student'}</a>
+                      ? <a href={`/school/students/${r.id}`} className="text-brand-700 hover:underline">{r.fullName || 'Студент'}</a>
                       : (r.fullName || <span className="text-slate-300">—</span>)}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{r.email || <span className="text-slate-300">—</span>}</td>
                   <td className="px-4 py-3 text-slate-600">{r.goals.length > 0
-                    ? r.goals.map((g) => (g === 'other' && r.goalNote ? `Other: ${r.goalNote}` : GOAL_LABELS_EN[g])).join(', ')
+                    ? r.goals.map((g) => (g === 'other' && r.goalNote ? `Інше: ${r.goalNote}` : GOAL_LABELS[g])).join(', ')
                     : <span className="text-slate-300">—</span>}</td>
-                  <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString('en-GB')}</td>
+                  <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString('uk-UA')}</td>
                   <td className="px-4 py-3">
                     {r.assignable.length > 1 ? (
                       <select
@@ -137,11 +137,11 @@ export function UsersTable({ rows, canMarkSchoolTutors = false }: { rows: School
                         className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-700"
                       >
                         {r.assignable.map((opt) => (
-                          <option key={opt} value={opt}>{ROLE_LABELS[opt]}</option>
+                          <option key={opt} value={opt}>{ROLE_LABELS_UK[opt]}</option>
                         ))}
                       </select>
                     ) : (
-                      <span className="text-slate-700">{ROLE_LABELS[role]}</span>
+                      <span className="text-slate-700">{ROLE_LABELS_UK[role]}</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -172,7 +172,7 @@ function SchoolCell({ role, marked, canEdit, disabled, onChange }: {
   onChange: (value: boolean) => void
 }) {
   if (role === 'student') return <span className="text-slate-300">—</span>
-  if (role !== 'tutor') return <span className="text-xs text-slate-400">by role</span>
+  if (role !== 'tutor') return <span className="text-xs text-slate-400">за роллю</span>
   if (!canEdit) {
     return marked
       ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">Englobal</span>
@@ -187,7 +187,7 @@ function SchoolCell({ role, marked, canEdit, disabled, onChange }: {
         onChange={(e) => onChange(e.target.checked)}
         className="h-4 w-4 accent-brand-600"
       />
-      <span className="text-xs">{marked ? 'Englobal' : 'Other'}</span>
+      <span className="text-xs">{marked ? 'Englobal' : 'Інше'}</span>
     </label>
   )
 }

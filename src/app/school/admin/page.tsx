@@ -7,10 +7,11 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { loadMapCoverage } from '@/lib/map/coverage-server'
 import { loadReport } from '@/lib/map/report'
 import { loadTeachers } from '@/lib/school/teachers'
+import { ukCount, UK } from '@/lib/ui/plural-uk'
 
 export const dynamic = 'force-dynamic'
 
-const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Kyiv' })
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', timeZone: 'Europe/Kyiv' })
 
 // The admin's Control room (owner, 2026-12-25): only what an admin has to do
 // now — no link tiles, nothing that repeats the menu. A section shows only
@@ -35,54 +36,54 @@ export default async function SchoolAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Control room</h1>
-        <p className="text-sm text-slate-500 mt-1">What needs an admin now. Empty sections are hidden.</p>
+        <h1 className="text-3xl font-bold text-slate-900">Пульт адміна</h1>
+        <p className="text-sm text-slate-500 mt-1">Що зараз потребує адміна. Порожні розділи сховано.</p>
       </div>
 
       {nothing && (
         <div className="flex items-center gap-3 rounded-3xl bg-emerald-50 p-6 text-emerald-800 ring-1 ring-emerald-200">
           <CheckCircle2 className="w-6 h-6" />
-          <p className="font-medium">All clear — nothing waits for you.</p>
+          <p className="font-medium">Усе чисто — нічого не чекає.</p>
         </div>
       )}
 
       {newTutors.length > 0 && (
-        <Block icon={UserPlus} title="New tutors to check" count={newTutors.length}
-          note="Signed up in the last 2 weeks, not marked «Englobal». If one is the school's teacher, mark them in Users; the rest keep the ordinary tutor product."
-          action={{ href: '/school/students?tab=accounts', label: 'Open All accounts' }}>
+        <Block icon={UserPlus} title="Нові викладачі на перевірку" count={newTutors.length}
+          note="Зареєструвалися за останні 2 тижні, без позначки «Englobal». Якщо це викладач школи, позначте його в «Усіх акаунтах»; решта лишаються у звичайному продукті для викладачів."
+          action={{ href: '/school/students?tab=accounts', label: 'Відкрити «Усі акаунти»' }}>
           {newTutors.map(t => (
-            <Row key={t.id as string} main={(t.full_name as string | null) || (t.email as string | null) || 'Tutor'} sub={(t.email as string | null) ?? ''} side={fmt(t.created_at as string)} />
+            <Row key={t.id as string} main={(t.full_name as string | null) || (t.email as string | null) || 'Викладач'} sub={(t.email as string | null) ?? ''} side={fmt(t.created_at as string)} />
           ))}
         </Block>
       )}
 
       {notSignedIn.length > 0 && (
-        <Block icon={MailWarning} title="Teachers who haven't signed in" count={notSignedIn.length}
-          note="Added by the school but never signed in. Check the address or send the invitation again on Teachers."
-          action={{ href: '/school/teachers', label: 'Open Teachers' }}>
-          {notSignedIn.map(t => <Row key={t.id} main={t.name} sub={t.email ?? ''} side={t.addedAt ? `added ${fmt(t.addedAt)}` : ''} />)}
+        <Block icon={MailWarning} title="Викладачі, які не входили" count={notSignedIn.length}
+          note="Додані школою, але жодного разу не входили. Перевірте адресу або надішліть запрошення ще раз на сторінці «Викладачі»."
+          action={{ href: '/school/teachers', label: 'Відкрити «Викладачі»' }}>
+          {notSignedIn.map(t => <Row key={t.id} main={t.name} sub={t.email ?? ''} side={t.addedAt ? `додано ${fmt(t.addedAt)}` : ''} />)}
         </Block>
       )}
 
       {uncoded.length > 0 && (
-        <Block icon={Tag} title="Lessons without map codes" count={uncoded.length}
-          note="School lessons with no Map codes don't reach students' maps or recommendations."
-          action={{ href: '/school/map-coverage', label: 'Map coverage' }}>
+        <Block icon={Tag} title="Уроки без кодів карти" count={uncoded.length}
+          note="Уроки школи без кодів карти не потрапляють у карти студентів і рекомендації."
+          action={{ href: '/school/map-coverage', label: 'Покриття карти' }}>
           {uncoded.slice(0, 6).map(l => (
-            <Row key={l.id} main={l.title} sub={l.level ?? 'No level'} side={<Link href={`/tutor/lessons/${l.id}/edit`} className="font-medium text-brand-700 hover:underline">Edit →</Link>} />
+            <Row key={l.id} main={l.title} sub={l.level ?? 'Без рівня'} side={<Link href={`/tutor/lessons/${l.id}/edit`} className="font-medium text-brand-700 hover:underline">Редагувати →</Link>} />
           ))}
-          {uncoded.length > 6 && <p className="pt-2 text-xs text-slate-400">and {uncoded.length - 6} more on Map coverage</p>}
+          {uncoded.length > 6 && <p className="pt-2 text-xs text-slate-400">і ще {uncoded.length - 6} у «Покритті карти»</p>}
         </Block>
       )}
 
       {toReview.length > 0 && (
-        <Block icon={FileQuestion} title="Test answers to review" count={toReview.length}
-          note="Typed answers marked wrong — some may be right and worth accepting."
-          action={{ href: '/school/report', label: 'Open the report' }}>
+        <Block icon={FileQuestion} title="Відповіді тесту на перевірку" count={toReview.length}
+          note="Введені відповіді, позначені неправильними — деякі можуть бути правильними."
+          action={{ href: '/school/report', label: 'Відкрити звіт' }}>
           {toReview.slice(0, 5).map(i => (
-            <Row key={i.itemCode} main={`${i.itemCode} · ${i.clusterCode}`} sub={i.wrongTyped.slice(0, 3).map(w => `«${w.text}»`).join(', ')} side={`${i.wrongTyped.length} answer${i.wrongTyped.length === 1 ? '' : 's'}`} />
+            <Row key={i.itemCode} main={`${i.itemCode} · ${i.clusterCode}`} sub={i.wrongTyped.slice(0, 3).map(w => `«${w.text}»`).join(', ')} side={ukCount(i.wrongTyped.length, UK.answer)} />
           ))}
-          {toReview.length > 5 && <p className="pt-2 text-xs text-slate-400">and {toReview.length - 5} more items in the report</p>}
+          {toReview.length > 5 && <p className="pt-2 text-xs text-slate-400">і ще {toReview.length - 5} завдань у звіті</p>}
         </Block>
       )}
     </div>

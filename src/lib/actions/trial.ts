@@ -67,13 +67,13 @@ export interface TrialRequestUpdate {
 /** Coordinator / admin works a request. */
 export async function updateTrialRequest(id: string, input: TrialRequestUpdate): Promise<{ error?: string }> {
   const me = await getCurrentProfile()
-  if (!me || !canUseSchoolCabinet(me.role)) return { error: 'Not allowed.' }
-  if (!isTrialStatus(input.status)) return { error: 'Unknown status.' }
+  if (!me || !canUseSchoolCabinet(me.role)) return { error: 'Немає доступу.' }
+  if (!isTrialStatus(input.status)) return { error: 'Невідомий статус.' }
 
   let scheduledAt: string | null = null
   if (input.scheduledAt) {
     const d = new Date(input.scheduledAt)
-    if (Number.isNaN(d.getTime())) return { error: 'Invalid date.' }
+    if (Number.isNaN(d.getTime())) return { error: 'Неправильна дата.' }
     scheduledAt = d.toISOString()
   }
 
@@ -84,7 +84,7 @@ export async function updateTrialRequest(id: string, input: TrialRequestUpdate):
     // stay, so saving a status change doesn't drop an old assignment.
     const { data: cur } = await admin.from('trial_requests').select('tutor_id').eq('id', id).maybeSingle()
     if (input.tutorId !== cur?.tutor_id && !(await isSchoolStaffId(input.tutorId))) {
-      return { error: 'Pick an Englobal tutor.' }
+      return { error: 'Оберіть викладача школи.' }
     }
     tutorId = input.tutorId
   }
@@ -101,9 +101,9 @@ export async function updateTrialRequest(id: string, input: TrialRequestUpdate):
     })
     .eq('id', id)
   if (error) {
-    if (error.code === '23505') return { error: 'This student already has another open request.' }
+    if (error.code === '23505') return { error: 'У цього студента вже є інша відкрита заявка.' }
     console.error('[updateTrialRequest]', error.message)
-    return { error: 'Could not save.' }
+    return { error: 'Не вдалося зберегти.' }
   }
   revalidatePath('/school', 'layout')
   return {}

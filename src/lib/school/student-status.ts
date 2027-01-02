@@ -12,6 +12,13 @@ export const STUDENT_STATUS_LABELS: Record<StudentStatus, string> = {
   left: 'Left',
 }
 
+export const STUDENT_STATUS_LABELS_UK: Record<StudentStatus, string> = {
+  not_enrolled: 'Ще не записаний',
+  learning: 'Навчається',
+  paused: 'Пауза',
+  left: 'Пішов',
+}
+
 export function isStudentStatus(v: unknown): v is StudentStatus {
   return typeof v === 'string' && (STUDENT_STATUSES as readonly string[]).includes(v)
 }

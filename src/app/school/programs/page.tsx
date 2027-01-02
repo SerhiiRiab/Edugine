@@ -24,7 +24,7 @@ export default async function TeacherProgramsPage() {
   for (const [programId, list] of shares ?? []) for (const t of list) (byTeacher[t.id] ??= []).push(programId)
   const rows = (teachers ?? []).map(t => ({
     id: t.id as string,
-    name: (t.full_name as string | null) || (t.email as string | null) || 'Teacher',
+    name: (t.full_name as string | null) || (t.email as string | null) || 'Викладач',
     email: (t.email as string | null) ?? '',
     programIds: byTeacher[t.id as string] ?? [],
   }))
@@ -32,13 +32,13 @@ export default async function TeacherProgramsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Teacher programs</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Програми викладачів</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Give your programs to the school&apos;s teachers. They see them in My Programs, run the lessons live, but can&apos;t edit them.
+          Давайте свої програми викладачам школи. Вони бачать їх у My Programs і проводять уроки наживо, але не можуть їх редагувати.
         </p>
       </div>
       {shares === null
-        ? <p className="text-sm text-slate-500">Not available yet: apply migration 114_program_shares.sql in Supabase.</p>
+        ? <p className="text-sm text-slate-500">Поки недоступно: запустіть міграцію 114_program_shares.sql у Supabase.</p>
         : <TeacherPrograms teachers={rows} programs={mine} />}
     </div>
   )

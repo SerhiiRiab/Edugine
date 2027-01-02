@@ -63,13 +63,13 @@ async function inviteAndMark(studentId: string, fullName: string, email: string)
 
 export async function addStudentByStaff(input: { fullName: string; email: string; tutorId?: string | null }): Promise<AddStudentResult> {
   const me = await getCurrentProfile()
-  if (!me || !canUseSchoolCabinet(me.role)) return { ok: false, kind: 'error', error: 'Only coordinators and admins can add students.' }
+  if (!me || !canUseSchoolCabinet(me.role)) return { ok: false, kind: 'error', error: 'Додавати студентів можуть лише координатори й адміни.' }
   const clean = cleanStudentInput(input?.fullName, input?.email)
   if ('error' in clean) return { ok: false, kind: 'error', error: clean.error }
   const { fullName, email } = clean
   // Optional main tutor (1b): only one of the school's staff.
   const tutorId = input?.tutorId || null
-  if (tutorId && !(await isSchoolStaffId(tutorId))) return { ok: false, kind: 'error', error: 'Pick one of the school’s tutors.' }
+  if (tutorId && !(await isSchoolStaffId(tutorId))) return { ok: false, kind: 'error', error: 'Оберіть викладача школи.' }
 
   const admin = createAdminClient()
   const { data: existing, error: lookupError } = await admin
@@ -79,11 +79,11 @@ export async function addStudentByStaff(input: { fullName: string; email: string
     .order('created_at', { ascending: true })
   if (lookupError) {
     console.error('[addStudentByStaff] lookup failed:', lookupError.message)
-    return { ok: false, kind: 'error', error: 'Could not check the email. Try again.' }
+    return { ok: false, kind: 'error', error: 'Не вдалося перевірити email. Спробуйте ще раз.' }
   }
 
   const decision = decideAddStudent((existing ?? []).map(p => ({ id: p.id, role: toRole(p.role) })))
-  if (decision.kind === 'staff') return { ok: false, kind: 'error', error: 'This email belongs to a staff account.' }
+  if (decision.kind === 'staff') return { ok: false, kind: 'error', error: 'Цей email належить працівнику школи.' }
   if (decision.kind === 'student') {
     const row = (existing ?? []).find(p => p.id === decision.id)
     return { ok: false, kind: 'already_student', studentId: decision.id, name: (row?.full_name as string | null) ?? null }
@@ -101,9 +101,9 @@ export async function addStudentByStaff(input: { fullName: string; email: string
     console.error('[addStudentByStaff] createUser failed:', createError?.message)
     // An auth user with this email but no profile (an old broken sign-up).
     if (createError && /already|registered|exists/i.test(createError.message)) {
-      return { ok: false, kind: 'error', error: 'An account with this email already exists but has no profile. Ask the admin to check it.' }
+      return { ok: false, kind: 'error', error: 'Акаунт із цим email уже існує, але без профілю. Попросіть адміна перевірити.' }
     }
-    return { ok: false, kind: 'error', error: 'Could not create the account. Try again.' }
+    return { ok: false, kind: 'error', error: 'Не вдалося створити акаунт. Спробуйте ще раз.' }
   }
   const studentId = created.user.id
 
@@ -144,8 +144,8 @@ export type ResendInviteResult = { ok: true; invite: InviteOutcome } | { ok: fal
 /** «Send invitation again»: any student with an email, at most every 2 minutes. */
 export async function resendStudentInvite(studentId: string): Promise<ResendInviteResult> {
   const me = await getCurrentProfile()
-  if (!me || !canUseSchoolCabinet(me.role)) return { ok: false, error: 'Only coordinators and admins can send invitations.' }
-  if (typeof studentId !== 'string' || !studentId) return { ok: false, error: 'Student not found.' }
+  if (!me || !canUseSchoolCabinet(me.role)) return { ok: false, error: 'Надсилати запрошення можуть лише координатори й адміни.' }
+  if (typeof studentId !== 'string' || !studentId) return { ok: false, error: 'Студента не знайдено.' }
 
   const admin = createAdminClient()
   let { data: p, error } = await admin
@@ -157,12 +157,12 @@ export async function resendStudentInvite(studentId: string): Promise<ResendInvi
     // Before migration 132: no invite_sent_at, no 2-minute limit.
     ;({ data: p, error } = await admin.from('profiles').select('id, role, full_name, email').eq('id', studentId).maybeSingle())
   }
-  if (error || !p || toRole(p.role) !== 'student') return { ok: false, error: 'Student not found.' }
+  if (error || !p || toRole(p.role) !== 'student') return { ok: false, error: 'Студента не знайдено.' }
   const email = ((p.email as string | null) ?? '').trim().toLowerCase()
-  if (!email) return { ok: false, error: 'This student has no email.' }
+  if (!email) return { ok: false, error: 'У студента немає email.' }
 
   const wait = resendWaitMs((p as { invite_sent_at?: string | null }).invite_sent_at ?? null, Date.now())
-  if (wait > 0) return { ok: false, error: `Sent less than 2 minutes ago. Try again in ${Math.ceil(wait / 1000)} s.` }
+  if (wait > 0) return { ok: false, error: `Надіслано менш ніж 2 хвилини тому. Спробуйте ще раз через ${Math.ceil(wait / 1000)} s.` }
 
   const invite = await inviteAndMark(p.id as string, (p.full_name as string | null) ?? 'Student', email)
   revalidatePath('/school/students')

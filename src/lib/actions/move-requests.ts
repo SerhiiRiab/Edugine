@@ -38,7 +38,7 @@ export async function requestMove(slotId: string, date: string, reason: string, 
   })
   if (error) {
     if (/duplicate|unique/i.test(error.message)) return { ok: false, error: 'Ви вже надіслали запит на цей урок.' }
-    return { ok: false, error: MISSING.test(error.message) ? 'Run migration 163 first.' : 'Не вдалося надіслати. Спробуйте ще раз.' }
+    return { ok: false, error: MISSING.test(error.message) ? 'Спершу запустіть міграцію 163.' : 'Не вдалося надіслати. Спробуйте ще раз.' }
   }
   refresh()
   return { ok: true }
@@ -48,11 +48,11 @@ export async function requestMove(slotId: string, date: string, reason: string, 
  *  open request for that date; «declined» closes this one. */
 export async function resolveMoveRequest(id: string, answer: 'moved' | 'declined'): Promise<Result> {
   const me = await getCurrentProfile()
-  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Not allowed.' }
-  if (!UUID_RE.test(id) || (answer !== 'moved' && answer !== 'declined')) return { ok: false, error: 'Unknown request.' }
+  if (!me || !canManageStudentGroups(me.role)) return { ok: false, error: 'Немає доступу.' }
+  if (!UUID_RE.test(id) || (answer !== 'moved' && answer !== 'declined')) return { ok: false, error: 'Невідомий запит.' }
   const admin = createAdminClient()
   const { data: req } = await admin.from('move_requests').select('id, slot_id, occurs_on, status').eq('id', id).maybeSingle()
-  if (!req || req.status !== 'new') return { ok: false, error: 'This request is already answered.' }
+  if (!req || req.status !== 'new') return { ok: false, error: 'На цей запит уже відповіли.' }
   const done = { status: answer, handled_by: me.user.id, handled_at: new Date().toISOString() }
   if (answer === 'moved') {
     const m = await setLessonMoved(req.slot_id as string, req.occurs_on as string, true)
@@ -60,7 +60,7 @@ export async function resolveMoveRequest(id: string, answer: 'moved' | 'declined
     await admin.from('move_requests').update(done).eq('slot_id', req.slot_id).eq('occurs_on', req.occurs_on).eq('status', 'new')
   } else {
     const { error } = await admin.from('move_requests').update(done).eq('id', id)
-    if (error) return { ok: false, error: 'Could not save.' }
+    if (error) return { ok: false, error: 'Не вдалося зберегти.' }
   }
   refresh()
   return { ok: true }

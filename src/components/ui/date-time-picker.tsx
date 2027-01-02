@@ -27,7 +27,7 @@ function usePopover() {
   return { open, setOpen, ref }
 }
 
-export function DatePicker({ value, onChange, min, placeholder = 'Pick a date', clearable = false, label }: {
+export function DatePicker({ value, onChange, min, placeholder = 'Оберіть дату', clearable = false, label }: {
   value: string; onChange: (date: string) => void
   /** Earlier days are off (e.g. today: no lessons in the past). */
   min?: string
@@ -49,7 +49,7 @@ export function DatePicker({ value, onChange, min, placeholder = 'Pick a date', 
       <button type="button" aria-label={label ?? placeholder} onClick={() => { setOpen(o => !o); if (value) { setYear(Number(value.slice(0, 4))); setMonth(Number(value.slice(5, 7)) - 1) } }} className={trigger}>
         <CalendarDays className="w-4 h-4 shrink-0 text-brand-500" />
         <span className={`flex-1 ${value ? '' : 'text-slate-400'}`}>{value ? dateLabel(value) : placeholder}</span>
-        {clearable && value && <span role="button" tabIndex={-1} aria-label="Clear" onClick={e => { e.stopPropagation(); onChange('') }} className="rounded p-0.5 text-slate-400 hover:text-rose-600"><X className="w-3.5 h-3.5" /></span>}
+        {clearable && value && <span role="button" tabIndex={-1} aria-label="Очистити" onClick={e => { e.stopPropagation(); onChange('') }} className="rounded p-0.5 text-slate-400 hover:text-rose-600"><X className="w-3.5 h-3.5" /></span>}
       </button>
       {open && (
         <span className={`${panel} block w-72`}>
@@ -59,12 +59,12 @@ export function DatePicker({ value, onChange, min, placeholder = 'Pick a date', 
             ))}
           </span>
           <span className="mb-1 flex items-center justify-between">
-            <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"><ChevronLeft className="w-4 h-4" /></button>
+            <button type="button" onClick={() => shift(-1)} aria-label="Попередній місяць" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"><ChevronLeft className="w-4 h-4" /></button>
             <span className="text-sm font-semibold text-slate-800">{MONTHS[month]} {year}</span>
-            <button type="button" onClick={() => shift(1)} aria-label="Next month" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"><ChevronRight className="w-4 h-4" /></button>
+            <button type="button" onClick={() => shift(1)} aria-label="Наступний місяць" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"><ChevronRight className="w-4 h-4" /></button>
           </span>
           <span className="grid grid-cols-7 gap-0.5 text-center">
-            {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d} className="py-1 text-[11px] font-semibold text-slate-400">{d}</span>)}
+            {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(d => <span key={d} className="py-1 text-[11px] font-semibold text-slate-400">{d}</span>)}
             {monthGrid(year, month).flat().map(d => {
               const other = Number(d.slice(5, 7)) - 1 !== month
               const selected = d === value
@@ -91,7 +91,7 @@ export function TimePicker({ value, onChange, label, from = '07:00', to = '22:00
   times.sort()
   return (
     <span ref={ref} className="relative inline-block">
-      <button type="button" aria-label={label ?? 'Pick a time'} onClick={() => setOpen(o => !o)} className={`${trigger} min-w-28`}>
+      <button type="button" aria-label={label ?? 'Оберіть час'} onClick={() => setOpen(o => !o)} className={`${trigger} min-w-28`}>
         <Clock className="w-4 h-4 shrink-0 text-brand-500" />
         <span className={`flex-1 tabular-nums ${value ? '' : 'text-slate-400'}`}>{value || '--:--'}</span>
       </button>
@@ -115,19 +115,19 @@ export function LessonTime({ start, end, onChange }: { start: string; end: strin
   const length = start && end ? minutesBetween(start, end) : 0
   return (
     <span className="flex flex-wrap items-end gap-3">
-      <span className="space-y-1 text-sm"><span className="block text-slate-600">From</span>
-        <TimePicker label="Start time" value={start} onChange={t => onChange(t, addMinutes(t, length > 0 ? length : 60))} />
+      <span className="space-y-1 text-sm"><span className="block text-slate-600">З</span>
+        <TimePicker label="Початок" value={start} onChange={t => onChange(t, addMinutes(t, length > 0 ? length : 60))} />
       </span>
-      <span className="space-y-1 text-sm"><span className="block text-slate-600">Length</span>
+      <span className="space-y-1 text-sm"><span className="block text-slate-600">Тривалість</span>
         <span className="flex gap-1">
           {DURATIONS.map(d => (
             <button key={d} type="button" onClick={() => onChange(start, addMinutes(start, d))}
-              className={`rounded-xl px-3 py-2 text-sm font-semibold ${length === d ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{d} min</button>
+              className={`rounded-xl px-3 py-2 text-sm font-semibold ${length === d ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{d} хв</button>
           ))}
         </span>
       </span>
-      <span className="space-y-1 text-sm"><span className="block text-slate-600">To</span>
-        <TimePicker label="End time" value={end} onChange={t => onChange(start, t)} from={addMinutes(start || '07:00', 15)} to="23:00" />
+      <span className="space-y-1 text-sm"><span className="block text-slate-600">До</span>
+        <TimePicker label="Кінець" value={end} onChange={t => onChange(start, t)} from={addMinutes(start || '07:00', 15)} to="23:00" />
       </span>
     </span>
   )

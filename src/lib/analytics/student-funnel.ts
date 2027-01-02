@@ -8,12 +8,12 @@ import { createAdminClient } from '@/lib/supabase/admin'
 export interface FunnelStep { key: string; label: string; count: number }
 
 const STEPS: { key: string; label: string; event: string; by: 'visitor' | 'user' }[] = [
-  { key: 'viewed', label: 'Opened a test link', event: 'test_page_viewed', by: 'visitor' },
-  { key: 'registered', label: 'Registered', event: 'student_registered', by: 'user' },
-  { key: 'started', label: 'Started the test', event: 'test_started', by: 'user' },
-  { key: 'finished', label: 'Finished the test', event: 'test_finished', by: 'user' },
-  { key: 'map', label: 'Opened their map', event: 'map_viewed', by: 'user' },
-  { key: 'trial', label: 'Asked for a trial lesson', event: 'trial_requested', by: 'user' },
+  { key: 'viewed', label: 'Відкрили посилання на тест', event: 'test_page_viewed', by: 'visitor' },
+  { key: 'registered', label: 'Зареєструвалися', event: 'student_registered', by: 'user' },
+  { key: 'started', label: 'Почали тест', event: 'test_started', by: 'user' },
+  { key: 'finished', label: 'Завершили тест', event: 'test_finished', by: 'user' },
+  { key: 'map', label: 'Відкрили свою карту', event: 'map_viewed', by: 'user' },
+  { key: 'trial', label: 'Попросили пробний урок', event: 'trial_requested', by: 'user' },
 ]
 
 /** null when 092 isn't applied (or the read fails). */
@@ -50,11 +50,11 @@ export async function loadStudentFunnel(days: number | null): Promise<FunnelStep
 
     return [
       ...STEPS.map((s, i) => ({ key: s.key, label: s.label, count: counts[i] })),
-      { key: 'booked', label: 'Trial lesson scheduled', count: new Set((booked ?? []).map(b => b.student_id)).size },
+      { key: 'booked', label: 'Пробний призначено', count: new Set((booked ?? []).map(b => b.student_id)).size },
       ...(resError ? [] : [
-        { key: 'result_sent', label: 'Got a trial result', count: people(() => true) },
-        { key: 'result_opened', label: 'Opened the result', count: people(r => !!r.first_viewed_at) },
-        { key: 'result_answered', label: 'Want to enroll or a call', count: people(r => r.response === 'enroll' || r.response === 'call') },
+        { key: 'result_sent', label: 'Отримали результат пробного', count: people(() => true) },
+        { key: 'result_opened', label: 'Відкрили результат', count: people(r => !!r.first_viewed_at) },
+        { key: 'result_answered', label: 'Хочуть записатися чи дзвінок', count: people(r => r.response === 'enroll' || r.response === 'call') },
       ]),
     ]
   } catch (e) {

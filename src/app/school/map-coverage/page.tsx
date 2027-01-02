@@ -11,7 +11,7 @@ export default async function MapCoveragePage() {
   const cov = await loadMapCoverage()
 
   if (!cov) {
-    return <p className="text-sm text-slate-500">Map coverage is not available right now.</p>
+    return <p className="text-sm text-slate-500">Покриття карти зараз недоступне.</p>
   }
 
   const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
@@ -22,25 +22,23 @@ export default async function MapCoveragePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-slate-800">Map coverage</h1>
+        <h1 className="text-xl font-semibold text-slate-800">Покриття карти</h1>
         <p className="text-sm text-slate-500 mt-1 max-w-3xl">
-          Which map skills the school&apos;s lessons train, read from each lesson&apos;s <b>Map codes</b>. A skill counts as
-          covered when a lesson names it (<code>G12.1</code>) or its whole topic (<code>G12</code>). Lessons of admins,
-          coordinators and Englobal tutors; student tests and lesson copies are left out.
+          Які вміння карти тренують уроки школи — за полем кожного уроку <b>Коди карти</b>. Уміння вважається покритим, коли урок називає його (<code>G12.1</code>) або всю його тему (<code>G12</code>). Уроки адмінів, координаторів і викладачів EnGlobal; тести студентів і копії уроків не враховуються.
         </p>
       </div>
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold text-slate-800">
-          {cov.covered} of {cov.total} skills have a lesson ({pct(cov.covered, cov.total)}%)
+          {cov.covered} з {cov.total} умінь мають урок ({pct(cov.covered, cov.total)}%)
         </h2>
         <table className="text-sm bg-white border border-slate-200 rounded-lg overflow-hidden">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
-              <th className="text-left px-3 py-2 font-medium">Level</th>
-              <th className="text-right px-3 py-2 font-medium">Skills</th>
-              <th className="text-right px-3 py-2 font-medium">With a lesson</th>
-              <th className="text-right px-3 py-2 font-medium">Missing</th>
+              <th className="text-left px-3 py-2 font-medium">Рівень</th>
+              <th className="text-right px-3 py-2 font-medium">Уміння</th>
+              <th className="text-right px-3 py-2 font-medium">З уроком</th>
+              <th className="text-right px-3 py-2 font-medium">Бракує</th>
               <th className="px-3 py-2 w-48"></th>
             </tr>
           </thead>
@@ -63,9 +61,9 @@ export default async function MapCoveragePage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-slate-800">Lessons without map codes ({cov.lessonsWithoutCodes.length})</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Уроки без кодів карти ({cov.lessonsWithoutCodes.length})</h2>
         {cov.lessonsWithoutCodes.length === 0 ? (
-          <p className="text-sm text-slate-500">Every lesson has map codes.</p>
+          <p className="text-sm text-slate-500">Усі уроки мають коди карти.</p>
         ) : (
           <ul className="text-sm bg-white border border-slate-200 rounded-lg divide-y divide-slate-100">
             {cov.lessonsWithoutCodes.map(l => (
@@ -74,7 +72,7 @@ export default async function MapCoveragePage() {
                   {l.title} {l.level && <span className="text-slate-400">· {l.level}</span>}
                 </span>
                 <Link href={`/tutor/lessons/${l.id}/edit`} className="text-brand-700 hover:underline shrink-0">
-                  Add codes →
+                  Додати коди →
                 </Link>
               </li>
             ))}
@@ -83,8 +81,8 @@ export default async function MapCoveragePage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-800">Skills without a lesson ({cov.missing.length})</h2>
-        {missingByLevel.length === 0 && <p className="text-sm text-slate-500">Every skill has a lesson.</p>}
+        <h2 className="text-lg font-semibold text-slate-800">Уміння без уроку ({cov.missing.length})</h2>
+        {missingByLevel.length === 0 && <p className="text-sm text-slate-500">Кожне вміння має урок.</p>}
         {missingByLevel.map(g => (
           <div key={g.level} className="space-y-1">
             <h3 className="text-sm font-semibold text-slate-600">

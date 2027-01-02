@@ -14,17 +14,17 @@ export function ClusterTable({ rows }: { rows: ClusterReportRow[] }) {
       <table className="w-full text-sm">
         <thead className="text-xs text-slate-500 bg-slate-50">
           <tr className="text-left">
-            <th className="px-3 py-2">Cluster</th>
-            <th className="px-2 py-2 text-right">Students</th>
-            <th className="px-2 py-2 text-right" title="knows / passive / border / fog / fading">K · P · B · F · Fd</th>
-            <th className="px-2 py-2 text-right" title="Share of knows + passive decided by a single item">Provisional</th>
-            <th className="px-2 py-2 text-right" title="A firm-edge inference overrode a wrong answer">Contradictions</th>
-            <th className="px-2 py-2 text-right" title="A tutor / lesson changed the state the test gave">Tutor disagrees</th>
-            <th className="px-2 py-2 text-right" title="Students whose topic state live lesson exercises changed">From exercises</th>
-            <th className="px-2 py-2 text-right">Answers</th>
-            <th className="px-2 py-2 text-right">Correct</th>
-            <th className="px-2 py-2 text-right">Skipped</th>
-            <th className="px-3 py-2 text-right" title="Distinct typed answers marked wrong — check for correct variants">Needs review</th>
+            <th className="px-3 py-2">Тема</th>
+            <th className="px-2 py-2 text-right">Студенти</th>
+            <th className="px-2 py-2 text-right" title="знаєте / впізнаєте / ростете / не перевірено / забувається">З · В · Р · Т · Зб</th>
+            <th className="px-2 py-2 text-right" title="Частка «знаєте» + «впізнаєте», вирішена одним завданням">Попередньо</th>
+            <th className="px-2 py-2 text-right" title="Висновок за твердим зв’язком переважив неправильну відповідь">Суперечності</th>
+            <th className="px-2 py-2 text-right" title="Викладач / урок змінив стан, який дав тест">Викладач не погоджується</th>
+            <th className="px-2 py-2 text-right" title="Студенти, чий стан теми змінили вправи живих уроків">З вправ</th>
+            <th className="px-2 py-2 text-right">Відповіді</th>
+            <th className="px-2 py-2 text-right">Правильно</th>
+            <th className="px-2 py-2 text-right">Пропущено</th>
+            <th className="px-3 py-2 text-right" title="Різні введені відповіді, позначені неправильними — перевірте, чи нема правильних варіантів">Перевірити</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -64,20 +64,20 @@ export function ItemTable({ rows }: { rows: ItemReportRow[] }) {
       <table className="w-full text-sm">
         <thead className="text-xs text-slate-500 bg-slate-50">
           <tr className="text-left">
-            <th className="px-3 py-2">Item</th>
-            <th className="px-2 py-2">Cluster</th>
-            <th className="px-2 py-2">Kind</th>
-            <th className="px-2 py-2 text-right">Answers</th>
-            <th className="px-2 py-2 text-right">Correct</th>
-            <th className="px-2 py-2 text-right">Wrong</th>
-            <th className="px-2 py-2 text-right">Skipped</th>
-            <th className="px-3 py-2">Typed answers marked wrong</th>
+            <th className="px-3 py-2">Завдання</th>
+            <th className="px-2 py-2">Тема</th>
+            <th className="px-2 py-2">Тип</th>
+            <th className="px-2 py-2 text-right">Відповіді</th>
+            <th className="px-2 py-2 text-right">Правильно</th>
+            <th className="px-2 py-2 text-right">Неправильно</th>
+            <th className="px-2 py-2 text-right">Пропущено</th>
+            <th className="px-3 py-2">Введені відповіді, позначені неправильними</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {rows.map(r => (
             <tr key={r.itemCode} className={r.active ? '' : 'text-slate-400'}>
-              <td className="px-3 py-2 font-medium">{r.itemCode}{!r.active && <span className="ml-1 text-xs">(not in bank)</span>}</td>
+              <td className="px-3 py-2 font-medium">{r.itemCode}{!r.active && <span className="ml-1 text-xs">(немає в банку)</span>}</td>
               <td className="px-2 py-2">{r.clusterCode}</td>
               <td className="px-2 py-2 text-xs">{r.kind === 'production' ? 'П' : r.kind === 'recognition' ? 'В' : '—'}</td>
               <td className="px-2 py-2 text-right tabular-nums">{r.answers || '—'}</td>
@@ -89,7 +89,7 @@ export function ItemTable({ rows }: { rows: ItemReportRow[] }) {
                   <span className="text-slate-300">—</span>
                 ) : (
                   <details>
-                    <summary className="cursor-pointer text-sky-700">{r.wrongTyped.length} distinct</summary>
+                    <summary className="cursor-pointer text-sky-700">{r.wrongTyped.length} різних</summary>
                     <ul className="mt-1 space-y-0.5">
                       {r.wrongTyped.slice(0, 30).map(w => (
                         <li key={w.text}><span className="font-mono text-slate-700">{w.text}</span> <span className="text-slate-400">×{w.count}</span></li>

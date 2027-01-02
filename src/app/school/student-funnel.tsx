@@ -16,7 +16,7 @@ export function StudentFunnel({ steps }: { steps: FunnelStep[] }) {
             </span>
             <span className="text-right tabular-nums">
               <span className="font-semibold text-slate-800">{s.count}</span>
-              {ofPrev !== null && <span className="text-xs text-slate-400 ml-1.5">{ofPrev}% of prev.</span>}
+              {ofPrev !== null && <span className="text-xs text-slate-400 ml-1.5">{ofPrev}% від попер.</span>}
             </span>
           </li>
         )

@@ -25,8 +25,8 @@ describe('schedule core', () => {
     expect(upcoming([slot()], new Date('2026-12-28T14:10:00Z'), 8)[0].date).toBe('2027-01-04')
   })
   it('checks the form', () => {
-    expect(slotProblem({ weekdays: [], startTime: '15:00', endTime: '16:00' })).toMatch(/day/)
-    expect(slotProblem({ weekdays: [1], startTime: '16:00', endTime: '15:00' })).toMatch(/after/)
+    expect(slotProblem({ weekdays: [], startTime: '15:00', endTime: '16:00' })).toMatch(/день/)
+    expect(slotProblem({ weekdays: [1], startTime: '16:00', endTime: '15:00' })).toMatch(/після/)
     expect(slotProblem({ weekdays: [1, 3], startTime: '12:00', endTime: '13:30' })).toBeNull()
     expect(lengthLabel('12:00', '13:30')).toBe('1 h 30 min')
     expect(slotProblem({ weekdays: [], startTime: '10:00', endTime: '11:00', once: '2027-01-05' })).toBeNull()
