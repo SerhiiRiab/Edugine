@@ -32,7 +32,8 @@ async function loadAuthInfo(admin: ReturnType<typeof createAdminClient>): Promis
 
 type P = { id: string; full_name: string | null; email: string | null; role: string; school_tutor: boolean | null; added_at?: string | null }
 
-export async function loadTeachers(): Promise<TeacherRow[]> {
+/** `everyTutor`: also tutors with no link to the school (the old accounts to review, 15д). */
+export async function loadTeachers(opts: { everyTutor?: boolean } = {}): Promise<TeacherRow[]> {
   const admin = createAdminClient()
   let people: P[] = []
   const withAdded = await admin
@@ -93,7 +94,7 @@ export async function loadTeachers(): Promise<TeacherRow[]> {
       addedAt: p.added_at ?? null,
     }
     const linked = row.mainStudents + row.trialStudents + row.groups > 0 || !!row.addedAt
-    if (school || linked) rows.push(row)
+    if (school || linked || opts.everyTutor) rows.push(row)
   }
   return sortTeachers(rows)
 }

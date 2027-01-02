@@ -9,6 +9,7 @@ import {
   enableTeacher,
   resendTeacherInvite,
   setTeacherBlocked,
+  blockUnreviewedTutors,
   type AddTeacherResult,
 } from '@/lib/actions/school-teachers'
 import type { InviteOutcome } from '@/lib/actions/school-students'
@@ -212,8 +213,8 @@ export function TeacherActions(p: TeacherActionsProps) {
           </button>
         )}
         {!p.school && p.canDisable && (
-          <button type="button" disabled={pending} className={linkBtn} onClick={() => run(() => enableTeacher(p.id), 'Marked Englobal again.')}>
-            Mark Englobal
+          <button type="button" disabled={pending} className={linkBtn} onClick={() => run(() => enableTeacher(p.id), 'Marked as our teacher: access is back.')}>
+            This is our teacher
           </button>
         )}
         {!p.school && p.canDisable && (
@@ -221,9 +222,9 @@ export function TeacherActions(p: TeacherActionsProps) {
             type="button"
             disabled={pending}
             className={p.blocked ? linkBtn : 'text-xs font-medium text-rose-700 hover:underline'}
-            onClick={() => run(() => setTeacherBlocked(p.id, !p.blocked), p.blocked ? 'Sign-in unblocked.' : 'Sign-in blocked.')}
+            onClick={() => run(() => setTeacherBlocked(p.id, !p.blocked), p.blocked ? 'Access restored.' : 'Sign-in blocked. Data is kept.')}
           >
-            {p.blocked ? 'Unblock sign-in' : 'Block sign-in'}
+            {p.blocked ? 'Restore access' : 'Block sign-in'}
           </button>
         )}
       </div>
@@ -274,6 +275,37 @@ export function TeacherActions(p: TeacherActionsProps) {
       {error && <p className="text-xs text-rose-600">{error}</p>}
       {note && <p className="text-xs text-emerald-700">{note}</p>}
       {invite && <TeacherInviteNotice invite={invite} />}
+    </div>
+  )
+}
+
+/** «Block all others» (15д): blocks every old account still waiting for
+ *  review. Data is kept; each can get «Restore access» later. */
+export function BlockAllOthers({ count }: { count: number }) {
+  const router = useRouter()
+  const [pending, start] = useTransition()
+  const [sure, setSure] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  if (count === 0 && !msg) return null
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {!sure ? (
+        <button type="button" disabled={pending || count === 0} onClick={() => setSure(true)} className="rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-40">
+          Block all {count} others
+        </button>
+      ) : (
+        <>
+          <span className="text-sm text-slate-700">Block sign-in for {count} account{count === 1 ? '' : 's'}? Their data stays.</span>
+          <button type="button" disabled={pending} onClick={() => start(async () => {
+            const r = await blockUnreviewedTutors()
+            setSure(false)
+            setMsg(r.ok ? `Blocked ${r.blocked ?? 0}. «Restore access» gives it back any time.` : r.error)
+            router.refresh()
+          })} className="rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-40">{pending ? 'Blocking…' : 'Yes, block'}</button>
+          <button type="button" onClick={() => setSure(false)} className="text-sm text-slate-500 hover:underline">Cancel</button>
+        </>
+      )}
+      {msg && <span className="text-sm text-emerald-700">{msg}</span>}
     </div>
   )
 }

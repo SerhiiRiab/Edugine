@@ -96,3 +96,28 @@ export function sortTeachers<T extends Pick<TeacherRow, 'name' | 'role' | 'schoo
   const rank = { admin: 0, coordinator: 1, tutor: 2 } as const
   return [...rows].sort((a, b) => Number(b.school) - Number(a.school) || rank[a.role] - rank[b.role] || a.name.localeCompare(b.name))
 }
+
+/** A teacher's regular week (15д): weekly slots running today and not
+ *  paused — one-off lessons and ended / future slots don't count. */
+export function weeklyLoad(
+  slots: { weekday: number; startTime: string; endTime: string; startsOn: string | null; endsOn: string | null; pause?: { from: string; until: string | null } | null }[],
+  today: string,
+): { lessons: number; minutes: number } {
+  const mins = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
+  let lessons = 0, minutes = 0
+  for (const s of slots) {
+    if (s.startsOn && s.startsOn === s.endsOn) continue
+    if (s.endsOn && s.endsOn < today) continue
+    if (s.startsOn && s.startsOn > today) continue
+    if (s.pause && today >= s.pause.from && (!s.pause.until || today <= s.pause.until)) continue
+    lessons++
+    minutes += Math.max(0, mins(s.endTime) - mins(s.startTime))
+  }
+  return { lessons, minutes }
+}
+
+/** Old tutor accounts to review (15д): not the school's, tutors only, not
+ *  yet blocked. «Block all others» blocks exactly these. */
+export function toReview<T extends Pick<TeacherRow, 'role' | 'school' | 'blocked'>>(rows: T[]): T[] {
+  return rows.filter(r => r.role === 'tutor' && !r.school && !r.blocked)
+}

@@ -43,10 +43,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     { href: '/school/companies', label: 'Companies', icon: Building2 },
     { href: '/school/groups', label: 'Groups & individuals', icon: UsersRound },
     { href: '/school/students', label: 'Students', icon: GraduationCap },
-    ...(admin ? [
-      { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
-      { href: '/school/packages', label: 'Packages', icon: Package },
-    ] : []),
+    { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
+    ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
     { href: '/school/report', label: 'Reports', icon: BarChart3 },
   ]
   const more: Item[] = [
