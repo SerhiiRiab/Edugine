@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canDisableTeacher, decideAddTeacher, sortTeachers, teacherLetter, teacherMessage, teacherSignInLink } from './teachers-core'
+import { canDisableTeacher, decideAddTeacher, sortTeachers, teacherLetter, teacherMessage, teacherSignInLink, toReview, weeklyLoad } from './teachers-core'
 
 describe('Teachers page (1c)', () => {
   it('decides what Add teacher does with an email', () => {
@@ -31,5 +31,34 @@ describe('Teachers page (1c)', () => {
       { name: 'Bob', role: 'tutor' as const, school: true },
     ])
     expect(rows.map(r => r.name)).toEqual(['Ann', 'Bob', 'Zed', 'Old'])
+  })
+})
+
+describe('weeklyLoad (15д)', () => {
+  const s = (o: Partial<{ weekday: number; startTime: string; endTime: string; startsOn: string | null; endsOn: string | null; pause: { from: string; until: string | null } | null }>) =>
+    ({ weekday: 1, startTime: '10:00', endTime: '11:00', startsOn: null, endsOn: null, pause: null, ...o })
+  it('counts running weekly slots only', () => {
+    const r = weeklyLoad([
+      s({}),
+      s({ startTime: '18:00', endTime: '19:30' }),
+      s({ startsOn: '2027-01-05', endsOn: '2027-01-05' }), // one-off
+      s({ endsOn: '2026-12-01' }), // ended
+      s({ startsOn: '2027-03-01' }), // not yet
+      s({ pause: { from: '2026-12-20', until: null } }), // paused
+      s({ pause: { from: '2026-12-01', until: '2026-12-10' } }), // pause over
+    ], '2027-01-02')
+    expect(r).toEqual({ lessons: 3, minutes: 60 + 90 + 60 })
+  })
+})
+
+describe('toReview (15д)', () => {
+  it('keeps tutors who are not ours and not blocked', () => {
+    const rows = [
+      { id: 'a', role: 'tutor' as const, school: false, blocked: false },
+      { id: 'b', role: 'tutor' as const, school: true, blocked: false },
+      { id: 'c', role: 'tutor' as const, school: false, blocked: true },
+      { id: 'd', role: 'coordinator' as const, school: true, blocked: false },
+    ]
+    expect(toReview(rows).map(r => r.id)).toEqual(['a'])
   })
 })

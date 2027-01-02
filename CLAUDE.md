@@ -395,6 +395,21 @@ false`. **A tutor who is not Englobal sees no school students** (1c):
 Students link. «Block sign-in» (only after access is disabled):
 `auth.admin.updateUserById(ban_duration)`; «Mark Englobal» gives access back.
 
+**15д (owner, 2027-01-02): coordinators manage teachers too.**
+`canManageTeachers` (coordinator / admin) gates `/school/teachers` (in the
+main menu for both) and every action in `school-teachers.ts` (add, invite,
+disable, «This is our teacher» = mark Englobal, block / «Restore access»).
+The Englobal checkbox in All accounts stays admin (`canManageSchoolTutors`);
+role changes stay with `set_user_role()`. The page: our teachers; «Old
+accounts to review» = every tutor not ours and not blocked
+(`loadTeachers({ everyTutor: true })`, `toReview`) with «Block all N others»
+(`blockUnreviewedTutors`: bans them, data kept); «Blocked» (folded) with
+«Restore access». Names open the **teacher card** `/school/teachers/<id>`:
+lessons and hours a week (`weeklyLoad`: running weekly slots, not paused;
+tested), «Every week» (each slot → its group / individual card, with the
+teacher's rate today from 162), next lessons, groups, own (main) students,
+the row actions.
+
 **Landing pages (2026-12-19, owner: separate landings for students and
 teachers):** `/` (`src/app/page.tsx`) is the **student** landing, Ukrainian:
 hero «Англійська за картою знань» with one door «Отримати свою карту» (→
@@ -1697,7 +1712,7 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   sales and coordination in one cabinet; supersedes the two menus below):**
   one short list for both roles — Today (`/school`, new-trials badge) ·
   Companies · Groups & individuals (`/school/groups`) · Students · Teachers
-  and Packages (admins; Teachers opens to coordinators in 15д) · Reports
+  (coordinators too, 15д) and Packages (admins) · Reports
   last (owner) —
   then «More»: Courses (`/school/programs`), Schedule and Users (until their
   work moves into the group / student cards, 15б / 15ґ), Map coverage;

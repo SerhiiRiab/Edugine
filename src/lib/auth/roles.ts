@@ -60,6 +60,13 @@ export function canInviteStudentsToSession(role: Role): boolean {
   return role === 'tutor' || role === 'coordinator' || role === 'admin'
 }
 
+/** The Teachers page (15д, owner 2027-01-02: «координатор теж»): add a
+ *  teacher, mark / unmark Englobal, hand students over, block and restore
+ *  sign-in. Coordinators and admins. Role changes stay with set_user_role(). */
+export function canManageTeachers(role: Role): boolean {
+  return role === 'coordinator' || role === 'admin'
+}
+
 /** Marking a tutor as one of the englobal school's own (113): admin only. */
 export function canManageSchoolTutors(role: Role): boolean {
   return role === 'admin'

@@ -2,23 +2,25 @@
 
 import { revalidatePath } from 'next/cache'
 import { getCurrentProfile } from '@/lib/auth/current-profile'
-import { canManageSchoolTutors, toRole } from '@/lib/auth/roles'
+import { canManageTeachers, toRole } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSchoolStaffId } from '@/lib/tutor/access'
 import { writeMainTutor } from '@/lib/school/assignment-server'
 import { oneTimeTokenHash, sendLetter } from '@/lib/school/invite-server'
 import { cleanStudentInput, resendWaitMs, SITE_URL } from '@/lib/school/add-student-core'
+import { toReview } from '@/lib/school/teachers-core'
+import { loadTeachers } from '@/lib/school/teachers'
 import { decideAddTeacher, teacherLetter, teacherLoginLink, teacherMessage, teacherSignInLink } from '@/lib/school/teachers-core'
 import type { InviteOutcome } from './school-students'
 
-// Stage 1c: admins add the school's teachers, switch them off (handing
+// Stage 1c: admins (and coordinators since 15д) add the school's teachers, switch them off (handing
 // their students over) and block sign-in. Checked here on the server.
 
 const likeLiteral = (s: string) => s.replace(/[\\%_]/g, c => `\\${c}`)
 
 async function requireAdmin() {
   const me = await getCurrentProfile()
-  return me && canManageSchoolTutors(me.role) ? me : null
+  return me && canManageTeachers(me.role) ? me : null
 }
 
 const refresh = () => {
@@ -48,7 +50,7 @@ export type AddTeacherResult =
  *  self-registered tutor is only marked Englobal. Never touches students. */
 export async function addTeacher(input: { fullName: string; email: string }): Promise<AddTeacherResult> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, kind: 'error', error: 'Only an admin can add teachers.' }
+  if (!me) return { ok: false, kind: 'error', error: 'Only coordinators and admins can add teachers.' }
   const clean = cleanStudentInput(input?.fullName, input?.email)
   if ('error' in clean) return { ok: false, kind: 'error', error: clean.error }
   const { fullName, email } = clean
@@ -137,10 +139,10 @@ const OPEN_TRIAL = ['new', 'contacted', 'scheduled']
  */
 export async function disableTeacher(id: string, transferTo: string | null): Promise<Result> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only an admin can do this.' }
+  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
   if (id === me.user.id) return { ok: false, error: 'You can’t switch yourself off.' }
   const t = await loadTutor(id)
-  if (!t) return { ok: false, error: 'Only tutors can be switched off here. Change a coordinator’s role in Users first.' }
+  if (!t) return { ok: false, error: 'Only tutors can be switched off here. Change a coordinator’s role in Students → All accounts first.' }
   const to = transferTo || null
   if (to && (to === id || !(await isSchoolStaffId(to)))) return { ok: false, error: 'Pick another of the school’s teachers.' }
 
@@ -168,7 +170,7 @@ export async function disableTeacher(id: string, transferTo: string | null): Pro
 /** Mark a tutor Englobal again (from the «Not Englobal» part of the list). */
 export async function enableTeacher(id: string): Promise<Result> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only an admin can do this.' }
+  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
   const t = await loadTutor(id)
   if (!t) return { ok: false, error: 'Teacher not found.' }
   const { error } = await createAdminClient().from('profiles').update({ school_tutor: true }).eq('id', id)
@@ -180,7 +182,7 @@ export async function enableTeacher(id: string): Promise<Result> {
 /** Block or unblock signing in at all (a tutor, never yourself). */
 export async function setTeacherBlocked(id: string, blocked: boolean): Promise<Result> {
   const me = await requireAdmin()
-  if (!me) return { ok: false, error: 'Only an admin can do this.' }
+  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
   if (id === me.user.id) return { ok: false, error: 'You can’t block yourself.' }
   const t = await loadTutor(id)
   if (!t) return { ok: false, error: 'Only tutors can be blocked here.' }
@@ -191,4 +193,25 @@ export async function setTeacherBlocked(id: string, blocked: boolean): Promise<R
   }
   refresh()
   return { ok: true }
+}
+
+/** «Block all others» (15д): every old tutor account that is not the
+ *  school's and not blocked yet. Their data stays; «Restore access» any time. */
+export async function blockUnreviewedTutors(): Promise<Result & { blocked?: number }> {
+  const me = await requireAdmin()
+  if (!me) return { ok: false, error: 'Only coordinators and admins can do this.' }
+  const rows = toReview(await loadTeachers({ everyTutor: true })).filter(r => r.id !== me.user.id)
+  const admin = createAdminClient()
+  let blocked = 0
+  for (const r of rows) {
+    const { error } = await admin.auth.admin.updateUserById(r.id, { ban_duration: '876000h' })
+    if (error) {
+      console.error('[blockUnreviewedTutors]', r.id, error.message)
+      refresh()
+      return { ok: false, error: `Stopped after ${blocked} of ${rows.length}. Try again.` }
+    }
+    blocked++
+  }
+  refresh()
+  return { ok: true, blocked }
 }
