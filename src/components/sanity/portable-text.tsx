@@ -1,3 +1,4 @@
+import { isOwnSiteLink } from '@/lib/seo/school'
 import { PortableText as PortableTextRenderer, type PortableTextComponents } from '@portabletext/react'
 import Link from 'next/link'
 import type { PortableTextBody } from '@/lib/sanity'
@@ -21,7 +22,7 @@ const components: PortableTextComponents = {
     em: ({ children }) => <em className="italic">{children}</em>,
     link: ({ value, children }) => {
       const href = (value?.href as string) ?? '#'
-      const isExternal = /^https?:\/\//.test(href) && !href.includes('edugine.app')
+      const isExternal = /^https?:\/\//.test(href) && !isOwnSiteLink(href)
       return (
         <Link
           href={href}

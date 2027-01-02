@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = article.metaTitle || `${article.title} | EnGlobal Teaching Lab`
   const description = article.metaDescription || article.excerpt || undefined
-  const url = `https://www.edugine.app/teaching-lab/articles/${article.slug}`
+  const url = `${SITE_URL}/teaching-lab/articles/${article.slug}`
 
   return {
     title,
@@ -29,13 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'EnGlobal',
       title,
       description,
-      images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: article.title }],
+      images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: article.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://www.edugine.app/og-englobal.jpg'],
+      images: [`${SITE_URL}/og-englobal.jpg`],
     },
   }
 }

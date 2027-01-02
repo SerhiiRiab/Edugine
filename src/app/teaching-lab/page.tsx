@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FlaskConical, Sparkles, Rocket, ListChecks } from 'lucide-react'
@@ -56,22 +57,22 @@ export const metadata: Metadata = {
   title: 'Teaching Lab — Master Modern Lesson Design | EnGlobal',
   description:
     'Discover interactive teaching mechanics, lesson design principles, and creative activities for language tutors and corporate trainers.',
-  alternates: { canonical: 'https://www.edugine.app/teaching-lab' },
+  alternates: { canonical: `${SITE_URL}/teaching-lab` },
   openGraph: {
     type: 'website',
-    url: 'https://www.edugine.app/teaching-lab',
+    url: `${SITE_URL}/teaching-lab`,
     siteName: 'EnGlobal',
     title: 'Teaching Lab — Master Modern Lesson Design | EnGlobal',
     description:
       'Discover interactive teaching mechanics, lesson design principles, and creative activities for language tutors and corporate trainers.',
-    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal Teaching Lab' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'EnGlobal Teaching Lab' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Teaching Lab — Master Modern Lesson Design | EnGlobal',
     description:
       'Discover interactive teaching mechanics, lesson design principles, and creative activities for language tutors and corporate trainers.',
-    images: ['https://www.edugine.app/og-englobal.jpg'],
+    images: [`${SITE_URL}/og-englobal.jpg`],
   },
 }
 

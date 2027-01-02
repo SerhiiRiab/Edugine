@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { JoinLessonForm } from '@/components/play/join-lesson-form'
@@ -6,7 +7,7 @@ import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 export const metadata: Metadata = {
   title: 'Join a lesson — EnGlobal',
   description: 'Enter your session code to join a live EnGlobal lesson.',
-  alternates: { canonical: 'https://www.edugine.app/play' },
+  alternates: { canonical: `${SITE_URL}/play` },
 }
 
 export default function JoinLessonPage() {

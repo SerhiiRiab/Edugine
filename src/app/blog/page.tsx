@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -9,22 +10,22 @@ export const metadata: Metadata = {
   title: 'Blog — Teaching Tips & Platform Updates | EnGlobal',
   description:
     'Practical teaching tips, business English ideas, and EnGlobal platform updates for online tutors and language educators.',
-  alternates: { canonical: 'https://www.edugine.app/blog' },
+  alternates: { canonical: `${SITE_URL}/blog` },
   openGraph: {
     type: 'website',
-    url: 'https://www.edugine.app/blog',
+    url: `${SITE_URL}/blog`,
     siteName: 'EnGlobal',
     title: 'Blog — Teaching Tips & Platform Updates | EnGlobal',
     description:
       'Practical teaching tips, business English ideas, and EnGlobal platform updates for online tutors and language educators.',
-    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal Blog' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'EnGlobal Blog' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blog — Teaching Tips & Platform Updates | EnGlobal',
     description:
       'Practical teaching tips, business English ideas, and EnGlobal platform updates for online tutors and language educators.',
-    images: ['https://www.edugine.app/og-englobal.jpg'],
+    images: [`${SITE_URL}/og-englobal.jpg`],
   },
 }
 

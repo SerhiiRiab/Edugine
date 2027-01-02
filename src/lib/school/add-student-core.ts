@@ -5,7 +5,8 @@ import { SCHOOL_NAME } from '@/lib/copy/positioning'
 // with a code on /start/login. Pure rules, tested; the server action is
 // lib/actions/school-students.ts.
 
-export const SITE_URL = 'https://www.edugine.app'
+export { SITE_URL } from '@/lib/seo/school'
+import { SITE_URL } from '@/lib/seo/school'
 /** «Send invitation again» at most this often per student. */
 export const INVITE_RESEND_MS = 2 * 60 * 1000
 

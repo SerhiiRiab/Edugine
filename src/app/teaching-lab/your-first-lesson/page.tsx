@@ -1,3 +1,4 @@
+import { SITE_URL, SITE_HOST } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Rocket, ListOrdered, Sparkles } from 'lucide-react'
@@ -8,20 +9,20 @@ export const metadata: Metadata = {
   title: 'Your First Lesson — Teaching Lab | EnGlobal',
   description:
     'From zero to your first live session in 5 minutes. A step-by-step guide to running your first interactive lesson with a student on EnGlobal.',
-  alternates: { canonical: 'https://www.edugine.app/teaching-lab/your-first-lesson' },
+  alternates: { canonical: `${SITE_URL}/teaching-lab/your-first-lesson` },
   openGraph: {
     type: 'article',
-    url: 'https://www.edugine.app/teaching-lab/your-first-lesson',
+    url: `${SITE_URL}/teaching-lab/your-first-lesson`,
     siteName: 'EnGlobal',
     title: 'Your First Lesson — Teaching Lab | EnGlobal',
     description: 'From zero to your first live session in 5 minutes.',
-    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'Your First Lesson — EnGlobal' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'Your First Lesson — EnGlobal' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Your First Lesson — Teaching Lab | EnGlobal',
     description: 'From zero to your first live session in 5 minutes.',
-    images: ['https://www.edugine.app/og-englobal.jpg'],
+    images: [`${SITE_URL}/og-englobal.jpg`],
   },
 }
 
@@ -45,7 +46,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Invite your student',
-    body: 'Share the code with your student. They go to edugine.app, click "Join lesson", enter the code and a nickname — no account needed, no app to download.',
+    body: `Share the code with your student. They go to ${SITE_HOST}, click "Join lesson", enter the code and a nickname — no account needed, no app to download.`,
   },
   {
     title: 'Run the lesson',

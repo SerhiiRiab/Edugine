@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_URL, SITE_HOST } from '@/lib/seo/school'
 import { StudentTestPanel } from '@/components/tutor/student-test-panel'
 import { LessonMapCodes } from '@/components/tutor/lesson-map-codes'
 import { ActivityMapCode } from '@/components/tutor/activity-map-code'
@@ -833,11 +834,11 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
 
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/lessons/share/${lesson.share_token}`
-    : `https://www.edugine.app/lessons/share/${lesson.share_token}`
+    : `${SITE_URL}/lessons/share/${lesson.share_token}`
 
   const publicUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/lessons/${pubSlug}`
-    : `https://www.edugine.app/lessons/${pubSlug}`
+    : `${SITE_URL}/lessons/${pubSlug}`
 
   function handleVisibilityClick(v: Visibility) {
     if (v === 'public') {
@@ -1395,7 +1396,7 @@ export function LessonEditor({ lesson, initialActivities, contentSets, canManage
                 <p className="text-xs font-semibold text-slate-600">Public URL</p>
                 <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2
                   focus-within:ring-2 focus-within:ring-sky-300 focus-within:border-sky-400 transition-colors">
-                  <span className="text-xs font-mono text-slate-400 whitespace-nowrap">edugine.app/lessons/</span>
+                  <span className="text-xs font-mono text-slate-400 whitespace-nowrap">{SITE_HOST}/lessons/</span>
                   <input
                     type="text"
                     value={pubSlug}
