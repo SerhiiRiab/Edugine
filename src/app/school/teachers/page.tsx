@@ -66,7 +66,7 @@ function Table({ rows, meId, others }: { rows: TeacherRow[]; meId: string; other
                     others={others.filter(o => o.id !== t.id)}
                   />
                 ) : (
-                  <span className="text-xs text-slate-400">Роль змінюється в «Студенти → Усі акаунти»</span>
+                  <span className="text-xs text-slate-400">Роль змінюється в «Ще → Акаунти»</span>
                 )}
               </td>
             </tr>

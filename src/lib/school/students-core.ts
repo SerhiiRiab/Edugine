@@ -131,3 +131,40 @@ export function filterStudents(rows: StudentListRow[], q: string, withMapOnly: b
     (!needle || (r.name ?? '').toLowerCase().includes(needle) || (r.email ?? '').toLowerCase().includes(needle)),
   )
 }
+
+// ── Students vs the funnel (owner, 2027-01-02) ─────────────────────────────
+// «Студенти» = people who learn: a status other than «not enrolled yet», a
+// group, or lessons of their own. Everyone else is in «Воронка».
+
+export function isLearning(status: StudentStatus, inGroup: boolean, individual: boolean): boolean {
+  return status !== 'not_enrolled' || inGroup || individual
+}
+
+export const FUNNEL_STAGES = ['registered', 'testing', 'map', 'trial_requested', 'trial_scheduled', 'trial_done', 'result', 'wants'] as const
+export type FunnelStage = (typeof FUNNEL_STAGES)[number]
+
+export const FUNNEL_STAGE_LABELS: Record<FunnelStage, string> = {
+  registered: 'Зареєструвалися',
+  testing: 'Проходять тест',
+  map: 'Мають карту',
+  trial_requested: 'Заявка на пробний',
+  trial_scheduled: 'Пробний призначено',
+  trial_done: 'Пробний проведено',
+  result: 'Отримали результат',
+  wants: 'Хочуть записатися / дзвінок',
+}
+
+/** The furthest step a person in the funnel has reached. */
+export function funnelStage(
+  row: Pick<StudentListRow, 'counts' | 'test' | 'trialStatus'>,
+  result: 'sent' | 'opened' | 'enroll' | 'call' | 'handled' | null,
+): FunnelStage {
+  if (result === 'enroll' || result === 'call') return 'wants'
+  if (result) return 'result'
+  if (row.trialStatus === 'done') return 'trial_done'
+  if (row.trialStatus === 'scheduled') return 'trial_scheduled'
+  if (row.trialStatus === 'new' || row.trialStatus === 'contacted') return 'trial_requested'
+  if (row.counts) return 'map'
+  if (row.test === 'in_progress') return 'testing'
+  return 'registered'
+}

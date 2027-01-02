@@ -3,7 +3,6 @@ import { ArrowRight, CalendarDays, CalendarClock, AlertTriangle, Sparkles, Phone
 import { requireRole } from '@/lib/auth/current-profile'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canManageSchoolTutors, canUseSchoolCabinet } from '@/lib/auth/roles'
-import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
 import { loadTrialRequests } from '@/lib/trial/server'
 import { loadSchoolResults } from '@/lib/trial/result-server'
 import { loadNotHeld, loadOccurrences, loadSlots } from '@/lib/schedule/server'
@@ -12,32 +11,27 @@ import { MoveRequestsInbox, type MoveInboxRow } from '@/components/school/move-r
 import { loadTrialLessons } from '@/lib/schedule/trials'
 import { kyivDate, kyivToUtc, ukTarget } from '@/lib/schedule/core'
 import { NotHeld } from '@/components/schedule/not-held'
-import { StudentFunnel } from './student-funnel'
 import { ukCount, UK } from '@/lib/ui/plural-uk'
 
 export const dynamic = 'force-dynamic'
 
-const PERIODS = [7, 30, 0] as const
 const time = (iso: string) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 
 // «Today», the coordinator's inbox (stage 15а, owner 2027-01-02): trial
 // lessons first — new requests, who waits for a call, trials today — with a
-// button to the full trials page (no menu item of its own); then lessons
-// that didn't take place, today's lessons of the school, the funnel.
+// button to «Воронка» (trial requests and results live there); then
+// lessons that didn't take place, today's lessons of the school.
 // Requests to move a lesson (15є) come right after the trial lessons.
-export default async function SchoolHomePage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const daysParam = Number((await searchParams).days ?? 30)
-  const days = (PERIODS as readonly number[]).includes(daysParam) ? daysParam : 30
+export default async function SchoolHomePage() {
   const me = await requireRole(canUseSchoolCabinet)
   const now = new Date()
   const today = kyivDate(now)
 
-  const [slots, trials, results, funnel, trialLessons, moveReqs] = await Promise.all([
+  const [slots, trials, results, trialLessons, moveReqs] = await Promise.all([
     loadSlots({ all: true }),
     loadTrialRequests(),
     loadSchoolResults(),
-    loadStudentFunnel(days || null),
     loadTrialLessons({}, now, 1),
     loadOpenMoveRequests(),
   ])
@@ -81,9 +75,9 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
   // The inbox (stage 15а): what needs the coordinator's action. Lesson
   // counts live in the list below, not in a tile.
   const stats = [
-    { href: '/school/trials', label: 'Нові заявки на пробний', value: newTrials, icon: Sparkles, tone: newTrials ? 'bg-lilac-100 text-lilac-700' : 'bg-slate-100 text-slate-500' },
-    { href: '/school/trials', label: 'Чекають дзвінка', value: waiting, icon: PhoneCall, tone: waiting ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500' },
-    { href: '/school/trials', label: 'Пробні сьогодні', value: todayTrials.length, icon: CalendarDays, tone: todayTrials.length ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500' },
+    { href: '/school/funnel#trials', label: 'Нові заявки на пробний', value: newTrials, icon: Sparkles, tone: newTrials ? 'bg-lilac-100 text-lilac-700' : 'bg-slate-100 text-slate-500' },
+    { href: '/school/funnel#results', label: 'Чекають дзвінка', value: waiting, icon: PhoneCall, tone: waiting ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500' },
+    { href: '/school/funnel#trials', label: 'Пробні сьогодні', value: todayTrials.length, icon: CalendarDays, tone: todayTrials.length ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500' },
     { href: '#move-requests', label: 'Запити на перенесення', value: moveRows.length, icon: CalendarClock, tone: moveRows.length ? 'bg-sun-100 text-sun-700' : 'bg-slate-100 text-slate-500' },
     { href: '#not-held', label: 'Не відбулися', value: notHeld.length, icon: AlertTriangle, tone: notHeld.length ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500' },
   ]
@@ -117,8 +111,8 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
       <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 font-semibold text-slate-800"><Sparkles className="w-4 h-4 text-lilac-500" />Пробні уроки</h2>
-          <Link href="/school/trials" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
-            Керувати пробними <ArrowRight className="w-4 h-4" />
+          <Link href="/school/funnel#trials" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
+            Заявки й результати у «Воронці» <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
         {trials === null ? (
@@ -131,7 +125,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Нові заявки · {newTrials}</p>
               <ul className="mt-2 space-y-1.5">
                 {(trials ?? []).filter(t => t.status === 'new').slice(0, 5).map(t => (
-                  <li key={t.id}><Link href="/school/trials" className="flex items-center gap-2 rounded-xl bg-lilac-50 px-3 py-2 text-sm hover:bg-lilac-100">
+                  <li key={t.id}><Link href="/school/funnel#trials" className="flex items-center gap-2 rounded-xl bg-lilac-50 px-3 py-2 text-sm hover:bg-lilac-100">
                     <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{t.studentName || t.studentEmail || 'Студент'}</span>
                     <span className="shrink-0 text-xs text-slate-500">{when(t.createdAt)}</span>
                   </Link></li>
@@ -210,24 +204,6 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
       </section>
 
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/80 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-800">Воронка студентів</h2>
-          <div className="flex gap-1 rounded-full bg-slate-100 p-1 text-sm">
-            {PERIODS.map(p => (
-              <a key={p} href={`/school?days=${p}`} className={`rounded-full px-3 py-1 font-medium ${p === days ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
-                {p ? `${p} днів` : 'Увесь час'}
-              </a>
-            ))}
-          </div>
-        </div>
-        {funnel === null ? (
-          <p className="text-sm text-slate-500">Поки недоступно: запустіть міграцію 092_student_funnel_events.sql у Supabase.</p>
-        ) : (
-          <StudentFunnel steps={funnel} />
-        )}
-        <p className="text-xs text-slate-400">Різні люди на кожному кроці (посилання на тест — за браузером). Наші власні акаунти з позначкою exclude_from_analytics не рахуються.</p>
-      </section>
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Users, UsersRound, X,
+  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Contact, Filter, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Users, UsersRound, X,
 } from 'lucide-react'
 import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 import { MENU_COOKIE } from '@/lib/school/menu'
@@ -34,12 +34,13 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   // «ми мали зробити меню тільки адміну»); coordinators keep their menu.
   // Stage 15а (owner, 2027-01-02: «щоб не заплутаний, а все просто»; sales
   // and coordination in one cabinet): one short list of the daily work, the
-  // rest under «More». Today is the inbox — trial lessons live there with a
-  // button to the full trials page, so they have no menu item of their own.
+  // rest under «More». Today is the inbox; «Воронка» (2027-01-02) = new
+  // people before they learn, with the trial requests (new-trials badge).
   // Schedule stays under «More» until the cards are checked (15б); Users
-  // became Students → «All accounts» (15ґ).
+  // became «Акаунти» under «More».
   const main: Item[] = [
-    { href: '/school', label: 'Сьогодні', icon: Home, badge: newTrials },
+    { href: '/school', label: 'Сьогодні', icon: Home },
+    { href: '/school/funnel', label: 'Воронка', icon: Filter, badge: newTrials },
     { href: '/school/companies', label: 'Компанії', icon: Building2 },
     { href: '/school/groups', label: 'Групи й індивідуали', icon: UsersRound },
     { href: '/school/students', label: 'Студенти', icon: GraduationCap },
@@ -50,6 +51,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   const more: Item[] = [
     { href: '/school/programs', label: 'Курси', icon: BookOpen },
     { href: '/school/schedule', label: 'Розклад', icon: CalendarDays },
+    { href: '/school/accounts', label: 'Акаунти', icon: Contact },
     ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Покриття карти', icon: MapIcon }] : []),
   ]
   const adminGroups: { title: string; items: Item[] }[] = [
@@ -93,8 +95,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   }
   const isOpen = (title: string, _hasActive?: boolean) => !admin || !title || opened.includes(title)
   const toggle = (title: string, _hasActive?: boolean) => save(opened.includes(title) ? opened.filter(t => t !== title) : [...opened, title])
-  // Trial lessons open from Today, so Today stays lit there.
-  const isActive = (href: string) => (href === '/school' ? pathname === '/school' || pathname.startsWith('/school/trials') : pathname === href || pathname.startsWith(`${href}/`))
+  const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
 
   const nav = (
     <div className="flex h-full flex-col">

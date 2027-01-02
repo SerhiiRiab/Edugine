@@ -142,7 +142,7 @@ export async function disableTeacher(id: string, transferTo: string | null): Pro
   if (!me) return { ok: false, error: 'Це можуть лише координатори й адміни.' }
   if (id === me.user.id) return { ok: false, error: 'Не можна вимкнути самого себе.' }
   const t = await loadTutor(id)
-  if (!t) return { ok: false, error: 'Тут можна вимкнути лише викладачів. Роль координатора спершу змініть у «Студенти → Усі акаунти».' }
+  if (!t) return { ok: false, error: 'Тут можна вимкнути лише викладачів. Роль координатора спершу змініть у «Ще → Акаунти».' }
   const to = transferTo || null
   if (to && (to === id || !(await isSchoolStaffId(to)))) return { ok: false, error: 'Оберіть іншого викладача школи.' }
 
