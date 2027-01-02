@@ -918,6 +918,12 @@ the trial card (`#trial`) while there is no request.
   `docs/karta/plan-cefr-overlay.md`). The panel counts per level with
   everything below («До B1 включно», plus «з них B1») and marks the nearest
   level not closed (< 80% of its own checked skills known).
+  **Design search (2027-01-01):** what was tried for showing levels and
+  what the owner disliked (circles, blobs, a blurred level area — PR #297
+  closed, a light theme, honeycomb boards, 3D) and the ideas left open
+  (a continent / star-sky layout, white twinkling stars for open-but-
+  unchecked skills): `docs/karta/map-design-ideas.md`. Owner: the map stays
+  unchanged for now.
   **«💼 Бізнес»** (owner, 2026-12-20): a toggle under the level filter
   also lights the work / business topics, at every level, with a gold
   dashed halo and a gold label (`BUSINESS_CLUSTERS` in `lib/map/business.ts`:
