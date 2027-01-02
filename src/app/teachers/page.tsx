@@ -22,13 +22,13 @@ export const metadata: Metadata = {
     type: 'website', url: `${SITE_URL}/teachers`, siteName: 'EnGlobal',
     title: 'EnGlobal for teachers — see what every student is doing, live',
     description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
-    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'EnGlobal for teachers' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg?v=2`, width: 1200, height: 630, alt: 'EnGlobal for teachers' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'EnGlobal for teachers — see what every student is doing, live',
     description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
-    images: [`${SITE_URL}/og-englobal.jpg`],
+    images: [`${SITE_URL}/og-englobal.jpg?v=2`],
   },
 }
 

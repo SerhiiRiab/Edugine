@@ -16,13 +16,13 @@ export const metadata: Metadata = {
     siteName: 'EnGlobal',
     title: 'Quick Start Guide — Teaching Lab | EnGlobal',
     description: 'Everything you need to know, in one page.',
-    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'Quick Start Guide — EnGlobal' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg?v=2`, width: 1200, height: 630, alt: 'Quick Start Guide — EnGlobal' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Quick Start Guide — Teaching Lab | EnGlobal',
     description: 'Everything you need to know, in one page.',
-    images: [`${SITE_URL}/og-englobal.jpg`],
+    images: [`${SITE_URL}/og-englobal.jpg?v=2`],
   },
 }
 
