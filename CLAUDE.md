@@ -1693,6 +1693,22 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   no text colour of its own gets white from the scope (zero specificity).
 
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
+- **Stage 15а menu (owner, 2027-01-02: «щоб не заплутаний, а все просто»;
+  sales and coordination in one cabinet; supersedes the two menus below):**
+  one short list for both roles — Today (`/school`, new-trials badge) ·
+  Companies · Groups & individuals (`/school/groups`) · Students · Teachers
+  and Packages (admins; Teachers opens to coordinators in 15д) · Reports
+  last (owner) —
+  then «More»: Courses (`/school/programs`), Schedule and Users (until their
+  work moves into the group / student cards, 15б / 15ґ), Map coverage;
+  coordinators also get «My lessons» (tutor cabinet) there. No «Sales»
+  group and no «Trial lessons» item: **Today is the inbox** — a «Trial
+  lessons» block first (new requests, waiting for a call, trial lessons
+  today) with «Manage trial lessons →» to `/school/trials` (Today stays lit
+  there), then «Didn't take place» (`#not-held`), today's lessons, the
+  funnel; stat tiles count those inbox items. Admins keep the folding
+  Teaching / Content / Admin groups below. Plan: `docs/plan-improvements.md`
+  stage 15.
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
   cabinet's (drawer on phones). **Two menus** (owner, 2026-12-25: «ми мали
   зробити меню тільки адміну» — coordinators and tutors keep theirs):
