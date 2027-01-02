@@ -7,11 +7,10 @@ import { CONTENT_BLOCK_ID, CONTENT_DISPLAY_META, contentDisplayTypeFromItems } f
 import { LessonCoverBanner } from './lesson-image'
 import { isLessonImageUrl } from '@/lib/lesson-images'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
-import { POSITIONING, SIGNUP_CTA } from '@/lib/copy/positioning'
+import { POSITIONING } from '@/lib/copy/positioning'
 import {
   GraduationCap,
   LayoutList,
-  ExternalLink,
   User,
   Users,
   Sparkles,
@@ -146,9 +145,6 @@ function WhyEdugine() {
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-4 text-sm">
         <Link href="/public-lessons" className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-semibold transition-colors">
           Explore all lessons <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-        <Link href="/signup" className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-semibold transition-colors">
-          Start free <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </div>
@@ -336,13 +332,6 @@ export function LessonPreviewBody({
               </>
             ) : (
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link
-                  href={`/signup?redirect=${redirectPath}`}
-                  className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
-                >
-                  Use this lesson with your students → {SIGNUP_CTA}
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </Link>
                 <Link
                   href={`/login?redirect=${redirectPath}`}
                   className="inline-flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold px-6 py-3 rounded-xl text-sm transition-colors"

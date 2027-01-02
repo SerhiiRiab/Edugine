@@ -15,7 +15,6 @@ import type { PublicLesson, PublicProgram } from './page'
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { LessonCover } from '@/components/lessons/lesson-image'
 import { lessonIconFromTags } from '@/components/lessons/lesson-cover-icon'
-import { SIGNUP_CTA } from '@/lib/copy/positioning'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -282,13 +281,7 @@ function LessonsSection({ lessons }: { lessons: PublicLesson[] }) {
             <BookOpen className="w-8 h-8 text-violet-400" />
           </div>
           <h2 className="text-xl font-bold text-slate-800 mb-2">No lessons yet</h2>
-          <p className="text-slate-400 text-sm mb-6">Be the first to publish a lesson!</p>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-3 rounded-xl text-sm transition-colors"
-          >
-            {SIGNUP_CTA}
-          </Link>
+          <p className="text-slate-400 text-sm mb-6">Lessons will appear here soon.</p>
         </div>
       )}
 
@@ -371,13 +364,7 @@ function ProgramsSection({ programs }: { programs: PublicProgram[] }) {
             <BookOpen className="w-8 h-8 text-violet-400" />
           </div>
           <h2 className="text-xl font-bold text-slate-800 mb-2">No programs yet</h2>
-          <p className="text-slate-400 text-sm mb-6">Be the first to publish a program!</p>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-5 py-3 rounded-xl text-sm transition-colors"
-          >
-            {SIGNUP_CTA}
-          </Link>
+          <p className="text-slate-400 text-sm mb-6">Programs will appear here soon.</p>
         </div>
       )}
 

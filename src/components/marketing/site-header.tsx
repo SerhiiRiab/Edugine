@@ -24,7 +24,7 @@ export function SiteHeader({
   user,
   active,
   variant = 'light',
-  signupHref = '/signup',
+  signupHref,
   sticky = false,
   brand = 'Edugine',
 }: {
@@ -87,12 +87,14 @@ export function SiteHeader({
               >
                 Sign in
               </Link>
-              <Link
-                href={signupHref}
-                className={`px-2.5 sm:px-4 py-2 font-semibold rounded-xl text-sm transition-colors whitespace-nowrap ${primary}`}
-              >
-                {SIGNUP_CTA}
-              </Link>
+              {signupHref && (
+                <Link
+                  href={signupHref}
+                  className={`px-2.5 sm:px-4 py-2 font-semibold rounded-xl text-sm transition-colors whitespace-nowrap ${primary}`}
+                >
+                  {SIGNUP_CTA}
+                </Link>
+              )}
             </>
           )}
         </div>

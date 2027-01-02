@@ -179,7 +179,7 @@ export default async function ProgramSharePage({ params }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-violet-50/30 flex flex-col">
       {/* Top bar */}
-      <SiteHeader user={user} signupHref={`/signup?redirect=/programs/share/${share_token}`} />
+      <SiteHeader user={user} />
 
       {/* Main content */}
       <main className="flex-1 flex flex-col items-center justify-start pt-12 px-4 pb-16">
@@ -258,12 +258,12 @@ export default async function ProgramSharePage({ params }: Props) {
               </>
             ) : (
               <>
-                <p className="text-slate-400 text-sm mb-3">Want to use this program with your students?</p>
+                <p className="text-slate-400 text-sm mb-3">EnGlobal teachers: sign in to use this program.</p>
                 <Link
-                  href={`/signup?redirect=/programs/share/${share_token}`}
-                  className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
+                  href={`/login?redirect=/programs/share/${share_token}`}
+                  className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
                 >
-                  Sign up free
+                  Sign in
                   <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
               </>

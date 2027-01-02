@@ -28,6 +28,9 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   // Students have their own cabinet (/student) and never see the tutor one.
   const role = toRole(profile?.role)
   if (!canUseTutorCabinet(role)) redirect(homePathForRole(role))
+  // Only the school's own teachers (owner, 2027-01-02): a tutor the school
+  // hasn't marked EnGlobal gets no cabinet.
+  if (role === 'tutor' && !(await isSchoolStaffMember(user.id))) redirect('/no-access')
 
   // The admin keeps the school menu here too (owner, 2026-12-25: the new menu
   // is the admin's only); coordinators keep the tutor menu with «School».
