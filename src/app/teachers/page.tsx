@@ -9,7 +9,6 @@ import { createClient } from '@/lib/supabase/server'
 import { SiteHeader } from '@/components/marketing/site-header'
 import { LandingPhoto } from '@/components/marketing/landing-photo'
 import { SimulationGrid } from '@/components/marketing/landing-parts'
-import { SIGNUP_CTA } from '@/lib/copy/positioning'
 
 // The teacher landing (English; owner, 2026-12-19: separate landings for
 // students and teachers). The student landing is `/` (Ukrainian).
@@ -44,10 +43,6 @@ export default async function TeachersPage() {
     </Link>
   ) : (
     <div className="flex flex-wrap gap-3">
-      <Link href="/signup"
-        className="inline-flex items-center gap-2 px-7 py-4 bg-brand-600 text-white font-bold text-lg rounded-2xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-600/25">
-        {SIGNUP_CTA} <ArrowRight className="w-5 h-5" />
-      </Link>
       <Link href="/login"
         className={`px-7 py-4 border font-bold text-lg rounded-2xl transition-colors ${onDark ? 'border-white/30 text-white hover:bg-white/10' : 'border-slate-300 bg-white text-ink hover:border-brand-300 hover:text-brand-700'}`}>
         Sign in

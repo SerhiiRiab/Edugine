@@ -257,10 +257,7 @@ export default function LoginPage() {
           )}
 
           <p className="text-center text-sm text-slate-500 mt-6">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-brand-600 hover:text-brand-800 font-semibold transition-colors">
-              Sign up →
-            </Link>
+            Accounts are created by the EnGlobal school.
           </p>
         </div>
       </div>

@@ -209,8 +209,13 @@ import text, a self-test, items for the bank — not only to the platform code.
   (not their own admin role); coordinator → anyone except an admin, never to
   admin. Users can't change their own role (trigger).
 - Don't show UI for things a role can't use.
-- **Anyone can sign up as a tutor** (`/signup`), so the tutor role is not
-  trusted (owner's rule, 2026-12-15): new staff features — API keys, imports,
+- **Sign-up is closed** (owner, 2027-01-02): `/signup` redirects to
+  `/login` (keeps `?redirect=`), no «Sign up» links anywhere; teachers are
+  added by the school («Add teacher»), students register via `/start`. A
+  tutor account not marked Englobal gets no cabinet: the tutor layout sends
+  it to `/no-access` («This account has no access», Sign out). Old tutor
+  accounts still exist (and Supabase sign-up itself is still open), so the
+  tutor role is still not trusted (owner's rule, 2026-12-15): new staff features — API keys, imports,
   anything that writes in bulk, touches other accounts or the map/tests —
   are **admin only** by default (a `can…` helper in `lib/auth/roles.ts`,
   checked in the UI and again in the action / route). Open a feature to
