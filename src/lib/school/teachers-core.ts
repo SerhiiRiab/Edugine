@@ -40,7 +40,7 @@ const esc = (s: string) =>
 export function teacherLetter(fullName: string, email: string, base = SITE_URL, signInLink?: string) {
   const link = signInLink ?? teacherLoginLink(base)
   const name = firstName(fullName)
-  const intro = `${SCHOOL_NAME} has created a teacher account for you on Edugine, the platform for our live lessons and students' English maps.`
+  const intro = `${SCHOOL_NAME} has created a teacher account for you on our teaching platform: live lessons and students' English maps.`
   const how = signInLink
     ? `Press «Sign in» and you are in. Later, sign in at ${teacherLoginLink(base)} with ${email}: choose «Send magic link instead» to get a code by email, or set a password in Settings.`
     : `Open ${teacherLoginLink(base)}, choose «Send magic link instead» and enter ${email}: you will get a sign-in code by email. You can set a password in Settings.`
@@ -53,13 +53,13 @@ export function teacherLetter(fullName: string, email: string, base = SITE_URL, 
 <p style="font-size:14px;line-height:1.5;color:#475569;margin:0 0 20px">${esc(how)}</p>
 <p style="font-size:14px;color:#475569;margin:0">${SCHOOL_NAME}</p>
 </div></body></html>`
-  return { subject: `Your ${SCHOOL_NAME} teacher account on Edugine`, text, html }
+  return { subject: `Your ${SCHOOL_NAME} teacher account`, text, html }
 }
 
 /** The same, to paste into a messenger (no token). */
 export function teacherMessage(fullName: string, email: string, base = SITE_URL): string {
   return [
-    `Hello ${firstName(fullName)}! ${SCHOOL_NAME} has created a teacher account for you on Edugine.`,
+    `Hello ${firstName(fullName)}! ${SCHOOL_NAME} has created a teacher account for you.`,
     `Sign in: ${teacherLoginLink(base)}`,
     `Choose «Send magic link instead» and enter ${email}: a sign-in code comes by email.`,
   ].join('\n')

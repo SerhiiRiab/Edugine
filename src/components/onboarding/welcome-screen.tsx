@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Library, GraduationCap } from 'lucide-react'
 import { markOnboardingWelcomed, completeOnboarding } from '@/lib/actions/onboarding'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalMark } from '@/components/brand/englobal-mark'
 
 interface Props {
   onDone: () => void
@@ -35,9 +35,9 @@ export function WelcomeScreen({ onDone }: Props) {
       }`}
     >
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 text-center">
-        <EdugineMark tone="dark" className="w-14 h-14 mx-auto mb-6" />
+        <EnGlobalMark className="w-14 h-14 mx-auto mb-6 rounded-2xl" />
 
-        <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Welcome to Edugine</h1>
+        <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Welcome to EnGlobal</h1>
         <p className="text-slate-400 mt-2 text-sm leading-relaxed">
           The interactive lesson builder for language tutors and corporate trainers
         </p>

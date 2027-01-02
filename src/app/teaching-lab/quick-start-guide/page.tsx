@@ -5,23 +5,23 @@ import { createClient } from '@/lib/supabase/server'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
-  title: 'Quick Start Guide — Teaching Lab | Edugine',
+  title: 'Quick Start Guide — Teaching Lab | EnGlobal',
   description:
-    'Everything you need to know to teach on Edugine, in one page — starting a lesson, building your own, running a session, and tips for the best flow.',
+    'Everything you need to know to teach on EnGlobal, in one page — starting a lesson, building your own, running a session, and tips for the best flow.',
   alternates: { canonical: 'https://www.edugine.app/teaching-lab/quick-start-guide' },
   openGraph: {
     type: 'article',
     url: 'https://www.edugine.app/teaching-lab/quick-start-guide',
-    siteName: 'Edugine',
-    title: 'Quick Start Guide — Teaching Lab | Edugine',
+    siteName: 'EnGlobal',
+    title: 'Quick Start Guide — Teaching Lab | EnGlobal',
     description: 'Everything you need to know, in one page.',
-    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Quick Start Guide — Edugine' }],
+    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'Quick Start Guide — EnGlobal' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Quick Start Guide — Teaching Lab | Edugine',
+    title: 'Quick Start Guide — Teaching Lab | EnGlobal',
     description: 'Everything you need to know, in one page.',
-    images: ['https://www.edugine.app/og-image.jpg'],
+    images: ['https://www.edugine.app/og-englobal.jpg'],
   },
 }
 

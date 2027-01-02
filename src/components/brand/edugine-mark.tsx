@@ -1,4 +1,4 @@
-// The Edugine mark (owner's pick, 2026-12-19): a hexagon of linked nodes —
+// The EnGlobal mark (owner's pick, 2026-12-19): a hexagon of linked nodes —
 // knowledge that connects — with the top-right node yellow, the map's
 // «Ростете» colour (your next step). `tone`: 'light' = white nodes for
 // dark backgrounds, 'dark' = ink nodes for white / light grey backgrounds.

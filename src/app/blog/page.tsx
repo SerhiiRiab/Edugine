@@ -6,25 +6,25 @@ import { getBlogPosts, urlForImage } from '@/lib/sanity'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
-  title: 'Blog — Teaching Tips & Platform Updates | Edugine',
+  title: 'Blog — Teaching Tips & Platform Updates | EnGlobal',
   description:
-    'Practical teaching tips, business English ideas, and Edugine platform updates for online tutors and language educators.',
+    'Practical teaching tips, business English ideas, and EnGlobal platform updates for online tutors and language educators.',
   alternates: { canonical: 'https://www.edugine.app/blog' },
   openGraph: {
     type: 'website',
     url: 'https://www.edugine.app/blog',
-    siteName: 'Edugine',
-    title: 'Blog — Teaching Tips & Platform Updates | Edugine',
+    siteName: 'EnGlobal',
+    title: 'Blog — Teaching Tips & Platform Updates | EnGlobal',
     description:
-      'Practical teaching tips, business English ideas, and Edugine platform updates for online tutors and language educators.',
-    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine Blog' }],
+      'Practical teaching tips, business English ideas, and EnGlobal platform updates for online tutors and language educators.',
+    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal Blog' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog — Teaching Tips & Platform Updates | Edugine',
+    title: 'Blog — Teaching Tips & Platform Updates | EnGlobal',
     description:
-      'Practical teaching tips, business English ideas, and Edugine platform updates for online tutors and language educators.',
-    images: ['https://www.edugine.app/og-image.jpg'],
+      'Practical teaching tips, business English ideas, and EnGlobal platform updates for online tutors and language educators.',
+    images: ['https://www.edugine.app/og-englobal.jpg'],
   },
 }
 
@@ -49,7 +49,7 @@ export default async function BlogPage() {
         <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800 tracking-tight">Blog</h1>
         <p className="text-violet-600 font-semibold text-lg mt-3">Teaching tips, ideas, and platform updates</p>
         <p className="text-slate-500 max-w-2xl mx-auto mt-4 leading-relaxed">
-          Practical advice for online tutors — from lesson design to business English to what&apos;s new on Edugine.
+          Practical advice for online tutors — from lesson design to business English to what&apos;s new on EnGlobal.
         </p>
       </div>
 

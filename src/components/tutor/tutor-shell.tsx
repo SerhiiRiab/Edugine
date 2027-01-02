@@ -25,7 +25,7 @@ import {
 import { AvatarInitials } from '@/components/ui/avatar-initials'
 import { WelcomeScreen } from '@/components/onboarding/welcome-screen'
 import { OnboardingTour } from '@/components/onboarding/onboarding-tour'
-import { EdugineMark } from '@/components/brand/edugine-mark'
+import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard }
 
@@ -95,7 +95,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
     <>
       {/* Logo */}
       <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
-        <span className="inline-flex items-center gap-2.5 text-white"><EdugineMark className="w-8 h-8" /><span className="text-xl font-extrabold tracking-tight">Edugine</span></span>
+        <span className="inline-flex items-center gap-2.5 text-white"><EnGlobalWordmark tone="light" className="h-7" /></span>
         {/* Close button — mobile only */}
         <button
           onClick={closeMobile}
@@ -223,7 +223,7 @@ export function TutorShell({ email, fullName, plan, proExpiresAt, showWelcome, a
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="inline-flex items-center gap-2 text-white"><EdugineMark className="w-6 h-6" /><span className="font-extrabold tracking-tight">Edugine</span></span>
+          <span className="inline-flex items-center gap-2 text-white"><EnGlobalWordmark tone="light" className="h-5" /></span>
         </div>
 
         <main>

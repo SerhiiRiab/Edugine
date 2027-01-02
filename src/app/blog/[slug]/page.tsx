@@ -19,14 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = await getBlogPostBySlug(slug)
 
-  if (!post) return { title: 'Post not found — Edugine' }
+  if (!post) return { title: 'Post not found — EnGlobal' }
 
-  const title = post.metaTitle || `${post.title} | Edugine Blog`
+  const title = post.metaTitle || `${post.title} | EnGlobal Blog`
   const description = post.metaDescription || post.excerpt || undefined
   const url = `https://www.edugine.app/blog/${post.slug}`
   const imageUrl = post.coverImage
     ? urlForImage(post.coverImage).width(1200).height(630).fit('crop').url()
-    : 'https://www.edugine.app/og-image.jpg'
+    : 'https://www.edugine.app/og-englobal.jpg'
 
   return {
     title,
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'article',
       url,
-      siteName: 'Edugine',
+      siteName: 'EnGlobal',
       title,
       description,
       images: [{ url: imageUrl, width: 1200, height: 630, alt: post.coverImage?.alt ?? post.title }],

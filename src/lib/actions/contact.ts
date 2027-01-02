@@ -57,10 +57,10 @@ export async function sendContactMessage(
   const resend = new Resend(process.env.RESEND_API_KEY)
 
   const { error } = await resend.emails.send({
-    from: process.env.CONTACT_FROM_EMAIL || 'Edugine <onboarding@resend.dev>',
+    from: process.env.CONTACT_FROM_EMAIL || 'EnGlobal <onboarding@resend.dev>',
     to: CONTACT_TO_EMAIL,
     replyTo: user.email,
-    subject: `[Edugine Contact] ${subjectLabel} — ${tutorName}`,
+    subject: `[EnGlobal Contact] ${subjectLabel} — ${tutorName}`,
     text: [
       `Name: ${tutorName}`,
       `Email: ${user.email}`,

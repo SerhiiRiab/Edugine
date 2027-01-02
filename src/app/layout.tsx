@@ -5,6 +5,8 @@ import "./globals.css";
 import { HtmlLang } from "@/components/seo/html-lang";
 import { UK_PATH_SOURCE } from "@/lib/seo/page-lang";
 import { SCHOOL_NAME } from "@/lib/copy/positioning";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_OG_IMAGE } from "@/lib/seo/school";
+import { ENGLOBAL_ICONS } from "@/components/brand/englobal-mark";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,48 +19,46 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.edugine.app'),
-  title: 'Edugine — Live Interactive English Lessons',
-  description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
-  keywords: 'live English lessons, interactive lessons, English knowledge map, adaptive English test, speaking activities, small group lessons',
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
-  },
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  icons: ENGLOBAL_ICONS,
   openGraph: {
     type: 'website',
-    url: 'https://www.edugine.app',
-    siteName: 'Edugine',
-    title: 'Edugine — Live Interactive English Lessons',
-    description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
-    images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: 'Edugine' }],
+    url: SITE_URL,
+    siteName: SCHOOL_NAME,
+    locale: 'uk_UA',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SITE_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Edugine — Live Interactive English Lessons',
-    description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
-    images: ['https://www.edugine.app/og-image.jpg'],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SITE_OG_IMAGE.url],
   },
 };
 
-// Google's site name in results comes from WebSite (owner, 2026-12-19):
-// students find the school, so EnGlobal, with the platform as alternateName.
+// Google's site name in results comes from WebSite: the school, EnGlobal
+// (owner, 2027-01-02: EnGlobal is no longer named anywhere public).
 const organizationJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': 'EducationalOrganization',
   name: SCHOOL_NAME,
-  alternateName: 'Edugine',
-  url: 'https://www.edugine.app',
-  logo: 'https://www.edugine.app/apple-touch-icon.png',
-  description: 'Live English lessons where every student takes part, and a map of each student’s English: what they know, what is still passive and what to learn next.',
+  url: SITE_URL,
+  logo: `${SITE_URL}/englobal-apple-icon.png`,
+  description: SITE_DESCRIPTION,
+  knowsLanguage: ['uk', 'en'],
 }
 
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: SCHOOL_NAME,
-  alternateName: ['Edugine'],
-  url: 'https://www.edugine.app',
+  url: SITE_URL,
+  inLanguage: 'uk',
 }
 
 export default function RootLayout({

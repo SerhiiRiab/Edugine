@@ -15,7 +15,7 @@ export default async function SchoolPackagesPage() {
         <h1 className="text-xl font-semibold text-slate-800">Packages</h1>
         <p className="text-sm text-slate-500 mt-1 max-w-2xl">
           What the trial lesson result offers. The tutor picks one when sending the result; the student sees the name, lessons, price and
-          description as written here (in Ukrainian), with «Записатися» and «Хочу дзвінок». Payment stays outside Edugine.
+          description as written here (in Ukrainian), with «Записатися» and «Хочу дзвінок». Payment stays outside EnGlobal.
         </p>
       </div>
       {packages === null ? (

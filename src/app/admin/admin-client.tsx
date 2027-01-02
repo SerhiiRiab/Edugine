@@ -290,7 +290,7 @@ export default function AdminClient({ stats, users, recentSessions }: Props) {
         </div>
         <div>
           <h1 className="font-extrabold text-lg leading-none">Admin Panel</h1>
-          <p className="text-xs text-violet-400 mt-0.5">Edugine</p>
+          <p className="text-xs text-violet-400 mt-0.5">EnGlobal</p>
         </div>
         <nav className="order-last sm:order-none w-full sm:w-auto flex gap-1 overflow-x-auto" aria-label="Admin sections">
           {ADMIN_TABS.map(t => {

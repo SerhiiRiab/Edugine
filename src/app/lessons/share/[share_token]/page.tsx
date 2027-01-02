@@ -31,11 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { share_token } = await params
   const lesson = await fetchLessonByToken(share_token)
 
-  if (!lesson) return { title: 'Lesson not found — Edugine', robots: { index: false, follow: false } }
+  if (!lesson) return { title: 'Lesson not found — EnGlobal', robots: { index: false, follow: false } }
 
   return {
-    title: `${lesson.title} — Edugine`,
-    description: lesson.description ?? 'A lesson shared on Edugine — live interactive English lessons.',
+    title: `${lesson.title} — EnGlobal`,
+    description: lesson.description ?? 'A lesson shared on EnGlobal — live interactive English lessons.',
     // Share links are for whoever holds the link, not search results.
     robots: { index: false, follow: false },
   }

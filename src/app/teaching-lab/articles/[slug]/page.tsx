@@ -13,9 +13,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const article = await getTeachingLabArticleBySlug(slug)
 
-  if (!article) return { title: 'Article not found — Edugine' }
+  if (!article) return { title: 'Article not found — EnGlobal' }
 
-  const title = article.metaTitle || `${article.title} | Edugine Teaching Lab`
+  const title = article.metaTitle || `${article.title} | EnGlobal Teaching Lab`
   const description = article.metaDescription || article.excerpt || undefined
   const url = `https://www.edugine.app/teaching-lab/articles/${article.slug}`
 
@@ -26,16 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'article',
       url,
-      siteName: 'Edugine',
+      siteName: 'EnGlobal',
       title,
       description,
-      images: [{ url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: article.title }],
+      images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: article.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://www.edugine.app/og-image.jpg'],
+      images: ['https://www.edugine.app/og-englobal.jpg'],
     },
   }
 }

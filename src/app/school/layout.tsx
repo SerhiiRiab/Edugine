@@ -4,7 +4,7 @@ import { ENGLOBAL_ICONS } from '@/components/brand/englobal-mark'
 
 export const metadata: Metadata = {
   icons: ENGLOBAL_ICONS,
-  title: 'School — Edugine',
+  title: 'School — EnGlobal',
   robots: { index: false, follow: false },
 }
 

@@ -66,7 +66,7 @@ export function TopBar({ user }: { user: { id: string } | null }) {
 }
 
 // Compact positioning intro — sits above the lesson card so a visitor who
-// lands here from search understands what Edugine is before reading the
+// lands here from search understands what EnGlobal is before reading the
 // lesson itself. Kept short on purpose: the lesson stays the focal point.
 function LessonHero() {
   return (
@@ -137,7 +137,7 @@ function HowThisLessonWorks() {
 function WhyEdugine() {
   return (
     <div className="mt-10 pt-8 border-t border-slate-200/70 text-center">
-      <p className="text-xs font-semibold text-brand-600 uppercase tracking-wide mb-1.5">Why Edugine?</p>
+      <p className="text-xs font-semibold text-brand-600 uppercase tracking-wide mb-1.5">Why EnGlobal?</p>
       <h2 className="text-lg font-extrabold text-slate-800">{POSITIONING.heroTitle}</h2>
       <p className="text-slate-500 text-sm leading-relaxed mt-2 max-w-xl mx-auto">
         {POSITIONING.productExplanation}

@@ -49,13 +49,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `https://www.edugine.app/lessons/${slugOrId}`
 
   if (lesson) {
-    const title = `${lesson.title} — Edugine`
-    const description = lesson.description ?? 'A lesson on Edugine — live interactive English lessons.'
+    const title = `${lesson.title} — EnGlobal`
+    const description = lesson.description ?? 'A lesson on EnGlobal — live interactive English lessons.'
     // Unlisted lessons are deliberately left out of the sitemap — keep the
     // rendered page's own metadata consistent with that.
     const ogImage = isLessonImageUrl(lesson.cover_image_url)
       ? { url: lesson.cover_image_url, alt: title }
-      : { url: 'https://www.edugine.app/og-image.jpg', width: 1200, height: 630, alt: title }
+      : { url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: title }
     const noindex = lesson.visibility !== 'public'
     return {
       title,
@@ -80,9 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const existence = await fetchLessonExistence(slugOrId)
   if (existence) {
-    return { title: `${existence.title} — Edugine`, robots: { index: false, follow: false } }
+    return { title: `${existence.title} — EnGlobal`, robots: { index: false, follow: false } }
   }
-  return { title: 'Lesson not found — Edugine', robots: { index: false, follow: false } }
+  return { title: 'Lesson not found — EnGlobal', robots: { index: false, follow: false } }
 }
 
 export default async function PublicLessonPage({ params }: Props) {
@@ -139,11 +139,11 @@ export default async function PublicLessonPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'LearningResource',
     name: lesson.title,
-    description: lesson.description ?? 'A lesson on Edugine — live interactive English lessons.',
+    description: lesson.description ?? 'A lesson on EnGlobal — live interactive English lessons.',
     url: `https://www.edugine.app/lessons/${slugOrId}`,
     ...(lesson.level ? { educationalLevel: lesson.level } : {}),
     learningResourceType: 'Interactive lesson',
-    provider: { '@type': 'Organization', name: 'Edugine', url: 'https://www.edugine.app' },
+    provider: { '@type': 'Organization', name: 'EnGlobal', url: 'https://www.edugine.app' },
     ...(creatorProfile?.full_name ? { author: { '@type': 'Person', name: creatorProfile.full_name } } : {}),
   }
 
