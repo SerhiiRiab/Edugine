@@ -1,7 +1,7 @@
 // Roles — see supabase/migrations/084_roles_and_student_profiles.sql.
 // Pure helpers only (safe to import from client and server code).
 
-export const ROLES = ['student', 'tutor', 'coordinator', 'admin'] as const
+export const ROLES = ['student', 'tutor', 'coordinator', 'admin', 'hr'] as const
 export type Role = (typeof ROLES)[number]
 
 export function isRole(value: unknown): value is Role {
@@ -20,12 +20,20 @@ export function homePathForRole(role: Role): string {
     case 'coordinator': return '/school'
     case 'admin':       return '/school'
     case 'tutor':       return '/tutor/dashboard'
+    case 'hr':          return '/hr'
   }
 }
 
 /** Tutor cabinet: lesson building and live sessions. School staff use it too. */
 export function canUseTutorCabinet(role: Role): boolean {
   return role === 'tutor' || role === 'coordinator' || role === 'admin'
+}
+
+/** The company HR cabinet (stage 16, 164): reports on their company's
+ *  employees only. HR is invited from the company card, never assigned in
+ *  the Users table. */
+export function canUseHrCabinet(role: Role): boolean {
+  return role === 'hr'
 }
 
 /** School cabinet: students, maps, roles. */
@@ -98,9 +106,12 @@ export function canManageMapCodes(role: Role): boolean {
  * accept. The DB function is the actual guard.
  */
 export function assignableRoles(callerRole: Role, callerId: string, target: { id: string; role: Role }): Role[] {
+  // HR accounts are managed on their company's card (stage 16).
+  if (target.role === 'hr') return ['hr']
   if (callerRole === 'admin') {
     if (target.id === callerId) return ['admin']
-    return [...ROLES]
+    // HR is invited from a company card (it needs a company), never picked here.
+    return ROLES.filter(r => r !== 'hr')
   }
   if (callerRole === 'coordinator') {
     if (target.role === 'admin') return []
@@ -115,6 +126,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   tutor: 'Tutor',
   coordinator: 'Coordinator',
   admin: 'Admin',
+  hr: 'Company HR',
 }
 
 // Why the student learns English — optional, any number (085). Keep in

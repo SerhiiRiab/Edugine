@@ -10,11 +10,12 @@ import { loadCompany, loadCompanyLinks } from '@/lib/school/companies'
 import { companyPeople } from '@/lib/school/companies-core'
 import { readStudentStatus, STUDENT_STATUS_LABELS } from '@/lib/school/student-status'
 import { CompanyPeople, type CompanyStudentRow } from '@/components/school/company-people'
+import { CompanyHr, type CompanyHrRow } from '@/components/school/company-hr'
 
 export const dynamic = 'force-dynamic'
 
 // One company (149): its groups and its individual students (a company can
-// have both). Reports per company come later.
+// have both), its HR (stage 16) and «View as HR».
 export default async function SchoolCompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await getCurrentProfile()
   if (!me || !canManageStudentGroups(me.role)) redirect('/school')
@@ -38,6 +39,13 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
     return { id: sid, name: (p?.full_name as string | null) || (p?.email as string | null) || 'Student', email: (p?.email as string | null) ?? null, status: STUDENT_STATUS_LABELS[readStudentStatus(p?.student_status as string | null)], groups: groupNames(sid) }
   }
   const byName = (a: CompanyStudentRow, b: CompanyStudentRow) => a.name.localeCompare(b.name)
+  // Stage 16: the company's HR accounts (before 164 there are none).
+  const { data: hrProfiles } = await createAdminClient().from('profiles').select('id, full_name, email').eq('role', 'hr').eq('company_id', id)
+  const hrRows: CompanyHrRow[] = await Promise.all((hrProfiles ?? []).map(async h => {
+    const { data: u } = await createAdminClient().auth.admin.getUserById(h.id as string)
+    const banned = (u?.user as { banned_until?: string | null } | undefined)?.banned_until
+    return { id: h.id as string, name: (h.full_name as string | null) || (h.email as string | null) || 'HR', email: (h.email as string | null) ?? null, blocked: !!banned && Date.parse(banned) > Date.now(), signedIn: !!u?.user?.last_sign_in_at }
+  }))
 
   return (
     <div className="space-y-6">
@@ -69,6 +77,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
         individual={people.individual.map(row).sort(byName)}
         inGroups={people.inGroups.map(row).sort(byName)}
       />
+      <CompanyHr companyId={id} rows={hrRows} />
     </div>
   )
 }
