@@ -1696,8 +1696,9 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 - **Stage 15а menu (owner, 2027-01-02: «щоб не заплутаний, а все просто»;
   sales and coordination in one cabinet; supersedes the two menus below):**
   one short list for both roles — Today (`/school`, new-trials badge) ·
-  Reports · Companies · Groups & individuals (`/school/groups`) · Students
-  · Teachers and Packages (admins; Teachers opens to coordinators in 15д) —
+  Companies · Groups & individuals (`/school/groups`) · Students · Teachers
+  and Packages (admins; Teachers opens to coordinators in 15д) · Reports
+  last (owner) —
   then «More»: Courses (`/school/programs`), Schedule and Users (until their
   work moves into the group / student cards, 15б / 15ґ), Map coverage;
   coordinators also get «My lessons» (tutor cabinet) there. No «Sales»

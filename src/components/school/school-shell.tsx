@@ -40,7 +40,6 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   // group / student cards (15б, 15ґ).
   const main: Item[] = [
     { href: '/school', label: 'Today', icon: Home, badge: newTrials },
-    { href: '/school/report', label: 'Reports', icon: BarChart3 },
     { href: '/school/companies', label: 'Companies', icon: Building2 },
     { href: '/school/groups', label: 'Groups & individuals', icon: UsersRound },
     { href: '/school/students', label: 'Students', icon: GraduationCap },
@@ -48,6 +47,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
       { href: '/school/packages', label: 'Packages', icon: Package },
     ] : []),
+    { href: '/school/report', label: 'Reports', icon: BarChart3 },
   ]
   const more: Item[] = [
     { href: '/school/programs', label: 'Courses', icon: BookOpen },
