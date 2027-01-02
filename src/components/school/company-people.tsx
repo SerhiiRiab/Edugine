@@ -6,14 +6,17 @@ import { useRouter } from 'next/navigation'
 import { Plus, Search, User, Users, X } from 'lucide-react'
 import { createCompanyGroup, setGroupCompany, setStudentCompany } from '@/lib/actions/companies'
 import { searchStudents } from '@/lib/actions/student-groups'
+import { AddStudent } from './add-student'
 
 export interface CompanyGroupRow { id: string; name: string; tutor: string | null; members: number }
 export interface CompanyStudentRow { id: string; name: string; email: string | null; status: string; groups: string[] }
 
-// A company's card (149): its groups and its individual students — a
-// company can have both. Add an existing group / student, take one out.
-export function CompanyPeople({ companyId, groups, freeGroups, individual, inGroups, tutors }: {
+// A company's card (149; 15г): its groups and its individual students — a
+// company can have both. Create a group (opens its card) or a new student
+// (one to one or into a group), add existing ones, take one out.
+export function CompanyPeople({ companyId, companyName, groups, freeGroups, individual, inGroups, tutors }: {
   companyId: string
+  companyName: string
   /** Englobal teachers, for a new group. */
   tutors: { id: string; name: string }[]
   groups: CompanyGroupRow[]
@@ -58,16 +61,16 @@ export function CompanyPeople({ companyId, groups, freeGroups, individual, inGro
             {groups.map(g => (
               <li key={g.id} className="flex items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/school/groups?q=${encodeURIComponent(g.name)}`} className="block truncate text-sm font-medium text-slate-800 hover:text-brand-700">{g.name}</Link>
+                  <Link href={`/school/groups/${g.id}`} className="block truncate text-sm font-medium text-slate-800 hover:text-brand-700">{g.name}</Link>
                   <span className="block text-xs text-slate-500">{g.tutor ?? 'No teacher'} · {g.members} student{g.members === 1 ? '' : 's'}</span>
                 </span>
-                <Link href={`/school/groups?q=${encodeURIComponent(g.name)}`} className="rounded-lg px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">{g.members ? 'Students →' : 'Add students →'}</Link>
+                <Link href={`/school/groups/${g.id}`} className="rounded-lg px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">Open card →</Link>
                 <button type="button" title="Take out of the company" disabled={pending} onClick={() => run(() => setGroupCompany(g.id, null))} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><X className="w-4 h-4" /></button>
               </li>
             ))}
             {groups.length === 0 && <li className="py-2 text-sm text-slate-400">No groups yet.</li>}
           </ul>
-          <form onSubmit={e => { e.preventDefault(); run(() => createCompanyGroup(companyId, newName, newTutor || null), () => { setNewName(''); setNewTutor('') }) }} className="mt-3 space-y-2 rounded-2xl bg-brand-50/60 p-3 ring-1 ring-brand-100">
+          <form onSubmit={e => { e.preventDefault(); start(async () => { setError(null); const r = await createCompanyGroup(companyId, newName, newTutor || null); if (!r.ok) setError(r.error ?? 'Could not save.'); else if ('id' in r && r.id) router.push(`/school/groups/${r.id}`); else router.refresh() }) }} className="mt-3 space-y-2 rounded-2xl bg-brand-50/60 p-3 ring-1 ring-brand-100">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">New group</p>
             <div className="flex flex-wrap gap-2">
               <input value={newName} onChange={e => setNewName(e.target.value)} maxLength={80} placeholder="e.g. B1 managers, Tue / Thu" className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300" />
@@ -77,7 +80,7 @@ export function CompanyPeople({ companyId, groups, freeGroups, individual, inGro
               </select>
               <button type="submit" disabled={!newName.trim() || pending} className="inline-flex items-center gap-1 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"><Plus className="w-4 h-4" />Create</button>
             </div>
-            <p className="text-[11px] text-slate-500">Then «Add students →» on its row, and give it lessons in the Schedule.</p>
+            <p className="text-[11px] text-slate-500">Its card opens: add students, lessons, rate and price there.</p>
           </form>
           {freeGroups.length > 0 && (
             <div className="mt-2 flex gap-2">
@@ -97,7 +100,7 @@ export function CompanyPeople({ companyId, groups, freeGroups, individual, inGro
             {individual.map(s => (
               <li key={s.id} className="flex items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/school/students/${s.id}`} className="block truncate text-sm font-medium text-slate-800 hover:text-brand-700">{s.name}</Link>
+                  <Link href={`/school/groups/student/${s.id}`} className="block truncate text-sm font-medium text-slate-800 hover:text-brand-700">{s.name}</Link>
                   <span className="block truncate text-xs text-slate-500">{s.status}{s.groups.length ? ` · also in ${s.groups.join(', ')}` : ''}</span>
                 </span>
                 <button type="button" title="Take out of the company" disabled={pending} onClick={() => run(() => setStudentCompany(s.id, null))} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><X className="w-4 h-4" /></button>
@@ -105,9 +108,10 @@ export function CompanyPeople({ companyId, groups, freeGroups, individual, inGro
             ))}
             {individual.length === 0 && <li className="py-2 text-sm text-slate-400">No individual students yet.</li>}
           </ul>
+          <div className="mt-3"><AddStudent tutors={tutors} place={{ companyId, companyName, groups: groups.map(g => ({ id: g.id, name: g.name })) }} /></div>
           <label className="relative mt-3 block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Add a student: type a name or email" className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Or add an existing student: name or email" className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300" />
           </label>
           {found.length > 0 && (
             <ul className="mt-1 space-y-0.5">

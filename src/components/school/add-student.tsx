@@ -4,6 +4,8 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { UserPlus, X, Copy, Check } from 'lucide-react'
+import { setGroupMember } from '@/lib/actions/student-groups'
+import { setStudentCompany } from '@/lib/actions/companies'
 import {
   addStudentByStaff,
   resendStudentInvite,
@@ -120,7 +122,11 @@ export function ResendInviteButton({ studentId, compact = false, label = 'Send i
   )
 }
 
-export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: string }[] }) {
+/** Where a new student goes from a company card (15г): one-to-one for the
+ *  company, or into one of its groups. */
+export interface AddStudentPlace { companyId: string; companyName: string; groups: { id: string; name: string }[] }
+
+export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name: string }[]; place?: AddStudentPlace }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -128,12 +134,22 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
   const [tutorId, setTutorId] = useState('')
   const [pending, start] = useTransition()
   const [result, setResult] = useState<{ res: AddStudentResult; email: string } | null>(null)
+  // '' = one to one for the company, else a group id.
+  const [into, setInto] = useState('')
+  const [placed, setPlaced] = useState<string | null>(null)
+  const placeLabel = !place ? '' : into ? `the group «${place.groups.find(g => g.id === into)?.name ?? ''}»` : `${place.companyName} (one to one)`
+  const putInPlace = async (studentId: string) => {
+    if (!place) return
+    const r = into ? await setGroupMember(into, studentId, true) : await setStudentCompany(studentId, place.companyId)
+    setPlaced(r.ok ? `Added to ${placeLabel}.` : (r.error ?? 'Could not add to the company.'))
+  }
 
   const reset = () => {
     setName('')
     setEmail('')
     setTutorId('')
     setResult(null)
+    setPlaced(null)
   }
 
   if (!open) {
@@ -176,7 +192,7 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
         <div className="space-y-3">
           <p className="text-sm text-slate-700">
             <Link href={`/school/students/${res.studentId}`} className="font-medium text-brand-700 hover:underline">{name.trim()}</Link>{' '}
-            is added as a student.
+            is added as a student.{placed && <> {placed}</>}
           </p>
           <InviteNotice invite={res.invite} email={result?.email} studentId={res.studentId} />
           <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">
@@ -192,7 +208,7 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
             start(async () => {
               const r = await addStudentByStaff({ fullName: name, email: typed, tutorId: tutorId || null })
               setResult({ res: r, email: typed })
-              if (r.ok) router.refresh()
+              if (r.ok) { await putInPlace(r.studentId); router.refresh() }
             })
           }}
         >
@@ -206,6 +222,15 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} className={inputClass} placeholder="student@example.com" />
             </label>
           </div>
+          {place && (
+            <label className="block space-y-1 text-sm">
+              <span className="text-slate-600">Learns</span>
+              <select value={into} onChange={e => setInto(e.target.value)} className={inputClass}>
+                <option value="">One to one, paid by {place.companyName}</option>
+                {place.groups.map(g => <option key={g.id} value={g.id}>In the group «{g.name}»</option>)}
+              </select>
+            </label>
+          )}
           {tutors.length > 0 && (
             <label className="block space-y-1 text-sm">
               <span className="text-slate-600">Main tutor <span className="text-slate-400">(optional, can be changed later)</span></span>
@@ -228,6 +253,9 @@ export function AddStudent({ tutors = [] }: { tutors?: { id: string; name: strin
                 </Link>
                 . Nothing was created.
               </p>
+              {place && (placed
+                ? <p className="text-sm text-emerald-700">{placed}</p>
+                : <button type="button" onClick={() => start(async () => { await putInPlace(res.studentId); router.refresh() })} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">Add them to {placeLabel}</button>)}
               <ResendInviteButton studentId={res.studentId} />
             </div>
           )}
