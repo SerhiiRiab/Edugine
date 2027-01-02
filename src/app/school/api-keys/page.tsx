@@ -19,10 +19,10 @@ export default async function ApiKeysPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">API keys</h1>
-        <p className="text-sm text-slate-500 mt-1">Keys for importing and editing lessons by script or an assistant (docs/lesson-import.md).</p>
+        <h1 className="text-3xl font-bold text-slate-900">Ключі API</h1>
+        <p className="text-sm text-slate-500 mt-1">Ключі для імпорту й редагування уроків скриптом чи асистентом (docs/lesson-import.md).</p>
       </div>
-      {error ? <p className="text-sm text-amber-700">API keys aren&apos;t available yet (migration 095).</p> : <ApiKeysSection keys={(data ?? []) as ApiKeyRow[]} />}
+      {error ? <p className="text-sm text-amber-700">Ключі API поки недоступні (міграція 095).</p> : <ApiKeysSection keys={(data ?? []) as ApiKeyRow[]} />}
     </div>
   )
 }

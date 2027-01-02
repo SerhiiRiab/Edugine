@@ -27,10 +27,10 @@ export function InviteNotice({ invite, email, studentId }: { invite: InviteOutco
     return (
       <div className="space-y-1">
         <p className="text-sm text-emerald-700">
-          Invitation sent{email ? <> to <b>{email}</b></> : null}. The student signs in with a code from the email.
+          Запрошення надіслано{email ? <> на <b>{email}</b></> : null}. Студент входить кодом з листа.
         </p>
         <p className="text-xs text-slate-500">
-          {invite.from ? <>From {invite.from}. </> : null}No letter within a few minutes? Ask the student to check Spam, or send the text below in a messenger.
+          {invite.from ? <>З {invite.from}. </> : null}Листа немає за кілька хвилин? Попросіть студента глянути в «Спам» або надішліть текст нижче в месенджері.
         </p>
         <MessengerText message={invite.message} />
       </div>
@@ -38,15 +38,15 @@ export function InviteNotice({ invite, email, studentId }: { invite: InviteOutco
   }
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-amber-700">Email not sent.</p>
+      <p className="text-sm font-medium text-amber-700">Лист не надіслано.</p>
       {invite.reason && (
         <p className="text-xs text-slate-600 rounded-lg bg-amber-50 px-3 py-2">
-          Reason: {invite.reason}
-          {invite.from ? <> · from {invite.from}</> : null}
+          Причина: {invite.reason}
+          {invite.from ? <> · з {invite.from}</> : null}
         </p>
       )}
-      {studentId && <ResendInviteButton studentId={studentId} label="Try sending again" />}
-      <p className="text-sm text-slate-700">Or send this invitation in a messenger:</p>
+      {studentId && <ResendInviteButton studentId={studentId} label="Спробувати ще раз" />}
+      <p className="text-sm text-slate-700">Або надішліть це запрошення в месенджері:</p>
       <textarea readOnly value={invite.message} rows={6} className={`${inputClass} font-mono text-xs text-slate-700`} />
       <CopyButton text={invite.message} copied={copied} setCopied={setCopied} />
     </div>
@@ -65,7 +65,7 @@ function CopyButton({ text, copied, setCopied }: { text: string; copied: boolean
       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
     >
       {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? 'Скопійовано' : 'Копіювати'}
     </button>
   )
 }
@@ -76,7 +76,7 @@ function MessengerText({ message }: { message: string }) {
   if (!message) return null
   return (
     <details className="text-xs">
-      <summary className="cursor-pointer text-brand-700">Invitation text for a messenger</summary>
+      <summary className="cursor-pointer text-brand-700">Текст запрошення для месенджера</summary>
       <div className="mt-2 space-y-2">
         <textarea readOnly value={message} rows={6} className={`${inputClass} font-mono text-xs text-slate-700`} />
         <CopyButton text={message} copied={copied} setCopied={setCopied} />
@@ -86,7 +86,7 @@ function MessengerText({ message }: { message: string }) {
 }
 
 /** «Send invitation again» (at most every 2 minutes; the action checks). */
-export function ResendInviteButton({ studentId, compact = false, label = 'Send invitation again' }: { studentId: string; compact?: boolean; label?: string }) {
+export function ResendInviteButton({ studentId, compact = false, label = 'Надіслати запрошення ще раз' }: { studentId: string; compact?: boolean; label?: string }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [invite, setInvite] = useState<InviteOutcome | null>(null)
@@ -114,7 +114,7 @@ export function ResendInviteButton({ studentId, compact = false, label = 'Send i
             : 'rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50'
         }
       >
-        {pending ? 'Sending…' : label}
+        {pending ? 'Надсилаю…' : label}
       </button>
       {error && <p className="text-xs text-rose-600">{error}</p>}
       {invite && <InviteNotice invite={invite} />}
@@ -137,11 +137,11 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
   // '' = one to one for the company, else a group id.
   const [into, setInto] = useState('')
   const [placed, setPlaced] = useState<string | null>(null)
-  const placeLabel = !place ? '' : into ? `the group «${place.groups.find(g => g.id === into)?.name ?? ''}»` : `${place.companyName} (one to one)`
+  const placeLabel = !place ? '' : into ? `групу «${place.groups.find(g => g.id === into)?.name ?? ''}»` : `${place.companyName} (індивідуально)`
   const putInPlace = async (studentId: string) => {
     if (!place) return
     const r = into ? await setGroupMember(into, studentId, true) : await setStudentCompany(studentId, place.companyId)
-    setPlaced(r.ok ? `Added to ${placeLabel}.` : (r.error ?? 'Could not add to the company.'))
+    setPlaced(r.ok ? `Додано: ${placeLabel}.` : (r.error ?? 'Не вдалося додати до компанії.'))
   }
 
   const reset = () => {
@@ -159,7 +159,7 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
-        <UserPlus className="h-4 w-4" /> Add student
+        <UserPlus className="h-4 w-4" /> Додати студента
       </button>
     )
   }
@@ -170,14 +170,14 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
     <div className="w-full max-w-xl rounded-2xl border border-brand-200 bg-white p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-slate-800">Add student</h2>
+          <h2 className="font-semibold text-slate-800">Додати студента</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            The student gets an email invitation (in Ukrainian) and signs in by themselves with a code. No password needed.
+            Студент отримує лист-запрошення й сам входить кодом. Пароль не потрібен.
           </p>
         </div>
         <button
           type="button"
-          aria-label="Close"
+          aria-label="Закрити"
           onClick={() => {
             setOpen(false)
             reset()
@@ -192,11 +192,11 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
         <div className="space-y-3">
           <p className="text-sm text-slate-700">
             <Link href={`/school/students/${res.studentId}`} className="font-medium text-brand-700 hover:underline">{name.trim()}</Link>{' '}
-            is added as a student.{placed && <> {placed}</>}
+            — доданий(-а) як студент.{placed && <> {placed}</>}
           </p>
           <InviteNotice invite={res.invite} email={result?.email} studentId={res.studentId} />
           <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">
-            Add another student
+            Додати ще студента
           </button>
         </div>
       ) : (
@@ -214,8 +214,8 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
-              <span className="text-slate-600">Name</span>
-              <input value={name} onChange={e => setName(e.target.value)} required maxLength={100} className={inputClass} placeholder="Olena Kovalenko" />
+              <span className="text-slate-600">Ім’я</span>
+              <input value={name} onChange={e => setName(e.target.value)} required maxLength={100} className={inputClass} placeholder="Олена Коваленко" />
             </label>
             <label className="space-y-1 text-sm">
               <span className="text-slate-600">Email</span>
@@ -224,18 +224,18 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
           </div>
           {place && (
             <label className="block space-y-1 text-sm">
-              <span className="text-slate-600">Learns</span>
+              <span className="text-slate-600">Де вчиться</span>
               <select value={into} onChange={e => setInto(e.target.value)} className={inputClass}>
-                <option value="">One to one, paid by {place.companyName}</option>
-                {place.groups.map(g => <option key={g.id} value={g.id}>In the group «{g.name}»</option>)}
+                <option value="">Індивідуально, платить {place.companyName}</option>
+                {place.groups.map(g => <option key={g.id} value={g.id}>У групі «{g.name}»</option>)}
               </select>
             </label>
           )}
           {tutors.length > 0 && (
             <label className="block space-y-1 text-sm">
-              <span className="text-slate-600">Main tutor <span className="text-slate-400">(optional, can be changed later)</span></span>
+              <span className="text-slate-600">Основний викладач <span className="text-slate-400">(необов’язково, можна змінити пізніше)</span></span>
               <select value={tutorId} onChange={e => setTutorId(e.target.value)} className={inputClass}>
-                <option value="">No tutor yet</option>
+                <option value="">Викладача ще немає</option>
                 {tutors.map(t => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
@@ -247,15 +247,15 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
           {res && !res.ok && res.kind === 'already_student' && (
             <div className="space-y-2 rounded-lg bg-slate-50 p-3">
               <p className="text-sm text-slate-700">
-                Already a student:{' '}
+                Уже студент:{' '}
                 <Link href={`/school/students/${res.studentId}`} className="font-medium text-brand-700 hover:underline">
                   {res.name || result?.email}
                 </Link>
-                . Nothing was created.
+                . Нічого не створено.
               </p>
               {place && (placed
                 ? <p className="text-sm text-emerald-700">{placed}</p>
-                : <button type="button" onClick={() => start(async () => { await putInPlace(res.studentId); router.refresh() })} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">Add them to {placeLabel}</button>)}
+                : <button type="button" onClick={() => start(async () => { await putInPlace(res.studentId); router.refresh() })} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">Додати до {placeLabel}</button>)}
               <ResendInviteButton studentId={res.studentId} />
             </div>
           )}
@@ -265,7 +265,7 @@ export function AddStudent({ tutors = [], place }: { tutors?: { id: string; name
             disabled={pending || name.trim().length < 2 || !email.trim()}
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-40"
           >
-            {pending ? 'Adding…' : 'Add and send invitation'}
+            {pending ? 'Додаю…' : 'Додати й надіслати запрошення'}
           </button>
         </form>
       )}

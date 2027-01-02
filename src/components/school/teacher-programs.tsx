@@ -19,10 +19,10 @@ export function TeacherPrograms({ teachers, programs }: { teachers: Teacher[]; p
   const title = useMemo(() => new Map(programs.map(p => [p.id, p.title])), [programs])
 
   if (programs.length === 0) {
-    return <p className="text-sm text-slate-500">You have no programs yet. Create one in <Link href="/tutor/programs" className="text-brand-700 hover:underline">Programs</Link>.</p>
+    return <p className="text-sm text-slate-500">У вас ще немає програм. Створіть у <Link href="/tutor/programs" className="text-brand-700 hover:underline">Програми</Link>.</p>
   }
   if (teachers.length === 0) {
-    return <p className="text-sm text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">No Englobal teachers yet: an admin adds them on Teachers or marks them in Users.</p>
+    return <p className="text-sm text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">Викладачів школи ще немає: адмін додає їх на сторінці «Викладачі».</p>
   }
 
   const term = norm(q)
@@ -37,23 +37,23 @@ export function TeacherPrograms({ teachers, programs }: { teachers: Teacher[]; p
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative flex-1 min-w-56">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search teachers by name or email"
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Пошук викладачів за ім’ям або email"
             className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm" />
         </label>
-        <select value={show} onChange={e => setShow(e.target.value as typeof show)} aria-label="Show"
+        <select value={show} onChange={e => setShow(e.target.value as typeof show)} aria-label="Показати ще"
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-          <option value="all">All teachers</option>
-          <option value="with">With programs</option>
-          <option value="without">Without programs</option>
+          <option value="all">Усі викладачі</option>
+          <option value="with">З програмами</option>
+          <option value="without">Без програм</option>
         </select>
       </div>
-      <p className="text-xs text-slate-400">{list.length} of {teachers.length} teachers</p>
+      <p className="text-xs text-slate-400">{list.length} з {teachers.length} викладачів</p>
       <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
         {list.map(t => (
           <TeacherRow key={t.id} teacher={t} programs={programs} title={title} ids={has[t.id] ?? []}
             onChange={ids => setHas(h => ({ ...h, [t.id]: ids }))} />
         ))}
-        {list.length === 0 && <p className="px-4 py-6 text-center text-sm text-slate-400">No teachers match.</p>}
+        {list.length === 0 && <p className="px-4 py-6 text-center text-sm text-slate-400">Жоден викладач не підходить.</p>}
       </div>
     </div>
   )
@@ -90,24 +90,24 @@ function TeacherRow({ teacher, programs, title, ids, onChange }: {
         {teacher.email && <p className="text-xs text-slate-500">{teacher.email}</p>}
       </div>
       <div className="flex flex-[2] flex-wrap items-center gap-1.5">
-        {ids.length === 0 && <span className="text-sm text-slate-400">No programs</span>}
+        {ids.length === 0 && <span className="text-sm text-slate-400">Без програм</span>}
         {ids.map(id => (
           <span key={id} className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-0.5 pl-2.5 pr-1 text-sm text-brand-700">
             {title.get(id) ?? 'Program'}
-            <button type="button" onClick={() => remove(id)} disabled={pending} title="Take away" aria-label={`Take ${title.get(id)} away from ${teacher.name}`}
+            <button type="button" onClick={() => remove(id)} disabled={pending} title="Забрати" aria-label={`Забрати ${title.get(id)} у ${teacher.name}`}
               className="rounded-full p-0.5 hover:bg-brand-100 disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
           </span>
         ))}
       </div>
       {available.length > 0 && (
         <div className="flex items-center gap-2">
-          <select value={pick} onChange={e => setPick(e.target.value)} aria-label={`Program for ${teacher.name}`}
+          <select value={pick} onChange={e => setPick(e.target.value)} aria-label={`Програма для ${teacher.name}`}
             className="max-w-56 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-700">
-            <option value="">Give a program…</option>
+            <option value="">Дати програму…</option>
             {available.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
           <button type="button" onClick={add} disabled={!pick || pending}
-            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">Give</button>
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">Дати</button>
         </div>
       )}
       {error && <p className="w-full text-sm text-red-600">{error}</p>}

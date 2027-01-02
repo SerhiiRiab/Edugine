@@ -12,14 +12,13 @@ export default async function SchoolPackagesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-800">Packages</h1>
+        <h1 className="text-xl font-semibold text-slate-800">Пакети</h1>
         <p className="text-sm text-slate-500 mt-1 max-w-2xl">
-          What the trial lesson result offers. The tutor picks one when sending the result; the student sees the name, lessons, price and
-          description as written here (in Ukrainian), with «Записатися» and «Хочу дзвінок». Payment stays outside EnGlobal.
+          Що пропонує результат пробного уроку. Викладач обирає пакет, надсилаючи результат; студент бачить назву, кількість уроків, ціну й опис так, як вони написані тут, із кнопками «Записатися» і «Хочу дзвінок». Оплата — поза платформою.
         </p>
       </div>
       {packages === null ? (
-        <p className="text-sm text-slate-500">Available once migration 135 has been run.</p>
+        <p className="text-sm text-slate-500">Стане доступним після міграції 135.</p>
       ) : (
         <PackagesManager packages={packages} />
       )}

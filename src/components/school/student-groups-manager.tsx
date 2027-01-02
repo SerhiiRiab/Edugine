@@ -50,7 +50,7 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
         <input
           value={name}
           onChange={e => setName(e.target.value)}
-          placeholder="New group, e.g. B1 Tuesday evening"
+          placeholder="Нова група, напр. B1 вівторок вечір"
           maxLength={80}
           className="flex-1 min-w-56 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-brand-400"
         />
@@ -61,42 +61,42 @@ export function StudentGroupsManager({ groups, tutors, companies = [], initialQu
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50"
         >
           {pending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-          Create
+          Створити
         </button>
       </form>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {groups.length === 0 ? (
-        <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 p-6">No groups yet.</p>
+        <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 p-6">Груп ще немає.</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative flex-1 min-w-56">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a group or a student in it" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-brand-400" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Знайти групу або студента в ній" className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-brand-400" />
             </label>
-            <select value={tutorFilter} onChange={e => setTutorFilter(e.target.value)} aria-label="Teacher" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-              <option value="all">All teachers</option>
-              <option value="none">No teacher</option>
+            <select value={tutorFilter} onChange={e => setTutorFilter(e.target.value)} aria-label="Викладач" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+              <option value="all">Усі викладачі</option>
+              <option value="none">Без викладача</option>
               {tutors.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
             {companies.length > 0 && (
-              <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} aria-label="Company" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-                <option value="all">All companies</option>
-                <option value="none">No company</option>
+              <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} aria-label="Компанія" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="all">Усі компанії</option>
+                <option value="none">Без компанії</option>
                 {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             )}
-            <span className="text-sm text-slate-500">{shown.length} of {groups.length}</span>
+            <span className="text-sm text-slate-500">{shown.length} з {groups.length}</span>
           </div>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 shadow-sm">
-            {shown.length === 0 && <p className="px-5 py-4 text-sm text-slate-500">Nothing matches.</p>}
+            {shown.length === 0 && <p className="px-5 py-4 text-sm text-slate-500">Нічого не знайдено.</p>}
             {shown.map(g => (
                 <Link key={g.id} href={`/school/groups/${g.id}`} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50">
                   <Users className="w-4 h-4 shrink-0 text-brand-500" />
                   <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{g.name}</span>
-                  {g.companyId && <span className="hidden items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 md:inline-flex"><Building2 className="w-3 h-3" />{companies.find(c => c.id === g.companyId)?.name ?? 'Company'}</span>}
-                  <span className="hidden text-sm text-slate-500 sm:block">{tutors.find(t => t.id === g.tutorId)?.name ?? 'No teacher'}</span>
+                  {g.companyId && <span className="hidden items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 md:inline-flex"><Building2 className="w-3 h-3" />{companies.find(c => c.id === g.companyId)?.name ?? 'Компанія'}</span>}
+                  <span className="hidden text-sm text-slate-500 sm:block">{tutors.find(t => t.id === g.tutorId)?.name ?? 'Без викладача'}</span>
                   <span className="w-24 text-right text-xs text-slate-400">{g.members.length} {g.members.length === 1 ? 'student' : 'students'}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" />
                 </Link>
@@ -135,7 +135,7 @@ export function GroupCard({ group, tutors, companies, onClose, bare = false }: {
     startTransition(async () => {
       const res = await fn()
       setBusy(null)
-      if (!res.ok) { setError(res.error ?? 'Something went wrong.'); return }
+      if (!res.ok) { setError(res.error ?? 'Щось пішло не так.'); return }
       after?.()
       router.refresh()
     })
@@ -157,8 +157,8 @@ export function GroupCard({ group, tutors, companies, onClose, bare = false }: {
               autoFocus
               className="flex-1 px-2 py-1 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-brand-400"
             />
-            <button type="submit" className="text-sm font-semibold text-brand-600 hover:underline">Save</button>
-            <button type="button" onClick={() => { setEditing(false); setName(group.name) }} className="text-sm text-slate-400">Cancel</button>
+            <button type="submit" className="text-sm font-semibold text-brand-600 hover:underline">Зберегти</button>
+            <button type="button" onClick={() => { setEditing(false); setName(group.name) }} className="text-sm text-slate-400">Скасувати</button>
           </form>
         ) : (
           <>
@@ -173,25 +173,25 @@ export function GroupCard({ group, tutors, companies, onClose, bare = false }: {
               value={group.tutorId ?? ''}
               onChange={v => run('tutor', () => setGroupTutor(group.id, v || null))}
             />
-            <button onClick={() => setEditing(true)} className="p-1.5 text-slate-400 hover:text-brand-600" title="Rename">
+            <button onClick={() => setEditing(true)} className="p-1.5 text-slate-400 hover:text-brand-600" title="Перейменувати">
               <Pencil className="w-4 h-4" />
             </button>
             <button
-              onClick={() => { if (window.confirm(`Delete the group "${group.name}"? The students stay; only the group goes, and its tutor no longer sees them as a group.`)) run('delete', () => deleteStudentGroup(group.id), () => { if (bare) router.push('/school/groups') }) }}
+              onClick={() => { if (window.confirm(`Видалити групу «${group.name}»? Студенти лишаються; зникає лише група, і викладач більше не бачить їх як групу.`)) run('delete', () => deleteStudentGroup(group.id), () => { if (bare) router.push('/school/groups') }) }}
               className="p-1.5 text-slate-400 hover:text-red-600"
-              title="Delete group"
+              title="Видалити групу"
             >
               {busy === 'delete' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             </button>
-            {onClose && <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700" title="Close"><ChevronDown className="w-4 h-4 rotate-180" /></button>}
+            {onClose && <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700" title="Закрити"><ChevronDown className="w-4 h-4 rotate-180" /></button>}
           </>
         )}
       </div>
       {companies.length > 0 && group.companyId !== undefined && (
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <Building2 className="w-4 h-4 text-slate-400" />
-          <select value={group.companyId ?? ''} onChange={e => run('company', () => setGroupCompany(group.id, e.target.value || null))} aria-label="Company" className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700">
-            <option value="">No company (open group)</option>
+          <select value={group.companyId ?? ''} onChange={e => run('company', () => setGroupCompany(group.id, e.target.value || null))} aria-label="Компанія" className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700">
+            <option value="">Без компанії (відкрита група)</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
@@ -206,7 +206,7 @@ export function GroupCard({ group, tutors, companies, onClose, bare = false }: {
               <button
                 onClick={() => run(m.id, () => setGroupMember(group.id, m.id, false))}
                 className="p-0.5 rounded-full text-slate-400 hover:text-red-600 hover:bg-white"
-                title="Remove from the group"
+                title="Прибрати з групи"
               >
                 {busy === m.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
               </button>
@@ -220,7 +220,7 @@ export function GroupCard({ group, tutors, companies, onClose, bare = false }: {
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder="Add a student: type a name or email"
+          placeholder="Додати студента: ім’я або email"
           className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-400"
         />
       </div>
@@ -233,20 +233,20 @@ export function GroupCard({ group, tutors, companies, onClose, bare = false }: {
                 {s.email && <p className="text-xs text-slate-400 truncate">{s.email}</p>}
               </div>
               {memberIds.has(s.id) ? (
-                <span className="text-xs text-emerald-600 font-semibold">In the group</span>
+                <span className="text-xs text-emerald-600 font-semibold">У групі</span>
               ) : (
                 <button
                   onClick={() => run(s.id, () => setGroupMember(group.id, s.id, true))}
                   className="text-xs font-semibold px-3 py-1 rounded-lg bg-brand-600 text-white hover:bg-brand-700"
                 >
-                  {busy === s.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Add'}
+                  {busy === s.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Додати'}
                 </button>
               )}
             </li>
           ))}
         </ul>
       )}
-      {query.trim().length >= 2 && results.length === 0 && <p className="text-xs text-slate-400 px-1">No students found.</p>}
+      {query.trim().length >= 2 && results.length === 0 && <p className="text-xs text-slate-400 px-1">Студентів не знайдено.</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   )
@@ -258,9 +258,9 @@ function TutorSelect({ tutors, value, onChange }: { tutors: Tutor[]; value: stri
       value={value}
       onChange={e => onChange(e.target.value)}
       className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-brand-400 max-w-56"
-      aria-label="Tutor"
+      aria-label="Викладач"
     >
-      <option value="">No tutor yet</option>
+      <option value="">Викладача ще немає</option>
       {tutors.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
     </select>
   )

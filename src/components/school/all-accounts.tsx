@@ -51,19 +51,19 @@ export async function AllAccounts() {
 
   return (
     <div className="space-y-8">
-      <p className="text-sm text-slate-500">Every account: students, teachers, coordinators. Roles and the «Englobal» mark are changed here.</p>
+      <p className="text-sm text-slate-500">Усі акаунти: студенти, викладачі, координатори. Ролі й позначка «Englobal» змінюються тут.</p>
       <section className="space-y-3">
         {error ? (
-          <p className="text-sm text-red-600">Could not load users: {error.message}</p>
+          <p className="text-sm text-red-600">Не вдалося завантажити користувачів: {error.message}</p>
         ) : (
           <UsersTable rows={rows} canMarkSchoolTutors={canManageSchoolTutors(me.role)} />
         )}
       </section>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">Public tests</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Публічні тести</h2>
         {!tests || tests.length === 0 ? (
           <p className="text-sm text-slate-500">
-            No public tests yet. Mark a lesson as a self-serve test in Supabase:{' '}
+            Публічних тестів ще немає. Позначте урок тестом у Supabase:{' '}
             <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">UPDATE lessons SET self_serve = true, slug = &apos;karta-diagnostyka&apos; WHERE id = &apos;…&apos;;</code>
           </p>
         ) : (
@@ -76,7 +76,7 @@ export async function AllAccounts() {
                 <div key={t.id} className="px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                   <span className="font-medium text-slate-800">{t.title}</span>
                   <a href={url} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline break-all">{url}</a>
-                  <span className="text-slate-500 ml-auto">{mine.length} started · {done} finished</span>
+                  <span className="text-slate-500 ml-auto">{mine.length} почали · {done} завершили</span>
                 </div>
               )
             })}

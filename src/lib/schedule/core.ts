@@ -2,6 +2,14 @@
 
 export const TZ = 'Europe/Kyiv'
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
+
+/** «Group «B1»» / «Student» (the loader's English target) in Ukrainian. */
+export const ukTarget = (t: string) => t.replace(/^Group «/, 'Група «').replace(/^Student$/, 'Студент')
+
+/** «1 год 30 хв». */
+export function lengthLabelUk(startTime: string, endTime: string): string {
+  return lengthLabel(startTime, endTime).replace(/(\d+) h\b/, '$1 год').replace(/(\d+) min\b/, '$1 хв')
+}
 export const WEEKDAYS_UK = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'] as const
 export const WEEKDAYS_UK_LONG = ['понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота', 'неділя'] as const
 
@@ -107,12 +115,12 @@ export interface SlotInput { weekdays: number[]; startTime: string; endTime: str
 /** null = fine; else what is wrong (English, staff UI). */
 export function slotProblem(i: SlotInput): string | null {
   if (i.once !== undefined && i.once !== null && i.once !== '') {
-    if (!DATE_RE.test(i.once)) return 'Pick the date of the lesson.'
-  } else if (!Array.isArray(i.weekdays) || i.weekdays.length === 0) return 'Pick at least one day.'
-  if (!i.once && i.weekdays.some(w => !Number.isInteger(w) || w < 1 || w > 7)) return 'Unknown day.'
-  if (!TIME_RE.test(i.startTime) || !TIME_RE.test(i.endTime)) return 'Times must be like 15:00.'
-  if (hhmm(i.endTime) <= hhmm(i.startTime)) return 'The end must be after the start.'
-  if (i.startsOn && !DATE_RE.test(i.startsOn)) return 'The start date must be a date.'
+    if (!DATE_RE.test(i.once)) return 'Оберіть дату уроку.'
+  } else if (!Array.isArray(i.weekdays) || i.weekdays.length === 0) return 'Оберіть хоча б один день.'
+  if (!i.once && i.weekdays.some(w => !Number.isInteger(w) || w < 1 || w > 7)) return 'Невідомий день.'
+  if (!TIME_RE.test(i.startTime) || !TIME_RE.test(i.endTime)) return 'Час у форматі 15:00.'
+  if (hhmm(i.endTime) <= hhmm(i.startTime)) return 'Кінець має бути після початку.'
+  if (i.startsOn && !DATE_RE.test(i.startsOn)) return 'Дата початку має бути датою.'
   return null
 }
 

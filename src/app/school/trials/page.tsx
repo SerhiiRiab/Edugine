@@ -28,16 +28,16 @@ export default async function SchoolTrialsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Trial lessons</h1>
-        <p className="text-sm text-slate-500 mt-1">Requests from the map test and the results sent after the trial. A request with a time and a teacher appears in the Schedule.</p>
+        <h1 className="text-3xl font-bold text-slate-900">Пробні уроки</h1>
+        <p className="text-sm text-slate-500 mt-1">Заявки з тесту карти й результати, надіслані після пробного. Заявка з часом і викладачем з’являється в розкладі.</p>
       </div>
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-800">
-          Trial lesson requests
-          {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-600 text-white">{newTrials} new</span>}
+          Заявки на пробний урок
+          {newTrials > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-600 text-white">{newTrials} нових</span>}
         </h2>
         {trials === null ? (
-          <p className="text-sm text-slate-500">Not available yet: apply migrations 091_trial_requests.sql and 093_trial_tutor.sql in Supabase.</p>
+          <p className="text-sm text-slate-500">Поки недоступно: запустіть міграції 091_trial_requests.sql і 093_trial_tutor.sql у Supabase.</p>
         ) : (
           <TrialRequestsTable rows={trials} clusterNames={clusterNames} staff={staff} />
         )}
@@ -46,10 +46,10 @@ export default async function SchoolTrialsPage() {
       {results !== null && (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-slate-800">
-            Trial lesson results
-            {waiting > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-600 text-white">{waiting} waiting</span>}
+            Результати пробних уроків
+            {waiting > 0 && <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-600 text-white">{waiting} чекають</span>}
           </h2>
-          <p className="text-sm text-slate-500">Who opened their result and what they pressed: «Wants a call» — call them; «Wants to enroll» — arrange the schedule. Then mark it handled.</p>
+          <p className="text-sm text-slate-500">Хто відкрив результат і що натиснув: «Хоче дзвінок» — зателефонуйте; «Хоче записатися» — складіть розклад. Потім позначте опрацьованим.</p>
           <TrialResultsTable rows={results} />
         </section>
       )}

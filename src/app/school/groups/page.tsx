@@ -36,7 +36,7 @@ export default async function SchoolGroupsPage({ searchParams }: { searchParams:
       const tutorId = (prof.get(id)?.tutor_id as string | null) ?? (own[0]?.tutor_id as string | null) ?? null
       return {
         id,
-        name: people.get(id)?.name ?? 'Student',
+        name: people.get(id)?.name ?? 'Студент',
         tutor: tutorId ? (people.get(tutorId)?.name ?? tutors.find(t => t.id === tutorId)?.name ?? null) : null,
         company: companies.find(c => c.id === prof.get(id)?.company_id)?.name ?? null,
         lessons: own.filter(s => !isOneOff({ startsOn: s.starts_on as string | null, endsOn: s.ends_on as string | null })).length,
@@ -46,11 +46,11 @@ export default async function SchoolGroupsPage({ searchParams }: { searchParams:
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Groups &amp; individuals</h1>
-        <p className="text-sm text-slate-500 mt-1">Everyone who learns. Open a group or a student to manage it: members, company, teacher, course, schedule, rate and price.</p>
+        <h1 className="text-3xl font-bold text-slate-900">Групи й індивідуали</h1>
+        <p className="text-sm text-slate-500 mt-1">Усі, хто навчається. Відкрийте групу чи індивідуала, щоб керувати: учасники, компанія, викладач, курс, розклад, ставка й ціна.</p>
       </div>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">Groups <span className="text-sm font-normal text-slate-400">{groups.length}</span></h2>
+        <h2 className="text-lg font-semibold text-slate-800">Групи <span className="text-sm font-normal text-slate-400">{groups.length}</span></h2>
         <StudentGroupsManager groups={groups} tutors={tutors} companies={companies} initialQuery={q ?? ''} />
       </section>
       <IndividualsList rows={individuals} />

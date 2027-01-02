@@ -42,6 +42,14 @@ export const STATUS_LABELS_EN: Record<TrialStatus, string> = {
   cancelled: 'Cancelled',
 }
 
+export const STATUS_LABELS_UK: Record<TrialStatus, string> = {
+  new: 'Нова',
+  contacted: 'Зв’язалися',
+  scheduled: 'Призначено',
+  done: 'Проведено',
+  cancelled: 'Скасовано',
+}
+
 /** What the student sees about their own request (no staff note). */
 export interface OwnTrialRequest {
   status: TrialStatus

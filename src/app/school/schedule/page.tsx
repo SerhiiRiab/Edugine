@@ -20,10 +20,10 @@ export const dynamic = 'force-dynamic'
 // Timetable (146): coordinators and admins set weekly slots and one-off
 // lessons for a group or a student, with the teacher.
 const VIEWS = [
-  { id: 'days', label: 'Next two weeks' },
-  { id: 'week', label: 'Every week' },
-  { id: 'groups', label: 'Groups and students' },
-  { id: 'add', label: '+ Add to schedule' },
+  { id: 'days', label: 'Найближчі два тижні' },
+  { id: 'week', label: 'Щотижня' },
+  { id: 'groups', label: 'Групи й індивідуали' },
+  { id: 'add', label: '+ Додати в розклад' },
 ] as const
 type View = typeof VIEWS[number]['id']
 
@@ -74,11 +74,11 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
       programId: p?.id ?? null,
       paused: pauseActive(s.pause, kyivDate(new Date())) && !s.pause?.from.startsWith('0000'),
       pausedUntil: s.pause?.until ?? null,
-      progress: p ? (p.step.nextId ? `Next: lesson ${p.step.position} of ${p.step.total} — ${p.nextTitle ?? 'Lesson'} · ${p.step.done} done${p.step.skipped ? ` · ${p.step.skipped} skipped` : ''}` : `All ${p.step.total} lessons done`) : null,
+      progress: p ? (p.step.nextId ? `Далі: урок ${p.step.position} з ${p.step.total} — ${p.nextTitle ?? 'Урок'} · ${p.step.done} проведено${p.step.skipped ? ` · ${p.step.skipped} пропущено` : ''}` : `Усі ${p.step.total} уроків проведено`) : null,
     })
   }
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
-  const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+  const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
   const dates: PlanDateRow[] = occ.map(o => {
     const s = byId.get(o.slotId)!
     return { slotId: o.slotId, date: o.date, at: o.start, end: o.end, moved: !!o.cancelled, when: when(o.start), name: s.target.replace(/^Group «(.*)»$/, '$1'), group: !!s.groupId, tutor: s.tutorName, plannedId: planned.get(occKey(o.slotId, o.date))?.id ?? null, programNext: plans.get(targetKey(s))?.program?.nextTitle ?? null }
@@ -93,9 +93,9 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Schedule</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Розклад</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Weekly lessons or one-off lessons for a group or a student, Kyiv time. The teacher starts them from their Schedule; the group or student is invited at once.
+          Щотижневі або разові уроки для групи чи студента, за київським часом. Викладач запускає їх зі свого розкладу; група чи студент отримують запрошення одразу.
         </p>
       </div>
       <NotHeld staff collapse rows={notHeld.map(o => {
@@ -103,7 +103,7 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
         return { slotId: o.slotId, date: o.date, when: when(o.start), name: sl.target.replace(/^Group «(.*)»$/, '$1'), group: !!sl.groupId, tutor: sl.tutorName }
       })} />
       {allSlots === null ? (
-        <p className="text-sm text-slate-500">Available once migration 146 has been run.</p>
+        <p className="text-sm text-slate-500">Стане доступним після міграції 146.</p>
       ) : (
         <>
           <div className="sticky top-14 z-20 -mx-1 space-y-3 rounded-2xl bg-slate-50/90 px-1 py-2 backdrop-blur md:top-0">
@@ -115,21 +115,21 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
             {view !== 'add' && (
               <form method="get" className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="view" value={view} />
-                <input type="search" name="q" defaultValue={sp.q ?? ''} placeholder="Group, student or teacher" className={`${field} w-64`} />
-                <select name="tutor" defaultValue={tutorF} aria-label="Teacher" className={field}>
-                  <option value="all">All teachers</option>
+                <input type="search" name="q" defaultValue={sp.q ?? ''} placeholder="Група, студент або викладач" className={`${field} w-64`} />
+                <select name="tutor" defaultValue={tutorF} aria-label="Викладач" className={field}>
+                  <option value="all">Усі викладачі</option>
                   {tutors.filter(t => t.school).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
                 {companies.length > 0 && (
-                  <select name="company" defaultValue={companyF} aria-label="Company" className={field}>
-                    <option value="all">All companies</option>
-                    <option value="none">Private clients</option>
+                  <select name="company" defaultValue={companyF} aria-label="Компанія" className={field}>
+                    <option value="all">Усі компанії</option>
+                    <option value="none">Приватні клієнти</option>
                     {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 )}
-                <button type="submit" className="rounded-xl bg-slate-800 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-900">Show</button>
-                {filtering && <a href={`/school/schedule?view=${view}`} className="text-sm text-slate-500 hover:text-slate-800">Reset</a>}
-                <span className="text-sm text-slate-400">{targets.length} group{targets.length === 1 ? '' : 's'} / student{targets.length === 1 ? '' : 's'}</span>
+                <button type="submit" className="rounded-xl bg-slate-800 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-900">Показати ще</button>
+                {filtering && <a href={`/school/schedule?view=${view}`} className="text-sm text-slate-500 hover:text-slate-800">Скинути</a>}
+                <span className="text-sm text-slate-400">{targets.length}</span>
               </form>
             )}
           </div>
@@ -138,7 +138,7 @@ export default async function SchoolSchedulePage({ searchParams }: { searchParam
               part={view}
               slots={slots ?? []}
               groups={groups.map(g => ({ id: g.id, name: g.name, tutorId: g.tutorId, members: g.members.length }))}
-              students={(students ?? []).filter(s => s.student_status !== 'left').map(s => ({ id: s.id as string, name: (s.full_name as string | null) || (s.email as string | null) || 'Student' }))}
+              students={(students ?? []).filter(s => s.student_status !== 'left').map(s => ({ id: s.id as string, name: (s.full_name as string | null) || (s.email as string | null) || 'Студент' }))}
               tutors={tutors.filter(t => t.school).map(t => ({ id: t.id, name: t.name }))}
             />
           )}

@@ -8,7 +8,7 @@ import { loadAllGroups } from '@/lib/student-groups/server'
 import { staffList } from '@/lib/tutor/access'
 import { loadCompany, loadCompanyLinks } from '@/lib/school/companies'
 import { companyPeople } from '@/lib/school/companies-core'
-import { readStudentStatus, STUDENT_STATUS_LABELS } from '@/lib/school/student-status'
+import { readStudentStatus, STUDENT_STATUS_LABELS_UK } from '@/lib/school/student-status'
 import { CompanyPeople, type CompanyStudentRow } from '@/components/school/company-people'
 import { CompanyHr, type CompanyHrRow } from '@/components/school/company-hr'
 
@@ -36,7 +36,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
   const groupNames = (sid: string) => mine.filter(g => g.members.some(m => m.id === sid)).map(g => g.name)
   const row = (sid: string): CompanyStudentRow => {
     const p = (profiles ?? []).find(x => x.id === sid)
-    return { id: sid, name: (p?.full_name as string | null) || (p?.email as string | null) || 'Student', email: (p?.email as string | null) ?? null, status: STUDENT_STATUS_LABELS[readStudentStatus(p?.student_status as string | null)], groups: groupNames(sid) }
+    return { id: sid, name: (p?.full_name as string | null) || (p?.email as string | null) || 'Студент', email: (p?.email as string | null) ?? null, status: STUDENT_STATUS_LABELS_UK[readStudentStatus(p?.student_status as string | null)], groups: groupNames(sid) }
   }
   const byName = (a: CompanyStudentRow, b: CompanyStudentRow) => a.name.localeCompare(b.name)
   // Stage 16: the company's HR accounts (before 164 there are none).
@@ -50,7 +50,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <Link href="/school/companies" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" />Companies</Link>
+        <Link href="/school/companies" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" />Компанії</Link>
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-lilac-500 text-white shadow-md"><Building2 className="w-6 h-6" /></span>
           <div className="min-w-0 flex-1">
@@ -63,7 +63,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
-          {[['Groups', people.groupIds.length], ['Individual', people.individual.length], ['Students in all', people.all.length]].map(([l, v]) => (
+          {[['Групи', people.groupIds.length], ['Індивідуально', people.individual.length], ['Усього студентів', people.all.length]].map(([l, v]) => (
             <div key={l} className="rounded-2xl bg-white p-3 ring-1 ring-slate-200/80"><p className="text-2xl font-bold tabular-nums text-slate-900">{v}</p><p className="text-xs text-slate-500">{l}</p></div>
           ))}
         </div>

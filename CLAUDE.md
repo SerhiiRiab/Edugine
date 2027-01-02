@@ -242,8 +242,16 @@ import text, a self-test, items for the bank — not only to the platform code.
   lesson, scored or not (discussion, roleplay, reading); never
   «активність» (a calque).
 - Language: **student-facing screens in Ukrainian** (`/start`, `/student`,
-  `/test`, self-test player chrome); staff-facing UI (tutor, school cabinet,
-  role names) in English.
+  `/test`, self-test player chrome); **the school cabinet `/school` and the
+  HR cabinet `/hr` in Ukrainian too** (owner, 2027-01-02: «кабінет
+  координатора зроби українською»; `pageLang` gives them `lang="uk"`):
+  Ukrainian labels next to the English ones where a module is shared
+  (`ROLE_LABELS_UK`, `STUDENT_STATUS_LABELS_UK`, trial `STATUS_LABELS_UK`,
+  `WEEKDAYS_UK`, `ukTarget`, `lengthLabelUk`; `MoveLesson lang="uk"`),
+  counts through `ukCount` (`lib/ui/plural-uk.ts`: 1 студент, 3 студенти,
+  5 студентів), dates `uk-UA`. The tutor cabinet, live lessons and the
+  teachers' letter stay English. «Individuals» = «Індивідуали» (people who
+  learn one to one, not «individual lessons»).
 
 ## Englobal tutors (113)
 - Anyone can sign up as a tutor, so an **admin** marks the school's own
@@ -1908,10 +1916,18 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   accounts» (`/school/students?tab=accounts`, `components/school/all-accounts.tsx`:
   the Users table with roles / Englobal and the public tests);
   `/school/users` redirects there; no Users menu item. The student page
-  opens with **«Learns»** (`components/school/student-learns.tsx`): the
-  next lesson, each group the student is in (company, teacher, course, days
-  → the group card) and «One to one» (their own slots, teacher, course →
-  the individual card; «Not set up» when none).
+  opens with **«Як навчається»** (`components/school/student-learns.tsx`;
+  owner, 2027-01-02: clear at a glance): the next lesson, each group
+  highlighted («Група» + name, teacher, course, days, company → the group
+  card) and «Індивідуальне навчання» only when set up (own slots, a teacher
+  or a company → the individual card), else a small «+ Індивідуальне
+  навчання». **The teacher, company and call link belong to the group or
+  the individual card, not to the student** (owner): the student page keeps
+  «Статус» and shows the companies read-only (own + groups', «приватний
+  клієнт» when none, each → the company card) at the top of «Як
+  навчається»; the individual card has «Викладач індивідуальних уроків»
+  (`StudentAssignment show="tutor"`, = `profiles.tutor_id`), the company
+  (who pays), the call link and the tutor history.
 - `/school/students` («Students» in the school header): every student with a
   map summary (state counts bar, provisional), test date / in progress, latest
   trial request status and tutor; search by name/email, "with a map only".

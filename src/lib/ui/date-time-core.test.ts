@@ -36,6 +36,6 @@ describe('Kyiv conversion', () => {
     expect(kyivParts('2027-07-10T12:00:00.000Z')).toEqual({ date: '2027-07-10', time: '15:00' })
     expect(kyivIso('', '15:00')).toBe('')
     expect(kyivParts(null)).toEqual({ date: '', time: '' })
-    expect(dateLabel('2027-01-04')).toBe('Mon, 4 Jan 2027')
+    expect(dateLabel('2027-01-04')).toBe(new Date('2027-01-04T12:00:00Z').toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }))
   })
 })

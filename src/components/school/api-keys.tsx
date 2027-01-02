@@ -13,7 +13,7 @@ export interface ApiKeyRow {
   last_used_at: string | null
 }
 
-const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** Personal API keys for POST /api/import/lesson (docs/lesson-import.md). */
 export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
@@ -27,45 +27,44 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
     setError('')
     start(async () => {
       const res = await createApiKey(name)
-      if (res.error || !res.key) { setError(res.error ?? 'Could not create the key.'); return }
+      if (res.error || !res.key) { setError(res.error ?? 'Не вдалося створити ключ.'); return }
       setFresh(res.key)
       setName('')
     })
   }
 
   function revoke(id: string, label: string) {
-    if (!confirm(`Revoke "${label}"? Anything using it stops working at once.`)) return
+    if (!confirm(`Відкликати «${label}»? Усе, що ним користується, одразу перестане працювати.`)) return
     start(async () => {
       const res = await revokeApiKey(id)
       if (res.error) toast.error(res.error)
-      else toast.success('Key revoked')
+      else toast.success('Ключ відкликано')
     })
   }
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">API keys</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Ключі API</h2>
         <p className="text-sm text-slate-500 mt-2">
-          A key lets a script or an assistant import whole lessons into your account
-          (<code className="text-xs">POST /api/import/lesson</code>). Lessons arrive as private drafts. Treat a key like a password.
+          Ключ дозволяє скрипту чи асистенту імпортувати цілі уроки у ваш акаунт (<code className="text-xs">POST /api/import/lesson</code>). Уроки приходять приватними чернетками. Бережіть ключ як пароль.
         </p>
       </div>
 
       {fresh && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2">
-          <p className="text-sm font-semibold text-slate-800">Copy your key now — it won&apos;t be shown again.</p>
+          <p className="text-sm font-semibold text-slate-800">Скопіюйте ключ зараз — більше його не покажемо.</p>
           <div className="flex gap-2">
             <code className="flex-1 min-w-0 break-all text-xs bg-white border border-emerald-200 rounded-lg px-3 py-2">{fresh}</code>
             <button
               type="button"
-              onClick={() => navigator.clipboard.writeText(fresh).then(() => toast.success('Copied'))}
+              onClick={() => navigator.clipboard.writeText(fresh).then(() => toast.success('Скопійовано'))}
               className="shrink-0 inline-flex items-center gap-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
             >
-              <Copy className="w-4 h-4" />Copy
+              <Copy className="w-4 h-4" />Копіювати
             </button>
           </div>
-          <button type="button" onClick={() => setFresh(null)} className="text-xs text-slate-500 hover:underline">Done</button>
+          <button type="button" onClick={() => setFresh(null)} className="text-xs text-slate-500 hover:underline">Готово</button>
         </div>
       )}
 
@@ -74,7 +73,7 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          placeholder='Key name, e.g. "Claude"'
+          placeholder='Назва ключа, напр. «Claude»'
           className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         <button
@@ -82,7 +81,7 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
           disabled={pending || !name.trim()}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white text-sm font-semibold"
         >
-          <KeyRound className="w-4 h-4" />Create key
+          <KeyRound className="w-4 h-4" />Створити ключ
         </button>
       </form>
       {error && <p className="text-sm text-red-500">{error}</p>}
@@ -94,7 +93,7 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-slate-800 truncate">{k.name}</p>
                 <p className="text-xs text-slate-400">
-                  <code>{k.prefix}…</code> · created {fmt(k.created_at)} · {k.last_used_at ? `last used ${fmt(k.last_used_at)}` : 'never used'}
+                  <code>{k.prefix}…</code> · створено {fmt(k.created_at)} · {k.last_used_at ? `використано ${fmt(k.last_used_at)}` : 'ще не використовувався'}
                 </p>
               </div>
               <button
@@ -103,7 +102,7 @@ export function ApiKeysSection({ keys }: { keys: ApiKeyRow[] }) {
                 onClick={() => revoke(k.id, k.name)}
                 className="text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-40"
               >
-                Revoke
+                Відкликати
               </button>
             </li>
           ))}

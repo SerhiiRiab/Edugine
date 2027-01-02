@@ -15,7 +15,7 @@ const STAGE_STYLE: Record<ResultStage, string> = {
   handled: 'bg-slate-50 text-slate-400',
 }
 
-const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')
+const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')
 
 function HandledButton({ id, handled }: { id: string; handled: boolean }) {
   const router = useRouter()
@@ -27,7 +27,7 @@ function HandledButton({ id, handled }: { id: string; handled: boolean }) {
       onClick={() => start(async () => { await setResultHandled(id, !handled); router.refresh() })}
       className="text-xs font-medium text-brand-700 hover:underline disabled:opacity-40"
     >
-      {handled ? 'Undo' : 'Mark handled'}
+      {handled ? 'Скасувати' : 'Позначити опрацьованим'}
     </button>
   )
 }
@@ -36,18 +36,18 @@ export function TrialResultsTable({ rows }: { rows: SchoolResultRow[] }) {
   const [showHandled, setShowHandled] = useState(false)
   const shown = showHandled ? rows : rows.filter(r => r.stage !== 'handled')
   const handledCount = rows.length - rows.filter(r => r.stage !== 'handled').length
-  if (rows.length === 0) return <p className="text-sm text-slate-500">No results sent yet. A tutor sends one from the student’s page after the trial lesson.</p>
+  if (rows.length === 0) return <p className="text-sm text-slate-500">Результатів ще не надсилали. Викладач надсилає результат зі сторінки студента після пробного уроку.</p>
   return (
     <div className="space-y-2">
       <div className="overflow-x-auto bg-white rounded-2xl border border-slate-200">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
             <tr>
-              <th className="px-4 py-3 font-medium">Student</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Sent</th>
-              <th className="px-4 py-3 font-medium">Opened</th>
-              <th className="px-4 py-3 font-medium">Contact</th>
+              <th className="px-4 py-3 font-medium">Студент</th>
+              <th className="px-4 py-3 font-medium">Статус</th>
+              <th className="px-4 py-3 font-medium">Надіслано</th>
+              <th className="px-4 py-3 font-medium">Відкрив(-ла)</th>
+              <th className="px-4 py-3 font-medium">Контакт</th>
               <th className="px-4 py-3 font-medium"></th>
             </tr>
           </thead>
@@ -64,10 +64,10 @@ export function TrialResultsTable({ rows }: { rows: SchoolResultRow[] }) {
                 </td>
                 <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
                   {fmt(r.sentAt)}
-                  {r.by && <div className="text-xs text-slate-400">by {r.by}{r.level ? ` · ${r.level}` : ''}</div>}
+                  {r.by && <div className="text-xs text-slate-400">від {r.by}{r.level ? ` · ${r.level}` : ''}</div>}
                 </td>
                 <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
-                  {r.firstViewedAt ? <>{fmt(r.firstViewedAt)}{r.views > 1 && <div className="text-xs text-slate-400">{r.views} times</div>}</> : '—'}
+                  {r.firstViewedAt ? <>{fmt(r.firstViewedAt)}{r.views > 1 && <div className="text-xs text-slate-400">{r.views} разів</div>}</> : '—'}
                 </td>
                 <td className="px-4 py-3 text-slate-600 select-all">{r.contact ?? '—'}</td>
                 <td className="px-4 py-3">
@@ -80,7 +80,7 @@ export function TrialResultsTable({ rows }: { rows: SchoolResultRow[] }) {
       </div>
       {handledCount > 0 && (
         <button type="button" onClick={() => setShowHandled(v => !v)} className="text-xs text-slate-500 hover:underline">
-          {showHandled ? 'Hide handled' : `Show handled (${handledCount})`}
+          {showHandled ? 'Сховати опрацьовані' : `Показати опрацьовані (${handledCount})`}
         </button>
       )}
     </div>

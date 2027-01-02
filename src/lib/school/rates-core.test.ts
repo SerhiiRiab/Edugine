@@ -36,13 +36,13 @@ describe('rateProblem', () => {
     expect(rateProblem({ ...ok, from: '2027-02-01', clientPrice: '' }, '2027-01-02')).toBeNull()
   })
   it('never changes the past', () => {
-    expect(rateProblem({ ...ok, from: '2027-01-01' }, '2027-01-02')).toMatch(/past lessons keep/)
+    expect(rateProblem({ ...ok, from: '2027-01-01' }, '2027-01-02')).toMatch(/минулі уроки зберігають/)
   })
   it('needs a sum and a currency', () => {
-    expect(rateProblem({ ...ok, teacherRate: '', clientPrice: '' }, '2027-01-02')).toMatch(/or both/)
-    expect(rateProblem({ ...ok, teacherRate: 'x' }, '2027-01-02')).toMatch(/rate/)
-    expect(rateProblem({ ...ok, currency: 'GBP' }, '2027-01-02')).toMatch(/currency/)
-    expect(rateProblem({ ...ok, from: '2027-13-40' }, '2027-01-02')).toMatch(/date/)
+    expect(rateProblem({ ...ok, teacherRate: '', clientPrice: '' }, '2027-01-02')).toMatch(/або обидві/)
+    expect(rateProblem({ ...ok, teacherRate: 'x' }, '2027-01-02')).toMatch(/Ставка/)
+    expect(rateProblem({ ...ok, currency: 'GBP' }, '2027-01-02')).toMatch(/валюту/)
+    expect(rateProblem({ ...ok, from: '2027-13-40' }, '2027-01-02')).toMatch(/дату/)
   })
 })
 

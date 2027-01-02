@@ -14,11 +14,11 @@ export default async function SchoolCompaniesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Companies</h1>
-        <p className="text-sm text-slate-500 mt-1">Corporate clients. Set a student&apos;s company on their page; filter the Students list by company.</p>
+        <h1 className="text-3xl font-bold text-slate-900">Компанії</h1>
+        <p className="text-sm text-slate-500 mt-1">Корпоративні клієнти. Компанію студента задають на його сторінці; список студентів фільтрується за компанією.</p>
       </div>
       {companies === null ? (
-        <p className="rounded-2xl bg-white p-6 text-sm text-slate-500 ring-1 ring-slate-200">Available once migration 149 has been run.</p>
+        <p className="rounded-2xl bg-white p-6 text-sm text-slate-500 ring-1 ring-slate-200">Стане доступним після міграції 149.</p>
       ) : (
         <CompaniesManager companies={companies} />
       )}

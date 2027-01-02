@@ -129,6 +129,15 @@ export const ROLE_LABELS: Record<Role, string> = {
   hr: 'Company HR',
 }
 
+/** The school cabinet is Ukrainian (owner, 2027-01-02). */
+export const ROLE_LABELS_UK: Record<Role, string> = {
+  student: 'Студент',
+  tutor: 'Викладач',
+  coordinator: 'Координатор',
+  admin: 'Адмін',
+  hr: 'HR компанії',
+}
+
 // Why the student learns English — optional, any number (085). Keep in
 // sync with profiles_goals_check.
 export const GOALS = ['job', 'relocation', 'exam', 'travel', 'study', 'people', 'content', 'self', 'other'] as const

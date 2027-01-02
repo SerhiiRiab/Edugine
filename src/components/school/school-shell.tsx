@@ -39,46 +39,46 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   // Schedule stays under «More» until the cards are checked (15б); Users
   // became Students → «All accounts» (15ґ).
   const main: Item[] = [
-    { href: '/school', label: 'Today', icon: Home, badge: newTrials },
-    { href: '/school/companies', label: 'Companies', icon: Building2 },
-    { href: '/school/groups', label: 'Groups & individuals', icon: UsersRound },
-    { href: '/school/students', label: 'Students', icon: GraduationCap },
-    { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
-    ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
-    { href: '/school/report', label: 'Reports', icon: BarChart3 },
+    { href: '/school', label: 'Сьогодні', icon: Home, badge: newTrials },
+    { href: '/school/companies', label: 'Компанії', icon: Building2 },
+    { href: '/school/groups', label: 'Групи й індивідуали', icon: UsersRound },
+    { href: '/school/students', label: 'Студенти', icon: GraduationCap },
+    { href: '/school/teachers', label: 'Викладачі', icon: Briefcase },
+    ...(admin ? [{ href: '/school/packages', label: 'Пакети', icon: Package }] : []),
+    { href: '/school/report', label: 'Звіти', icon: BarChart3 },
   ]
   const more: Item[] = [
-    { href: '/school/programs', label: 'Courses', icon: BookOpen },
-    { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
-    ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
+    { href: '/school/programs', label: 'Курси', icon: BookOpen },
+    { href: '/school/schedule', label: 'Розклад', icon: CalendarDays },
+    ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Покриття карти', icon: MapIcon }] : []),
   ]
   const adminGroups: { title: string; items: Item[] }[] = [
     { title: '', items: main },
-    { title: 'More', items: more },
+    { title: 'Ще', items: more },
     // Their own teaching: the tutor cabinet's pages (they open with this menu).
-    { title: 'Teaching', items: [
-      { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/tutor/schedule', label: 'My schedule', icon: CalendarClock },
-      { href: '/tutor/history', label: 'Lesson history', icon: History },
+    { title: 'Викладання', items: [
+      { href: '/tutor/dashboard', label: 'Панель', icon: LayoutDashboard },
+      { href: '/tutor/schedule', label: 'Мій розклад', icon: CalendarClock },
+      { href: '/tutor/history', label: 'Історія уроків', icon: History },
     ] },
-    { title: 'Content', items: [
-      { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
-      { href: '/tutor/programs', label: 'My Programs', icon: BookUser },
-      { href: '/tutor/content-sets', label: 'Activities', icon: Library },
+    { title: 'Контент', items: [
+      { href: '/tutor/lessons', label: 'Мої уроки', icon: BookMarked },
+      { href: '/tutor/programs', label: 'Мої програми', icon: BookUser },
+      { href: '/tutor/content-sets', label: 'Вправи', icon: Library },
       ...(owner ? [
-        { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
+        { href: '/admin/lesson-generator', label: 'Генератор уроків', icon: Wand2 },
         { href: '/studio', label: 'Studio', icon: Palette },
       ] : []),
     ] },
-    ...(admin ? [{ title: 'Admin', items: [
-      { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
-      { href: '/school/api-keys', label: 'API keys', icon: KeyRound },
-      ...(owner ? [{ href: '/admin', label: 'Platform', icon: Globe }] : []),
+    ...(admin ? [{ title: 'Адмін', items: [
+      { href: '/school/admin', label: 'Пульт адміна', icon: ShieldCheck },
+      { href: '/school/api-keys', label: 'Ключі API', icon: KeyRound },
+      ...(owner ? [{ href: '/admin', label: 'Платформа', icon: Globe }] : []),
     ] }] : []),
   ]
   const coordinatorGroups: { title: string; items: Item[] }[] = [
     { title: '', items: main },
-    { title: 'More', items: [...more, { href: '/tutor/dashboard', label: 'My lessons', icon: Users }] },
+    { title: 'Ще', items: [...more, { href: '/tutor/dashboard', label: 'Мої уроки', icon: Users }] },
   ]
   const groups = admin ? adminGroups : coordinatorGroups
   // Admin's folding groups (owner, 2026-12-25: «моє меню пригає»): which
@@ -101,7 +101,7 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <Link href="/school" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-5 py-5 border-b border-white/10">
                 <span className="leading-tight">
           <EnGlobalWordmark tone="light" className="block h-5" />
-          <span className="block text-[11px] text-slate-300">School cabinet</span>
+          <span className="block text-[11px] text-slate-300">Кабінет школи</span>
         </span>
       </Link>
       <nav className={admin ? 'nav-scroll flex-1 space-y-3 overflow-y-auto px-3 py-4' : 'flex-1 space-y-5 overflow-y-auto px-3 py-4'}>
@@ -146,8 +146,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <div className="border-t border-white/10 px-5 py-4">
         <p className="truncate text-sm font-semibold">{name}</p>
         <p className="text-xs text-slate-300">{roleLabel}</p>
-        {admin && <Link href="/tutor/settings" onClick={() => setOpen(false)} className="mt-3 block text-sm text-brand-300 hover:text-white">Settings</Link>}
-        <SignOutButton className={`${admin ? 'mt-1' : 'mt-3'} text-sm text-brand-300 hover:text-white`} redirectTo="/login" label="Sign out" />
+        {admin && <Link href="/tutor/settings" onClick={() => setOpen(false)} className="mt-3 block text-sm text-brand-300 hover:text-white">Налаштування</Link>}
+        <SignOutButton className={`${admin ? 'mt-1' : 'mt-3'} text-sm text-brand-300 hover:text-white`} redirectTo="/login" label="Вийти" />
       </div>
     </div>
   )
@@ -157,15 +157,15 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-ink text-white md:block">{nav}</aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur md:hidden">
         <Link href="/school" className="inline-flex items-center gap-2 text-brand-700">
-          <EnGlobalWordmark className="h-5" /><span className="text-sm font-semibold text-slate-500">School</span>
+          <EnGlobalWordmark className="h-5" /><span className="text-sm font-semibold text-slate-500">Школа</span>
         </Link>
-        <button type="button" onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Menu className="w-5 h-5" /></button>
+        <button type="button" onClick={() => setOpen(true)} aria-label="Меню" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Menu className="w-5 h-5" /></button>
       </header>
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-72 bg-ink text-white shadow-2xl">
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-4 rounded-lg p-1.5 text-brand-300 hover:bg-white/10"><X className="w-5 h-5" /></button>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Закрити" className="absolute right-3 top-4 rounded-lg p-1.5 text-brand-300 hover:bg-white/10"><X className="w-5 h-5" /></button>
             {nav}
           </aside>
         </div>

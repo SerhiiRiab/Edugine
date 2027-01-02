@@ -23,8 +23,8 @@ export default async function CompanyReportPage({ params, searchParams }: { para
     <div className="space-y-6">
       <Link href={`/school/companies/${id}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="w-4 h-4" />{company.name}</Link>
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Report as the HR sees it</h1>
-        <p className="text-sm text-slate-500">The company&apos;s HR sees this page, in Ukrainian, in their own cabinet.</p>
+        <h1 className="text-3xl font-bold text-slate-900">Звіт, як його бачить HR</h1>
+        <p className="text-sm text-slate-500">HR компанії бачить цю сторінку у своєму кабінеті.</p>
       </div>
       <HrReport rows={rows} period={period} basePath={`/school/companies/${id}/report`} />
     </div>

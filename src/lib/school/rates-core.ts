@@ -38,14 +38,14 @@ export function parseAmount(v: string | number | null | undefined): number | nul
 
 /** Why this change can't be saved, or null. `today` = Kyiv date. */
 export function rateProblem(i: RateInput, today: string): string | null {
-  if (!DATE_RE.test(i.from) || Number.isNaN(new Date(`${i.from}T12:00:00Z`).getTime())) return 'Pick the date the change starts.'
-  if (i.from < today) return 'A change applies from today or later: past lessons keep their rate and price.'
-  if (!(CURRENCIES as readonly string[]).includes(i.currency)) return 'Pick the currency.'
+  if (!DATE_RE.test(i.from) || Number.isNaN(new Date(`${i.from}T12:00:00Z`).getTime())) return 'Оберіть дату, з якої діє зміна.'
+  if (i.from < today) return 'Зміна діє з сьогодні або пізніше: минулі уроки зберігають свою ставку й ціну.'
+  if (!(CURRENCIES as readonly string[]).includes(i.currency)) return 'Оберіть валюту.'
   const rate = parseAmount(i.teacherRate)
   const price = parseAmount(i.clientPrice)
-  if (Number.isNaN(rate)) return 'The teacher’s rate should be a sum, e.g. 350 or 350.50.'
-  if (Number.isNaN(price)) return 'The client’s price should be a sum, e.g. 600 or 600.50.'
-  if (rate === null && price === null) return 'Enter the teacher’s rate, the client’s price or both.'
+  if (Number.isNaN(rate)) return 'Ставка викладача — це сума, напр. 350 або 350.50.'
+  if (Number.isNaN(price)) return 'Ціна для клієнта — це сума, напр. 600 або 600.50.'
+  if (rate === null && price === null) return 'Вкажіть ставку викладача, ціну для клієнта або обидві.'
   return null
 }
 
