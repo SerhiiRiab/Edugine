@@ -7,6 +7,8 @@ import { skipProgramLesson, startScheduledLesson, startTrialLesson } from '@/lib
 import type { LessonInfo, TargetPlan } from '@/lib/schedule/plan'
 import { canStartNow, type Occurrence } from '@/lib/schedule/core'
 import type { LessonOption } from '@/lib/schedule/server'
+import { MoveRequestButton } from '@/components/schedule/move-request-button'
+import type { MoveStatus } from '@/lib/schedule/move-requests-core'
 import { MoveLesson } from '@/components/schedule/move-lesson'
 
 // One timetable lesson for the teacher (owner, 2026-12-25): the MAIN lesson
@@ -24,6 +26,8 @@ export interface ScheduleCardData extends Occurrence {
   planned?: { id: string; title: string } | null
   /** Cover / module / skills of the suggested lessons, by lesson id. */
   info?: Record<string, LessonInfo>
+  /** 15є: the teacher's own move request for this date. */
+  moveStatus?: MoveStatus | null
 }
 
 type Source = 'planned' | 'program' | 'wish' | 'map' | 'any'
@@ -86,7 +90,7 @@ export function ScheduleLessonCard({ card, options }: { card: ScheduleCardData; 
             {card.trialId && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Trial lesson</span>}
             {open && <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{live ? 'Now' : 'Soon'}</span>}
             {card.cancelled && <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Moved</span>}
-            {!card.trialId && <span className="ml-auto"><MoveLesson slotId={card.slotId} date={card.date} moved={!!card.cancelled} /></span>}
+            {!card.trialId && <span className="ml-auto inline-flex flex-wrap items-center justify-end gap-1">{!card.cancelled && <MoveRequestButton slotId={card.slotId} date={card.date} status={card.moveStatus} lang="en" />}<MoveLesson slotId={card.slotId} date={card.date} moved={!!card.cancelled} /></span>}
           </p>
           <p className="text-sm text-slate-500 mt-0.5 line-clamp-2">{card.members.length ? card.members.join(', ') : 'No students yet'}</p>
           {card.plan?.previous && (

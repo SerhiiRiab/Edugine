@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, CalendarDays, AlertTriangle, Sparkles, PhoneCall, User, UserPlus, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, CalendarClock, AlertTriangle, Sparkles, PhoneCall, User, UserPlus, Users } from 'lucide-react'
 import { requireRole } from '@/lib/auth/current-profile'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canManageSchoolTutors, canUseSchoolCabinet } from '@/lib/auth/roles'
@@ -7,8 +7,10 @@ import { loadStudentFunnel } from '@/lib/analytics/student-funnel'
 import { loadTrialRequests } from '@/lib/trial/server'
 import { loadSchoolResults } from '@/lib/trial/result-server'
 import { loadNotHeld, loadOccurrences, loadSlots } from '@/lib/schedule/server'
+import { loadOpenMoveRequests } from '@/lib/schedule/move-requests'
+import { MoveRequestsInbox, type MoveInboxRow } from '@/components/school/move-requests-inbox'
 import { loadTrialLessons } from '@/lib/schedule/trials'
-import { kyivDate } from '@/lib/schedule/core'
+import { kyivDate, kyivToUtc } from '@/lib/schedule/core'
 import { NotHeld } from '@/components/schedule/not-held'
 import { StudentFunnel } from './student-funnel'
 
@@ -22,7 +24,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: '
 // lessons first — new requests, who waits for a call, trials today — with a
 // button to the full trials page (no menu item of its own); then lessons
 // that didn't take place, today's lessons of the school, the funnel.
-// Requests to move a lesson join here in 15є.
+// Requests to move a lesson (15є) come right after the trial lessons.
 export default async function SchoolHomePage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const daysParam = Number((await searchParams).days ?? 30)
   const days = (PERIODS as readonly number[]).includes(daysParam) ? daysParam : 30
@@ -30,12 +32,13 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
   const now = new Date()
   const today = kyivDate(now)
 
-  const [slots, trials, results, funnel, trialLessons] = await Promise.all([
+  const [slots, trials, results, funnel, trialLessons, moveReqs] = await Promise.all([
     loadSlots({ all: true }),
     loadTrialRequests(),
     loadSchoolResults(),
     loadStudentFunnel(days || null),
     loadTrialLessons({}, now, 1),
+    loadOpenMoveRequests(),
   ])
   const [occ, notHeld] = await Promise.all([
     slots ? loadOccurrences(slots, now, 1) : Promise.resolve([]),
@@ -60,6 +63,17 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
   const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const name = (me.fullName ?? '').trim().split(/\s+/)[0] || 'there'
 
+  const moveRows: MoveInboxRow[] = moveReqs.flatMap(r => {
+    const s = byId.get(r.slotId)
+    if (!s) return []
+    const start = kyivToUtc(r.date, s.startTime.slice(0, 5))
+    return [{
+      id: r.id, who: r.name, byRole: r.byRole, lesson: s.target, teacher: s.tutorName,
+      when: `${start.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })}`,
+      reason: r.reason, wish: r.wish, asked: new Date(r.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }),
+      card: s.groupId ? `/school/groups/${s.groupId}` : s.studentId ? `/school/groups/student/${s.studentId}` : null,
+    }]
+  })
   const todayTrials = trialLessons.filter(t => kyivDate(new Date(t.start)) === today).sort((a, b) => a.start.localeCompare(b.start))
   const waitingRows = (results ?? []).filter(r => r.stage === 'call' || r.stage === 'enroll')
 
@@ -69,6 +83,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
     { href: '/school/trials', label: 'New trial requests', value: newTrials, icon: Sparkles, tone: newTrials ? 'bg-lilac-100 text-lilac-700' : 'bg-slate-100 text-slate-500' },
     { href: '/school/trials', label: 'Waiting for a call', value: waiting, icon: PhoneCall, tone: waiting ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500' },
     { href: '/school/trials', label: 'Trial lessons today', value: todayTrials.length, icon: CalendarDays, tone: todayTrials.length ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500' },
+    { href: '#move-requests', label: 'Move requests', value: moveRows.length, icon: CalendarClock, tone: moveRows.length ? 'bg-sun-100 text-sun-700' : 'bg-slate-100 text-slate-500' },
     { href: '#not-held', label: 'Didn’t take place', value: notHeld.length, icon: AlertTriangle, tone: notHeld.length ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500' },
   ]
 
@@ -88,7 +103,7 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map(s => (
           <Link key={s.label} href={s.href} className="group rounded-3xl bg-white p-4 ring-1 ring-slate-200/80 shadow-sm hover:shadow-md hover:ring-brand-200 transition-all">
             <span className={`flex h-9 w-9 items-center justify-center rounded-2xl ${s.tone}`}><s.icon className="w-4.5 h-4.5" /></span>
@@ -152,6 +167,8 @@ export default async function SchoolHomePage({ searchParams }: { searchParams: P
           </div>
         )}
       </section>
+
+      <MoveRequestsInbox rows={moveRows} />
 
       <div id="not-held" className="scroll-mt-6">
         <NotHeld staff collapse rows={notHeld.map(o => {
