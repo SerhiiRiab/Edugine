@@ -1758,7 +1758,34 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   teacher filter, compact rows that open into the full card. The home lists
   8 of today's lessons + «All N lessons today →».
 
-## Companies (149 + 150, owner 2026-12-25)
+## Group and individual cards (stage 15б, 162, owner 2027-01-02)
+- «Groups & individuals» (`/school/groups`): groups (rows open the card; a
+  new group opens its card) and **individuals** = students with their own
+  schedule slots or a rate / price row (`IndividualsList`; «+ Individual
+  lessons» finds a student → their card). «Left» students are hidden.
+- The card: `/school/groups/<id>` and `/school/groups/student/<id>`
+  (`components/school/target-card-page.tsx`, parts in `target-card.tsx`;
+  coordinators / admins, `canManageStudentGroups`). Top: the group's
+  `GroupCard` (`bare`: name, teacher, company, call link, members) or the
+  individual's main tutor + status, company, call link («Student’s page →»
+  for the map, homework, notes). Then «Course and pause» (program select,
+  `PauseControl`), «Schedule» (their slots with delete, «+ Add lessons» =
+  `ScheduleManager part="add"` with `fixed` target; an individual's card
+  shows only their own slots, not their groups'), «Next two weeks» with
+  «Moved», «Rate and price». The lesson length is still the slot's start /
+  end.
+- **Rate and price (162):** `lesson_rates` (group XOR student,
+  `effective_from` Kyiv date, `teacher_rate`, `client_price` numeric(10,2),
+  `currency` UAH / EUR / USD, `set_by`; service role only). A change applies
+  from its date, **today or later only** — past lessons keep their values,
+  nothing is recalculated; a second change on the same date replaces that
+  date's row (`setLessonRate`, `lib/actions/rates.ts`). A lesson's values =
+  `rateOn(rows, date)` (latest `from` ≤ date). Pure rules
+  `lib/school/rates-core.ts` (tested: `rateProblem`, `parseAmount`,
+  `money`), loader `lib/school/rates.ts`. Only coordinators / admins see
+  them for now; the teacher's own rate and the HR's price come with 15д /
+  16, payouts and invoices with the reports.
+
 - Corporate clients: «Companies» in the school sidebar → `/school/companies`
   (`components/school/companies-manager.tsx`; coordinators / admins,
   `canManageStudentGroups`, checked in `lib/actions/companies.ts`): add /
