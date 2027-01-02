@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { CalendarDays, Repeat, Trash2, Users, User } from 'lucide-react'
 import { createScheduleSlots, deleteScheduleSlot } from '@/lib/actions/schedule'
 import { WEEKDAYS, isOneOff, kyivDate, lengthLabel, pauseActive } from '@/lib/schedule/core'
+import { DatePicker, LessonTime } from '@/components/ui/date-time-picker'
 import type { SlotView } from '@/lib/schedule/server'
 
 // Coordinator's timetable (146): the week as columns, and the form to add
@@ -35,6 +36,7 @@ export function ScheduleManager({ part, slots, groups, students, tutors, fixed }
   const [endTime, setEndTime] = useState('16:00')
   const [startsOn, setStartsOn] = useState('')
   const [once, setOnce] = useState('')
+  const today = kyivDate(new Date())
 
   const byDay = useMemo(() => WEEKDAYS.map((_, i) => slots.filter(s => s.weekday === i + 1 && !isOneOff(s)).sort((a, b) => a.startTime.localeCompare(b.startTime))), [slots])
   const oneOffs = slots.filter(isOneOff).sort((a, b) => `${a.startsOn}${a.startTime}`.localeCompare(`${b.startsOn}${b.startTime}`))
@@ -106,12 +108,11 @@ export function ScheduleManager({ part, slots, groups, students, tutors, fixed }
         ) : null}
         <div className="flex flex-wrap items-end gap-3">
           {kind === 'once' && (
-            <label className="text-sm space-y-1"><span className="block text-slate-600">Date</span><input type="date" value={once} onChange={e => setOnce(e.target.value)} className={input} /></label>
+            <span className="text-sm space-y-1"><span className="block text-slate-600">Date</span><DatePicker label="Lesson date" value={once} onChange={setOnce} min={today} /></span>
           )}
-          <label className="text-sm space-y-1"><span className="block text-slate-600">From</span><input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} className={input} /></label>
-          <label className="text-sm space-y-1"><span className="block text-slate-600">To</span><input type="time" value={endTime} onChange={e => setEndTime(e.target.value)} className={input} /></label>
+          <LessonTime start={startTime} end={endTime} onChange={(a, b) => { setStartTime(a); setEndTime(b) }} />
           {kind === 'weekly' && (
-            <label className="text-sm space-y-1"><span className="block text-slate-600">Starting (optional)</span><input type="date" value={startsOn} onChange={e => setStartsOn(e.target.value)} className={input} /></label>
+            <span className="text-sm space-y-1"><span className="block text-slate-600">Starting (optional)</span><DatePicker label="Starting date" value={startsOn} onChange={setStartsOn} min={today} placeholder="From now" clearable /></span>
           )}
           <span className="pb-2 text-sm text-slate-400">{endTime > startTime ? lengthLabel(startTime, endTime) : ''}</span>
           <button type="button" disabled={pending} onClick={save} className="ml-auto rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { BookMarked, ChevronRight, Pause, Play, User, Users } from 'lucide-react'
 import { assignScheduleProgram, setPlannedLesson, setSchedulePaused } from '@/lib/actions/schedule'
 import { MoveLesson } from '@/components/schedule/move-lesson'
+import { DatePicker } from '@/components/ui/date-time-picker'
+import { kyivDate } from '@/lib/schedule/core'
 
 // Coordinator (147): the program of each group / student in the timetable,
 // and the lesson for a date of the next two weeks.
@@ -121,10 +123,10 @@ export function PauseControl({ paused, disabled, onPause, onResume }: { paused: 
       </button>
       {open && (
         <span className="absolute right-0 z-20 mt-1 block w-64 space-y-2 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-slate-200">
-          <label className="block text-xs text-slate-600">
-            Until (optional, inclusive)
-            <input type="date" value={until} onChange={e => setUntil(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm" />
-          </label>
+          <span className="block space-y-1 text-xs text-slate-600">
+            <span className="block">Until (optional, inclusive)</span>
+            <DatePicker label="Pause until" value={until} onChange={setUntil} min={kyivDate(new Date())} placeholder="Until I resume" clearable />
+          </span>
           <span className="block text-[11px] text-slate-400">{until ? 'Lessons come back by themselves after this date.' : 'No date: paused until you press Resume.'}</span>
           <button type="button" disabled={disabled} onClick={() => { setOpen(false); onPause(until || null) }} className="w-full rounded-xl bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-600">Pause</button>
         </span>
