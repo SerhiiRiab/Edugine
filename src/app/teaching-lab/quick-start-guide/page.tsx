@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, ListChecks, GitFork, ListOrdered, PlayCircle, Lightbulb } from 'lucide-react'
@@ -8,20 +9,20 @@ export const metadata: Metadata = {
   title: 'Quick Start Guide — Teaching Lab | EnGlobal',
   description:
     'Everything you need to know to teach on EnGlobal, in one page — starting a lesson, building your own, running a session, and tips for the best flow.',
-  alternates: { canonical: 'https://www.edugine.app/teaching-lab/quick-start-guide' },
+  alternates: { canonical: `${SITE_URL}/teaching-lab/quick-start-guide` },
   openGraph: {
     type: 'article',
-    url: 'https://www.edugine.app/teaching-lab/quick-start-guide',
+    url: `${SITE_URL}/teaching-lab/quick-start-guide`,
     siteName: 'EnGlobal',
     title: 'Quick Start Guide — Teaching Lab | EnGlobal',
     description: 'Everything you need to know, in one page.',
-    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'Quick Start Guide — EnGlobal' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'Quick Start Guide — EnGlobal' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Quick Start Guide — Teaching Lab | EnGlobal',
     description: 'Everything you need to know, in one page.',
-    images: ['https://www.edugine.app/og-englobal.jpg'],
+    images: [`${SITE_URL}/og-englobal.jpg`],
   },
 }
 

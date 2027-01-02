@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { PublicCatalogContent } from './public-lessons-client'
@@ -8,22 +9,22 @@ export const metadata: Metadata = {
   title: 'Public Lessons & Programs — Free Interactive English Lessons | EnGlobal',
   description:
     'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-  alternates: { canonical: 'https://www.edugine.app/public-lessons' },
+  alternates: { canonical: `${SITE_URL}/public-lessons` },
   openGraph: {
     type: 'website',
-    url: 'https://www.edugine.app/public-lessons',
+    url: `${SITE_URL}/public-lessons`,
     siteName: 'EnGlobal',
     title: 'Public Lessons & Programs — Free Interactive English Lessons | EnGlobal',
     description:
       'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal Public Lessons' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'EnGlobal Public Lessons' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Public Lessons & Programs — Free Interactive English Lessons | EnGlobal',
     description:
       'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-    images: ['https://www.edugine.app/og-englobal.jpg'],
+    images: [`${SITE_URL}/og-englobal.jpg`],
   },
 }
 

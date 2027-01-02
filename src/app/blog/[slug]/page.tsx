@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -23,10 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = post.metaTitle || `${post.title} | EnGlobal Blog`
   const description = post.metaDescription || post.excerpt || undefined
-  const url = `https://www.edugine.app/blog/${post.slug}`
+  const url = `${SITE_URL}/blog/${post.slug}`
   const imageUrl = post.coverImage
     ? urlForImage(post.coverImage).width(1200).height(630).fit('crop').url()
-    : 'https://www.edugine.app/og-englobal.jpg'
+    : `${SITE_URL}/og-englobal.jpg`
 
   return {
     title,

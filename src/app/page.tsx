@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -22,9 +23,9 @@ export const metadata: Metadata = {
   icons: ENGLOBAL_ICONS,
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: 'https://www.edugine.app' },
+  alternates: { canonical: SITE_URL },
   openGraph: {
-    type: 'website', url: 'https://www.edugine.app', siteName: SCHOOL_NAME, locale: 'uk_UA',
+    type: 'website', url: SITE_URL, siteName: SCHOOL_NAME, locale: 'uk_UA',
     title: TITLE, description: DESCRIPTION, images: [OG_IMAGE],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -75,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = `${mechanic.name} — Interactive Teaching Activity | EnGlobal`
   const description = getMechanicMetaDescription(mechanic)
-  const url = `https://www.edugine.app/teaching-lab/mechanics/${mechanic.slug}`
+  const url = `${SITE_URL}/teaching-lab/mechanics/${mechanic.slug}`
   const imageAlt = `${mechanic.name} — ${CATEGORY_SEO_TAGLINES[mechanic.category]} | EnGlobal`
 
   return {
@@ -88,13 +89,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'EnGlobal',
       title,
       description,
-      images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: imageAlt }],
+      images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: imageAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://www.edugine.app/og-englobal.jpg'],
+      images: [`${SITE_URL}/og-englobal.jpg`],
     },
   }
 }

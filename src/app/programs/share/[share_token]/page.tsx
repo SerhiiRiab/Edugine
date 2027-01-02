@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -55,13 +56,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       title,
       description,
-      images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: title }],
+      images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://www.edugine.app/og-englobal.jpg'],
+      images: [`${SITE_URL}/og-englobal.jpg`],
     },
   }
 }

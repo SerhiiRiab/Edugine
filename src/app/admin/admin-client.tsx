@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_URL } from '@/lib/seo/school'
 import { useState, useTransition, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, Shield, ChevronLeft, ChevronRight, Users, Crown, Activity, Trophy, ChevronDown, BookOpen, LayoutGrid, PenSquare } from 'lucide-react'
@@ -318,7 +319,7 @@ export default function AdminClient({ stats, users, recentSessions }: Props) {
             reachable by direct URL (and is still admin-gated by its own page). */}
         <div className="ml-auto flex items-center gap-2">
           <a
-            href="https://www.edugine.app/studio/"
+            href={`${SITE_URL}/studio/`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-violet-700/60 hover:bg-violet-600 text-violet-200 hover:text-white transition-colors"

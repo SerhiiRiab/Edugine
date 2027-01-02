@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import { requireRole } from '@/lib/auth/current-profile'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canUseSchoolCabinet, canManageSchoolTutors, toRole, assignableRoles, cleanGoals, type Role } from '@/lib/auth/roles'
@@ -47,7 +48,7 @@ export default async function SchoolUsersPage() {
   const { data: testSessions } = tests && tests.length
     ? await admin.from('sessions').select('lesson_id, status').not('student_id', 'is', null).in('lesson_id', tests.map(t => t.id))
     : { data: [] as { lesson_id: string; status: string }[] }
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.edugine.app'
+  const site = SITE_URL
 
   return (
     <div className="space-y-8">

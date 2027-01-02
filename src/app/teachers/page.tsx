@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/school'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -16,18 +17,18 @@ import { SimulationGrid } from '@/components/marketing/landing-parts'
 export const metadata: Metadata = {
   title: 'EnGlobal for teachers — live interactive English lessons',
   description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live. 25+ activities, a guide for every step.',
-  alternates: { canonical: 'https://www.edugine.app/teachers' },
+  alternates: { canonical: `${SITE_URL}/teachers` },
   openGraph: {
-    type: 'website', url: 'https://www.edugine.app/teachers', siteName: 'EnGlobal',
+    type: 'website', url: `${SITE_URL}/teachers`, siteName: 'EnGlobal',
     title: 'EnGlobal for teachers — see what every student is doing, live',
     description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
-    images: [{ url: 'https://www.edugine.app/og-englobal.jpg', width: 1200, height: 630, alt: 'EnGlobal for teachers' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'EnGlobal for teachers' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'EnGlobal for teachers — see what every student is doing, live',
     description: 'Launch a lesson, students join with a code, every activity runs on their screens and you see each answer live.',
-    images: ['https://www.edugine.app/og-englobal.jpg'],
+    images: [`${SITE_URL}/og-englobal.jpg`],
   },
 }
 
