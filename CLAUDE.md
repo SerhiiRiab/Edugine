@@ -1786,6 +1786,19 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   them for now; the teacher's own rate and the HR's price come with 15д /
   16, payouts and invoices with the reports.
 
+## Date and time picker (stage 15в, owner 2027-01-02)
+- No browser date / time fields in the school cabinet: `DatePicker`,
+  `TimePicker`, `LessonTime` (`components/ui/date-time-picker.tsx`; pure
+  `lib/ui/date-time-core.ts`, tested). A month calendar (Monday first, days
+  before `min` off, today ringed), «Today / Tomorrow / Next Monday», `clearable`
+  for optional dates; times as buttons every 15 minutes 07:00–22:00;
+  `LessonTime` = start + length 45 / 60 / 90 min + end (the end follows the
+  start). Kyiv dates and times. Used in «Add lessons» (date, time, starting
+  date), the pause «until», the rate «from» and the trial request's time —
+  now a Kyiv date + time (`kyivParts` / `kyivIso`), no longer the browser's
+  time zone. New school forms use these.
+
+## Companies (149 + 150, owner 2026-12-25)
 - Corporate clients: «Companies» in the school sidebar → `/school/companies`
   (`components/school/companies-manager.tsx`; coordinators / admins,
   `canManageStudentGroups`, checked in `lib/actions/companies.ts`): add /

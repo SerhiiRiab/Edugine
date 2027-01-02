@@ -4,6 +4,9 @@ import { useState, useTransition } from 'react'
 import { updateTrialRequest } from '@/lib/actions/trial'
 import { GOAL_LABELS_EN, cleanGoals } from '@/lib/auth/roles'
 import type { TrialRequestRow } from '@/lib/trial/server'
+import { DatePicker, TimePicker } from '@/components/ui/date-time-picker'
+import { kyivIso, kyivParts } from '@/lib/ui/date-time-core'
+import { kyivDate } from '@/lib/schedule/core'
 import {
   CONTACT_LABELS, STATUS_LABELS_EN, TIME_LABELS_EN, TRIAL_STATUSES,
   type TrialStatus,
@@ -17,22 +20,15 @@ const STATUS_STYLE: Record<TrialStatus, string> = {
   cancelled: 'bg-slate-100 text-slate-500',
 }
 
-/** datetime-local value in the browser's time zone. */
-function toLocalInput(iso: string | null) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 
 function Row({ r, clusterNames, staff }: { r: TrialRequestRow; clusterNames: Record<string, string>; staff: { id: string; name: string }[] }) {
   const [status, setStatus] = useState<TrialStatus>(r.status)
   const [tutor, setTutor] = useState(r.tutorId ?? '')
   const [note, setNote] = useState(r.staffNote ?? '')
-  const [when, setWhen] = useState(toLocalInput(r.scheduledAt))
+  const [when, setWhen] = useState(kyivParts(r.scheduledAt))
   const [msg, setMsg] = useState('')
   const [pending, start] = useTransition()
-  const dirty = tutor !== (r.tutorId ?? '') || status !== r.status || note !== (r.staffNote ?? '') || when !== toLocalInput(r.scheduledAt)
+  const dirty = tutor !== (r.tutorId ?? '') || status !== r.status || note !== (r.staffNote ?? '') || kyivIso(when.date, when.time) !== (r.scheduledAt ? new Date(r.scheduledAt).toISOString() : '')
 
   function save() {
     setMsg('')
@@ -41,7 +37,7 @@ function Row({ r, clusterNames, staff }: { r: TrialRequestRow; clusterNames: Rec
         status,
         tutorId: tutor,
         staffNote: note,
-        scheduledAt: when ? new Date(when).toISOString() : '',
+        scheduledAt: kyivIso(when.date, when.time),
       })
       setMsg(res.error ?? 'Saved')
     })
@@ -108,13 +104,10 @@ function Row({ r, clusterNames, staff }: { r: TrialRequestRow; clusterNames: Rec
           <option value="">— Tutor —</option>
           {staff.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <input
-          type="datetime-local"
-          value={when}
-          onChange={e => setWhen(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-          title="Trial lesson time (shown to the student when status is Scheduled)"
-        />
+        <div className="flex flex-wrap gap-2" title="Trial lesson time, Kyiv (shown to the student when status is Scheduled)">
+          <DatePicker label="Trial lesson date" value={when.date} onChange={d => setWhen(w => ({ ...w, date: d, time: w.time || '15:00' }))} min={kyivDate(new Date())} placeholder="Trial date" clearable />
+          <TimePicker label="Trial lesson time" value={when.time} onChange={t => setWhen(w => ({ ...w, time: t }))} />
+        </div>
         <textarea
           value={note}
           onChange={e => setNote(e.target.value)}

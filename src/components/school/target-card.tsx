@@ -9,6 +9,7 @@ import { CURRENCIES, money, newestFirst, rateOn, type RateRow } from '@/lib/scho
 import { isOneOff } from '@/lib/schedule/core'
 import type { SlotView } from '@/lib/schedule/server'
 import { PauseControl } from './schedule-plans'
+import { DatePicker } from '@/components/ui/date-time-picker'
 import { SlotCard } from './schedule-manager'
 
 // The parts of a group / individual card (stage 15б, owner 2027-01-02):
@@ -111,7 +112,7 @@ export function RatesCard({ target, id, rows, today }: { target: Target; id: str
             <label className="space-y-1 text-sm"><span className="block text-slate-600">Currency</span>
               <select value={currency} onChange={e => setCurrency(e.target.value)} className={field}>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select>
             </label>
-            <label className="space-y-1 text-sm"><span className="block text-slate-600">From</span><input type="date" min={today} value={from} onChange={e => setFrom(e.target.value)} className={field} /></label>
+            <span className="space-y-1 text-sm"><span className="block text-slate-600">From</span><DatePicker label="Applies from" value={from} onChange={setFrom} min={today} /></span>
           </div>
           <p className="text-xs text-slate-500">Applies to lessons from this date on. Lessons before it keep the old rate and price.</p>
           <div className="flex gap-2">
