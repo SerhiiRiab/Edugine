@@ -1818,7 +1818,13 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   `?q=`), Individual students (search to add, take out), «Everyone in its
   groups». Pure `companyPeople` / `companiesOf` / `matchesCompanies`
   (`lib/school/companies-core.ts`, tested), `loadCompanyLinks`
-  (`lib/school/companies.ts`, soft before 149 / 150). The Students list
+  (`lib/school/companies.ts`, soft before 149 / 150). **15г (2027-01-02):**
+  group rows open the group card, individual students their individual
+  card; «New group» opens the new group's card; «Add student» right on the
+  card (`AddStudent` with `place`: «Learns» = one to one for the company →
+  `setStudentCompany`, or in one of its groups → `setGroupMember`; an
+  email that is already a student's gets «Add them to …»). Inviting the
+  company's HR comes with stage 16. The Students list
   shows every company a student learns for (own + groups') as chips and
   filters by it; the schedule's company filter matches a group by its own
   company, else its members'. Next: reports per company.

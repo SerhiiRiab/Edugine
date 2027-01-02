@@ -62,6 +62,7 @@ export default async function SchoolCompanyPage({ params }: { params: Promise<{ 
       </div>
       <CompanyPeople
         companyId={id}
+        companyName={company.name}
         tutors={schoolTutors}
         groups={mine.map(g => ({ id: g.id, name: g.name, tutor: tutors.find(t => t.id === g.tutorId)?.name ?? null, members: g.members.filter(m => links.status.get(m.id) !== 'left').length }))}
         freeGroups={groups.filter(g => !g.companyId).map(g => ({ id: g.id, name: g.name }))}
