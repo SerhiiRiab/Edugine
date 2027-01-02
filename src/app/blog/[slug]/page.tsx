@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${SITE_URL}/blog/${post.slug}`
   const imageUrl = post.coverImage
     ? urlForImage(post.coverImage).width(1200).height(630).fit('crop').url()
-    : `${SITE_URL}/og-englobal.jpg`
+    : `${SITE_URL}/og-englobal.jpg?v=2`
 
   return {
     title,

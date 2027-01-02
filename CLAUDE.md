@@ -440,12 +440,13 @@ real components with demo data — re-render them when those screens change.
 Photo slots `LANDING_PHOTOS` (`components/marketing/landing-photo.tsx`): a
 slot without a photo renders nothing; prompts in
 `docs/content/landing-photo-prompts.md`.
-**Link previews (2026-12-19):** `/` shares in Ukrainian («EnGlobal —
-англійська за картою знань», `public/og-englobal.jpg`, locale uk_UA);
-`/teachers` and every other page use `public/og-image.jpg` (English,
-teachers). Both rendered by `scripts/og/make-og.cjs` with the network
-mark `public/edugine-network.svg` (owner's pick: a hexagon of linked nodes,
-the top-right one yellow; the old gradient «E» is no longer used there). Site-wide default title/description
+**Link previews (2027-01-02):** every page shares `public/og-englobal.jpg`
+(URL `…/og-englobal.jpg?v=2` — bump `v` when the picture changes, so
+messengers fetch it again): the EnGlobal design — light grey page, the
+EnGlobal wordmark, «Англійська за картою знань» with the second line in
+logo blue, the star-map screenshot, «englobal.com.ua». Rendered by
+`scripts/og/make-og.cjs` (then JPEG q88). `og-image.jpg` (old violet
+Edugine one) is no longer used. Site-wide default title/description
 in `app/layout.tsx`: «Live Interactive English Lessons» — no more «for
 online tutors».
 Two brands (owner, 2026-12-29): **EnGlobal is the school, Edugine is the

@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // rendered page's own metadata consistent with that.
     const ogImage = isLessonImageUrl(lesson.cover_image_url)
       ? { url: lesson.cover_image_url, alt: title }
-      : { url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: title }
+      : { url: `${SITE_URL}/og-englobal.jpg?v=2`, width: 1200, height: 630, alt: title }
     const noindex = lesson.visibility !== 'public'
     return {
       title,

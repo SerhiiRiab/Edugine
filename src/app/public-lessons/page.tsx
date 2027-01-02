@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     title: 'Public Lessons & Programs — Free Interactive English Lessons | EnGlobal',
     description:
       'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-    images: [{ url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: 'EnGlobal Public Lessons' }],
+    images: [{ url: `${SITE_URL}/og-englobal.jpg?v=2`, width: 1200, height: 630, alt: 'EnGlobal Public Lessons' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Public Lessons & Programs — Free Interactive English Lessons | EnGlobal',
     description:
       'Browse free interactive English lessons and multi-lesson programs created by tutors. Speaking activities, vocabulary games, grammar practice and more.',
-    images: [`${SITE_URL}/og-englobal.jpg`],
+    images: [`${SITE_URL}/og-englobal.jpg?v=2`],
   },
 }
 

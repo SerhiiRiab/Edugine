@@ -30,7 +30,7 @@ export const SITE_KEYWORDS = [
   'курси англійської онлайн', 'англійська для дорослих', 'бізнес англійська',
   'англійська з викладачем', 'тест рівня англійської', 'пробний урок англійської',
 ]
-export const SITE_OG_IMAGE = { url: `${SITE_URL}/og-englobal.jpg`, width: 1200, height: 630, alt: SITE_TITLE }
+export const SITE_OG_IMAGE = { url: `${SITE_URL}/og-englobal.jpg?v=2`, width: 1200, height: 630, alt: SITE_TITLE }
 
 /** Pages for teachers stay reachable by link but out of search (owner, 2027-01-02). */
 export const NOINDEX = { index: false, follow: false } as const
