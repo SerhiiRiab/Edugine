@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, Sparkles, UserCog, Users, UsersRound, X,
+  BarChart3, BookMarked, BookUser, CalendarClock, History, BookOpen, Palette, ChevronDown, ShieldCheck, LayoutDashboard, Library, Briefcase, Building2, Globe, KeyRound, Wand2, CalendarDays, GraduationCap, Home, Map as MapIcon, Menu, Package, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
 import { EnGlobalWordmark } from '@/components/brand/englobal-mark'
 import { MENU_COOKIE } from '@/lib/school/menu'
@@ -32,25 +32,32 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   const [open, setOpen] = useState(false)
   // The new grouped, folding menu is the admin's only (owner, 2026-12-25:
   // «ми мали зробити меню тільки адміну»); coordinators keep their menu.
+  // Stage 15а (owner, 2027-01-02: «щоб не заплутаний, а все просто»; sales
+  // and coordination in one cabinet): one short list of the daily work, the
+  // rest under «More». Today is the inbox — trial lessons live there with a
+  // button to the full trials page, so they have no menu item of their own.
+  // Schedule and Users stay under «More» until their work moves into the
+  // group / student cards (15б, 15ґ).
+  const main: Item[] = [
+    { href: '/school', label: 'Today', icon: Home, badge: newTrials },
+    { href: '/school/report', label: 'Reports', icon: BarChart3 },
+    { href: '/school/companies', label: 'Companies', icon: Building2 },
+    { href: '/school/groups', label: 'Groups & individuals', icon: UsersRound },
+    { href: '/school/students', label: 'Students', icon: GraduationCap },
+    ...(admin ? [
+      { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
+      { href: '/school/packages', label: 'Packages', icon: Package },
+    ] : []),
+  ]
+  const more: Item[] = [
+    { href: '/school/programs', label: 'Courses', icon: BookOpen },
+    { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
+    { href: '/school/users', label: 'Users', icon: UserCog },
+    ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
+  ]
   const adminGroups: { title: string; items: Item[] }[] = [
-    // Grouped by the kind of work (owner, 2026-12-25): coordination, sales,
-    // content, admin. An item sits where it belongs by topic; admin-only ones
-    // just appear for admins inside that group.
-    // Home on its own above the groups (owner, 2026-12-25), never folded.
-    { title: '', items: [{ href: '/school', label: 'Home', icon: Home }] },
-    { title: 'Coordination', items: [
-      { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
-      { href: '/school/students', label: 'Students', icon: GraduationCap },
-      { href: '/school/groups', label: 'Groups', icon: UsersRound },
-      { href: '/school/companies', label: 'Companies', icon: Building2 },
-      { href: '/school/report', label: 'Report', icon: BarChart3 },
-      { href: '/school/programs', label: 'Teacher programs', icon: BookUser },
-      { href: '/school/users', label: 'Users', icon: UserCog },
-    ] },
-    { title: 'Sales', items: [
-      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
-      ...(admin ? [{ href: '/school/packages', label: 'Packages', icon: Package }] : []),
-    ] },
+    { title: '', items: main },
+    { title: 'More', items: more },
     // Their own teaching: the tutor cabinet's pages (they open with this menu).
     { title: 'Teaching', items: [
       { href: '/tutor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -59,9 +66,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ] },
     { title: 'Content', items: [
       { href: '/tutor/lessons', label: 'My Lessons', icon: BookMarked },
-      { href: '/tutor/programs', label: 'My Programs', icon: BookOpen },
+      { href: '/tutor/programs', label: 'My Programs', icon: BookUser },
       { href: '/tutor/content-sets', label: 'Activities', icon: Library },
-      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
       ...(owner ? [
         { href: '/admin/lesson-generator', label: 'Lesson generator', icon: Wand2 },
         { href: '/studio', label: 'Studio', icon: Palette },
@@ -69,31 +75,13 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
     ] },
     ...(admin ? [{ title: 'Admin', items: [
       { href: '/school/admin', label: 'Control room', icon: ShieldCheck },
-      { href: '/school/teachers', label: 'Teachers', icon: Briefcase },
       { href: '/school/api-keys', label: 'API keys', icon: KeyRound },
       ...(owner ? [{ href: '/admin', label: 'Platform', icon: Globe }] : []),
     ] }] : []),
   ]
-  // Collapsible groups (owner, 2026-12-25): a click on a group's title folds
-  // it; remembered on this device. The group of the open page stays open.
   const coordinatorGroups: { title: string; items: Item[] }[] = [
-    { title: 'Today', items: [
-      { href: '/school', label: 'Home', icon: Home },
-      { href: '/school/schedule', label: 'Schedule', icon: CalendarDays },
-      { href: '/school/trials', label: 'Trial lessons', icon: Sparkles, badge: newTrials },
-    ] },
-    { title: 'People', items: [
-      { href: '/school/students', label: 'Students', icon: GraduationCap },
-      { href: '/school/groups', label: 'Groups', icon: UsersRound },
-      { href: '/school/companies', label: 'Companies', icon: Building2 },
-      { href: '/school/users', label: 'Users', icon: UserCog },
-    ] },
-    { title: 'Teaching', items: [
-      { href: '/school/programs', label: 'Programs', icon: BookOpen },
-      { href: '/school/report', label: 'Report', icon: BarChart3 },
-      ...(mapCodes ? [{ href: '/school/map-coverage', label: 'Map coverage', icon: MapIcon }] : []),
-      { href: '/tutor/dashboard', label: 'Lessons', icon: Users },
-    ] },
+    { title: '', items: main },
+    { title: 'More', items: [...more, { href: '/tutor/dashboard', label: 'My lessons', icon: Users }] },
   ]
   const groups = admin ? adminGroups : coordinatorGroups
   // Admin's folding groups (owner, 2026-12-25: «моє меню пригає»): which
@@ -108,7 +96,8 @@ export function SchoolShell({ name, roleLabel, admin, mapCodes, newTrials, owner
   }
   const isOpen = (title: string, _hasActive?: boolean) => !admin || !title || opened.includes(title)
   const toggle = (title: string, _hasActive?: boolean) => save(opened.includes(title) ? opened.filter(t => t !== title) : [...opened, title])
-  const isActive = (href: string) => (href === '/school' ? pathname === '/school' : pathname === href || pathname.startsWith(`${href}/`))
+  // Trial lessons open from Today, so Today stays lit there.
+  const isActive = (href: string) => (href === '/school' ? pathname === '/school' || pathname.startsWith('/school/trials') : pathname === href || pathname.startsWith(`${href}/`))
 
   const nav = (
     <div className="flex h-full flex-col">
