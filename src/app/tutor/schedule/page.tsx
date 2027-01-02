@@ -8,6 +8,7 @@ import { loadPlans, occKey, targetKey } from '@/lib/schedule/plan'
 import { loadTrialLessons } from '@/lib/schedule/trials'
 import type { SlotView } from '@/lib/schedule/server'
 import { kyivDate } from '@/lib/schedule/core'
+import { myMoveRequests } from '@/lib/schedule/move-requests'
 import { ScheduleLessonCard, type ScheduleCardData } from '@/components/tutor/schedule-lesson-card'
 
 export const dynamic = 'force-dynamic'
@@ -30,18 +31,19 @@ export default async function TutorSchedulePage() {
     ...(realSlots ? await loadOccurrences(realSlots, now) : []),
     ...trials.map(t => ({ slotId: `trial-${t.id}`, date: kyivDate(new Date(t.start)), start: t.start, end: t.end })),
   ].sort((a, b) => a.start.localeCompare(b.start))
-  const [options, names, { plans, planned, info }, notHeld] = await Promise.all([
+  const [options, names, { plans, planned, info }, notHeld, asked] = await Promise.all([
     list.length ? scheduleLessonOptions(me) : Promise.resolve([]),
     studentNames([...new Set((slots ?? []).flatMap(s => s.memberIds))]),
     loadPlans(slots ?? [], list, { viewerId: me.user.id }),
     realSlots ? loadNotHeld(realSlots, now) : Promise.resolve([]),
+    myMoveRequests(me.user.id, kyivDate(now)),
   ])
   const byId = new Map((slots ?? []).map(s => [s.id, s]))
   const cards: ScheduleCardData[] = list.map(o => {
     const s = byId.get(o.slotId)!
     const trialId = o.slotId.startsWith('trial-') ? o.slotId.slice(6) : null
     const plan = plans.get(targetKey(s)) ?? null
-    return { ...o, trialId, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plan && trialId ? { ...plan, program: null } : plan, planned: planned.get(occKey(o.slotId, o.date)) ?? null, info: Object.fromEntries(info) }
+    return { ...o, trialId, target: s.target, group: !!s.groupId, members: s.memberIds.map(id => names.get(id)?.name ?? 'Student'), plan: plan && trialId ? { ...plan, program: null } : plan, planned: planned.get(occKey(o.slotId, o.date)) ?? null, info: Object.fromEntries(info), moveStatus: asked.get(`${o.slotId}:${o.date}`) ?? null }
   })
   const days = new Map<string, ScheduleCardData[]>()
   for (const c of cards) { const d = kyivDate(new Date(c.start)); days.set(d, [...(days.get(d) ?? []), c]) }

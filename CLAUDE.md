@@ -1629,6 +1629,22 @@ the trial card (`#trial`) while there is no request.
   nowhere and never count as «didn't take place». «Paused» / «Left»
   students are left out of group lessons (members, invites). The weekly grid
   dims paused slots («Paused» / «Paused till …»).
+- **Requests to move a lesson (163, stage 15є, owner 2027-01-02):** a
+  student of the lesson («Попросити перенести» in their «Розклад») or its
+  teacher («Ask to move» on the lesson card, next to «Moved») asks to move
+  one date, with an optional reason and a time that suits
+  (`components/schedule/move-request-button.tsx` → `requestMove`,
+  `lib/actions/move-requests.ts`: the slot's teacher or a current member,
+  a coming date). `move_requests` (slot, date, by_role student / teacher,
+  status new → moved / declined; one open per person and date; service
+  role only). Today shows «Requests to move a lesson» (+ a «Move requests»
+  tile): «Mark moved» (`resolveMoveRequest` → `setLessonMoved`, closes every
+  open request for that date), «Make-up lesson →» (the group / individual
+  card, to add a one-off lesson), «Decline». The person sees «Запит на
+  перенесення надіслано» / «Перенесено за вашим запитом» / «Перенести не
+  вийшло — урок у силі» (`myMoveRequests`, pure
+  `lib/schedule/move-requests-core.ts`, tested). Before 163 nothing shows
+  and sending says «Run migration 163 first.».
 - Next: reminders.
 
 ## EnGlobal design: light and in the logo's colours (owner, 2026-12-29)

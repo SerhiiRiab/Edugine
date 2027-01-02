@@ -1,10 +1,14 @@
 import { CalendarDays, Repeat, Sparkles } from 'lucide-react'
+import { MoveRequestButton } from '@/components/schedule/move-request-button'
+import type { MoveStatus } from '@/lib/schedule/move-requests-core'
 import { WEEKDAYS_UK, WEEKDAYS_UK_LONG, isOneOff, kyivDate, weekdayOf, type Slot } from '@/lib/schedule/core'
 
 // The student's timetable (146), Ukrainian: «Щотижня» (the weekly slots)
 // and the lessons of the next two weeks, the trial lesson included.
 
-export interface StudentScheduleItem { key: string; start: string; end: string; trial: boolean; group: string | null; cancelled?: boolean }
+export interface StudentScheduleItem { key: string; start: string; end: string; trial: boolean; group: string | null; cancelled?: boolean
+  /** 15є: the timetable lesson (not a trial), for «Попросити перенести». */
+  slotId?: string; date?: string; moveStatus?: MoveStatus | null }
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
 
@@ -50,6 +54,9 @@ export function StudentSchedule({ weekly, items }: { weekly: (Slot & { group: st
               {i.trial
                 ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"><Sparkles className="w-3 h-3" />Пробний урок</span>
                 : i.group && <span className="truncate text-sm text-slate-500">{i.group}</span>}
+              {!i.trial && !i.cancelled && i.slotId && i.date && (
+                <span className="ml-auto"><MoveRequestButton slotId={i.slotId} date={i.date} status={i.moveStatus} lang="uk" /></span>
+              )}
             </li>
           ))}
         </ul>
