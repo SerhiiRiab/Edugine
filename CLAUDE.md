@@ -1923,7 +1923,9 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   or a company → the individual card), else a small «+ Індивідуальне
   навчання». **The teacher, company and call link belong to the group or
   the individual card, not to the student** (owner): the student page keeps
-  only «Статус»; the individual card has «Викладач індивідуальних уроків»
+  «Статус» and shows the companies read-only (own + groups', «приватний
+  клієнт» when none, each → the company card) at the top of «Як
+  навчається»; the individual card has «Викладач індивідуальних уроків»
   (`StudentAssignment show="tutor"`, = `profiles.tutor_id`), the company
   (who pays), the call link and the tutor history.
 - `/school/students` («Students» in the school header): every student with a

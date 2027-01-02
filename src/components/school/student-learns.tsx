@@ -35,11 +35,19 @@ export async function StudentLearns({ studentId, companyId, tutorId }: { student
   const ownTutor = own[0]?.tutorId ?? tutorId
 
   const individual = own.length > 0 || !!tutorId || !!companyId
+  // Every company the student learns for: their own (one to one) and their groups'.
+  const studentCompanies = companies.filter(c => c.id === companyId || mine.some(g => g.companyId === c.id))
   const card = 'flex items-center gap-3 rounded-2xl bg-brand-50/60 px-4 py-3 ring-1 ring-brand-200 hover:bg-brand-50 hover:ring-brand-300'
   const chip = (name: string | null) => name && <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-brand-200"><Building2 className="w-3 h-3" />{name}</span>
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-sm">
       <h2 className="font-semibold text-slate-800">Як навчається</h2>
+      <p className="flex flex-wrap items-center gap-2 text-slate-600">
+        <Building2 className="w-4 h-4 text-slate-400" />Компанія:
+        {studentCompanies.length
+          ? studentCompanies.map(c => <Link key={c.id} href={`/school/companies/${c.id}`} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-sm font-semibold text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100">{c.name}</Link>)
+          : <span className="font-medium text-slate-700">приватний клієнт</span>}
+      </p>
       {next && nextSlot && (
         <p className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-slate-700"><CalendarDays className="w-4 h-4 text-brand-600" />Наступний урок: <b>{when(next.start)}</b> · {nextSlot.groupId ? `група «${nextSlot.target.replace(/^Group «(.*)»$/, '$1')}»` : 'індивідуально'}</p>
       )}
