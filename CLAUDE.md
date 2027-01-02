@@ -1734,18 +1734,17 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 ## School cabinet design (2026-12-25, owner: intuitive, stylish, modern)
 - **Stage 15а menu (owner, 2027-01-02: «щоб не заплутаний, а все просто»;
   sales and coordination in one cabinet; supersedes the two menus below):**
-  one short list for both roles — Today (`/school`, new-trials badge) ·
-  Companies · Groups & individuals (`/school/groups`) · Students · Teachers
-  (coordinators too, 15д) and Packages (admins) · Reports
-  last (owner) —
-  then «More»: Courses (`/school/programs`), Schedule and Users (until their
-  work moves into the group / student cards, 15б / 15ґ), Map coverage;
-  coordinators also get «My lessons» (tutor cabinet) there. No «Sales»
-  group and no «Trial lessons» item: **Today is the inbox** — a «Trial
-  lessons» block first (new requests, waiting for a call, trial lessons
-  today) with «Manage trial lessons →» to `/school/trials` (Today stays lit
-  there), then «Didn't take place» (`#not-held`), today's lessons, the
-  funnel; stat tiles count those inbox items. Admins keep the folding
+  one short list for both roles — Today (`/school`) · **Воронка**
+  (`/school/funnel`, new-trials badge) · Companies · Groups & individuals
+  (`/school/groups`) · Students · Teachers (coordinators too, 15д) and
+  Packages (admins) · Reports last (owner) —
+  then «More»: Courses (`/school/programs`), Schedule (until its work moves
+  into the group / individual cards), **Акаунти** (`/school/accounts`), Map
+  coverage; coordinators also get «My lessons» (tutor cabinet) there. No
+  «Sales» group: **Today is the inbox** — a «Trial lessons» block first (new
+  requests, waiting for a call, trial lessons today) with a button to
+  `/school/funnel#trials`, then «Didn't take place» (`#not-held`), today's
+  lessons; stat tiles count those inbox items. Admins keep the folding
   Teaching / Content / Admin groups below. Plan: `docs/plan-improvements.md`
   stage 15.
 - `components/school/school-shell.tsx`: a grouped sidebar like the tutor
@@ -1782,9 +1781,9 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 - `/school` is a «today» home: greeting, four stat cards (lessons today,
   didn't take place, new trial requests, waiting for a call), today's
   lessons (timetable + trial lessons; moved ones struck through), the trial
-  lessons card with the newest requests, «Didn't take place», the student
-  funnel. The trial requests / results tables moved to `/school/trials`,
-  the Users table and the public tests to `/school/users`. Actions
+  lessons card with the newest requests, «Didn't take place». The trial
+  requests / results tables and the funnel are in «Воронка», the Users
+  table and the public tests in «Акаунти». Actions
   revalidate `/school` as a layout.
 
 - **Built for a big school** (owner, 2026-12-25: «a coordinator may have
@@ -1912,10 +1911,25 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
 - `/school/students/[id]`: a student's map + next steps + every test answer;
   linked from the Users table and from trial requests.
 - vitest resolves `@/` via `vitest.config.mts`.
-- **15ґ (owner, 2027-01-02):** «Users» merged into Students — tab «All
-  accounts» (`/school/students?tab=accounts`, `components/school/all-accounts.tsx`:
-  the Users table with roles / Englobal and the public tests);
-  `/school/users` redirects there; no Users menu item. The student page
+- **Студенти / Воронка / Акаунти (owner, 2027-01-02: a Students page with
+  a Students / All accounts toggle made no sense).** **«Студенти»**
+  (`/school/students`) = people who learn: `isLearning` (status set and not
+  «not enrolled», or in a group, or with own timetable slots —
+  `loadLearning`, `lib/school/learning.ts`); columns Студент · Як навчається
+  (chips «Група «…»» → group card, «Індивідуально» → individual card) ·
+  Компанія · Викладач (groups' + own slots' + main tutor) · Статус · Вхід;
+  filters name, form (group / individual), company, teacher, status.
+  **«Воронка»** (`/school/funnel`) = everyone else not «left»: each
+  person's step (`funnelStage` / `FUNNEL_STAGE_LABELS` in `students-core.ts`,
+  tested: registered → testing → map → trial requested → scheduled → done →
+  result → wants to enroll / a call), stage chips as filters, the table
+  (map bar, test, trial, registered, added by — `components/school/student-cells.tsx`),
+  then the trial requests (`#trials`) and results (`#results`) — moved from
+  `/school/trials`, which redirects — and the funnel numbers per period
+  (moved from Today). **«Акаунти»** (`/school/accounts`,
+  `components/school/all-accounts.tsx`: every account with roles /
+  Englobal and the public tests); `/school/users` and
+  `/school/students?tab=accounts` redirect there. The student page
   opens with **«Як навчається»** (`components/school/student-learns.tsx`;
   owner, 2027-01-02: clear at a glance): the next lesson, each group
   highlighted («Група» + name, teacher, course, days, company → the group
@@ -1928,11 +1942,8 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   навчається»; the individual card has «Викладач індивідуальних уроків»
   (`StudentAssignment show="tutor"`, = `profiles.tutor_id`), the company
   (who pays), the call link and the tutor history.
-- `/school/students` («Students» in the school header): every student with a
-  map summary (state counts bar, provisional), test date / in progress, latest
-  trial request status and tutor; search by name/email, "with a map only".
-  Pure rows: `lib/school/students-core.ts` (tested); loader
-  `lib/school/students.ts`. Tutors see only their own students
+- Pure student rows: `lib/school/students-core.ts` (tested); loader
+  `lib/school/students.ts` (used by «Студенти» and «Воронка»). Tutors see only their own students
   (`/tutor/students`).
 
 ## Student funnel (stage 5d, 092)
@@ -1941,7 +1952,7 @@ pages → 3 cabinets → 4 live lesson and homework (`/play`).
   visitor = random `eg_vid` cookie), `student_registered`, `test_started`,
   `test_finished`, `map_viewed`, `trial_requested`; each once-only via a
   partial unique index. IDs only, never typed text.
-- `/school` «Student funnel» (7 / 30 days / all): distinct people per step +
+- «Воронка» `/school/funnel` «Скільки людей пройшло кожен крок» (7 / 30 days / all): distinct people per step +
   trial lessons scheduled (`lib/analytics/student-funnel.ts`).
 
 ## Tutor cabinet (stage 6, 093)

@@ -50,7 +50,7 @@ export default async function SchoolAdminPage() {
       {newTutors.length > 0 && (
         <Block icon={UserPlus} title="Нові викладачі на перевірку" count={newTutors.length}
           note="Зареєструвалися за останні 2 тижні, без позначки «Englobal». Якщо це викладач школи, позначте його в «Усіх акаунтах»; решта лишаються у звичайному продукті для викладачів."
-          action={{ href: '/school/students?tab=accounts', label: 'Відкрити «Усі акаунти»' }}>
+          action={{ href: '/school/accounts', label: 'Відкрити «Акаунти»' }}>
           {newTutors.map(t => (
             <Row key={t.id as string} main={(t.full_name as string | null) || (t.email as string | null) || 'Викладач'} sub={(t.email as string | null) ?? ''} side={fmt(t.created_at as string)} />
           ))}
